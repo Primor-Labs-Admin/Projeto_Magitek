@@ -33,7 +33,7 @@ static int random_end(MagitekState *s,const uint8_t *rom,size_t n){
 }
 int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *rom,size_t n,
  uint16_t joypad,unsigned signal,MagitekPhysicalHit *hit,int *detail){
- if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>11||!hit||!detail||e->phase>6)return MG_ENC_INVALID;
+ if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>12||!hit||!detail||e->phase>6)return MG_ENC_INVALID;
  MagitekState stage=*s;MagitekEncounter next=*e;MagitekPhysicalHit h={0};int d=0,rc;
  if(next.phase==0){
   if(stage.mode!=MG_MODE_FIELD||signal)return MG_ENC_INVALID;
@@ -50,6 +50,15 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
    next.phase=1;rc=MG_ENC_INIT;
   }
  }else if(next.phase==1||next.phase==4||next.phase==5){
+  if(signal==MG_ENC_INIT_ORDINARY){
+   if(stage.mode!=MG_MODE_BATTLE||next.phase!=1)return MG_ENC_INVALID;
+   d=magitek_battle_init_prefix(&stage,rom,n);if(d!=1)return d;
+   d=magitek_battle_init_party_props(&stage,rom,n);if(d!=1)return d;
+   d=magitek_battle_init_monster_ai(&stage,rom,n);if(d!=1)return d;
+   d=magitek_battle_init_commands(&stage,rom,n);if(d!=1)return d;
+   d=magitek_battle_init_ordinary_lists(&stage,rom,n);if(d!=1)return d;
+   next.phase=5;*s=stage;*e=next;*hit=h;*detail=d;return MG_ENC_INIT;
+  }
   if(stage.mode!=MG_MODE_BATTLE||signal==MG_ENC_END_READY||signal==MG_ENC_REFRESH_DEAD||signal==MG_ENC_FINISH_ORDINARY||signal>=MG_ENC_PLAYER_PREPARE)return MG_ENC_INVALID;
   if(signal==MG_ENC_INIT_PREFIX){
    if(next.phase!=1)return MG_ENC_INVALID;
@@ -61,6 +70,7 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
    d=magitek_battle_init_party_props(&stage,rom,n);if(d!=1)return d;
    d=magitek_battle_init_monster_ai(&stage,rom,n);if(d!=1)return d;
    d=magitek_battle_init_commands(&stage,rom,n);if(d!=1)return d;
+   d=magitek_battle_init_ordinary_lists(&stage,rom,n);if(d!=1)return d;
    next.phase=5;*s=stage;*e=next;*hit=h;*detail=d;return MG_ENC_INIT;
   }
   if(!signal){*detail=0;return MG_ENC_INIT;}
@@ -71,7 +81,7 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
   d=magitek_battle_player_aftermath_finish(&stage,rom,n);if(d!=1)return d;
   next.phase=2;d=magitek_battle_check_end(&stage);rc=d==MG_END_CONTINUE?MG_ENC_COMBAT:MG_ENC_GRAPHICS;
  }else if(next.phase==2){
-  if(signal==MG_ENC_PLAYER_FINISH)return MG_ENC_INVALID;
+  if(signal==MG_ENC_PLAYER_FINISH||signal==MG_ENC_INIT_ORDINARY)return MG_ENC_INVALID;
   if(signal==MG_ENC_PLAYER_AFTER){
    d=magitek_battle_player_aftermath_begin(&stage);if(d!=1)return d;
    next.phase=6;*s=stage;*e=next;*hit=h;*detail=d;return MG_ENC_GRAPHICS;

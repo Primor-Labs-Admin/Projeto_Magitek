@@ -402,3 +402,75 @@ int magitek_battle_player_aftermath_finish(MagitekState *s,const uint8_t *rom,si
  w[0x3204+x]=0;w[0x3aa0+x]&=0xbf;w[0x3219+x]=1;w[0x322c+x]=255;w[0x3ab5+x]=0;w[0xb0]=(uint8_t)((w[0xb0]|0x20)&0x7f);
  *s=st;return 1;
 }
+
+/* C2:5763-57C1 (party.asm:893-952). Operate on existing entries,
+ * including Esper and Lore slots, without fabricating learned spells.
+ * Original ROR shifts the prior flags byte; it is not a boolean store. */
+int magitek_battle_update_enabled_magic(MagitekState *s,unsigned actor){
+ if(!s||!s->initialized||s->mode!=MG_MODE_BATTLE||actor>=10)return -1;
+ if(actor>=4)return 1; /* original monster no-op */
+ uint8_t *w=s->wram;unsigned x=2*actor,base=0x208e + 316*actor;
+ if(rd(w+0x302c+x)!=base||rd(w+0x3018+x)!=mask(actor))return -2;
+ unsigned mp=rd(w+0x3c08+x),limit=mp>=254?255:mp+1;
+ unsigned imp=w[0x3ee4+x]&0x20,used=rd(w+0x3f2e)&mask(actor);
+ w[0x3a4c]=(uint8_t)limit;
+ for(unsigned i=0;i<79;i++){
+  unsigned p=base+4*i,id=w[p];
+  unsigned disabled=(i==0&&used)||(id&128)||(imp&&id!=0x23)||w[p+3]>=limit;
+  w[p+1]=(uint8_t)((w[p+1]>>1)|(disabled?128:0));
+ }
+ return 1;
+}
+
+/* Full hand traversal, including the original absolute indexed read with
+ * $ffff for an absent actor (carry into the second WRAM bank).
+ * Unlike the earlier occupied-only API, no skipped records or seed guesses.
+ * C2:546E-5549. This is still a data projection, not equipment execution. */
+static int init_all_hands(MagitekState *s,const uint8_t *rom){
+ uint8_t *w=s->wram;
+ for(int hand=1;hand>=0;hand--)for(int i=3;i>=0;i--){
+  unsigned off=rd(w+0x3010+2*i),id=w[0x3ed8+2*i];
+  if(id==255){if(off!=65535)return -2;}
+  else if(id>=34||off>=37*16||off%37||w[0x1600+off]!=id)return -2;
+  unsigned item=w[0x161fu+off+(unsigned)hand];
+  item_record(w,rom,item,1,w+0x2b86+20*(unsigned)hand+5*(unsigned)i);
+ }
+ return 1;
+}
+/* Transactional ordinary list initialization after party props. No Esper,
+ * Lore or Gogo synthesis; callers still own battle types, statuses,
+ * gauges, event and graphics initialization. */
+int magitek_battle_init_ordinary_lists(MagitekState *s,const uint8_t *rom,size_t n){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;
+ if(magitek_battle_init_equip_masks(&st,rom,n)!=1||init_all_hands(&st,rom)!=1||
+    magitek_battle_init_inventory(&st,rom,n)!=1||magitek_battle_init_actor_magic(&st,rom,n)!=1)return -2;
+ for(int i=3;i>=0;i--)if(w[0x3ed8+2*i]!=255&&magitek_battle_update_enabled_magic(&st,(unsigned)i)!=1)return -2;
+ *s=st;return 1;
+}
+
+/* C2:0301-031B and 0A0F-0A38. Normal actions only; no counterattack
+ * removal. Validate disjoint ownership of every reachable list before
+ * freeing nodes. Original player path additionally requests a pose
+ * action; deliberately reject players until that renderer is implemented.
+ * A wrapped advance-wait queue is outside this instruction-boundary scope. */
+int magitek_battle_remove_monster_actions(MagitekState *s,unsigned actor){
+ if(!s||!s->initialized||s->mode!=MG_MODE_BATTLE||actor>=10)return -1;
+ if(actor<4)return -2;
+ MagitekState st=*s;uint8_t *w=st.wram;unsigned x=2*actor;
+ if(!(w[0x3aa0+x]&1)||(w[0x3aa0+x]&64)||w[0x3a64]>w[0x3a65]||w[0x340a]<128)return -2;
+ uint8_t seen[128]={0};
+ for(unsigned p=0;p<20;p++){
+  unsigned node=w[0x32cc+p];
+  while(node<128){
+   if(seen[node]||w[0x3184+node]>=128)return -2;
+   seen[node]=1;unsigned next=w[0x3184+node];if(next==node)break;node=next;
+  }
+ }
+ MagitekPendingAction action;uint16_t mp;int rc;
+ while((rc=magitek_battle_action_read(&st,actor,&action,&mp,1))==1){}
+ if(rc<0)return -2;
+ for(unsigned i=w[0x3a64];i<w[0x3a65];i++)if(w[0x3720+i]==x)w[0x3720+i]=255;
+ if(!w[0x3219+x]){w[0x3219+x]=255;w[0x3aa0+x]&=0xd3;}
+ *s=st;return 1;
+}

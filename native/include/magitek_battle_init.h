@@ -24,6 +24,11 @@ int magitek_battle_init_equip_masks(MagitekState *,const uint8_t *,size_t);
 int magitek_battle_init_master_magic(MagitekState *);
 int magitek_battle_update_commands(MagitekState *,const uint8_t *,size_t,unsigned actor);
 int magitek_battle_init_actor_magic(MagitekState *,const uint8_t *,size_t);
+/* INT-06H: explicit runtime availability and ordinary list projection. */
+int magitek_battle_update_enabled_magic(MagitekState *,unsigned actor);
+int magitek_battle_init_ordinary_lists(MagitekState *,const uint8_t *,size_t);
+/* Scoped monster-only normal action cancellation; retains counterattack queue. */
+int magitek_battle_remove_monster_actions(MagitekState *,unsigned actor);
 int magitek_battle_check_dead_monsters(MagitekState *);
 int magitek_battle_player_aftermath_begin(MagitekState *);
 int magitek_battle_player_aftermath_finish(MagitekState *,const uint8_t *,size_t);
