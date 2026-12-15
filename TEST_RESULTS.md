@@ -46,3 +46,9 @@ INT-06 PARCIAL: ordinary victory projection (levels, magic points, item drops an
 
 ## MGAS-INT-06B — experimental partial
 See `docs/MGAS-INT-06B.md` and `CHECKPOINT.json`. Native submap snapshot restoration, explicit save-slot codec, three special ending projections and temporary-character fix. 318 asset-free tests passed, 55 targeted, CTest 1/1. Archived Snes9x R04 victory scope: 5778/5778 bytes equal across three cases; no fresh emulator run. Original graphical reload, unsupported events, full scheduler and full private regression remain pending. Preserve main/develop and private assets.
+
+
+## MGAS-INT-06C — experimental partial
+See `docs/MGAS-INT-06C.md` and `CHECKPOINT.json`. Native encounter orchestration with explicit initializer/graphics barriers, real layout/terrain reload, host-side static background reconstruction, and original Gau/Shadow random checks with explicit event handoffs. 330 asset-free CI tests, 17 directed, CTest 1/1; archived differential 5778/5778 scoped bytes. Private regression evidence in reports. Live core unavailable; not a complete continuous battle or graphical reload, not playable. Preserve main/develop and private assets.
+
+Final private suite: 755 passed, 2 skipped in 129.82s. Both skips require the pinned live emulator/anchor. See `reports/MGAS-INT-06C-private-final.txt`. This is not zero-skip homologation.

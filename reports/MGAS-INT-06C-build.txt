@@ -1,0 +1,31 @@
+make: Entering directory '/mnt/data/mg06c/native'
+mkdir -p build
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_core.c -o build/magitek_core.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_field.c -o build/magitek_field.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_menu.c -o build/magitek_menu.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_battle.c -o build/magitek_battle.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_victory.c -o build/magitek_victory.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_encounter.c -o build/magitek_encounter.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_event.c -o build/magitek_event.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_map.c -o build/magitek_map.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_object.c -o build/magitek_object.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_shared.c -o build/magitek_shared.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_assets.c -o build/magitek_assets.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_persistence.c -o build/magitek_persistence.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_render.c -o build/magitek_render.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -Iinclude/shared -c src/shared/external_pcm.c -o build/external_pcm.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -Ivendor/lakesnes -c src/magitek_audio.c -o build/magitek_audio.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c vendor/lakesnes/apu.c -o build/lake_apu.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c vendor/lakesnes/dsp.c -o build/lake_dsp.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c vendor/lakesnes/spc.c -o build/lake_spc.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c vendor/lakesnes/statehandler.c -o build/lake_statehandler.o
+gcc -shared build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_victory.o build/magitek_encounter.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_render.o build/external_pcm.o build/magitek_audio.o build/lake_apu.o build/lake_dsp.o build/lake_spc.o build/lake_statehandler.o -o build/libmagitek.so
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_victory.o build/magitek_encounter.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_render.o build/external_pcm.o build/magitek_audio.o build/lake_apu.o build/lake_dsp.o build/lake_spc.o build/lake_statehandler.o src/magitek_cli.c -o build/magitek_native
+make: Leaving directory '/mnt/data/mg06c/native'
+make: Entering directory '/mnt/data/mg06c/native'
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_battle.c -o build/magitek_battle.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_victory.c -o build/magitek_victory.o
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC -c src/magitek_encounter.c -o build/magitek_encounter.o
+gcc -shared build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_victory.o build/magitek_encounter.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_render.o build/external_pcm.o build/magitek_audio.o build/lake_apu.o build/lake_dsp.o build/lake_spc.o build/lake_statehandler.o -o build/libmagitek.so
+gcc -std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_victory.o build/magitek_encounter.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_render.o build/external_pcm.o build/magitek_audio.o build/lake_apu.o build/lake_dsp.o build/lake_spc.o build/lake_statehandler.o src/magitek_cli.c -o build/magitek_native
+make: Leaving directory '/mnt/data/mg06c/native'

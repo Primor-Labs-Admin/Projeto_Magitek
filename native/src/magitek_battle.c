@@ -997,7 +997,7 @@ int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t si
 /* INT-05: C2:47ED-488C decision projection; no graphics, RNG, events,
  * SRAM or mode transition. Caller must have completed UpdateDead first.
  * Raw special indices are pre-multiplied by two. */
-int magitek_battle_check_end(const MagitekState *s){
+static int battle_check_end(const MagitekState *s,int resolved){
  if(!s||s->mode!=MG_MODE_BATTLE)return MG_END_INVALID;
  const uint8_t *w=s->wram;
  if(w[0x3ee0]&&w[0x3a6e]){
@@ -1025,11 +1025,14 @@ int magitek_battle_check_end(const MagitekState *s){
  }
  /* Preserve conditional random branches as explicit handoffs. Shadow
   * consumes RNG even if departure is impossible; do not bypass that. */
- if(!(w[0x300b]&0x80)&&(w[0x11e4]&1))return MG_END_GAU_CHECK;
- if(!(w[0x3003]&0x80))return MG_END_SHADOW_CHECK;
+ if(!resolved&&!(w[0x300b]&0x80)&&(w[0x11e4]&1))return MG_END_GAU_CHECK;
+ if(!resolved&&!(w[0x3003]&0x80))return MG_END_SHADOW_CHECK;
  if(w[0x3a97])return MG_END_COLOSSEUM;
  return MG_END_VICTORY;
 }
+
+int magitek_battle_check_end(const MagitekState *s){return battle_check_end(s,0);}
+int magitek_battle_check_end_resolved(const MagitekState *s){return battle_check_end(s,1);}
 
 static uint32_t win_rd24(const uint8_t *p){return p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16);}
 static void win_wr24(uint8_t *p,uint32_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8);p[2]=(uint8_t)(v>>16);}
@@ -1039,10 +1042,10 @@ static uint32_t win_cap(uint32_t old,uint32_t add,uint32_t cap){return old>cap||
  * The receipt is a caller-owned, zero-initialized one-battle token. Do
  * not reset it before the next battle. No level-ups, item drops, magic,
  * morph, graphics, SRAM sync, or field transition are implied. */
-int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt){
+static int battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt,int resolved){
  if(!s||!receipt||s->mode!=MG_MODE_BATTLE)return -1;
  if(receipt->applied)return 0;
- if(magitek_battle_check_end(s)!=MG_END_VICTORY)return 0;
+ if(battle_check_end(s,resolved)!=MG_END_VICTORY)return 0;
  const uint8_t *w=s->wram;MagitekWinRewards r={0};
  unsigned count=0,ptr[4]={0},mask=w[0x3a74];
  if(mask&0xf0)return -1;
@@ -1079,3 +1082,6 @@ int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt){
  win_wr24(s->wram+0x1860,r.gil_after);
  *receipt=r;return 1;
 }
+
+int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *r){return battle_win_rewards(s,r,0);}
+int magitek_battle_win_rewards_resolved(MagitekState *s,MagitekWinRewards *r){return battle_win_rewards(s,r,1);}

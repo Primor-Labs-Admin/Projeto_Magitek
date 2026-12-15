@@ -1,4 +1,5 @@
 #include "magitek_victory.h"
+#include "magitek_encounter.h"
 #include <string.h>
 #include "magitek_assets.h"
 #include "magitek_shared.h"
@@ -74,10 +75,10 @@ static int sync_party(uint8_t *w){
  }
  return 0;
 }
-int magitek_battle_finish_victory(MagitekState *s,const MagitekVictoryTables *t,const MagitekWinRewards *xp,MagitekVictoryReceipt *receipt){
+static int finish_victory(MagitekState *s,const MagitekVictoryTables *t,const MagitekWinRewards *xp,MagitekVictoryReceipt *receipt,int resolved){
  if(!s||!t||!xp||!receipt||s->mode!=MG_MODE_BATTLE)return -1;
  if(receipt->applied)return 0;
- if(!xp->applied||magitek_battle_check_end(s)!=MG_END_VICTORY)return -1;
+ if(!xp->applied||(resolved?magitek_battle_check_end_resolved(s):magitek_battle_check_end(s))!=MG_END_VICTORY)return -1;
  MagitekState stage=*s;uint8_t *w=stage.wram;MagitekVictoryReceipt r={0};
  /* Explicit boundaries: morph, cursed shield, special events, acquired items
   * awaiting graphics processing, and Doom Gaze are not synthesized. */
@@ -112,6 +113,8 @@ int magitek_battle_finish_victory(MagitekState *s,const MagitekVictoryTables *t,
  if(!(w[0x2f4b]&2)&&formation<512){for(unsigned i=0;i<6;i++)if(rd(w+0x2001+2*i)<256){w[0x1ddd+formation/8]|=(uint8_t)(1u<<(formation%8));break;}}
  r.applied=1;*s=stage;*receipt=r;return 1;
 }
+int magitek_battle_finish_victory(MagitekState *s,const MagitekVictoryTables *t,const MagitekWinRewards *xp,MagitekVictoryReceipt *r){return finish_victory(s,t,xp,r,0);}
+int magitek_battle_finish_victory_resolved(MagitekState *s,const MagitekVictoryTables *t,const MagitekWinRewards *xp,MagitekVictoryReceipt *r){return finish_victory(s,t,xp,r,1);}
 int magitek_battle_return_field(MagitekState *s,const MagitekVictoryReceipt *r,int restored){
  if(!s||!r||!r->applied||restored!=1||s->mode!=MG_MODE_BATTLE)return -1;
  s->mode=MG_MODE_FIELD;return 1;
@@ -153,9 +156,9 @@ int magitek_battle_special_end(MagitekState *s,MagitekBattleReturn *ctx){
  * Native state restoration is atomic; snapshot is not a future trace.
  * Preserve post-battle save mirror, clock/timers and actual SRAM, not combat
  * scratch or the overwritten object/occupancy tables. No special-map warp. */
-int magitek_battle_terminate(MagitekState *s,MagitekBattleReturn *ctx,const MagitekVictoryReceipt *r){
+static int terminate(MagitekState *s,MagitekBattleReturn *ctx,const MagitekVictoryReceipt *r,int resolved){
  if(!s||!ctx||s->mode!=MG_MODE_BATTLE||(ctx->phase!=1&&ctx->phase!=2)||ctx->field.mode!=MG_MODE_FIELD||!ctx->field.initialized)return -1;
- if(ctx->phase==1&&(!r||r->applied!=1||magitek_battle_check_end(s)!=MG_END_VICTORY))return -1;
+ if(ctx->phase==1&&(!r||r->applied!=1||(resolved?magitek_battle_check_end_resolved(s):magitek_battle_check_end(s))!=MG_END_VICTORY))return -1;
  uint8_t *w=s->wram;if(w[0x1dd1]&0xb1||rd(w+0x11e0)!=ctx->formation)return -2;
  if(w[0xe9f9]){w[0xe9f9]--;s->frame_count++;return 0;}
  MagitekState restored=ctx->field;uint8_t *d=restored.wram;
@@ -168,3 +171,6 @@ int magitek_battle_terminate(MagitekState *s,MagitekBattleReturn *ctx,const Magi
  if(magitek_refresh_party_tile(&restored))return -1;
  *s=restored;ctx->phase=3;return 1;
 }
+
+int magitek_battle_terminate(MagitekState *s,MagitekBattleReturn *ctx,const MagitekVictoryReceipt *r){return terminate(s,ctx,r,0);}
+int magitek_battle_terminate_resolved(MagitekState *s,MagitekBattleReturn *ctx,const MagitekVictoryReceipt *r){return terminate(s,ctx,r,1);}
