@@ -1,0 +1,65 @@
+{
+  "start_fixed": [
+    122880,
+    151552
+  ],
+  "moved_fixed": [
+    122880,
+    143360
+  ],
+  "return_fixed": [
+    122880,
+    143360
+  ],
+  "blocked_right": true,
+  "events": [
+    {
+      "event": "initialized",
+      "frame": 84,
+      "party": [
+        0,
+        33,
+        32
+      ],
+      "hp": [
+        63,
+        70,
+        68
+      ],
+      "monster_hp": 27
+    },
+    {
+      "event": "intro_rendered",
+      "frame": 84
+    },
+    {
+      "event": "fight_submitted",
+      "frame": 134,
+      "actor": 2
+    },
+    {
+      "event": "player_hit",
+      "frame": 135,
+      "actor": 2,
+      "damage": 40,
+      "hp_before": 27,
+      "hp_after": 0
+    },
+    {
+      "event": "victory",
+      "frame": 135,
+      "xp": 37,
+      "gil": 30
+    },
+    {
+      "event": "returned",
+      "frame": 135,
+      "gil": 30
+    }
+  ],
+  "experience": 37,
+  "gil": 30,
+  "SDL2_frames": 300,
+  "emulator_runtime": false,
+  "imported_state": false
+}

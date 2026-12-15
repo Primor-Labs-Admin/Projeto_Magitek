@@ -22,7 +22,7 @@ MAP=39
 KEYS={1073741906:'UP',1073741905:'DOWN',1073741904:'LEFT',1073741903:'RIGHT'}
 
 class SDL:
-    def __init__(self):
+    def __init__(self,title=b'Magitek - First Playable R01'):
         name=C.util.find_library('SDL2-2.0') or 'libSDL2-2.0.so.0'
         self.lib=C.CDLL(name)
         p=C.c_void_p;i=C.c_int;u=C.c_uint32
@@ -38,7 +38,7 @@ class SDL:
         self.window=self.renderer=self.texture=None
         self.check(self.lib.SDL_Init(0x20))
         try:
-            self.window=self.ptr(self.lib.SDL_CreateWindow(b'Magitek - First Playable R01',0x2fff0000,0x2fff0000,W,H,4))
+            self.window=self.ptr(self.lib.SDL_CreateWindow(title,0x2fff0000,0x2fff0000,W,H,4))
             self.renderer=self.ptr(self.lib.SDL_CreateRenderer(self.window,-1,1))
             # ABGR8888 = byte RGBA on little-endian Linux.
             self.fmt=0x16762004 if sys.byteorder=='little' else 0x16462004

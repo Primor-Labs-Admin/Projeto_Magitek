@@ -35,7 +35,7 @@ jobs:
           tests/test_mgas_render.py
           tests/test_mgas_sprite_scheduler.py
           tests/test_mgas_audio.py
-          tests/test_mgas_victory.py tests/test_mgas_victory_finish.py tests/test_mgas_terminate.py tests/test_mgas_encounter.py tests/test_mgas_battle_init.py tests/test_mgas_init_props.py tests/test_mgas_commands.py tests/test_mgas_aftermath.py tests/test_mgas_init_integration.py tests/test_mgas_retal.py tests/test_first_playable.py -k "not real_"
+          tests/test_mgas_victory.py tests/test_mgas_victory_finish.py tests/test_mgas_terminate.py tests/test_mgas_encounter.py tests/test_mgas_battle_init.py tests/test_mgas_init_props.py tests/test_mgas_commands.py tests/test_mgas_aftermath.py tests/test_mgas_init_integration.py tests/test_mgas_retal.py tests/test_first_playable.py tests/test_first_playable_r02.py -k "not real_"
       - name: CMake and CTest (Godot disabled)
         run: |
           cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'

@@ -1,0 +1,40 @@
+{
+  "revision": "FIRST-PLAYABLE-R01-PARCIAL",
+  "base": "MGAS-INT-06I-PARCIAL",
+  "base_remote_commit": "ed17089a28300d53e7025c09d168b10c7deb7197",
+  "target_branch": "experimental/first-playable-r01",
+  "previous_checkpoint": "reports/prior_manifests/MGAS-INT-06I-CHECKPOINT.json",
+  "native_core_unchanged": true,
+  "native_abi": 4,
+  "sdl2_field_sandbox": true,
+  "field_movement": true,
+  "static_collision": true,
+  "formation_inspector": true,
+  "full_battle_autonomy": false,
+  "victory_demo": false,
+  "campaign_playable": false,
+  "rom_free_runtime": false,
+  "private_assets_included": false,
+  "local_demo_tests_passed": 4,
+  "asset_free_ci_passed": 499,
+  "asset_free_ci_deselected": 44,
+  "ctest_passed": 1,
+  "private_full_regression_rerun": false,
+  "prior_private_tests": {
+    "passed": 944,
+    "skipped": 2
+  },
+  "snes9x_candidate_built": true,
+  "pinned_core_recovered": false,
+  "gd210_anchor_compatible_with_candidate": false,
+  "smoke_report": "reports/FIRST-PLAYABLE-R01-smoke.json",
+  "evidence": [
+    "reports/FIRST-PLAYABLE-R01-tests.txt",
+    "reports/FIRST-PLAYABLE-R01-ci.txt",
+    "reports/FIRST-PLAYABLE-R01-build.txt",
+    "reports/FIRST-PLAYABLE-R01-ctest.txt",
+    "reports/FIRST-PLAYABLE-R01-snes9x-candidate.json"
+  ],
+  "ci_remote": "verify on published commit",
+  "manifest": "SHA256SUMS-FIRST-PLAYABLE-R01.txt"
+}
