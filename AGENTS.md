@@ -8,3 +8,8 @@ https://github.com/Primor-Labs-Admin/Projeto_Magitek é a referência permanente
 ## MGAS-INT-02 (15/12/2026)
 
 Checkpoint experimental: 561 pytest sem skips, 1 CTest, CI local sem ROM 172 testes (7 deselecionados). MGAS 18 categorias, interpretador e scheduler de oito threads. GD210: comando natural 1279/1279 bytes e ataque físico controlado 424/424, diferenças WRAM completa 177/145. Compositor HD, PCM WAV e BRR isolados; não há jogo completo ou autonomia ROM-free. Consulte `docs/MGAS-INT-02.md` e `reports/MGAS-INT-02-gd210.json`. Reproduza via `tools/gd210_reference.py` com ROM/core/anchor locais; fixtures R04 privadas para regressão completa. Próximo trabalho deve partir do commit experimental verificado, sem repetir auditorias. Preserve main, licenças e arquivos privados.
+
+
+## MGAS-INT-06 — partial
+
+INT-06 PARCIAL: ordinary victory projection (levels, magic points, item drops and WRAM save mirror); explicit frontend field-return acknowledgement. No full TerminateBattle, independent Snes9x comparison or private full regression. No promotion to develop/main. See `docs/MGAS-INT-06.md`. Local: 298 asset-free tests, 35 targeted (overlapping), 1 CTest.

@@ -72,7 +72,8 @@ int magitek_asset_record(const uint8_t *data,size_t size,uint32_t type,unsigned 
         {5,384,5,0},{16,768,16,0},{8,128,8,0},{32,48,32,0},{1,0x2c370,1,0},
         {16,240,16,0},{2,0x6000/2,2,0},{2,0x2000/2,2,0},
         {24,0x1c998/24,24,0},{16,0x59a0/16,16,0},{6,650,6,0},{2,2949,2,0},
-        {3,63,3,0},{2,63,2,0},{2,63,2,0},{2,63,2,0},{1,0x85c7a-0x54a35,1,0}};
+        {3,63,3,0},{2,63,2,0},{2,63,2,0},{2,63,2,0},{1,0x85c7a-0x54a35,1,0},
+        {2,98,2,0},{1,98,1,0},{1,98,1,0},{1,512,1,0},{4,384,4,0},{11,27,11,0},{2,32,2,0},{1,16,1,0}};
     if(!out||type==0||type>=sizeof rows/sizeof rows[0]||index>=rows[type].count||capacity<rows[type].copy)return 0;
     size_t n=0;const uint8_t *p=magitek_asset_get(data,size,type,0,&n);
     if(!p||n!=rows[type].stride*rows[type].count+rows[type].extra)return 0;

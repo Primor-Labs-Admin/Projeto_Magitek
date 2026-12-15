@@ -45,6 +45,15 @@ TABLES = (
     (33, 'instrument_pitch', 0x53D9A, 63*2),
     (34, 'instrument_adsr', 0x53E18, 63*2),
     (35, 'instrument_brr', 0x54A35, 0x85C7A-0x54A35),
+    # INT-06: verified USA1.0 long operands in C2:5D91–6227.
+    (36, 'level_up_exp', 0x2D8220, 98*2),
+    (37, 'level_up_hp', 0x26F4A0, 98),
+    (38, 'level_up_mp', 0x26F502, 98),
+    (39, 'battle_magic_points', 0x1FB400, 512),
+    (40, 'monster_items', 0xF3000, 384*4),
+    (41, 'esper_properties', 0x186E00, 27*11),
+    (42, 'natural_magic', 0x2CE3C0, 64),
+    (43, 'bushido_blitz_levels', 0x26F490, 16),
 )
 
 def build_pack(rom):

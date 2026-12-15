@@ -40,3 +40,8 @@ Checkpoint recuperado sem alteração funcional durante o empacotamento. Base: 7
 
 ## MGAS-INT-05 (experimental)
 See `docs/MGAS-INT-05.md` and `CHECKPOINT.json`. Implemented battle-end decision and ordinary XP/gil projection with per-battle receipt. 51 new tests, asset-free CI 264 passed/14 deselected, strict C99 and 1 CTest passed. INT-04 private 626-test log preserved; no new full private or Snes9x regression. Remaining: UpdateDead integration, special events, full WinBattle, levels/items/magic, SRAM and field return.
+
+
+## MGAS-INT-06 — partial
+
+INT-06 PARCIAL: ordinary victory projection (levels, magic points, item drops and WRAM save mirror); explicit frontend field-return acknowledgement. No full TerminateBattle, independent Snes9x comparison or private full regression. No promotion to develop/main. See `docs/MGAS-INT-06.md`. Local: 298 asset-free tests, 35 targeted (overlapping), 1 CTest.

@@ -1,5 +1,6 @@
 {
   "next": [
+    "INT-06 completion: Snes9x independent victory differential, UpdateDead and special WinBattle paths, real TerminateBattle field restore and persistence; do not duplicate INT-05 XP/gil.",
     "complete action animation/event graph and original scheduler; real graphics release handshake",
     "integrate sprite/palette/frame renderer and differential frame tests",
     "adapt SPC/DSP and FFVI audio driver; verify shift 13 BRR against oracle",

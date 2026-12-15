@@ -37,3 +37,8 @@ Este subconjunto de CI dispensa ROM, emulador e fixtures privadas. A regressão 
 ## Rights and credits / Direitos e créditos
 
 Independent project by Alysson Christiano Primor / Capivara Elétrica. Final Fantasy VI and its original program, graphics, sound and text belong to their respective rightsholders. No affiliation or endorsement. Never commit the ROM, generated MGAS data, proprietary resources, private saves or credentials. See `THIRD_PARTY_NOTICES.md`. Third-party notices and licenses remain intact; the repository does not assign a new blanket license to unreviewed original or derived code.
+
+
+## MGAS-INT-06 — partial
+
+INT-06 PARCIAL: ordinary victory projection (levels, magic points, item drops and WRAM save mirror); explicit frontend field-return acknowledgement. No full TerminateBattle, independent Snes9x comparison or private full regression. No promotion to develop/main. See `docs/MGAS-INT-06.md`. Local: 298 asset-free tests, 35 targeted (overlapping), 1 CTest.
