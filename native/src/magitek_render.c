@@ -3,6 +3,7 @@
  * BRR decoder reused from magitek_shared.c (TRS/LakeSnes MIT notices).
  * No extracted graphics, palette, frame, or audio bytes embedded. */
 #include "magitek_render.h"
+#include "magitek_audio.h"
 #include "magitek_assets.h"
 #include "magitek_shared.h"
 #include <stdlib.h>
@@ -147,4 +148,10 @@ int magitek_instrument_pcm(const uint8_t *data,size_t size,unsigned id,int16_t *
     for(size_t i=0;i<s.bytes/9;i++)if(!magitek_brr_decode_block(brr+9*i,9,history,stage+16*i,16)){ok=0;break;}
     if(ok){memmove(out,stage,n*sizeof *out);*written=n;}
     free(stage);return ok;
+}
+
+int magitek_audio_audition_instrument(MagitekAudio *a,const uint8_t *data,size_t size,unsigned id,unsigned pitch,unsigned adsr){
+    MagitekInstrument info;const uint8_t *brr=instrument(data,size,id,&info);
+    if(!brr)return 0;
+    return magitek_audio_audition_brr(a,brr,info.bytes,info.loop,pitch,adsr);
 }
