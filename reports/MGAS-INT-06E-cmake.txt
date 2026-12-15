@@ -1,0 +1,9 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/mg06e/build/ci
+[  4%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_encounter.c.o
+[  8%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_battle_init.c.o
+[ 13%] Linking C static library libmagitek_core.a
+[ 91%] Built target magitek_core
+[ 95%] Linking CXX executable session_test
+[100%] Built target session_test

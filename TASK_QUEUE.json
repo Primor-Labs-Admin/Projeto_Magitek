@@ -1,6 +1,6 @@
 {
   "next": [
-    "INT-06E: complete native party/equipment/AI/ATB initialization, player and lethal action cleanup/status transitions; original map/leader reload and selected event scripts. Exact GD210 anchor recovered from GD130; recover pinned Snes9x core, rerun live and private suite without skips. Preserve INT-06D and main.",
+    "INT-06F: implement remaining original equipment effects, battle inventory and command/spell lists, resolve temporary MaxMP discrepancy, integrate lethal player action and KO cleanup; finish field/leader restoration and special-event scheduler only with evidence. Obtain exact private Snes9x core and run skipped tests using verified GD210 anchor. Preserve prior checkpoints and main.",
     "complete action animation/event graph and original scheduler; real graphics release handshake",
     "integrate sprite/palette/frame renderer and differential frame tests",
     "adapt SPC/DSP and FFVI audio driver; verify shift 13 BRR against oracle",

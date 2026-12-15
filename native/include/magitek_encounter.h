@@ -20,8 +20,13 @@ typedef struct {
 enum { MG_ENC_INVALID=-1, MG_ENC_UNSUPPORTED=-2, MG_ENC_FIELD=0,
  MG_ENC_INIT=1, MG_ENC_COMBAT=2, MG_ENC_GRAPHICS=3, MG_ENC_FADE=4,
  MG_ENC_RETURNED=5, MG_ENC_MAP_PENDING=6, MG_ENC_SPECIAL=7 };
-enum { MG_ENC_NO_SIGNAL=0, MG_ENC_INIT_READY=1, MG_ENC_END_READY=2, MG_ENC_INIT_PREFIX=3, MG_ENC_REFRESH_DEAD=4, MG_ENC_FINISH_ORDINARY=5 };
-/* INIT_PREFIX runs a single native initialization prefix, not complete init.
+enum { MG_ENC_NO_SIGNAL=0, MG_ENC_INIT_READY=1, MG_ENC_END_READY=2, MG_ENC_INIT_PREFIX=3, MG_ENC_REFRESH_DEAD=4, MG_ENC_FINISH_ORDINARY=5, MG_ENC_INIT_PROPERTIES=6, MG_ENC_PLAYER_PREPARE=7, MG_ENC_PLAYER_HIT=8 };
+/* PLAYER_PREPARE consumes a submitted ordinary player command at a
+ * quiescent boundary; PLAYER_HIT dispatches a ready single nonlethal Fight.
+ * Neither acknowledges graphics or bypasses wait, status or queue checks.
+ * INIT_PROPERTIES projects party/equipment scalars and AI pointers after
+ * INIT_PREFIX. Still requires the explicit INIT_READY handoff.
+ * INIT_PREFIX runs a single native initialization prefix, not complete init.
  * REFRESH_DEAD recalculates masks/counts outside active actions.
  * FINISH_ORDINARY acknowledges a genuine renderer completion for the single
  * supported monster action, then runs UpdateDead atomically; no time advance. */

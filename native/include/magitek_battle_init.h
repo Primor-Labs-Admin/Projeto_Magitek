@@ -11,6 +11,12 @@ int magitek_battle_init_prefix(MagitekState *,const uint8_t *,size_t);
 /* C2:4AB9-4B59: recompute target availability and living counts from
  * current battle flags/status. Does not set KO or remove action queues. */
 int magitek_battle_update_dead(MagitekState *);
+/* INT-06E isolated projections; no claim of complete battle setup. */
+int magitek_battle_init_party_props(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_ai_pointers(const uint8_t *,size_t,unsigned,uint16_t *,uint16_t *);
+int magitek_battle_init_monster_ai(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_init_gauges_normal(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_init_atb_rates(MagitekState *);
 #ifdef __cplusplus
 }
 #endif
