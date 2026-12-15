@@ -29,6 +29,8 @@ int magitek_battle_update_enabled_magic(MagitekState *,unsigned actor);
 int magitek_battle_init_ordinary_lists(MagitekState *,const uint8_t *,size_t);
 /* Scoped monster-only normal action cancellation; retains counterattack queue. */
 int magitek_battle_remove_monster_actions(MagitekState *,unsigned actor);
+/* INT-06I: queue ordinary monster AI reactions, not execution. */
+int magitek_battle_check_retal_monsters(MagitekState *);
 int magitek_battle_check_dead_monsters(MagitekState *);
 int magitek_battle_player_aftermath_begin(MagitekState *);
 int magitek_battle_player_aftermath_finish(MagitekState *,const uint8_t *,size_t);

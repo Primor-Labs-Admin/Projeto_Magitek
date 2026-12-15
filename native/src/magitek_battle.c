@@ -1,6 +1,7 @@
 #include <string.h>
 #include "magitek.h"
 #include "magitek_assets.h"
+#include "magitek_battle_init.h"
 
 /* One bounded section view: raw ROM remains caller-verified, MGAS is
  * structurally/hash validated by asset_get. No synthetic ROM or fallback. */
@@ -988,11 +989,12 @@ static int player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,Magit
   /* Narrow ordinary KO projection: no other status, action, retaliation,
    * immunity or jump. Real graphics and AfterAction remain separate. */
   if(!extended||!hp||damage>9999||w[0x3aa0+y]!=1||w[0x3204+y]||
-     w[0x32cc+y]!=255||w[0x32cd+y]!=255||battle_rd16(w+0x3268+y)!=65535u||
+     w[0x32cd+y]!=255||battle_rd16(w+0x3268+y)!=65535u||
      battle_rd16(w+0x3018+y)!=a.targets||battle_rd16(w+0x331c+y)!=65535u||
      battle_rd16(w+0x3dd4+y)||battle_rd16(w+0x3de8+y)||battle_rd16(w+0x3dfc+y)||
      battle_rd16(w+0x3e10+y)||battle_rd16(w+0x3e4c+y)||battle_rd16(w+0x3e74+y)||
      (battle_rd16(w+0x3f2c)&a.targets)||(battle_rd16(w+0x2f4e)&a.targets)||w[0x3a89])return 0;
+  if(w[0x32cc+y]!=255){MagitekState check=stage;if(magitek_battle_remove_monster_actions(&check,slot)!=1)return 0;}
   battle_wr16(w,0x3bf4+y,0);w[0x3e60+y]=0x80;w[0x3e61+y]=2;
   w[0x3ee4+y]=0x80;w[0x3204+y]=0x40;
   battle_wr16(w,0x3a56,(uint16_t)(battle_rd16(w+0x3a56)|a.targets));

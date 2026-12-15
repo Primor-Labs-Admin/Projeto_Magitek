@@ -1,6 +1,6 @@
 {
   "next": [
-    "INT-06I: prioritize executable CheckRetal/retaliation queue, player and multi-enemy KO, general RemoveAllActions including pose and wrapped queue, integrate scoped cancellation in AfterAction2 and EndAction. Complete executable ordinary magic, Esper/Lore/Gogo and status/weapon effects; settle vacant hand residual discrepancy with boundary replay. Complete battle readiness, actual renderer, leader/field restoration and special scripts. Recover pinned Snes9x core and run both GD210 tests. Preserve main/develop and previous checkpoints.",
+    "INT-06J: implement actual execution of monster RANDOM retaliation script and dispatch priority, integrate bounded player KO and multiple enemy KO, generalize RemoveAllActions including player pose and wrapped queue only after validating original semantics. Complete AfterAction2/EndAction, executable magic, remaining gear effects, Esper/Lore/Gogo, real battle/field rendering and leader selection, special scripts; recover exact pinned Snes9x core and run GD210 live tests. Preserve main/develop and all checkpoints.",
     "complete action animation/event graph and original scheduler; real graphics release handshake",
     "integrate sprite/palette/frame renderer and differential frame tests",
     "adapt SPC/DSP and FFVI audio driver; verify shift 13 BRR against oracle",

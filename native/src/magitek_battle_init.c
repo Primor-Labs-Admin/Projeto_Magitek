@@ -373,7 +373,7 @@ static int player_aftermath_scope(const MagitekState *s,unsigned *actor,unsigned
  if(a>=4||t<4||t>=10)return -2;
  for(unsigned i=0;i<10;i++){
   unsigned x=2*i;if(!(w[0x3aa0+x]&1)){if(i==a||i==t)return -2;continue;}
-  if(w[0x3aa0+x]!=(i==a?0x43:i<4?3:1)||w[0x3aa1+x]!=(i==a?1:0)||w[0x32cc+x]!=255||w[0x32cd+x]!=255||w[0x32b9+x]<128||w[0x3359+x]<128||w[0x336d+x]<128||w[0x3395+x]<128||w[0x3ee5+x]||w[0x3ef8+x]||w[0x3ef9+x])return -2;
+  if(w[0x3aa0+x]!=(i==a?0x43:i<4?3:1)||w[0x3aa1+x]!=(i==a?1:0)||(w[0x32cc+x]!=255&&!(i==t&&w[0x3ee4+x]==128))||w[0x32cd+x]!=255||w[0x32b9+x]<128||w[0x3359+x]<128||w[0x336d+x]<128||w[0x3395+x]<128||w[0x3ee5+x]||w[0x3ef8+x]||w[0x3ef9+x])return -2;
   if(i<4&&(w[0x3ed8+x]==13||w[0x3255+x]<128))return -2;
   unsigned ko=i==t&&w[0x3ee4+x]==128;
   if((!ko&&w[0x3ee4+x])||w[0x3204+x]!=(i==a?4:ko?64:0)||((w[0x32e0+x]&128)!=0)!=(i==t))return -2;
@@ -387,8 +387,7 @@ int magitek_battle_player_aftermath_begin(MagitekState *s){
  MagitekState st=*s;uint8_t *w=st.wram;unsigned m=mask(t);
  if(w[0x3a3a]&(m>>8))return -2;
  if(w[0x3ee4+2*t]&128){wr(w+0x3bf4+2*t,0);w[0x3a3a]|=(uint8_t)(m>>8);}
- if(w[0x341a])wr(w+0x33fe,rd(w+0x33fe)&~m);
- if(magitek_battle_check_dead_monsters(&st)!=1)return -2;
+ if(magitek_battle_check_retal_monsters(&st)!=1||magitek_battle_check_dead_monsters(&st)!=1)return -2;
  *s=st;return 1;
 }
 int magitek_battle_player_aftermath_finish(MagitekState *s,const uint8_t *rom,size_t n){
@@ -398,7 +397,7 @@ int magitek_battle_player_aftermath_finish(MagitekState *s,const uint8_t *rom,si
  if(ko&&(!(w[0x3a3a]&(m>>8))||(w[0x2f2f]&(m>>8))))return -2;
  if(magitek_battle_update_dead(&st)!=1||magitek_battle_update_commands(&st,rom,n,a)!=1)return -2;
  for(unsigned i=0;i<10;i++)if(w[0x3aa0+2*i]&1)w[0x32e0+2*i]&=127;
- if(ko){w[0x3aa0+y]=0x51;w[0x3aa1+y]=128;w[0x3219+y]=1;w[0x3204+y]=0;}
+ if(ko){if(w[0x32cc+y]!=255&&magitek_battle_remove_monster_actions(&st,t)!=1)return -2;w[0x3aa0+y]=0x51;w[0x3aa1+y]=128;w[0x3219+y]=1;w[0x3204+y]=0;}
  w[0x3204+x]=0;w[0x3aa0+x]&=0xbf;w[0x3219+x]=1;w[0x322c+x]=255;w[0x3ab5+x]=0;w[0xb0]=(uint8_t)((w[0xb0]|0x20)&0x7f);
  *s=st;return 1;
 }
@@ -449,6 +448,48 @@ int magitek_battle_init_ordinary_lists(MagitekState *s,const uint8_t *rom,size_t
  *s=st;return 1;
 }
 
+/* Shared pool ownership validation, excluding immediate actions. */
+static int action_pool_valid(const uint8_t *w){
+ if(w[0x340a]<128)return 0;
+ uint8_t seen[128]={0};
+ for(unsigned p=0;p<20;p++){
+  unsigned node=w[0x32cc+p];
+  while(node<128){
+   if(seen[node]||w[0x3184+node]>=128)return 0;
+   seen[node]=1;unsigned next=w[0x3184+node];if(next==node)break;node=next;
+  }
+ }
+ return 1;
+}
+/* C2:4C5B-4CC2 / 4EB2-4F08: monster AI reaction creation only.
+ * Enqueues RANDOM, does not execute AI. Player reaction paths unsupported. */
+int magitek_battle_check_retal_monsters(MagitekState *s){
+ if(!s||!s->initialized||s->mode!=MG_MODE_BATTLE)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;
+ if(!w[0x341a])return 1;
+ for(unsigned i=0;i<10;i++)if(rd(w+0x3018+2*i)!=mask(i))return -2;
+ for(int i=9;i>=0;i--){
+  unsigned x=2*(unsigned)i,m=mask((unsigned)i),target=0,prev=w[0x32e0+x];
+  if(!(w[0x3aa0+x]&1))continue;
+  if(prev&128){
+   unsigned a=prev&127;if(a>=10)return -2;
+   if(a!=(unsigned)i){target=mask(a);wr(w+0x33fe,rd(w+0x33fe)&~m);}
+  }
+  wr(w+0xb8,target);
+  if(!(rd(w+0x3a56)&m)&&((w[0xb1]&1)||!target))continue;
+  unsigned ptr=rd(w+0x3268+x);
+  if(ptr<32768&&w[0x32cd+x]>=128){
+   if(i<4||ptr>=0x3950||w[0x32cd+x]!=255)return -2;
+   if(!action_pool_valid(w))return -2;
+   int node=-1;for(int j=127;j>=0;j--)if(w[0x3184+j]&128){node=j;break;}
+   if(node<0||magitek_battle_ring_push(&st,2,x))return -2;
+   unsigned y=2*(unsigned)node;w[0x3184+node]=(uint8_t)node;w[0x32cd+x]=(uint8_t)node;
+   w[0x3a7a]=0x1f;w[0x3420+y]=0x1f;w[0x3421+y]=w[0x3a7b];
+   wr(w+0x3520+y,target);w[0x3620+y]=0;w[0xb1]&=0xbf;
+  }else if(i<4&&(w[0x11a2]&1))return -2;
+ }
+ *s=st;return 1;
+}
 /* C2:0301-031B and 0A0F-0A38. Normal actions only; no counterattack
  * removal. Validate disjoint ownership of every reachable list before
  * freeing nodes. Original player path additionally requests a pose
@@ -459,14 +500,7 @@ int magitek_battle_remove_monster_actions(MagitekState *s,unsigned actor){
  if(actor<4)return -2;
  MagitekState st=*s;uint8_t *w=st.wram;unsigned x=2*actor;
  if(!(w[0x3aa0+x]&1)||(w[0x3aa0+x]&64)||w[0x3a64]>w[0x3a65]||w[0x340a]<128)return -2;
- uint8_t seen[128]={0};
- for(unsigned p=0;p<20;p++){
-  unsigned node=w[0x32cc+p];
-  while(node<128){
-   if(seen[node]||w[0x3184+node]>=128)return -2;
-   seen[node]=1;unsigned next=w[0x3184+node];if(next==node)break;node=next;
-  }
- }
+ if(!action_pool_valid(w))return -2;
  MagitekPendingAction action;uint16_t mp;int rc;
  while((rc=magitek_battle_action_read(&st,actor,&action,&mp,1))==1){}
  if(rc<0)return -2;

@@ -29,7 +29,7 @@ def test_update_command(cmd,status,weapon,morph,disable):
  f=n.lib.magitek_battle_update_commands;f.argtypes=[c.c_void_p,c.c_char_p,c.c_size_t,c.c_uint];f.restype=c.c_int
  assert f(c.byref(n.state),bytes(r),len(r),0)==1;assert w[0x202f]==(1|(128 if disable else 0)) and w[0x3a58]&1
 
-def hit_setup(v,hp):
+def hit_setup(v,hp,pending=False):
  n,s,w,e,d,r,run=v;ready(v);init_masks(w);w[0x3a77]=1;w[0x2bae:0x2bce]=b'\xff'*32;w[0x3184:0x3204]=b'\xff'*128
  w[0x32cc:0x32e0]=b'\xff'*20;w[0x3aa0]=0x2b;w[0x3aa1]=1;w[0x3aa8]=1;w[0x322c]=255;w[0x3ee2]=255;w[0x3b18]=5;w[0x3b68]=20;w[0x3b2c]=60;w[0x3b7c]=150;w[0x3b5d]=255;w[0x3bc0]=50
  put(w,0x3bf4,100);put(w,0x3bfc,hp);put(w,0x3c24,200);put(w,0x3a78,0x100);put(w,0x3020,0x100);put(w,0x3324,65535);put(w,0x3270,65535);w[0xbe]=10;r[0xfd0b:0xfd0f]=bytes([0,0,100,255]);w[0x3a67]=1;w[0x3820]=0
@@ -37,7 +37,10 @@ def hit_setup(v,hp):
   for a in (0x32b9,0x3359,0x336d,0x3395):w[a+x]=255
  w[0x3404]=255;w[0x3255]=255;w[0x2f2f]=1;put(w,0x3408,65535);w[0x202e:0x203a]=bytes([0,0,0]+[255,255,0]*3);w[0x341a]=255;put(w,0x33fe,0x100)
  f=n.lib.magitek_battle_action_append;f.argtypes=[c.c_void_p,c.c_uint,c.c_uint8,c.c_uint8,c.c_uint16,c.c_uint16];f.restype=c.c_int
- assert f(c.byref(s),0,0,255,0x100,0)==127;assert run(9)==3
+ assert f(c.byref(s),0,0,255,0x100,0)==127
+ if pending:
+  w[0x340a]=255;assert f(c.byref(s),4,0,255,1,0)==126
+ assert run(9)==3
 
 @pytest.mark.parametrize('hp',[10,200])
 def test_player_after_graphics_gate(setup,hp):

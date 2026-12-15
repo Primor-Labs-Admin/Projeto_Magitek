@@ -1,0 +1,40 @@
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/mgi/build/ci
+[  8%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_core.c.o
+[  8%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_field.c.o
+[ 13%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_menu.c.o
+[ 17%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_battle.c.o
+[ 21%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_battle_init.c.o
+[ 26%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_victory.c.o
+[ 30%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_encounter.c.o
+[ 34%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_event.c.o
+[ 39%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_map.c.o
+[ 47%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_object.c.o
+[ 47%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_shared.c.o
+[ 52%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_assets.c.o
+[ 56%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_persistence.c.o
+[ 60%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_render.c.o
+[ 65%] Building C object CMakeFiles/magitek_core.dir/native/src/shared/external_pcm.c.o
+[ 69%] Building C object CMakeFiles/magitek_core.dir/native/vendor/lakesnes/apu.c.o
+[ 73%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_audio.c.o
+[ 78%] Building C object CMakeFiles/magitek_core.dir/native/vendor/lakesnes/dsp.c.o
+[ 82%] Building C object CMakeFiles/magitek_core.dir/native/vendor/lakesnes/spc.c.o
+[ 86%] Building C object CMakeFiles/magitek_core.dir/native/vendor/lakesnes/statehandler.c.o
+[ 91%] Linking C static library libmagitek_core.a
+[ 91%] Built target magitek_core
+[ 95%] Building CXX object CMakeFiles/session_test.dir/tests/session_test.cpp.o
+[100%] Linking CXX executable session_test
+[100%] Built target session_test
