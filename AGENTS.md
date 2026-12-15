@@ -21,3 +21,7 @@ See `docs/MGAS-INT-06B.md` and `CHECKPOINT.json`. Native submap snapshot restora
 
 ## MGAS-INT-06C — experimental partial
 See `docs/MGAS-INT-06C.md` and `CHECKPOINT.json`. Native encounter orchestration with explicit initializer/graphics barriers, real layout/terrain reload, host-side static background reconstruction, and original Gau/Shadow random checks with explicit event handoffs. 330 asset-free CI tests, 17 directed, CTest 1/1; archived differential 5778/5778 scoped bytes. Private regression evidence in reports. Live core unavailable; not a complete continuous battle or graphical reload, not playable. Preserve main/develop and private assets.
+
+
+## MGAS-INT-06D — experimental partial
+Native battle init prefix, UpdateDead and ordinary monster cleanup handoff; 31 directed tests, 354 asset-free CI, CTest 1/1, private suite 786 passed / 2 skipped (live core unavailable). GD210 exact anchor recovered privately from GD130 bank. Archived comparisons: 236/236 init-scope bytes, 152/162 UpdateDead bytes across all 18 R04 cases (five active-action observations differ in enemy masks/counts), anchor 9/9, victory 5778/5778. No live replay or full initialization, leader/PPU restoration or remaining special scripts. See `docs/MGAS-INT-06D.md`, `CHECKPOINT.json` and `reports/MGAS-INT-06D-*`. Do not promote; next prioritize completing native party/equipment/AI/ATB, lethal/player action paths, original field reload and special scripts, retrieve exact core from original private workspace and run both skipped tests.

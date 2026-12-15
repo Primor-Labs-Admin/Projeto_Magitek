@@ -1,5 +1,6 @@
 #include <string.h>
 #include "magitek_encounter.h"
+#include "magitek_battle_init.h"
 
 /* Reload real collision/layout resources on entry and native field return.
  * Do not claim a SNES PPU restore: BG compositing is a separate host task. */
@@ -32,7 +33,7 @@ static int random_end(MagitekState *s,const uint8_t *rom,size_t n){
 }
 int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *rom,size_t n,
  uint16_t joypad,unsigned signal,MagitekPhysicalHit *hit,int *detail){
- if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>2||!hit||!detail||e->phase>3)return MG_ENC_INVALID;
+ if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>5||!hit||!detail||e->phase>4)return MG_ENC_INVALID;
  MagitekState stage=*s;MagitekEncounter next=*e;MagitekPhysicalHit h={0};int d=0,rc;
  if(next.phase==0){
   if(stage.mode!=MG_MODE_FIELD||signal)return MG_ENC_INVALID;
@@ -48,13 +49,32 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
    if(magitek_battle_suspend_field(&stage,&next.suspended)!=1)return MG_ENC_UNSUPPORTED;
    next.phase=1;rc=MG_ENC_INIT;
   }
- }else if(next.phase==1){
-  if(stage.mode!=MG_MODE_BATTLE||signal==MG_ENC_END_READY)return MG_ENC_INVALID;
+ }else if(next.phase==1||next.phase==4){
+  if(stage.mode!=MG_MODE_BATTLE||signal==MG_ENC_END_READY||(signal==MG_ENC_REFRESH_DEAD||signal==MG_ENC_FINISH_ORDINARY))return MG_ENC_INVALID;
+  if(signal==MG_ENC_INIT_PREFIX){
+   if(next.phase!=1)return MG_ENC_INVALID;
+   d=magitek_battle_init_prefix(&stage,rom,n);if(d<0)return d;
+   next.phase=4;*s=stage;*e=next;*hit=h;*detail=d;return MG_ENC_INIT;
+  }
   if(!signal){*detail=0;return MG_ENC_INIT;}
   if((stage.wram[0x3ed4]|((unsigned)stage.wram[0x3ed5]<<8))!=next.suspended.formation)return MG_ENC_INVALID;
   next.phase=2;rc=MG_ENC_COMBAT;
  }else if(next.phase==2){
-  if(stage.mode!=MG_MODE_BATTLE||signal==MG_ENC_INIT_READY)return MG_ENC_INVALID;
+  if(stage.mode!=MG_MODE_BATTLE||signal==MG_ENC_INIT_READY||signal==MG_ENC_INIT_PREFIX)return MG_ENC_INVALID;
+  if(signal==MG_ENC_REFRESH_DEAD||signal==MG_ENC_FINISH_ORDINARY){
+   int actor=-1;
+   for(unsigned i=0;i<10;i++)if(stage.wram[0x3aa0+2*i]&0x40){
+    if(actor>=0)return MG_ENC_UNSUPPORTED;
+    actor=(int)i;
+   }
+   if(signal==MG_ENC_REFRESH_DEAD&&actor>=0)return MG_ENC_UNSUPPORTED;
+   if(signal==MG_ENC_FINISH_ORDINARY){
+    if(actor<4||magitek_battle_finish_ordinary_hit(&stage,(unsigned)actor)!=1)return MG_ENC_UNSUPPORTED;
+   }
+   if(magitek_battle_update_dead(&stage)<0)return MG_ENC_INVALID;
+   d=magitek_battle_check_end(&stage);*s=stage;*detail=d;*hit=h;
+   return d==MG_END_CONTINUE?MG_ENC_COMBAT:MG_ENC_GRAPHICS;
+  }
   if(signal==MG_ENC_END_READY){
    d=magitek_battle_check_end(&stage);
    if(d==MG_END_CONTINUE||d<0)return MG_ENC_UNSUPPORTED;

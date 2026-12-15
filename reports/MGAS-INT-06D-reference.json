@@ -1,0 +1,184 @@
+{
+  "reference": "hash-verified archived Snes9x 1.63 states; no fresh replay",
+  "fresh_emulator_replay": false,
+  "core_required_sha256": "370989f3d3873442299a6389718abb3bd369246daa1103b81f57c249bc1731b3",
+  "gd210_anchor_recovered": true,
+  "gd210_anchor_sha256": "1bad5ed24f5ff5c61c3ca18d0d1ee362b0576e2099ae167c729ee5f1d9a70415",
+  "gd210_anchor_wram_sha256": "4d720faddea0ea06868ffef32e781356500ed3fac5feccd72932a08e20a3b657",
+  "gd210_anchor_update_dead": {
+    "scope_bytes": 9,
+    "scope_mismatches": 0,
+    "mismatch_addresses": [],
+    "action_active": false
+  },
+  "update_dead_cases": [
+    {
+      "id": "guard_battle_start",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": false
+    },
+    {
+      "id": "magitek_command",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "fire_beam_select",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": false
+    },
+    {
+      "id": "first_fire_beam",
+      "scope_bytes": 9,
+      "scope_mismatches": 2,
+      "mismatch_addresses": [
+        "0x3a75",
+        "0x3a77"
+      ],
+      "action_active": true
+    },
+    {
+      "id": "guard_battle_mid",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "guard_damage_197",
+      "scope_bytes": 9,
+      "scope_mismatches": 2,
+      "mismatch_addresses": [
+        "0x3a75",
+        "0x3a77"
+      ],
+      "action_active": true
+    },
+    {
+      "id": "guard_reward_xp",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "guard_reward_tonic",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "lobo_battle_start",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": false
+    },
+    {
+      "id": "lobo_fire_beam",
+      "scope_bytes": 9,
+      "scope_mismatches": 2,
+      "mismatch_addresses": [
+        "0x3a75",
+        "0x3a77"
+      ],
+      "action_active": true
+    },
+    {
+      "id": "lobo_battle_mid",
+      "scope_bytes": 9,
+      "scope_mismatches": 2,
+      "mismatch_addresses": [
+        "0x3a75",
+        "0x3a77"
+      ],
+      "action_active": true
+    },
+    {
+      "id": "lobo_reward_xp",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "third_guard_start",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": false
+    },
+    {
+      "id": "third_guard_critical",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "third_guard_reward",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    },
+    {
+      "id": "pincer_battle_start",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": false
+    },
+    {
+      "id": "pincer_fire_beam",
+      "scope_bytes": 9,
+      "scope_mismatches": 2,
+      "mismatch_addresses": [
+        "0x3a75",
+        "0x3a77"
+      ],
+      "action_active": true
+    },
+    {
+      "id": "pincer_battle_mid",
+      "scope_bytes": 9,
+      "scope_mismatches": 0,
+      "mismatch_addresses": [],
+      "action_active": true
+    }
+  ],
+  "init_prefix_cases": [
+    {
+      "id": "guard_battle_start",
+      "scope_bytes": 59,
+      "scope_mismatches": 0
+    },
+    {
+      "id": "lobo_battle_start",
+      "scope_bytes": 59,
+      "scope_mismatches": 0
+    },
+    {
+      "id": "third_guard_start",
+      "scope_bytes": 59,
+      "scope_mismatches": 0
+    },
+    {
+      "id": "pincer_battle_start",
+      "scope_bytes": 59,
+      "scope_mismatches": 0
+    }
+  ],
+  "update_dead_scope_bytes": 162,
+  "update_dead_scope_mismatches": 10,
+  "init_prefix_scope_bytes": 236,
+  "init_prefix_scope_mismatches": 0,
+  "limitation": "Five mid-action snapshots contain stale original enemy mask/count; comparison is observational and not an execution of UpdateDead on original at the same instruction boundary."
+}
