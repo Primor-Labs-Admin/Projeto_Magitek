@@ -79,3 +79,7 @@ Transactional ordinary equipment/inventory/spell initialization integrated into 
 
 ## MGAS-INT-06I — experimental partial
 14 new synthetic tests; 41 directed including prior aftermath (4 deselected), 496 asset-free CI (43 deselected), 944 private passed / 2 skipped (105.85s), CTest 1/1. Scoped monster CheckRetal creates RANDOM reactions in descending order; existing player aftermath runs scoped check and integrates ordinary pending-action cancellation for a single enemy KO after renderer acknowledgment. No actual reaction execution, player KO, multi-KO, complete magic or field renderer. Archived lists 8616/8636, victory 5778/5778; absent actor hand differences remain. GD210 verified, pinned core unavailable. No promotion. See `docs/MGAS-INT-06I.md` and `CHECKPOINT.json`.
+
+
+## First Playable R01 — experimental field sandbox
+See `docs/FIRST-PLAYABLE-R01.md` and `demo/README.md`. SDL2 host, real map/terrain, native movement/collision, read-only formation inspector; not a battle or campaign playable build. C99/ABI4 core unchanged. 4 new tests (ROM local), 499 asset-free tests, 1/1 CTest, actual SDL2 readbacks; private full regression not rerun. Snes9x candidate built from user-provided source but GD210 unserialize fails; old pin preserved. Branch independent from INT-06. Preserve main/develop/private assets.
