@@ -19,7 +19,14 @@ int magitek_battle_init_gauges_normal(MagitekState *,const uint8_t *,size_t);
 int magitek_battle_init_atb_rates(MagitekState *);
 int magitek_battle_init_commands(MagitekState *,const uint8_t *,size_t);
 int magitek_battle_init_inventory(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_init_equipped_inventory(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_init_equip_masks(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_init_master_magic(MagitekState *);
+int magitek_battle_update_commands(MagitekState *,const uint8_t *,size_t,unsigned actor);
+int magitek_battle_init_actor_magic(MagitekState *,const uint8_t *,size_t);
 int magitek_battle_check_dead_monsters(MagitekState *);
+int magitek_battle_player_aftermath_begin(MagitekState *);
+int magitek_battle_player_aftermath_finish(MagitekState *,const uint8_t *,size_t);
 #ifdef __cplusplus
 }
 #endif

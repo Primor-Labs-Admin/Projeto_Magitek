@@ -33,7 +33,7 @@ static int random_end(MagitekState *s,const uint8_t *rom,size_t n){
 }
 int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *rom,size_t n,
  uint16_t joypad,unsigned signal,MagitekPhysicalHit *hit,int *detail){
- if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>9||!hit||!detail||e->phase>5)return MG_ENC_INVALID;
+ if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>11||!hit||!detail||e->phase>6)return MG_ENC_INVALID;
  MagitekState stage=*s;MagitekEncounter next=*e;MagitekPhysicalHit h={0};int d=0,rc;
  if(next.phase==0){
   if(stage.mode!=MG_MODE_FIELD||signal)return MG_ENC_INVALID;
@@ -66,7 +66,16 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
   if(!signal){*detail=0;return MG_ENC_INIT;}
   if((stage.wram[0x3ed4]|((unsigned)stage.wram[0x3ed5]<<8))!=next.suspended.formation)return MG_ENC_INVALID;
   next.phase=2;rc=MG_ENC_COMBAT;
+ }else if(next.phase==6){
+  if(signal!=MG_ENC_PLAYER_FINISH)return MG_ENC_INVALID;
+  d=magitek_battle_player_aftermath_finish(&stage,rom,n);if(d!=1)return d;
+  next.phase=2;d=magitek_battle_check_end(&stage);rc=d==MG_END_CONTINUE?MG_ENC_COMBAT:MG_ENC_GRAPHICS;
  }else if(next.phase==2){
+  if(signal==MG_ENC_PLAYER_FINISH)return MG_ENC_INVALID;
+  if(signal==MG_ENC_PLAYER_AFTER){
+   d=magitek_battle_player_aftermath_begin(&stage);if(d!=1)return d;
+   next.phase=6;*s=stage;*e=next;*hit=h;*detail=d;return MG_ENC_GRAPHICS;
+  }
   if(stage.mode!=MG_MODE_BATTLE||signal==MG_ENC_INIT_READY||signal==MG_ENC_INIT_PREFIX||signal==MG_ENC_INIT_PROPERTIES)return MG_ENC_INVALID;
   if(signal==MG_ENC_PLAYER_PREPARE||signal==MG_ENC_PLAYER_HIT||signal==MG_ENC_PLAYER_HIT_EXTENDED){
    if(magitek_battle_check_end(&stage)!=MG_END_CONTINUE)return MG_ENC_UNSUPPORTED;
@@ -100,6 +109,7 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
    return d==MG_END_CONTINUE?MG_ENC_COMBAT:MG_ENC_GRAPHICS;
   }
   if(signal==MG_ENC_END_READY){
+   for(unsigned i=0;i<8;i+=2)if(stage.wram[0x3aa0+i]&0x40)return MG_ENC_UNSUPPORTED;
    d=magitek_battle_check_end(&stage);
    if(d==MG_END_CONTINUE||d<0)return MG_ENC_UNSUPPORTED;
    if(d==MG_END_GAU_CHECK||d==MG_END_SHADOW_CHECK){

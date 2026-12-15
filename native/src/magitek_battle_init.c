@@ -217,22 +217,132 @@ int magitek_battle_init_commands(MagitekState *s,const uint8_t *rom,size_t n){
  * four-slot equipped-hand lists. Caller supplies actor equippability masks
  * and the original item buffer targeting byte (empty entries retain it).
  * Scan backwards as the original does, including empty slots. */
+static void item_record(uint8_t *w,const uint8_t *rom,unsigned id,unsigned qty,uint8_t *out){
+ unsigned target=w[0x2e74],flags=0x80,equip=255;
+ static const uint8_t types[]={0xa0,8,0x80,4,0x80,0x80,0,0};
+ if(id!=255){
+  const uint8_t *p=rom+0x185000+30*id;unsigned type=p[0]&7,m=types[type];
+  target=p[14];flags=(0x80&~(p[0]<<2))|((p[0]<<1)&0x20)|((m<<1)&255);
+  if(!(m&128)){equip=0;for(int j=3;j>=0;j--)equip=(equip<<1)|!(rd(p+1)&rd(w+0x3a20+2*j));}
+ }
+ uint8_t record[5]={(uint8_t)id,(uint8_t)flags,(uint8_t)target,(uint8_t)qty,(uint8_t)equip};
+ memcpy(out,record,5);memcpy(w+0x2e72,record,5);
+}
 int magitek_battle_init_inventory(MagitekState *s,const uint8_t *rom,size_t n){
  if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
- MagitekState st=*s;uint8_t *w=st.wram;unsigned target=w[0x2e74],tools=0;
- static const uint8_t types[]={0xa0,8,0x80,4,0x80,0x80,0,0};
+ MagitekState st=*s;uint8_t *w=st.wram;unsigned tools=0;
  for(int i=255;i>=0;i--){
-  unsigned id=w[0x1869+i],qty=w[0x1969+i],flags=0x80,equip=255;
-  if(id!=255){
-   const uint8_t *p=rom+0x185000+30*id;unsigned type=p[0]&7,mask=types[type];
-   target=p[14];flags=(0x80&~(p[0]<<2))|((p[0]<<1)&0x20)|((mask<<1)&255);
-   if(!(mask&128)){equip=0;for(int j=3;j>=0;j--)equip=(equip<<1)|!(rd(p+1)&rd(w+0x3a20+2*j));}
-   if(id>=0xa3&&id<0xab)tools|=1u<<(id-0xa3);
-  }
-  unsigned a=0x2686+5*(unsigned)i;w[a]=(uint8_t)id;w[a+1]=(uint8_t)flags;w[a+2]=(uint8_t)target;w[a+3]=(uint8_t)qty;w[a+4]=(uint8_t)equip;
-  memcpy(w+0x2e72,w+a,5);
+  unsigned id=w[0x1869+i];item_record(w,rom,id,w[0x1969+i],w+0x2686+5*(unsigned)i);
+  if(id>=0xa3&&id<0xab)tools|=1u<<(id-0xa3);
  }
  w[0x3a9b]|=(uint8_t)tools;*s=st;return 1;
+}
+/* C2:546E-54C8: equipped records for occupied slots, in original reverse
+ * traversal. Empty slots' original reads are not modeled. Require a real
+ * item after each skipped slot before using the sticky target byte. */
+int magitek_battle_init_equipped_inventory(MagitekState *s,const uint8_t *rom,size_t n){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;int known=0;
+ for(int hand=1;hand>=0;hand--)for(int i=3;i>=0;i--){
+  unsigned x=2u*(unsigned)i,off=rd(w+0x3010+x),id=w[0x3ed8+x];
+  if(id==255){if(off!=65535)return -2;known=0;continue;}
+  if(id>=34||off>=37*16||off%37||w[0x1600+off]!=id)return -2;
+  unsigned item=w[0x161f+off+(unsigned)hand];
+  if(item==255&&!known)return -2;
+  item_record(w,rom,item,1,w+0x2b86+20*(unsigned)hand+5*(unsigned)i);known=1;
+ }
+ if(!known)return -2;
+ *s=st;return 1;
+}
+/* S3961:609-621 and S3414:225-233. The temporary actor branch retains
+ * the last name word; bit 15 is subsequently replaced by relic bit 5.
+ * Project only the mask, not the other equipment/status fields. */
+int magitek_battle_init_equip_masks(MagitekState *s,const uint8_t *rom,size_t n){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;
+ for(unsigned i=0;i<4;i++){
+  unsigned x=2*i,off=rd(w+0x3010+x),id=w[0x3ed8+x];
+  if(id==255){if(off!=65535)return -2;wr(w+0x3a20+x,0);continue;}
+  if(id>=34||off>=37*16||off%37||w[0x1600+off]!=id)return -2;
+  const uint8_t *p=w+0x1600+off;unsigned relic=0;
+  for(unsigned j=0;j<6;j++)relic|=rom[0x185000+30*p[31+j]+12];
+  unsigned m=id<14?1u<<id:rd(p+6);
+  wr(w+0x3a20+x,(m&0x7fffu)|((relic&32u)<<10));
+ }
+ *s=st;return 1;
+}
+/* S4318:588-672. Master list of learned ordinary magic, sorted in
+ * three-column groups. The six order permutations are the original
+ * black/effect/white group orders. Lores, esper and per-actor flags
+ * are deliberately left to subsequent routines. */
+int magitek_battle_init_master_magic(MagitekState *s){
+ if(!s||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ static const uint8_t order[6][3]={{2,0,1},{2,1,0},{0,1,2},{0,2,1},{1,2,0},{1,0,2}};
+ static const unsigned start[]={0,24,45,54};
+ unsigned o=s->wram[0x1d54]&7u;if(o>=6)return -2;
+ MagitekState st=*s;uint8_t *w=st.wram,known[54]={0};
+ for(unsigned i=0;i<4;i++){
+  unsigned id=w[0x3ed8+2*i];if(id==255)continue;if(id>=34)return -2;
+  if(id<12)for(unsigned j=0;j<54;j++)if(w[0x1a6e + 54*id+j]==255)known[j]=1;
+ }
+ memset(w+0x3034,255,54);memset(w+0x3084,255,54);unsigned pos=0;
+ for(unsigned g=0;g<3;g++){
+  unsigned k=order[o][g];for(unsigned j=start[k];j<start[k+1];j+=3){
+   if(!known[j]&&!known[j+1]&&!known[j+2])continue;
+   for(unsigned l=0;l<3;l++,pos++)if(known[j+l]){w[0x3034+pos]=(uint8_t)(j+l);w[0x3084+j+l]=(uint8_t)(pos+1);}
+  }
+ }
+ *s=st;return 1;
+}
+
+/* C2:55F0-5749: ordinary learned magic entries; leave esper/lore
+ * lists and runtime enabled flags untouched. Initial flags are not used as
+ * proof of UpdateEnabledMagic. No magic execution or Gogo synthesis. */
+int magitek_battle_init_actor_magic(MagitekState *s,const uint8_t *rom,size_t n){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;
+ if(magitek_battle_init_master_magic(&st)!=1)return -2;
+ for(unsigned i=0;i<4;i++){
+  unsigned x=2*i,id=w[0x3ed8+x],off=rd(w+0x3010+x),base=0x208e + 316*i;
+  if(id==255)continue;
+  if(id==12||off>=37*16||off%37||w[0x1600+off]!=id||rd(w+0x302c+x)!=base)return -2;
+  unsigned relic=0;for(unsigned k=0;k<6;k++)relic|=rom[0x185000+30*w[0x161f+off+k]+11];
+  unsigned count=0;
+  for(unsigned j=0;j<54;j++){
+   unsigned spell=w[0x3034+j],a=base+4*(j+1),learned=0,cost=0,target=255;
+   if(spell<54){const uint8_t *p=rom+0x46ac0+14*spell;target=p[0];
+    if(id<12&&w[0x1a6e + 54*id+spell]==255){learned=1;cost=p[5];if(relic&32)cost=((cost+1)&255u)>>1;if(relic&64)cost=1;count++;}}
+   w[a]=(uint8_t)(learned?spell:255);w[a+2]=(uint8_t)target;w[a+3]=(uint8_t)cost;
+  }
+  /* Count is not stored: ValidateSpellList also handles lores/espers. */
+  (void)count;
+ }
+ *s=st;return 1;
+}
+
+/* C2:527D-532B ordinary runtime command flags. Apply the original
+ * rotate (do not replace the byte with a boolean). No action execution. */
+int magitek_battle_update_commands(MagitekState *s,const uint8_t *rom,size_t n,unsigned actor){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized||actor>=4)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;unsigned x=2*actor;
+ if(!(w[0x3aa0+x]&1)||rd(w+0x3018+x)!=(1u<<actor))return -2;
+ unsigned flags=w[0x3ba4+x]|w[0x3ba5+x],imp=w[0x3ee4+x]&0x20;
+ for(unsigned k=0;k<4;k++){
+  unsigned a=0x202e + 12*actor+3*k,cmd=w[a],disable=0;
+  if(cmd&128)disable=1;
+  else if(cmd>29)return -2;
+  else if(imp&&!(rom[0xffe00+2*cmd]&4))disable=1;
+  else switch(cmd){
+   case 0:case 6:if(w[0x3c58+x]&1)w[a+2]=0x4e;break;
+   case 3:disable=w[0x1cf6]<=15;break;
+   case 7:disable=!(flags&2);break;
+   case 11:disable=!(flags&128);break;
+   case 2:case 12:case 23:disable=!!(w[0x3ee5+x]&8);break;
+   default:break;
+  }
+  w[a+1]=(uint8_t)((w[a+1]>>1)|(disable?128:0));
+ }
+ w[0x3a58]|=(uint8_t)(1u<<actor);*s=st;return 1;
 }
 
 /* C2:1429-144A, after AfterAction1 / CheckRetal. Preserve dead monsters
@@ -246,4 +356,49 @@ int magitek_battle_check_dead_monsters(MagitekState *s){
   if((w[0x3a3a]&m)&&((w[0x3ef9+x]&0x20)||(w[0x3e4c+x]&0x80)||w[0x32cd+x]==255))w[0x2f2f]&=(uint8_t)~m;
  }
  return 1;
+}
+
+/* Ordinary single-target Fight only. No queue removal, special statuses,
+ * linked actors, or executable counterattack. Reject rather than invent.
+ * S3825:966-1024,1224-1408; S4035:134-224; S3733:33-64. */
+static int player_aftermath_scope(const MagitekState *s,unsigned *actor,unsigned *target){
+ if(!s||!s->initialized||s->mode!=MG_MODE_BATTLE)return -1;
+ const uint8_t *w=s->wram;unsigned a=10,t=10,m=rd(w+0x3a30);
+ if(w[0x3a7c]||w[0x3a7d]!=255||rd(w+0x3a4e)!=m||!m||(m&(m-1))||(m&255)||rd(w+0x2f4c)||rd(w+0x2f4e)||rd(w+0x3f2c)||w[0x3a97]||w[0x3404]!=255||w[0x3a89]||w[0x3a64]!=w[0x3a65]||w[0x3a66]!=w[0x3a67]||w[0x3a68]!=w[0x3a69])return -2;
+ for(unsigned i=0;i<10;i++){
+  unsigned x=2*i;if(rd(w+0x3018+x)!=mask(i))return -2;
+  if(mask(i)==m)t=i;
+  if(w[0x3aa0+x]&64){if(a!=10||i>=4)return -2;a=i;}
+ }
+ if(a>=4||t<4||t>=10)return -2;
+ for(unsigned i=0;i<10;i++){
+  unsigned x=2*i;if(!(w[0x3aa0+x]&1)){if(i==a||i==t)return -2;continue;}
+  if(w[0x3aa0+x]!=(i==a?0x43:i<4?3:1)||w[0x3aa1+x]!=(i==a?1:0)||w[0x32cc+x]!=255||w[0x32cd+x]!=255||w[0x32b9+x]<128||w[0x3359+x]<128||w[0x336d+x]<128||w[0x3395+x]<128||w[0x3ee5+x]||w[0x3ef8+x]||w[0x3ef9+x])return -2;
+  if(i<4&&(w[0x3ed8+x]==13||w[0x3255+x]<128))return -2;
+  unsigned ko=i==t&&w[0x3ee4+x]==128;
+  if((!ko&&w[0x3ee4+x])||w[0x3204+x]!=(i==a?4:ko?64:0)||((w[0x32e0+x]&128)!=0)!=(i==t))return -2;
+ }
+ unsigned y=2*t,x=2*a,ko=w[0x3ee4+y]==128;
+ if(w[0x32e0+y]!=(128|a)||rd(w+0x3a56)!=(ko?m:0)||(!rd(w+0x3bf4+y))!=ko||rd(w+0x3268+y)!=65535||w[0x3219+x]||w[0x3e4c+y]||w[0x3e4d+y])return -2;
+ *actor=a;*target=t;return 1;
+}
+int magitek_battle_player_aftermath_begin(MagitekState *s){
+ unsigned a,t;int rc=player_aftermath_scope(s,&a,&t);if(rc!=1)return rc;
+ MagitekState st=*s;uint8_t *w=st.wram;unsigned m=mask(t);
+ if(w[0x3a3a]&(m>>8))return -2;
+ if(w[0x3ee4+2*t]&128){wr(w+0x3bf4+2*t,0);w[0x3a3a]|=(uint8_t)(m>>8);}
+ if(w[0x341a])wr(w+0x33fe,rd(w+0x33fe)&~m);
+ if(magitek_battle_check_dead_monsters(&st)!=1)return -2;
+ *s=st;return 1;
+}
+int magitek_battle_player_aftermath_finish(MagitekState *s,const uint8_t *rom,size_t n){
+ unsigned a,t;int rc=player_aftermath_scope(s,&a,&t);if(rc!=1)return rc;
+ if(!rom||n!=0x300000u)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;unsigned x=2*a,y=2*t,m=mask(t),ko=w[0x3ee4+y]==128;
+ if(ko&&(!(w[0x3a3a]&(m>>8))||(w[0x2f2f]&(m>>8))))return -2;
+ if(magitek_battle_update_dead(&st)!=1||magitek_battle_update_commands(&st,rom,n,a)!=1)return -2;
+ for(unsigned i=0;i<10;i++)if(w[0x3aa0+2*i]&1)w[0x32e0+2*i]&=127;
+ if(ko){w[0x3aa0+y]=0x51;w[0x3aa1+y]=128;w[0x3219+y]=1;w[0x3204+y]=0;}
+ w[0x3204+x]=0;w[0x3aa0+x]&=0xbf;w[0x3219+x]=1;w[0x322c+x]=255;w[0x3ab5+x]=0;w[0xb0]=(uint8_t)((w[0xb0]|0x20)&0x7f);
+ *s=st;return 1;
 }
