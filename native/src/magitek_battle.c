@@ -1,3 +1,4 @@
+#include <string.h>
 #include "magitek.h"
 #include "magitek_assets.h"
 
@@ -709,7 +710,16 @@ int magitek_anim_start_index(MagitekAnimThread *t,const uint8_t *data,size_t siz
  if(n>0x7fb2u)n=0x7fb2u;
  return anim_start_view(t,b,n,pc,monster,needs_step,magitek);
 }
-static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
+typedef struct {
+ MagitekSpriteTrack *track;MagitekSpriteEvent *events;size_t *used,cap;
+ uint8_t slot,default_sfx;
+} SpriteDispatch;
+static int sprite_event(SpriteDispatch *d,uint8_t kind,uint8_t value,uint8_t pan){
+ if(!d)return 1;
+ if(*d->used>=d->cap)return 0;
+ d->events[(*d->used)++]=(MagitekSpriteEvent){kind,d->slot,value,pan};return 1;
+}
+static int anim_step_dispatch(MagitekAnimThread *t,const uint8_t *b,size_t length,SpriteDispatch *d){
  if(!t||!b||t->active>1||t->monster>1||t->needs_step>1||t->magitek>1)return -1;
  if(!t->active)return 2;
  MagitekAnimThread a=*t;
@@ -719,9 +729,18 @@ static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
  for(unsigned budget=0;budget<1024;budget++){
   unsigned p=a.pc;if(p>=length||p==65535u)return -2;unsigned op=b[p];
   unsigned next=p+1u, n=0;
-  if(op<0x80u){a.frame=(uint8_t)op;a.pc=(uint16_t)next;*t=a;return 1;}
+  if(op<0x80u){
+   if(d){if(!sprite_event(d,op==0x1f?MG_SPRITE_BLANK:MG_SPRITE_FRAME,(uint8_t)op,0))return -2;
+    d->track->visible=(uint8_t)(op!=0x1f);}
+   a.frame=(uint8_t)op;a.pc=(uint16_t)next;*t=a;return 1;
+  }
   switch(op){
-   case 0xff: if(a.call_active||a.loop_active)return -2;a.active=0;*t=a;return 2;
+   case 0xff:
+    if(a.call_active||a.loop_active||!sprite_event(d,MG_SPRITE_END,0,0))return -2;
+    if(d)d->track->visible=0;
+    a.active=0;*t=a;return 2;
+   case 0x80:if(!d)return -2;n=2;break;
+   case 0x90:case 0x99:case 0xf4:if(!d)return -2;n=1;break;
    case 0x81:n=2;break;case 0x83:case 0x84:case 0x86:case 0x89:case 0xc8:case 0xdb:n=1;break;
    case 0xbf:case 0xfa:n=2;break;case 0xf8:n=4;break;case 0xf9:n=3;break;
    case 0x8a:case 0xc0:break;default:return -2;
@@ -729,6 +748,14 @@ static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
   if(next+n>65535u||next+n>length)return -2;
   unsigned v=n?b[next]:0;unsigned dest=next+n;
   switch(op){
+   /* C1:C9F7/CA09/CA17, F255, FC37, F30F. These handlers
+    * require renderer context, so the legacy step API still refuses them. */
+   case 0x80:
+    if(v!=0x8c||!sprite_event(d,MG_SPRITE_SFX,b[next+1]?b[next+1]:d->default_sfx,0x80))return -2;
+    break;
+   case 0x90:if(v&~0x30u)return -2;d->track->priority=(uint8_t)v;break;
+   case 0x99:if(v&~0x0eu)return -2;d->track->palette=(uint8_t)v;break;
+   case 0xf4:d->track->back_sprite=(uint8_t)(v&1u);break;
    case 0x81:a.pose_left=b[next];a.pose_right=b[next+1];break;
    case 0x83:case 0x86:{
     /* Only the two forward/back encodings used by D0:7019/7040.
@@ -756,6 +783,10 @@ static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
   a.pc=(uint16_t)dest;
  }
  return -2;
+}
+
+static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
+ return anim_step_dispatch(t,b,length,NULL);
 }
 
 int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
@@ -788,6 +819,33 @@ int magitek_battle_anim_group_frame(MagitekState *s,MagitekAnimGroup *g,const ui
  int rc=magitek_battle_animation_clock_frame(&battle,2,-1);
  if(rc!=MG_CLOCK_IDLE&&rc!=MG_CLOCK_TICK)return rc;
  *s=battle;*g=staged;*out=r;return rc;
+}
+
+/* A separate sprite-only batch preserves ABI4 and the old eight-slot API.
+ * All side effects are staged until the clock and every track have succeeded. */
+int magitek_battle_sprite_frame(MagitekState *s,MagitekSpriteTrack *tracks,size_t count,
+ const uint8_t *rom,size_t size,uint8_t default_sfx,MagitekSpriteEvent *out,size_t capacity,size_t *written){
+ if(!s||!tracks||!written||(!out&&capacity)||!count||count>MG_SPRITE_TRACKS_MAX||
+    capacity>MG_SPRITE_EVENTS_MAX||s->mode!=MG_MODE_BATTLE)return MG_CLOCK_INVALID;
+ size_t length=0;const uint8_t *b=anim_view(rom,size,&length);if(!b)return MG_CLOCK_INVALID;
+ MagitekSpriteTrack stage[MG_SPRITE_TRACKS_MAX];MagitekSpriteEvent events[MG_SPRITE_EVENTS_MAX];
+ size_t used=0;unsigned active=0;MagitekState battle=*s;
+ memcpy(stage,tracks,count*sizeof *tracks);
+ for(size_t i=0;i<count;i++){
+  MagitekSpriteTrack *t=&stage[i];
+  if(t->thread.active>1||(t->palette&~0x0eu)||(t->priority&~0x30u)||t->back_sprite>1||t->visible>1)return MG_CLOCK_INVALID;
+  if(!t->thread.active)continue;
+  active++;
+  SpriteDispatch d={t,events,&used,capacity,(uint8_t)i,default_sfx};
+  int rc=anim_step_dispatch(&t->thread,b,length,&d);
+  if(rc<0)return rc==-1?MG_CLOCK_INVALID:MG_CLOCK_SPECIAL;
+ }
+ if(!active)return MG_CLOCK_SPECIAL;
+ int rc=magitek_battle_animation_clock_frame(&battle,2,-1);
+ if(rc!=MG_CLOCK_IDLE&&rc!=MG_CLOCK_TICK)return rc;
+ *s=battle;memcpy(tracks,stage,count*sizeof *tracks);
+ if(used)memcpy(out,events,used*sizeof *out);
+ *written=used;return rc;
 }
 
 /* GD210 — player input, USA 1.0. Sources KB v2.0 S3831:64-72,

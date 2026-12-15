@@ -250,6 +250,23 @@ enum { MG_ANIM_GROUP_SLOTS=8 };
 typedef struct { MagitekAnimThread threads[MG_ANIM_GROUP_SLOTS]; } MagitekAnimGroup;
 typedef struct { uint8_t active_mask,displayed_mask,ended_mask; } MagitekAnimFrame;
 int magitek_battle_anim_group_frame(MagitekState *,MagitekAnimGroup *,const uint8_t *,size_t,MagitekAnimFrame *);
+/* INT-03: bounded sprite-only scheduler, up to 85 tracks. This is not the
+ * original heterogeneous BG/esper scheduler. ABI4 state and old group API
+ * unchanged. Each visible frame, blank, end and centered SFX is reported in
+ * deterministic slot/opcode order. No automatic graphics release. */
+enum { MG_SPRITE_TRACKS_MAX=85, MG_SPRITE_EVENTS_MAX=512 };
+enum { MG_SPRITE_FRAME=1, MG_SPRITE_BLANK=2, MG_SPRITE_END=3, MG_SPRITE_SFX=4 };
+typedef struct {
+    MagitekAnimThread thread;
+    uint8_t palette, priority, back_sprite, visible;
+} MagitekSpriteTrack;
+typedef struct { uint8_t kind,slot,value,pan; } MagitekSpriteEvent;
+/* Caller's disjoint track/output arrays. On error all outputs and the
+ * battle state remain unchanged. default_sfx resolves opcode 80/8c arg 0.
+ * Events are notifications, not an SPC700 command transport. */
+int magitek_battle_sprite_frame(MagitekState *,MagitekSpriteTrack *,size_t,
+    const uint8_t *,size_t,uint8_t,MagitekSpriteEvent *,size_t,size_t *);
+
 
 /* GD80: native map resource decoding, not full map initialization. */
 int magitek_decode_lzss(const uint8_t *,size_t,uint8_t *,size_t,size_t *);
