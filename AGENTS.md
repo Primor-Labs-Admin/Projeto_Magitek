@@ -3,3 +3,8 @@ Leia CHECKPOINT.json, HANDOVER.md e TASK_QUEUE.json. Adote a Bíblia v2.1 em doc
 
 ## GitHub oficial
 https://github.com/Primor-Labs-Admin/Projeto_Magitek é a referência permanente de código. Main inicial experimental MGAS-INT-01; não chamar de jogável. Trabalhar em develop/experimental/*, verificar CI limpa e teste privado antes de promover. Não modificar Rainbow Shell. Publicar commits completos e scripts reproduzíveis; Drive mantém checkpoints, fixtures e base privada. Não publicar conteúdo privado na CI, mesmo por logs ou artefatos. Antes do commit, conferir lista de arquivos e direitos de terceiros. Nunca inventar homologação, nem depender exclusivamente de /tmp.
+
+
+## MGAS-INT-02 (15/12/2026)
+
+Checkpoint experimental: 561 pytest sem skips, 1 CTest, CI local sem ROM 172 testes (7 deselecionados). MGAS 18 categorias, interpretador e scheduler de oito threads. GD210: comando natural 1279/1279 bytes e ataque físico controlado 424/424, diferenças WRAM completa 177/145. Compositor HD, PCM WAV e BRR isolados; não há jogo completo ou autonomia ROM-free. Consulte `docs/MGAS-INT-02.md` e `reports/MGAS-INT-02-gd210.json`. Reproduza via `tools/gd210_reference.py` com ROM/core/anchor locais; fixtures R04 privadas para regressão completa. Próximo trabalho deve partir do commit experimental verificado, sem repetir auditorias. Preserve main, licenças e arquivos privados.

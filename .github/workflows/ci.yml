@@ -28,6 +28,8 @@ jobs:
           tests/test_gd150_animation.py
           tests/test_trs_shared.py
           tests/test_trs_persistence.py
+          tests/test_mgas_animation.py
+          tests/test_trs_av.py -k "not real_"
       - name: CMake and CTest (Godot disabled)
         run: |
           cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'

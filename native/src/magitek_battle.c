@@ -678,19 +678,46 @@ int magitek_battle_animation_release(MagitekState *s){
 /* GD170: D0 sprite animation control subset (C1:C653 frame loop and
  * animation command handlers). This is a single thread, not a PPU or
  * battle-renderer handoff. Movement is represented as relative coordinates. */
-int magitek_anim_start(MagitekAnimThread *t,const uint8_t *rom,size_t size,uint16_t pc,unsigned monster,unsigned needs_step,unsigned magitek){
- if(!t||!rom||size!=0x300000u||pc>0xfffdu||monster>1||needs_step>1||magitek>1)return -1;
- MagitekAnimThread a={0};a.pc=(uint16_t)(pc+2);a.rate=(uint8_t)((rom[0x100000u+pc]>>4)+1u);a.counter=1;a.active=1;
+/* Legacy caller-verified ROM keeps its full D0 bank for diagnostic callers.
+ * MGAS exposes only the script interval, never treats properties as opcodes. */
+static const uint8_t *anim_view(const uint8_t *data,size_t size,size_t *n){
+ if(!data)return NULL;
+ if(size==0x300000u && !(data[0]=='M'&&data[1]=='G'&&data[2]=='A'&&data[3]=='S')){
+  *n=0x10000u;return data+0x100000u;
+ }
+ const uint8_t *p=battle_data(data,size,13,0x100000u,0x7fb2u);
+ if(p)*n=0x7fb2u;
+ return p;
+}
+static int anim_start_view(MagitekAnimThread *t,const uint8_t *b,size_t n,uint16_t pc,unsigned monster,unsigned needs_step,unsigned magitek){
+ if(!t||!b||(size_t)pc+2u>=n||monster>1||needs_step>1||magitek>1)return -1;
+ MagitekAnimThread a={0};a.pc=(uint16_t)(pc+2);a.rate=(uint8_t)((b[pc]>>4)+1u);a.counter=1;a.active=1;
  a.monster=(uint8_t)monster;a.needs_step=(uint8_t)needs_step;a.magitek=(uint8_t)magitek;*t=a;return 0;
 }
-int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
- if(!t||!rom||size!=0x300000u||t->monster>1||t->needs_step>1||t->magitek>1)return -1;
+int magitek_anim_start(MagitekAnimThread *t,const uint8_t *rom,size_t size,uint16_t pc,unsigned monster,unsigned needs_step,unsigned magitek){
+ size_t n=0;const uint8_t *b=anim_view(rom,size,&n);
+ return anim_start_view(t,b,n,pc,monster,needs_step,magitek);
+}
+/* D1:EAD8 contains 660 little-endian D0 offsets; index lookup is
+ * separate from effect ID selection (S3816, lines 1665–1696). */
+int magitek_anim_start_index(MagitekAnimThread *t,const uint8_t *data,size_t size,unsigned index,unsigned monster,unsigned needs_step,unsigned magitek){
+ if(index>=660u)return -1;
+ const uint8_t *p=battle_data(data,size,18,0x11ead8u,660u*2u);if(!p)return -1;
+ uint16_t pc=battle_rd16(p+2u*index);size_t n=0;
+ const uint8_t *b=anim_view(data,size,&n);
+ /* Indexed starts must always point into the real script interval. */
+ if(n>0x7fb2u)n=0x7fb2u;
+ return anim_start_view(t,b,n,pc,monster,needs_step,magitek);
+}
+static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
+ if(!t||!b||t->active>1||t->monster>1||t->needs_step>1||t->magitek>1)return -1;
  if(!t->active)return 2;
- MagitekAnimThread a=*t;const uint8_t *b=rom+0x100000u;
+ MagitekAnimThread a=*t;
+ if(a.pc>=length)return -2;
  /* 8-bit DEC: rate zero represents 256 ticks, as in the original. */
  a.counter=(uint8_t)(a.counter-1u);if(a.counter){*t=a;return 0;}a.counter=a.rate;
  for(unsigned budget=0;budget<1024;budget++){
-  unsigned p=a.pc, op=b[p];if(p==65535u)return -2;
+  unsigned p=a.pc;if(p>=length||p==65535u)return -2;unsigned op=b[p];
   unsigned next=p+1u, n=0;
   if(op<0x80u){a.frame=(uint8_t)op;a.pc=(uint16_t)next;*t=a;return 1;}
   switch(op){
@@ -699,8 +726,8 @@ int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
    case 0xbf:case 0xfa:n=2;break;case 0xf8:n=4;break;case 0xf9:n=3;break;
    case 0x8a:case 0xc0:break;default:return -2;
   }
-  if(next+n>65535u)return -2;
-  unsigned v=b[next];unsigned dest=next+n;
+  if(next+n>65535u||next+n>length)return -2;
+  unsigned v=n?b[next]:0;unsigned dest=next+n;
   switch(op){
    case 0x81:a.pose_left=b[next];a.pose_right=b[next+1];break;
    case 0x83:case 0x86:{
@@ -725,10 +752,15 @@ int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
    case 0xfa:dest=battle_rd16(b+next);break;
    default:return -2;
   }
-  if(dest>65535u)return -2;
+  if(dest>65535u||dest>=length)return -2;
   a.pc=(uint16_t)dest;
  }
  return -2;
+}
+
+int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
+ size_t n=0;const uint8_t *b=anim_view(rom,size,&n);
+ return anim_step_view(t,b,n);
 }
 
 /* GD190: a scoped multi-thread sprite scheduler. One ordinary graphics
@@ -737,7 +769,8 @@ int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
  * The D0 threads are only one subsystem: ending every thread is NOT a
  * genuine renderer release. The caller must dispatch other graphics work. */
 int magitek_battle_anim_group_frame(MagitekState *s,MagitekAnimGroup *g,const uint8_t *rom,size_t size,MagitekAnimFrame *out){
- if(!s||!g||!rom||!out||size!=0x300000u||s->mode!=MG_MODE_BATTLE)return MG_CLOCK_INVALID;
+ if(!s||!g||!out||s->mode!=MG_MODE_BATTLE)return MG_CLOCK_INVALID;
+ size_t length=0;const uint8_t *b=anim_view(rom,size,&length);if(!b)return MG_CLOCK_INVALID;
  MagitekAnimGroup staged=*g;MagitekAnimFrame r={0};MagitekState battle=*s;
  unsigned before=0;
  for(unsigned i=0;i<MG_ANIM_GROUP_SLOTS;i++){
@@ -745,7 +778,7 @@ int magitek_battle_anim_group_frame(MagitekState *s,MagitekAnimGroup *g,const ui
   if(t->active>1)return MG_CLOCK_INVALID;
   if(!t->active)continue;
   unsigned bit=1u<<i;before|=bit;
-  int rc=magitek_anim_step(t,rom,size);
+  int rc=anim_step_view(t,b,length);
   if(rc<0)return rc==-1?MG_CLOCK_INVALID:MG_CLOCK_SPECIAL;
   if(rc==1)r.displayed_mask|=(uint8_t)bit;
   if(rc==2)r.ended_mask|=(uint8_t)bit;

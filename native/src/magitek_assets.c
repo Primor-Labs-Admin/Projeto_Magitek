@@ -49,7 +49,9 @@ int magitek_asset_record(const uint8_t *data,size_t size,uint32_t type,unsigned 
     static const struct {size_t stride,count,copy,extra;} rows[]={
         {0,0,0,0},{15,576,16,1},{32,384,32,0},{4,576,4,0},
         {14,256,14,0},{30,256,30,0},{9,128,9,0},{33,415,33,0},{22,64,22,0},{1,256,1,0},
-        {2,384,2,0},{1,0x3950,1,0},{1,32,1,0}};
+        {2,384,2,0},{1,0x3950,1,0},{1,32,1,0},
+        {1,0x7fb2,1,0},{14,406,14,0},{2,33,2,0},
+        {1,0xcf4a-0x9842,1,0},{1,0xead8-0x0141,1,0},{2,(0xf000-0xead8)/2,2,0}};
     if(!out||type==0||type>=sizeof rows/sizeof rows[0]||index>=rows[type].count||capacity<rows[type].copy)return 0;
     size_t n=0;const uint8_t *p=magitek_asset_get(data,size,type,0,&n);
     if(!p||n!=rows[type].stride*rows[type].count+rows[type].extra)return 0;

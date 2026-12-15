@@ -1,23 +1,41 @@
 {
-  "revision": "MGAS-INT-01-EXPERIMENTAL",
-  "base": "TRS-EXP-GD210",
-  "base_zip_sha256": "dcb2b7f3b3d85ace94aacedc36adf05f50158fe89ed6d95136c60c9329b559fc",
-  "python_passed": 517,
+  "revision": "MGAS-INT-02-EXPERIMENTAL",
+  "base": "MGAS-INT-01",
+  "python_passed": 561,
   "python_skipped": 0,
   "ctest_passed": 1,
-  "mgas_categories": 12,
+  "mgas_categories": 18,
   "mgas_battle_data_integrated": true,
   "rom_free_runtime": false,
   "full_battle_autonomy": false,
   "full_graphics_autonomy": false,
-  "gd210_snes_differential_reexecuted": false,
+  "gd210_snes_differential_reexecuted": true,
   "historical_gd190_checkpoint": "reports/prior_manifests/CHECKPOINT.json",
   "evidence": [
-    "reports/MGAS-INT-build.txt",
-    "reports/MGAS-INT-tests.txt",
-    "reports/MGAS-INT-targeted.txt",
-    "reports/MGAS-INT-cmake.txt"
+    "reports/MGAS-INT-02-build.txt",
+    "reports/MGAS-INT-02-cmake.txt",
+    "reports/MGAS-INT-02-ctest.txt",
+    "reports/MGAS-INT-02-pytest.txt",
+    "reports/MGAS-INT-02-ci.txt",
+    "reports/MGAS-INT-02-gd210.json"
   ],
-  "new_tests": "tests/test_mgas_battle.py",
-  "rom_sha256": "0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2"
+  "new_tests": [
+    "tests/test_mgas_animation.py",
+    "tests/test_gd210_player_reference.py",
+    "tests/test_trs_av.py"
+  ],
+  "rom_sha256": "0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2",
+  "base_remote_commit": "c4349324a07c2be42287199ba1fe28c273207549",
+  "ci_local_passed": 172,
+  "ci_local_deselected": 7,
+  "gd210_scope_matches": [
+    1279,
+    424
+  ],
+  "gd210_full_wram_differences": [
+    177,
+    145
+  ],
+  "animation_threads": 8,
+  "animation_pointer_count": 660
 }

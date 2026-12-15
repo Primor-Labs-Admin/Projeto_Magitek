@@ -153,7 +153,7 @@ uint16_t magitek_damage_cap(uint16_t previous, uint16_t delta);
  * APIs formation, monster, load_tables, load_monster_stats, random, ai_start,
  * ai_attack, rand_target, player_prepare, player_hit_frame, monster_hit_frame
  * and ordinary_frame (including _ex) accept caller-verified USA 1.0 ROM or
- * immutable validated MGAS with required typed sections. Animation and field
+ * immutable validated MGAS with required typed sections. Animation APIs accept MGAS type 13 (bounded script interval); field
  * APIs still require their original data sources. No complete scheduler. */
 int magitek_battle_formation(const uint8_t *,size_t,unsigned,uint8_t *,size_t);
 int magitek_battle_monster(const uint8_t *,size_t,unsigned,uint8_t *,size_t);
@@ -227,7 +227,8 @@ int magitek_battle_animation_release(MagitekState *);
 /* GD170: bounded sprite-script interpreter, independent of battle clock.
  * Context flags describe the actor, not measured timing. No drawing or WRAM writes.
  * step: 0 waiting, 1 displayed frame, 2 end, -1 invalid, -2 unsupported.
- * Failed steps leave the thread unchanged. */
+ * Failed steps leave the thread unchanged. MGAS offsets are relative to D0
+ * and restricted to the script interval [0,0x7fb2). */
 typedef struct {
     uint16_t pc, loop_pc, return_pc;
     uint16_t loop_left;
@@ -237,6 +238,8 @@ typedef struct {
     int32_t thread_x, thread_y, actor_x, actor_y;
 } MagitekAnimThread;
 int magitek_anim_start(MagitekAnimThread *,const uint8_t *,size_t,uint16_t,unsigned,unsigned,unsigned);
+/* Start by original D1:EAD8 pointer table index (0..659), not effect ID. */
+int magitek_anim_start_index(MagitekAnimThread *,const uint8_t *,size_t,unsigned,unsigned,unsigned,unsigned);
 int magitek_anim_step(MagitekAnimThread *,const uint8_t *,size_t);
 /* GD190: simultaneous sprite threads and one ordinary graphics clock frame.
  * Initialize individual slots with magitek_anim_start. Zero unused slots.

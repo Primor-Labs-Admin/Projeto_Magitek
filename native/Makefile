@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c99 -O2 -Wall -Wextra -Iinclude -fPIC
-SRCS = src/magitek_core.c src/magitek_field.c src/magitek_menu.c src/magitek_battle.c src/magitek_event.c src/magitek_map.c src/magitek_object.c src/magitek_shared.c src/magitek_assets.c src/magitek_persistence.c
-OBJS = build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o
+SRCS = src/magitek_core.c src/magitek_field.c src/magitek_menu.c src/magitek_battle.c src/magitek_event.c src/magitek_map.c src/magitek_object.c src/magitek_shared.c src/magitek_assets.c src/magitek_persistence.c src/shared/external_pcm.c
+OBJS = build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/external_pcm.o
 
 all: build/libmagitek.so build/magitek_native
 
@@ -37,6 +37,9 @@ build/magitek_assets.o: src/magitek_assets.c include/magitek_assets.h include/ma
 
 build/magitek_persistence.o: src/magitek_persistence.c include/magitek_persistence.h include/magitek.h $(wildcard include/shared/*.h) | build
 	$(CC) $(CFLAGS) -c $< -o $@
+
+build/external_pcm.o: src/shared/external_pcm.c include/shared/external_pcm.h | build
+	$(CC) $(CFLAGS) -Iinclude/shared -c $< -o $@
 
 build/libmagitek.so: $(OBJS)
 	$(CC) -shared $(OBJS) -o $@

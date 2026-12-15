@@ -18,6 +18,13 @@ TABLES = (
     (10, 'monster_ai_pointers', 0xF8400, 384*2),
     (11, 'monster_ai_scripts', 0xF8700, 0x3950),
     (12, 'command_wait', 0x2067B, 32),
+    # M04; KB S269:L143-153. Event range is opaque (includes initial-animation pointers).
+    (13, 'battle_animation_scripts', 0x100000, 0x7FB2),
+    (14, 'battle_animation_properties', 0x107FB2, 406*14),
+    (15, 'battle_event_pointers', 0x109800, 33*2),
+    (16, 'battle_event_data', 0x109842, 0xCF4A-0x9842),
+    (17, 'battle_animation_frames', 0x110141, 0xEAD8-0x0141),
+    (18, 'battle_animation_pointers', 0x11EAD8, 0xF000-0xEAD8),
 )
 
 def build_pack(rom):

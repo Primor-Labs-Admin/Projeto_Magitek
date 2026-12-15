@@ -1,16 +1,16 @@
 # Projeto Magitek
 
-**Status / Estado: MGAS-INT-01 — experimental, not playable / experimental, não jogável.**
+**Status / Estado: MGAS-INT-02 — experimental, not playable / experimental, não jogável.**
 
 ## Português
 Motor nativo independente em desenvolvimento para Final Fantasy VI (Final Fantasy III, SNES USA 1.0). O objetivo é executar lógica reconstruída em C99 e utilizar recursos importados localmente da cópia legítima do jogador, sem exigir a ROM durante a execução final. Essa independência ainda não foi atingida para o jogo completo.
 
-O checkpoint MGAS-INT-01 registra 517 testes Python e 1 CTest aprovados no ambiente privado, com 12 categorias MGAS e acesso por ROM ou MGAS a partes do combate (formações, atributos, RNG, IA, alvos e temporização). O combate integral, a campanha, a renderização/áudio e a revalidação diferencial GD210 continuam pendentes. Consulte `CHECKPOINT.json`, `HANDOVER.md`, `docs/Biblia-Projeto-Magitek-v2.1.md` e `docs/reaproveitamento-v2.1.tsv`.
+O checkpoint MGAS-INT-02 registra 561 testes Python e 1 CTest aprovados no ambiente privado, 18 categorias MGAS, interpretação parcial de animações e scheduler de oito threads. GD210 reproduziu comando natural (1279 bytes) e ataque físico controlado (424 bytes) em escopos fixos contra Snes9x. Compositor HD, PCM WAV e BRR estão implementados e testados isoladamente. Combate integral, campanha e backend audiovisual completo continuam pendentes. Consulte `CHECKPOINT.json`, `HANDOVER.md`, `docs/Biblia-Projeto-Magitek-v2.1.md` e `docs/reaproveitamento-v2.1.tsv`.
 
 ## English
 Independent native engine under development for Final Fantasy VI (Final Fantasy III, SNES USA 1.0). The goal is reconstructed C99 game logic and locally imported resources from the player's lawful copy, with no original ROM required at runtime. Full-game ROM independence has not yet been achieved.
 
-Checkpoint MGAS-INT-01 records 517 Python tests and one CTest passing in the private environment, with 12 MGAS resource categories and ROM/MGAS-backed portions of battle logic (formations, stats, RNG, AI, targets, timing). Full battles, campaign, audiovisual integration and the GD210 differential replay remain pending. See `CHECKPOINT.json`, `HANDOVER.md`, `docs/Biblia-Projeto-Magitek-v2.1.md` and `docs/reaproveitamento-v2.1.tsv`.
+Checkpoint MGAS-INT-02 records 561 Python tests and one CTest passing in the private environment, 18 MGAS resource categories, a partial animation interpreter and eight-thread scheduler. GD210 replays natural input (1279 bytes) and controlled physical hit (424 bytes) in fixed scopes against Snes9x. HD compositor, WAV PCM and BRR primitives are implemented and tested in isolation. Full battles, campaign and complete AV backend remain pending. See `CHECKPOINT.json`, `HANDOVER.md`, `docs/Biblia-Projeto-Magitek-v2.1.md` and `docs/reaproveitamento-v2.1.tsv`.
 
 ## Build / Compilação (Linux)
 
@@ -20,7 +20,7 @@ make -C native CFLAGS='-std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC'
 cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'
 cmake --build build/ci
 ctest --test-dir build/ci --output-on-failure
-PYTHONPATH=.:tools python -m pytest -q tests/test_r04_native.py tests/test_gd100_clock.py tests/test_gd130_hit.py tests/test_gd150_animation.py tests/test_trs_shared.py tests/test_trs_persistence.py
+PYTHONPATH=.:tools python -m pytest -q tests/test_r04_native.py tests/test_gd100_clock.py tests/test_gd130_hit.py tests/test_gd150_animation.py tests/test_trs_shared.py tests/test_trs_persistence.py tests/test_mgas_animation.py tests/test_trs_av.py -k "not real_"
 ```
 
 This CI subset needs no commercial ROM, emulator or private fixtures. The full private regression uses `MAGITEK_TEST_ROM`, `MAGITEK_GD35_BANK` and locally restored R04 fixtures as documented in HANDOVER. The CI subset does not certify gameplay or ROM-free execution. Legacy Godot studio files are preserved for history and are not used in the current build.

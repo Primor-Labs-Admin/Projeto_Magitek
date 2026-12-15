@@ -17,3 +17,8 @@ Restaurar fixtures/r04 privadas conforme manifestos históricos (sem substituir 
 
 ## Repositório oficial e publicação inicial
 O código limpo de MGAS-INT-01 está destinado a https://github.com/Primor-Labs-Admin/Projeto_Magitek. Main é um marco técnico experimental, não release jogável. Develop recebe integrações e experimental/mgas-int-02 recebe as próximas alterações isoladas. Preserve a cópia integral privada no Drive: https://drive.google.com/file/d/1fEBG7TR8h7WTN-6cj0iho4D8VRzNhPmY/view. O manifesto histórico integral foi preservado em reports/prior_manifests; os relatórios detalhados históricos ficam no ZIP privado, não no GitHub. CI não usa ROM ou fixtures privadas, não substitui a regressão privada. Próximo marco: MGAS-INT-02, testes diferenciais GD210 reproduzíveis e migração das dependências de animação. Não promover à main sem validação apropriada.
+
+
+## MGAS-INT-02 (15/12/2026)
+
+Checkpoint experimental: 561 pytest sem skips, 1 CTest, CI local sem ROM 172 testes (7 deselecionados). MGAS 18 categorias, interpretador e scheduler de oito threads. GD210: comando natural 1279/1279 bytes e ataque físico controlado 424/424, diferenças WRAM completa 177/145. Compositor HD, PCM WAV e BRR isolados; não há jogo completo ou autonomia ROM-free. Consulte `docs/MGAS-INT-02.md` e `reports/MGAS-INT-02-gd210.json`. Reproduza via `tools/gd210_reference.py` com ROM/core/anchor locais; fixtures R04 privadas para regressão completa. Próximo trabalho deve partir do commit experimental verificado, sem repetir auditorias. Preserve main, licenças e arquivos privados.

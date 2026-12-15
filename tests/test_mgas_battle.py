@@ -67,11 +67,11 @@ def test_player_prepare(pair,rom,pack,cmd,attack,status):
 
 def test_missing_and_truncated(pair,rom,pack):
     n=pair[0];before=bytes(n.state)
-    # Valid old MGAS without new tables: strip last three entries and relocate payload.
-    count=struct.unpack_from('<I',pack,8)[0];entries=[];payload=bytearray()
-    for i in range(count-3):
-        t,j,o,l=struct.unpack_from('<IIII',pack,44+i*16);entries.append(struct.pack('<IIII',t,j,44+(count-3)*16+len(payload),l));payload+=pack[o:o+l]
-    old=pack[:8]+struct.pack('<I',count-3)+pack[12:44]+b''.join(entries)+payload;old+=hashlib.sha256(old).digest()
+    # Valid original nine-table MGAS: omit all newer entries and relocate payload.
+    entries=[];payload=bytearray()
+    for i in range(9):
+        t,j,o,l=struct.unpack_from('<IIII',pack,44+i*16);entries.append(struct.pack('<IIII',t,j,44+9*16+len(payload),l));payload+=pack[o:o+l]
+    old=pack[:8]+struct.pack('<I',9)+pack[12:44]+b''.join(entries)+payload;old+=hashlib.sha256(old).digest()
     assert call(n,'player_prepare',[P,D,S],c.byref(n.state),old,len(old))==-1
     assert bytes(n.state)==before
     for bad in (pack[:-1],b''):
