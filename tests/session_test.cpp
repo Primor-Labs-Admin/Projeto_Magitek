@@ -1,0 +1,5 @@
+#include "session.hpp"
+#include <cstdlib>
+#include <iostream>
+#define CHECK(x) do {if(!(x)){std::cerr<<"failure line "<<__LINE__<<'\n';return 1;}}while(0)
+int main(){MagitekSession a,b;CHECK(a.get().frame_count==0);CHECK(a.field(19,38,49));CHECK(a.map()==19&&a.x()==38&&a.y()==49);CHECK(!a.field(-1,0,0));CHECK(!a.step(4096,1));CHECK(!a.step(0,601));CHECK(a.step(BTN_RIGHT,32));CHECK(a.get().frame_count==32);CHECK(b.get().frame_count==0);CHECK(!b.load(a.get().wram,1,2,32,0));CHECK(!b.load(a.get().wram,MAGITEK_WRAM_SIZE,5,32,0));CHECK(b.load(a.get().wram,MAGITEK_WRAM_SIZE,2,32,0));CHECK(a.x()==b.x()&&a.y()==b.y());CHECK(b.count(255)==-1);CHECK(b.count(232)==0);CHECK(a.field(19,1,1));uint8_t tiles[9]={},props[512]={},occ[9]={};props[0]=3;props[256]=15;occ[5]=1;CHECK(a.step_map(BTN_RIGHT,19,tiles,9,3,3,props,512,occ,9,2));CHECK(a.x()==1&&a.y()==1);CHECK(!a.step_map(BTN_RIGHT,20,tiles,9,3,3,props,512,nullptr,0,2));for(int i=0;i<16;i++){CHECK(a.step_map(BTN_RIGHT,19,tiles,9,3,3,props,512,nullptr,0,2));}CHECK(a.x()==2&&a.y()==1);std::cout<<"bridge and map-step assertions passed\n";}

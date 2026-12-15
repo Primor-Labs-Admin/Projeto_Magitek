@@ -1,0 +1,35 @@
+name: Native C99 (no private assets)
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build native (strict)
+        run: make -C native CFLAGS='-std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC'
+      - name: Synthetic and isolated regression (no private ROM)
+        env:
+          PYTHONPATH: .:tools
+        run: >-
+          python -m pytest -q
+          tests/test_r04_native.py
+          tests/test_gd100_clock.py
+          tests/test_gd130_hit.py
+          tests/test_gd150_animation.py
+          tests/test_trs_shared.py
+          tests/test_trs_persistence.py
+      - name: CMake and CTest (Godot disabled)
+        run: |
+          cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'
+          cmake --build build/ci --parallel 2
+          ctest --test-dir build/ci --output-on-failure

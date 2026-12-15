@@ -1,0 +1,23 @@
+{
+  "revision": "MGAS-INT-01-EXPERIMENTAL",
+  "base": "TRS-EXP-GD210",
+  "base_zip_sha256": "dcb2b7f3b3d85ace94aacedc36adf05f50158fe89ed6d95136c60c9329b559fc",
+  "python_passed": 517,
+  "python_skipped": 0,
+  "ctest_passed": 1,
+  "mgas_categories": 12,
+  "mgas_battle_data_integrated": true,
+  "rom_free_runtime": false,
+  "full_battle_autonomy": false,
+  "full_graphics_autonomy": false,
+  "gd210_snes_differential_reexecuted": false,
+  "historical_gd190_checkpoint": "reports/prior_manifests/CHECKPOINT.json",
+  "evidence": [
+    "reports/MGAS-INT-build.txt",
+    "reports/MGAS-INT-tests.txt",
+    "reports/MGAS-INT-targeted.txt",
+    "reports/MGAS-INT-cmake.txt"
+  ],
+  "new_tests": "tests/test_mgas_battle.py",
+  "rom_sha256": "0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2"
+}

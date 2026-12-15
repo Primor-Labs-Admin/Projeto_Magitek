@@ -1,0 +1,2466 @@
+{
+  "schema_version": 1,
+  "rom_sha256": "0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2",
+  "core_sha256": "370989f3d3873442299a6389718abb3bd369246daa1103b81f57c249bc1731b3",
+  "anchor": {
+    "path": "field/fx50_narshe_north_advance.state",
+    "sha256": "aaf37a5ee855ed5efea731d2a98e046a80dbe76703ca839bfc0b2cdfda448d62",
+    "frame": 9071,
+    "cold_steps": [
+      {
+        "buttons": [],
+        "frames": 1
+      },
+      {
+        "buttons": [],
+        "frames": 180
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [
+          "START"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 90
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 300
+      },
+      {
+        "buttons": [],
+        "frames": 300
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 360
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 360
+      },
+      {
+        "buttons": [],
+        "frames": 420
+      },
+      {
+        "buttons": [],
+        "frames": 420
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 180
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 45
+      },
+      {
+        "buttons": [],
+        "frames": 15
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 45
+      },
+      {
+        "buttons": [],
+        "frames": 15
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 60
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 150
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 60
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 60
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "X"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 45
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 40
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 25
+      },
+      {
+        "buttons": [
+          "DOWN"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "DOWN"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 40
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 25
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 40
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 25
+      },
+      {
+        "buttons": [
+          "DOWN"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "DOWN"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 40
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 25
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 60
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 240
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 60
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "RIGHT"
+        ],
+        "frames": 45
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "LEFT"
+        ],
+        "frames": 45
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 90
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 60
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 60
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 120
+      },
+      {
+        "buttons": [
+          "X"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 45
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 40
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 25
+      },
+      {
+        "buttons": [
+          "DOWN"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 20
+      },
+      {
+        "buttons": [
+          "A"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 40
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 25
+      },
+      {
+        "buttons": [
+          "B"
+        ],
+        "frames": 6
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      },
+      {
+        "buttons": [
+          "UP"
+        ],
+        "frames": 90
+      },
+      {
+        "buttons": [],
+        "frames": 30
+      }
+    ]
+  },
+  "branches": [
+    {
+      "name": "march",
+      "parent": "legacy:fx50_narshe_north_advance",
+      "steps": [
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [],
+          "frames": 240
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 2,
+          "id": "march_credits",
+          "phase": "cutscene",
+          "expected_state_sha256": "4d7d52d1db3f2cae002d55f0c0a4691ffd5697d1d4c26e5cdb29c3a81daac4af"
+        },
+        {
+          "after_step": 16,
+          "id": "narshe_arrival",
+          "phase": "cutscene",
+          "expected_state_sha256": "af593f735bccfffc13645f9ab3b7b880d686abc2eb417908429eac3335b69216"
+        },
+        {
+          "after_step": 20,
+          "id": "wedge_dialogue",
+          "phase": "cutscene",
+          "expected_state_sha256": "9398e32910f324a2bd216c6df26b3c5cccf70ebee50921f77ab349da99db0c32"
+        },
+        {
+          "after_step": 30,
+          "id": "town_control",
+          "phase": "field",
+          "expected_state_sha256": "d4468c2bdc1821587b79108845e5dc5f5584c62964cd26296fcad81bc50b2b1c"
+        }
+      ]
+    },
+    {
+      "name": "town_first",
+      "parent": "town_control",
+      "steps": [
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 2,
+          "id": "town_south_path",
+          "phase": "field",
+          "expected_state_sha256": "64ca6d13b074afbd1d24c5de7ee53d5691d0462f0dcda6e4d4edf1a324e3bd2e"
+        },
+        {
+          "after_step": 5,
+          "id": "town_guard_approach",
+          "phase": "field",
+          "expected_state_sha256": "6a975e85e531e365018db93b5b81e40268f142d767a33c36d497bf8572be01e1"
+        },
+        {
+          "after_step": 8,
+          "id": "guard_dialogue",
+          "phase": "cutscene",
+          "expected_state_sha256": "56e027d8f0d75ee52c60e5ea16fefe8c97c4f1790c5040db373813db72a5e2c6"
+        },
+        {
+          "after_step": 12,
+          "id": "guard_battle_start",
+          "phase": "battle",
+          "expected_state_sha256": "62f537aeb11e42c26ba278f507826e95890d0c1063871e16431bdb4233afe54a"
+        },
+        {
+          "after_step": 16,
+          "id": "magitek_command",
+          "phase": "battle",
+          "expected_state_sha256": "a286a280900d790725bcfcba79d5c3f1ae338d634e4c7960ea2ec0db3634e2ab"
+        },
+        {
+          "after_step": 18,
+          "id": "fire_beam_select",
+          "phase": "battle",
+          "expected_state_sha256": "d153391bf87c292ff5680e35b2956a50a31e762afe29efcb3e8e3b4163bf334c"
+        },
+        {
+          "after_step": 24,
+          "id": "first_fire_beam",
+          "phase": "battle",
+          "expected_state_sha256": "806f505636d493e71798ba00867bace3b4f63cb22d6394fb21806b797ef69314"
+        },
+        {
+          "after_step": 30,
+          "id": "guard_battle_mid",
+          "phase": "battle",
+          "expected_state_sha256": "85752308858783a6ffaf951a5db317426f070495123114c6af79be8b74d79bcd"
+        }
+      ]
+    },
+    {
+      "name": "guard_first",
+      "parent": "guard_battle_mid",
+      "steps": [
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 10,
+          "id": "guard_damage_197",
+          "phase": "battle",
+          "expected_state_sha256": "9a84ea707fd47bd4828aa0490e5649cce6d39d4038d229a94c552e5fb86d11bd"
+        },
+        {
+          "after_step": 14,
+          "id": "guard_reward_xp",
+          "phase": "battle",
+          "expected_state_sha256": "a830391a65c3e1b6840e78a09d19b0ed94a0d17e6c965a7fccd566e026b6e641"
+        },
+        {
+          "after_step": 20,
+          "id": "guard_reward_tonic",
+          "phase": "battle",
+          "expected_state_sha256": "a9be317c2cd3a221f634f66a3c2d0d08ec0070e970ced8b2fa069f9d32d44048"
+        },
+        {
+          "after_step": 26,
+          "id": "guard_victory_field",
+          "phase": "field",
+          "expected_state_sha256": "984a48b99b5c5060d3bf7ef5c2f480b8c830dd0ec2d53540b244abb976f704b5"
+        }
+      ]
+    },
+    {
+      "name": "menus",
+      "parent": "guard_victory_field",
+      "steps": [
+        {
+          "buttons": [
+            "X"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 60
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 60
+        },
+        {
+          "buttons": [
+            "B"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 60
+        },
+        {
+          "buttons": [
+            "B"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 60
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 2,
+          "id": "main_menu",
+          "phase": "menu",
+          "expected_state_sha256": "411ab5c5f58e38fc219b9a409d2776efaa14e6480e7d88e3e547ac7e939a82a0"
+        },
+        {
+          "after_step": 4,
+          "id": "inventory_tonic",
+          "phase": "menu",
+          "expected_state_sha256": "d895d2bfe23cf12d1d51e9ed368757a40ec22bbcb9db25f4ad1f2465aca33181"
+        },
+        {
+          "after_step": 8,
+          "id": "menu_return",
+          "phase": "menu",
+          "expected_state_sha256": "da8a4157903cd42105eee3527faf3eb9236f087c7d59a397bf1d82ef785d1ef5"
+        },
+        {
+          "after_step": 20,
+          "id": "skills_magic",
+          "phase": "menu",
+          "expected_state_sha256": "9a49b7d448bc18e5da5b608f941cddd6e6ef49dc2ed4ddc8c6bdc8bf93fb0c35"
+        },
+        {
+          "after_step": 22,
+          "id": "cure_available",
+          "phase": "menu",
+          "expected_state_sha256": "8d90edf7b8ff426ab153abeabd09357d8c3e63c3493aa4188ce3d30e2a48aba0"
+        },
+        {
+          "after_step": 24,
+          "id": "cure_target",
+          "phase": "menu",
+          "expected_state_sha256": "4b6cfadfba45449765e557d566bf6ab4dcd9064fd7e9eaa1be0c2521872a4f74"
+        },
+        {
+          "after_step": 26,
+          "id": "cure_applied",
+          "phase": "menu",
+          "expected_state_sha256": "6425ec52e379d250425fb8ed434aa9449e4a8b6a7ae4e6e82de1445393f1c1af"
+        }
+      ]
+    },
+    {
+      "name": "town_second",
+      "parent": "menu_return",
+      "steps": [
+        {
+          "buttons": [
+            "B"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 2,
+          "id": "menu_closed",
+          "phase": "field",
+          "expected_state_sha256": "2095ffcef78c2a984b319db4f60e9472bd27673f6de0539c98f18ce0fe021b61"
+        },
+        {
+          "after_step": 5,
+          "id": "town_middle_path",
+          "phase": "field",
+          "expected_state_sha256": "07d4fd7b51e1957cc2ba622f91661aa759b07bcb9b1a8af135d1e91fc7d83339"
+        },
+        {
+          "after_step": 8,
+          "id": "town_crossing",
+          "phase": "field",
+          "expected_state_sha256": "2ddf2f364049ebba41f89659213ae4df7720f770b28904ebacd21cfadb33887b"
+        },
+        {
+          "after_step": 13,
+          "id": "second_guard_dialogue",
+          "phase": "cutscene",
+          "expected_state_sha256": "7ec7f36c7bc35ee17da87c38492890b64e6fa0abe8f26b8adac795be696658a4"
+        },
+        {
+          "after_step": 19,
+          "id": "lobo_battle_start",
+          "phase": "battle",
+          "expected_state_sha256": "86e747fce8acd66ee5443d6b8a1f61d4f719382d2be91f2f1a46cb9041984c04"
+        },
+        {
+          "after_step": 27,
+          "id": "lobo_fire_beam",
+          "phase": "battle",
+          "expected_state_sha256": "d017917785741ee7fe139ea1886bac0f0c4396c2e87333e82558a9167f0b6093"
+        },
+        {
+          "after_step": 29,
+          "id": "lobo_battle_mid",
+          "phase": "battle",
+          "expected_state_sha256": "d9ae4e43d74e6d29a10b479e8c6f303bfd680159970e36db67fc6b408f88d0ec"
+        }
+      ]
+    },
+    {
+      "name": "guard_second_third",
+      "parent": "lobo_battle_mid",
+      "steps": [
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 90
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 22,
+          "id": "lobo_reward_xp",
+          "phase": "battle",
+          "expected_state_sha256": "e8534ff971242e8c22ace5bad00d34c19973bd2b7eb23e62e0a4bcffce934382"
+        },
+        {
+          "after_step": 26,
+          "id": "lobo_victory_field",
+          "phase": "cutscene",
+          "expected_state_sha256": "31f3ddc9c7c8b729356022988aa33bd9c15f64277c721a260fad82c46b93a66d"
+        },
+        {
+          "after_step": 32,
+          "id": "third_guard_start",
+          "phase": "battle",
+          "expected_state_sha256": "fb3fc4537c94433103f9dcd3f9c4382ed11de82ed20313efdba9bc474d53de45"
+        },
+        {
+          "after_step": 48,
+          "id": "third_guard_critical",
+          "phase": "battle",
+          "expected_state_sha256": "75157e35e27243938570ed916fcd17042c6770cfc69366f316a3b9e2db1fcefe"
+        },
+        {
+          "after_step": 62,
+          "id": "third_guard_reward",
+          "phase": "battle",
+          "expected_state_sha256": "ac1085ade0a45f898141e148ba7347f36e55692f378dfc541c1e37e8ceae37f5"
+        },
+        {
+          "after_step": 70,
+          "id": "third_guard_victory",
+          "phase": "field",
+          "expected_state_sha256": "66ae5669d3cd9b314cdbb0a91136a1fcad5894238f9afa3c83ec32e51f483ffa"
+        }
+      ]
+    },
+    {
+      "name": "town_third",
+      "parent": "third_guard_victory",
+      "steps": [
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 100
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 4,
+          "id": "town_northern_path",
+          "phase": "field",
+          "expected_state_sha256": "8184820c4d7f0c3b07bca74d69d1cb356bcbcd5c0a8e728883268502a82f07ad"
+        },
+        {
+          "after_step": 8,
+          "id": "ambush_dialogue",
+          "phase": "cutscene",
+          "expected_state_sha256": "7a9da54ef7fda41f3137714ec32a2900c7f1ad3b41b916571d9f5c0edd29d336"
+        },
+        {
+          "after_step": 16,
+          "id": "pincer_battle_start",
+          "phase": "battle",
+          "expected_state_sha256": "fc6abd9687133740bc437018a70f091fbcb501b55137a8e0d76e755ccbf1543c"
+        },
+        {
+          "after_step": 32,
+          "id": "pincer_fire_beam",
+          "phase": "battle",
+          "expected_state_sha256": "ef9b6a14cbd959adaf320b9a63aac10b490b9f53227ea657bec15bf7dc9f3bfe"
+        },
+        {
+          "after_step": 36,
+          "id": "pincer_battle_mid",
+          "phase": "battle",
+          "expected_state_sha256": "29b771d4fcec6c5ebe9a3a0acdcaecc7f87f1ff169a10d4c3c9a4ae7198b1ad4"
+        }
+      ]
+    },
+    {
+      "name": "guard_fourth",
+      "parent": "pincer_battle_mid",
+      "steps": [
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        },
+        {
+          "buttons": [
+            "A"
+          ],
+          "frames": 8
+        },
+        {
+          "buttons": [],
+          "frames": 80
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 32,
+          "id": "pincer_victory",
+          "phase": "field",
+          "expected_state_sha256": "91bc0518e2d136f180d0d3961c92e41aa6c916b0c532abfc900aeae448a91f41"
+        }
+      ]
+    },
+    {
+      "name": "town_fourth",
+      "parent": "pincer_victory",
+      "steps": [
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        },
+        {
+          "buttons": [
+            "UP"
+          ],
+          "frames": 32
+        }
+      ],
+      "captures": [
+        {
+          "after_step": 6,
+          "id": "town_northern_exit",
+          "phase": "field",
+          "expected_state_sha256": "921c1275c0a83c3753a80053870d28fb5a89d6748323453d5385aeea18e2a0f1"
+        },
+        {
+          "after_step": 8,
+          "id": "town_border",
+          "phase": "field",
+          "expected_state_sha256": "ffdfd2849e0d3928e24c5817b4a4b2fc2317087b4dfc4d2093fbcaf3bd1ba5f8"
+        },
+        {
+          "after_step": 11,
+          "id": "north_bridge_0027",
+          "phase": "field",
+          "expected_state_sha256": "a9ba48424519241dece11d2cb390a824d47138539718eed16548e306c8eaa7e6"
+        },
+        {
+          "after_step": 12,
+          "id": "north_bridge_crossing",
+          "phase": "field",
+          "expected_state_sha256": "54b2184b232b5d94a7511dd627d10b9bbc410b4bc61451a43c62d5d5d0d7333e"
+        }
+      ]
+    }
+  ]
+}

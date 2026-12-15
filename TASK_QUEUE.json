@@ -1,0 +1,9 @@
+{
+  "next": [
+    "replay GD210 natural input and controlled physical fight; preserve reproducible scripts and exact scopes",
+    "migrate animation tables and field accesses to typed MGAS views",
+    "graphics/audio backend and real game integration",
+    "battle initialization/status/AI expansion, victory/return",
+    "full ROM-free closure and campaign"
+  ]
+}

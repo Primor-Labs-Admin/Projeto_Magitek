@@ -1,0 +1,4 @@
+# TRS-EXP — checkpoint experimental sobre GD210
+Referência Rainbow Shell: Primor-Labs-Admin/The_Rainbow_Shell, commit 747b983c8b39c30310dab41d758bf27ef72ce1ad. Main não alterada. Licença MIT preservada em native/include/shared/LICENSE.BelthasarProject.txt.
+502 testes Python e 1 CTest registrados em reports/trs-*.log. Não equivale a homologação dos comandos GD210. MGAS importa nove tabelas privadas; ainda não é runtime completo ROM-free. Filtros RGB24, pacing e persistência são APIs isoladas, não frontend jogável. Nenhuma ROM, MGAS gerada ou fixture distribuída neste pacote.
+Para regressão: PYTHONPATH=.:tools MAGITEK_TEST_ROM=/caminho/rom.zip MAGITEK_GD35_BANK=/caminho/gd35 python -m pytest -q (restaurar fixtures/r04 privadas separadamente). make -C native CFLAGS='-std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC'.

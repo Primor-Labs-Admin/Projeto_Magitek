@@ -1,1 +1,39 @@
-# Projeto_Magitek
+# Projeto Magitek
+
+**Status / Estado: MGAS-INT-01 — experimental, not playable / experimental, não jogável.**
+
+## Português
+Motor nativo independente em desenvolvimento para Final Fantasy VI (Final Fantasy III, SNES USA 1.0). O objetivo é executar lógica reconstruída em C99 e utilizar recursos importados localmente da cópia legítima do jogador, sem exigir a ROM durante a execução final. Essa independência ainda não foi atingida para o jogo completo.
+
+O checkpoint MGAS-INT-01 registra 517 testes Python e 1 CTest aprovados no ambiente privado, com 12 categorias MGAS e acesso por ROM ou MGAS a partes do combate (formações, atributos, RNG, IA, alvos e temporização). O combate integral, a campanha, a renderização/áudio e a revalidação diferencial GD210 continuam pendentes. Consulte `CHECKPOINT.json`, `HANDOVER.md`, `docs/Biblia-Projeto-Magitek-v2.1.md` e `docs/reaproveitamento-v2.1.tsv`.
+
+## English
+Independent native engine under development for Final Fantasy VI (Final Fantasy III, SNES USA 1.0). The goal is reconstructed C99 game logic and locally imported resources from the player's lawful copy, with no original ROM required at runtime. Full-game ROM independence has not yet been achieved.
+
+Checkpoint MGAS-INT-01 records 517 Python tests and one CTest passing in the private environment, with 12 MGAS resource categories and ROM/MGAS-backed portions of battle logic (formations, stats, RNG, AI, targets, timing). Full battles, campaign, audiovisual integration and the GD210 differential replay remain pending. See `CHECKPOINT.json`, `HANDOVER.md`, `docs/Biblia-Projeto-Magitek-v2.1.md` and `docs/reaproveitamento-v2.1.tsv`.
+
+## Build / Compilação (Linux)
+
+```sh
+python -m pip install -r requirements.txt
+make -C native CFLAGS='-std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC'
+cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'
+cmake --build build/ci
+ctest --test-dir build/ci --output-on-failure
+PYTHONPATH=.:tools python -m pytest -q tests/test_r04_native.py tests/test_gd100_clock.py tests/test_gd130_hit.py tests/test_gd150_animation.py tests/test_trs_shared.py tests/test_trs_persistence.py
+```
+
+This CI subset needs no commercial ROM, emulator or private fixtures. The full private regression uses `MAGITEK_TEST_ROM`, `MAGITEK_GD35_BANK` and locally restored R04 fixtures as documented in HANDOVER. The CI subset does not certify gameplay or ROM-free execution. Legacy Godot studio files are preserved for history and are not used in the current build.
+
+Este subconjunto de CI dispensa ROM, emulador e fixtures privadas. A regressão integral privada usa os caminhos descritos no HANDOVER. O CI não homologa jogabilidade nem execução ROM-free. Os arquivos históricos do estúdio Godot são preservados, mas não usados na compilação atual.
+
+## Continuity / Continuidade
+
+- Official repository / Repositório oficial: https://github.com/Primor-Labs-Admin/Projeto_Magitek
+- Private checkpoint / Checkpoint privado MGAS-INT-01: https://drive.google.com/file/d/1fEBG7TR8h7WTN-6cj0iho4D8VRzNhPmY/view
+- Private knowledge base / Base de conhecimento privada: https://drive.google.com/file/d/1hrL_6yV22f5Gm4oKHkZZBwfc-1MgebTX/view
+- `main`: verified technical checkpoints, experimental until release gates are met; `develop`: integrated work; `experimental/*`: isolated work. Never promote an unverified feature as playable.
+
+## Rights and credits / Direitos e créditos
+
+Independent project by Alysson Christiano Primor / Capivara Elétrica. Final Fantasy VI and its original program, graphics, sound and text belong to their respective rightsholders. No affiliation or endorsement. Never commit the ROM, generated MGAS data, proprietary resources, private saves or credentials. See `THIRD_PARTY_NOTICES.md`. Third-party notices and licenses remain intact; the repository does not assign a new blanket license to unreviewed original or derived code.

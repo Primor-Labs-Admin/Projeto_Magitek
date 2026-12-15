@@ -1,0 +1,6 @@
+[configuration]
+entry_symbol = "magitek_library_init"
+compatibility_minimum = "4.3"
+[libraries]
+linux.x86_64 = "res://bin/libmagitek_godot.so"
+windows.x86_64 = "res://bin/magitek_godot.dll"
