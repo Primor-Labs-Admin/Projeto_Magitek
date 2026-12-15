@@ -962,7 +962,7 @@ uint16_t magitek_player_physical_base(uint8_t level,uint8_t power,uint8_t vigor)
 /* Opt-in single-target, single-weapon, nonlethal ordinary Fight. No
  * graphics, special weapons, misses, criticals, death or retargeting.
  * Sources S3414, S3567, S3825, S3571; transactional unsupported boundary. */
-int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out){
+static int player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out,int extended){
  if(!s||!out||s->mode!=MG_MODE_BATTLE||!battle_data(rom,size,9,0xfd00u,256))return -1;
  MagitekState stage=*s;uint8_t *w=stage.wram;MagitekPhysicalHit r={0};uint8_t x;
  if(w[0x3a64]!=w[0x3a65]||w[0x3a68]!=w[0x3a69]||w[0x3a66]==w[0x3a67])return 0;
@@ -984,15 +984,30 @@ int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t si
  int variance=magitek_battle_random(&stage,rom,size,256);if(variance<0)return 0;
  uint16_t base=magitek_player_physical_base(w[0x3b18+x],w[0x3b68+x],w[0x3b2c+x]);
  uint16_t damage=magitek_damage_defense(magitek_damage_variance(base,(uint8_t)variance),w[0x3bb8+y]);uint16_t hp=battle_rd16(w+0x3bf4+y);
- if(damage>=hp||hp-damage<=(battle_rd16(w+0x3c1c+y)>>3)||magitek_battle_apply_nonlethal(&stage,slot,damage))return 0;
+ if(damage>=hp){
+  /* Narrow ordinary KO projection: no other status, action, retaliation,
+   * immunity or jump. Real graphics and AfterAction remain separate. */
+  if(!extended||!hp||damage>9999||w[0x3aa0+y]!=1||w[0x3204+y]||
+     w[0x32cc+y]!=255||w[0x32cd+y]!=255||battle_rd16(w+0x3268+y)!=65535u||
+     battle_rd16(w+0x3018+y)!=a.targets||battle_rd16(w+0x331c+y)!=65535u||
+     battle_rd16(w+0x3dd4+y)||battle_rd16(w+0x3de8+y)||battle_rd16(w+0x3dfc+y)||
+     battle_rd16(w+0x3e10+y)||battle_rd16(w+0x3e4c+y)||battle_rd16(w+0x3e74+y)||
+     (battle_rd16(w+0x3f2c)&a.targets)||(battle_rd16(w+0x2f4e)&a.targets)||w[0x3a89])return 0;
+  battle_wr16(w,0x3bf4+y,0);w[0x3e60+y]=0x80;w[0x3e61+y]=2;
+  w[0x3ee4+y]=0x80;w[0x3204+y]=0x40;
+  battle_wr16(w,0x3a56,(uint16_t)(battle_rd16(w+0x3a56)|a.targets));
+ }else if(hp-damage<=(battle_rd16(w+0x3c1c+y)>>3)||magitek_battle_apply_nonlethal(&stage,slot,damage))return 0;
  if(magitek_battle_action_read(&stage,x/2,&a,&mp,1)!=1)return 0;
  w[0x3aa0+x]=(uint8_t)((w[0x3aa0+x]&0xd7)|0x40);w[0x3204+x]|=4;w[0x3205+x]|=0x80;
  w[0x3a7c]=0;w[0x3a7d]=a.attack;battle_wr16(w,0x3a30,a.targets);battle_wr16(w,0x3a4e,a.targets);w[0x3ec9]=1;
  w[0x3a82]=w[0x3a83]=255;w[0x3a4c]=0;battle_wr16(w,0x3a5a,0);
  w[0x327c+y]=w[0x3290+y]=w[0x32a5+y]=x;w[0x32e0+y]=(uint8_t)(0x80|x/2);w[0x3d48+y]=w[0x3d5d+y]=0;
- r.actor=x/2;r.attack=a.attack;r.targets=a.targets;r.base_damage=base;r.damage=damage;r.hp_before=hp;r.hp_after=hp-damage;r.hit_rate=(uint8_t)rate;r.hit_roll=(uint8_t)hit;r.critical_roll=(uint8_t)crit;r.variance_roll=(uint8_t)variance;r.rng_calls=(uint8_t)(w[0xbe]-initial);
+ r.actor=x/2;r.attack=a.attack;r.targets=a.targets;r.base_damage=base;r.damage=damage;r.hp_before=hp;r.hp_after=battle_rd16(w+0x3bf4+y);r.hit_rate=(uint8_t)rate;r.hit_roll=(uint8_t)hit;r.critical_roll=(uint8_t)crit;r.variance_roll=(uint8_t)variance;r.rng_calls=(uint8_t)(w[0xbe]-initial);
  *s=stage;*out=r;return 1;
 }
+
+int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out){return player_hit_frame(s,rom,size,out,0);}
+int magitek_battle_player_hit_frame_ex(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out){return player_hit_frame(s,rom,size,out,1);}
 
 /* INT-05: C2:47ED-488C decision projection; no graphics, RNG, events,
  * SRAM or mode transition. Caller must have completed UpdateDead first.

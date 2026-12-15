@@ -63,3 +63,7 @@ Native battle init prefix, UpdateDead and ordinary monster cleanup handoff; 31 d
 
 ## MGAS-INT-06E — experimental partial
 Party/actor and equipment scalar initialization, ordinary/retaliation AI pointers, normal ATB gauge and rate initialization, explicit encounter property and nonlethal player command handoffs. 49 targeted, 399 asset-free CI, CTest 1/1, private regression 835 passed / 2 skipped (109.34s). Archived comparisons: party scalars 330/336 (six temporary-character MaxMP discrepancies), AI 96/96, ATB rates 67/67, victory 5778/5778 scoped bytes. GD210 anchor verified; pinned core missing. No fresh Snes9x replay, full equipment/inventory/commands, lethal player cleanup, original graphical return or remaining special events. See `docs/MGAS-INT-06E.md`, `CHECKPOINT.json` and `reports/MGAS-INT-06E-*`. Preserve main/develop and private assets; do not promote.
+
+
+## MGAS-INT-06F — experimental partial
+Command initialization/MP gate, ordinary 256-slot inventory projection, bounded opt-in lethal Fight and isolated CheckDeadMonsters. 39 targeted, 434 asset-free CI, CTest 1/1, private regression 874 passed / 2 skipped (153.43s). Archived comparisons: 336/336 party (six previous MP divergences resolved), 96/96 command ID/target, 5120/5120 inventory, 5778/5778 scoped victory. No full spell lists, equipment effects, KO/action cleanup, original field graphics or fresh Snes9x replay. Pinned core missing; GD210 verified. No promotion. See `docs/MGAS-INT-06F.md`, `CHECKPOINT.json` and `reports/MGAS-INT-06F-*`.

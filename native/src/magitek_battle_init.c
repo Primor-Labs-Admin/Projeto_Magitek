@@ -170,3 +170,80 @@ int magitek_battle_init_atb_rates(MagitekState *s){
  }
  return 1;
 }
+
+/* C2:532C-5408, S4318: ordinary command-ID/target list and MP gate.
+ * Derive spell availability from the save mirror (not from an oracle).
+ * Gogo, permanent Morph and unsupported actor/esper encodings are refused.
+ * Disabled flags are the initial command ID, not the later UpdateCmdList
+ * rotated flags. Does not execute magic or populate the sorted spell list. */
+int magitek_battle_init_commands(MagitekState *s,const uint8_t *rom,size_t n){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;
+ static const uint8_t from[]={5,15,13,2,0},to[]={6,24,14,23,22};
+ for(unsigned i=0;i<4;i++){
+  unsigned x=2*i,off=rd(w+0x3010+x),id=w[0x3ed8+x];
+  if(id==255){if(off!=65535)return -2;continue;}
+  if(id>=34||id==12||off>=37*16||off%37||w[0x1600+off]!=id)return -2;
+  const uint8_t *p=w+0x1600+off;unsigned relic=0,known=0,hasmp=0;
+  for(unsigned k=0;k<6;k++)relic|=rom[0x185000+30*p[31+k]+10];
+  if(id<12)for(unsigned k=0;k<54;k++)known+=w[0x1a6e + 54*id+k]==255;
+  if(p[30]!=255&&p[30]>=27)return -2;
+  for(unsigned k=0;k<4;k++){
+   unsigned cmd=p[22+k];if(cmd!=255&&cmd>29)return -2;
+   if((p[20]&8)||(w[0x3ebb]&1)){
+    if(cmd!=1&&cmd!=18){if(id==11&&cmd==16)cmd=0;
+     cmd=cmd==0?29:cmd==2?2:255;
+     if(w[0x3ebb]&1)cmd=cmd==29?2:cmd==2?255:cmd;
+    }
+   }
+   for(int j=4;j>=0;j--)if(cmd==from[j]&&(relic&(4u<<(4-j))))cmd=to[j];
+   switch(cmd){
+   case 3:if(!(w[0x3ebc]&4))cmd=255;else if(w[0x3ebb]&4)return -2;break;
+   case 17:if(!(w[0x11e4]&2))cmd=255;break;
+   case 19:if(!w[0x1d4c])cmd=255;break;
+   case 2:case 23:if(!known&&p[30]==255)cmd=255;else hasmp=1;break;
+   case 12:hasmp=1;break;
+   default:break;
+   }
+   unsigned a=0x202e + 12*i+3*k;w[a]=w[a+1]=(uint8_t)cmd;w[a+2]=cmd==255?0:rom[0xffe01+2*cmd];
+  }
+  if(!hasmp){wr(w+0x3c08+x,0);wr(w+0x3c30+x,0);}
+ }
+ *s=st;return 1;
+}
+
+/* C2:54DC-5549, S4318. Project the ordinary 256-slot inventory and tool
+ * ownership. This is the inventory portion of InitInventory, not the two
+ * four-slot equipped-hand lists. Caller supplies actor equippability masks
+ * and the original item buffer targeting byte (empty entries retain it).
+ * Scan backwards as the original does, including empty slots. */
+int magitek_battle_init_inventory(MagitekState *s,const uint8_t *rom,size_t n){
+ if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ MagitekState st=*s;uint8_t *w=st.wram;unsigned target=w[0x2e74],tools=0;
+ static const uint8_t types[]={0xa0,8,0x80,4,0x80,0x80,0,0};
+ for(int i=255;i>=0;i--){
+  unsigned id=w[0x1869+i],qty=w[0x1969+i],flags=0x80,equip=255;
+  if(id!=255){
+   const uint8_t *p=rom+0x185000+30*id;unsigned type=p[0]&7,mask=types[type];
+   target=p[14];flags=(0x80&~(p[0]<<2))|((p[0]<<1)&0x20)|((mask<<1)&255);
+   if(!(mask&128)){equip=0;for(int j=3;j>=0;j--)equip=(equip<<1)|!(rd(p+1)&rd(w+0x3a20+2*j));}
+   if(id>=0xa3&&id<0xab)tools|=1u<<(id-0xa3);
+  }
+  unsigned a=0x2686+5*(unsigned)i;w[a]=(uint8_t)id;w[a+1]=(uint8_t)flags;w[a+2]=(uint8_t)target;w[a+3]=(uint8_t)qty;w[a+4]=(uint8_t)equip;
+  memcpy(w+0x2e72,w+a,5);
+ }
+ w[0x3a9b]|=(uint8_t)tools;*s=st;return 1;
+}
+
+/* C2:1429-144A, after AfterAction1 / CheckRetal. Preserve dead monsters
+ * that have a pending counterattack unless hide/piranha says otherwise. */
+int magitek_battle_check_dead_monsters(MagitekState *s){
+ if(!s||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
+ uint8_t *w=s->wram;
+ for(unsigned i=4;i<10;i++)if(rd(w+0x3018+2*i)!=mask(i))return -1;
+ for(unsigned i=4;i<10;i++){
+  unsigned x=2*i,m=mask(i)>>8;
+  if((w[0x3a3a]&m)&&((w[0x3ef9+x]&0x20)||(w[0x3e4c+x]&0x80)||w[0x32cd+x]==255))w[0x2f2f]&=(uint8_t)~m;
+ }
+ return 1;
+}

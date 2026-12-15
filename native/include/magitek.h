@@ -220,6 +220,7 @@ typedef struct {
 } MagitekPhysicalHit;
 uint16_t magitek_player_physical_base(uint8_t,uint8_t,uint8_t);
 int magitek_battle_player_hit_frame(MagitekState *,const uint8_t *,size_t,MagitekPhysicalHit *);
+int magitek_battle_player_hit_frame_ex(MagitekState *,const uint8_t *,size_t,MagitekPhysicalHit *);
 int magitek_battle_monster_hit_frame(MagitekState *,const uint8_t *,size_t,MagitekPhysicalHit *);
 /* GD190 opt-in projection: ordinary Magitek-target miss, critical and bounded
  * lethal HP/status update. Not full death cleanup or animation. Unconsumed

@@ -17,6 +17,9 @@ int magitek_battle_ai_pointers(const uint8_t *,size_t,unsigned,uint16_t *,uint16
 int magitek_battle_init_monster_ai(MagitekState *,const uint8_t *,size_t);
 int magitek_battle_init_gauges_normal(MagitekState *,const uint8_t *,size_t);
 int magitek_battle_init_atb_rates(MagitekState *);
+int magitek_battle_init_commands(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_init_inventory(MagitekState *,const uint8_t *,size_t);
+int magitek_battle_check_dead_monsters(MagitekState *);
 #ifdef __cplusplus
 }
 #endif

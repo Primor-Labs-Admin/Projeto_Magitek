@@ -1,0 +1,64 @@
+{
+  "reference": "archived observations only; no fresh emulator replay",
+  "fresh_emulator_replay": false,
+  "gd210_anchor_verified": true,
+  "cases": [
+    {
+      "id": "guard_battle_start",
+      "party_bytes": 84,
+      "party_before_mismatches": [],
+      "party_after_mismatches": [],
+      "command_bytes": 24,
+      "command_mismatches": [],
+      "inventory_bytes": 1280,
+      "inventory_mismatches": []
+    },
+    {
+      "id": "lobo_battle_start",
+      "party_bytes": 84,
+      "party_before_mismatches": [
+        "0x3c32",
+        "0x3c34"
+      ],
+      "party_after_mismatches": [],
+      "command_bytes": 24,
+      "command_mismatches": [],
+      "inventory_bytes": 1280,
+      "inventory_mismatches": []
+    },
+    {
+      "id": "third_guard_start",
+      "party_bytes": 84,
+      "party_before_mismatches": [
+        "0x3c32",
+        "0x3c34"
+      ],
+      "party_after_mismatches": [],
+      "command_bytes": 24,
+      "command_mismatches": [],
+      "inventory_bytes": 1280,
+      "inventory_mismatches": []
+    },
+    {
+      "id": "pincer_battle_start",
+      "party_bytes": 84,
+      "party_before_mismatches": [
+        "0x3c32",
+        "0x3c34"
+      ],
+      "party_after_mismatches": [],
+      "command_bytes": 24,
+      "command_mismatches": [],
+      "inventory_bytes": 1280,
+      "inventory_mismatches": []
+    }
+  ],
+  "party_bytes": 336,
+  "party_before_mismatches": 6,
+  "party_after_mismatches": 0,
+  "command_bytes": 96,
+  "command_mismatches": 0,
+  "inventory_bytes": 5120,
+  "inventory_mismatches": 0,
+  "limitations": "Later observed command IDs and targeting only; disabled flags change later. Actor masks and targeting seed supplied. No equipped hand list, battle spell-list, lethal-action or graphics differential."
+}
