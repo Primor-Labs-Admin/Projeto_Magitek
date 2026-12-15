@@ -20,6 +20,17 @@ int magitek_battle_finish_victory(MagitekState *,const MagitekVictoryTables *,
  const MagitekWinRewards *,MagitekVictoryReceipt *);
 /* Explicit frontend acknowledgment of the real termination/field restore. */
 int magitek_battle_return_field(MagitekState *,const MagitekVictoryReceipt *,int restored);
+/* Native field suspension: caller-owned context, ABI4 unchanged. Capture only
+ * a pending ordinary submap battle. Never serialize this context as a save. */
+typedef struct { MagitekState field; uint32_t phase; uint16_t formation; } MagitekBattleReturn;
+/* capture enters battle mode but does not initialize combat tables. */
+int magitek_battle_suspend_field(MagitekState *,MagitekBattleReturn *);
+/* 1 restored, 0 waiting on original fade counter, -1 invalid, -2 unsupported.
+ * Only ordinary victory with a receipt or supported immediate/Rage endings. */
+int magitek_battle_terminate(MagitekState *,MagitekBattleReturn *,const MagitekVictoryReceipt *);
+/* C2:4897-49xx / 4A07: prepare selected non-reward special endings.
+ * 1 committed, 0 not selected, -1 invalid, -2 unsupported. Does not run events. */
+int magitek_battle_special_end(MagitekState *,MagitekBattleReturn *);
 #ifdef __cplusplus
 }
 #endif

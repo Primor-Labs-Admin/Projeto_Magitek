@@ -83,3 +83,8 @@ def test_real_tables():
     assert l.magitek_victory_tables(pack,len(pack),c.byref(b))==1 and bytes(a)==bytes(b)
     assert get(a.exp,0)==4 and a.hp[0]==11 and a.mp[0]==4
     old=bytes(b);assert l.magitek_victory_tables(pack[:-1],len(pack)-1,c.byref(b))==-1 and bytes(b)==old
+
+
+def test_temporary_character_property(case):
+    n,l,w,t,xp,r=case;w[0x3ed8]=w[0x1600]=0x20
+    assert finish(case)==1 and w[0x1608]==4 and get(w,0x1609)==18
