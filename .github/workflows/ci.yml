@@ -32,7 +32,8 @@ jobs:
           tests/test_trs_av.py
           tests/test_mgas_render.py
           tests/test_mgas_sprite_scheduler.py
-          tests/test_mgas_audio.py -k "not real_"
+          tests/test_mgas_audio.py
+          tests/test_mgas_victory.py -k "not real_"
       - name: CMake and CTest (Godot disabled)
         run: |
           cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'

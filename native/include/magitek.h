@@ -141,6 +141,22 @@ int magitek_inventory_add(MagitekState *st, uint8_t item_id, uint8_t qty);
 int magitek_inventory_take(MagitekState *st, uint8_t item_id);
 
 /* Battle ATB / Damage subsystem (T13) */
+/* INT-05: decision from already-updated living masks; not termination. */
+enum { MG_END_INVALID=-1, MG_END_UNSUPPORTED=-2, MG_END_CONTINUE=0,
+ MG_END_VICTORY=1, MG_END_DEFEAT=2, MG_END_WARP=3, MG_END_TIMER=4,
+ MG_END_ENGULFED=5, MG_END_GAU_LEAP=6, MG_END_BANON=7,
+ MG_END_IMMEDIATE=8, MG_END_GAU_RAGE=9, MG_END_FINAL_STAGE=10,
+ MG_END_GAU_CHECK=11, MG_END_SHADOW_CHECK=12, MG_END_COLOSSEUM=13 };
+int magitek_battle_check_end(const MagitekState *s);
+typedef struct {
+ uint32_t total_exp,exp_per_survivor,gil_award,gil_before,gil_after;
+ uint32_t exp_before[4],exp_award[4],exp_after[4];
+ uint8_t survivors,cat_hood,applied;
+} MagitekWinRewards;
+/* Return 1 applied, 0 already applied or not ordinary victory, -1 invalid.
+ * Zero receipt once per battle. Only XP and gil are committed. */
+int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt);
+
 /* Legacy prototype, NOT original combat algorithm. */
 uint16_t magitek_calc_damage(uint16_t atk, uint16_t def, uint8_t rng_val);
 /* Isolated original CalcDmgMod helpers: 16-bit arithmetic, no ATB or target logic. */

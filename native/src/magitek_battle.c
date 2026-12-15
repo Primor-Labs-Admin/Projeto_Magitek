@@ -993,3 +993,89 @@ int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t si
  r.actor=x/2;r.attack=a.attack;r.targets=a.targets;r.base_damage=base;r.damage=damage;r.hp_before=hp;r.hp_after=hp-damage;r.hit_rate=(uint8_t)rate;r.hit_roll=(uint8_t)hit;r.critical_roll=(uint8_t)crit;r.variance_roll=(uint8_t)variance;r.rng_calls=(uint8_t)(w[0xbe]-initial);
  *s=stage;*out=r;return 1;
 }
+
+/* INT-05: C2:47ED-488C decision projection; no graphics, RNG, events,
+ * SRAM or mode transition. Caller must have completed UpdateDead first.
+ * Raw special indices are pre-multiplied by two. */
+int magitek_battle_check_end(const MagitekState *s){
+ if(!s||s->mode!=MG_MODE_BATTLE)return MG_END_INVALID;
+ const uint8_t *w=s->wram;
+ if(w[0x3ee0]&&w[0x3a6e]){
+  switch(w[0x3a6e]){
+   case 2:return MG_END_WARP;
+   case 4:return MG_END_GAU_LEAP;
+   case 6:return MG_END_BANON;
+   case 8:return MG_END_IMMEDIATE;
+   case 10:return MG_END_GAU_RAGE;
+   case 12:return MG_END_FINAL_STAGE;
+   default:return MG_END_UNSUPPORTED;
+  }
+ }
+ if(w[0x1dd1]&0x20)return MG_END_TIMER;
+ if(w[0x3a95])return MG_END_CONTINUE;
+ if(!w[0x3a74]){
+  if(w[0x3a8a]&&w[0x3a8a]==w[0x3a8d])return MG_END_ENGULFED;
+  if(w[0x3a39])return MG_END_WARP;
+  return MG_END_DEFEAT;
+ }
+ if(w[0x3a77])return MG_END_CONTINUE;
+ if(!w[0x3ee0]){
+  unsigned id=battle_rd16(w+0x11e0);
+  if(id==0x1d7||id==0x200||id==0x201)return MG_END_FINAL_STAGE;
+ }
+ /* Preserve conditional random branches as explicit handoffs. Shadow
+  * consumes RNG even if departure is impossible; do not bypass that. */
+ if(!(w[0x300b]&0x80)&&(w[0x11e4]&1))return MG_END_GAU_CHECK;
+ if(!(w[0x3003]&0x80))return MG_END_SHADOW_CHECK;
+ if(w[0x3a97])return MG_END_COLOSSEUM;
+ return MG_END_VICTORY;
+}
+
+static uint32_t win_rd24(const uint8_t *p){return p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16);}
+static void win_wr24(uint8_t *p,uint32_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8);p[2]=(uint8_t)(v>>16);}
+static uint32_t win_cap(uint32_t old,uint32_t add,uint32_t cap){return old>cap||add>cap-old?cap:old+add;}
+
+/* C2:5D91-5E59, 5F9D-5FC5, 6235-6276: XP/gil projection only.
+ * The receipt is a caller-owned, zero-initialized one-battle token. Do
+ * not reset it before the next battle. No level-ups, item drops, magic,
+ * morph, graphics, SRAM sync, or field transition are implied. */
+int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt){
+ if(!s||!receipt||s->mode!=MG_MODE_BATTLE)return -1;
+ if(receipt->applied)return 0;
+ if(magitek_battle_check_end(s)!=MG_END_VICTORY)return 0;
+ const uint8_t *w=s->wram;MagitekWinRewards r={0};
+ unsigned count=0,ptr[4]={0},mask=w[0x3a74];
+ if(mask&0xf0)return -1;
+ for(unsigned i=0;i<4;i++)if(mask&(1u<<i))count++;
+ if(!count||count!=w[0x3a76])return -1;
+ for(unsigned i=0;i<6;i++){
+  unsigned x=8+2*i;
+  if(!(w[0x3ee4+x]&0xc2))continue;
+  if(!(w[0x11e4]&2))r.total_exp+=battle_rd16(w+0x3d84+x);
+  r.gil_award+=battle_rd16(w+0x3d98+x);
+ }
+ r.exp_per_survivor=r.total_exp/count;
+ r.survivors=(uint8_t)count;
+ r.gil_before=win_rd24(w+0x1860);
+ if(r.gil_before>9999999u)return -1;
+ for(unsigned i=0;i<4;i++){
+  unsigned x=2*i;
+  if(battle_rd16(w+0x3018+x)!=(1u<<i))return -1;
+  if(!(mask&(1u<<i)))continue;
+  ptr[i]=battle_rd16(w+0x3010+x);
+  if(ptr[i]>=16u*37u||ptr[i]%37u||w[0x3ed8+x]&0x80)return -1;
+  for(unsigned j=0;j<i;j++)if((mask&(1u<<j))&&ptr[j]==ptr[i])return -1;
+  r.exp_before[i]=win_rd24(w+0x1611+ptr[i]);
+  if(r.exp_before[i]>15000000u)return -1;
+  r.exp_award[i]=r.exp_per_survivor*((w[0x3c59+x]&8)?2u:1u);
+  r.exp_after[i]=win_cap(r.exp_before[i],r.exp_award[i],15000000u);
+  if(w[0x3c59+x]&16)r.cat_hood=1;
+ }
+ if(r.cat_hood)r.gil_award*=2u;
+ r.gil_after=win_cap(r.gil_before,r.gil_award,9999999u);
+ r.applied=1;
+ /* All validation precedes writes. No mutation on unsupported states. */
+ for(unsigned i=0;i<4;i++)if(mask&(1u<<i))win_wr24(s->wram+0x1611+ptr[i],r.exp_after[i]);
+ win_wr24(s->wram+0x1860,r.gil_after);
+ *receipt=r;return 1;
+}
