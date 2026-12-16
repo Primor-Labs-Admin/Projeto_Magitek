@@ -1,0 +1,576 @@
+{
+  "oraculo": {
+    "name": "lakesnes-oracle",
+    "version": "048a0d7",
+    "extensions": "sfc|smc"
+  },
+  "referencia": {
+    "name": "Snes9x",
+    "version": "1.63 06e199a",
+    "extensions": "smc|sfc|swc|fig|bs|st"
+  },
+  "rom_sha256": "0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2",
+  "ancora_no_quadro_esperado": true,
+  "fixtures": 46,
+  "esperadas": 46,
+  "observation_iguais": 3,
+  "wram_iguais": 0,
+  "linhas": [
+    {
+      "id": "march_credits",
+      "phase": "cutscene",
+      "frame": 9551,
+      "frame_ref": 9551,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "event_ptr",
+        "object_facing",
+        "object_xy_fixed",
+        "object_xy_tile",
+        "party_object_offset",
+        "party_tile",
+        "saved_characters"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "narshe_arrival",
+      "phase": "cutscene",
+      "frame": 12167,
+      "frame_ref": 12167,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "wedge_dialogue",
+      "phase": "cutscene",
+      "frame": 12383,
+      "frame_ref": 12383,
+      "observation_igual": true,
+      "campos_diferentes": [],
+      "wram_igual": false
+    },
+    {
+      "id": "town_control",
+      "phase": "field",
+      "frame": 12923,
+      "frame_ref": 12923,
+      "observation_igual": true,
+      "campos_diferentes": [],
+      "wram_igual": false
+    },
+    {
+      "id": "town_south_path",
+      "phase": "field",
+      "frame": 12987,
+      "frame_ref": 12987,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "town_guard_approach",
+      "phase": "field",
+      "frame": 13083,
+      "frame_ref": 13083,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_dialogue",
+      "phase": "cutscene",
+      "frame": 13223,
+      "frame_ref": 13223,
+      "observation_igual": true,
+      "campos_diferentes": [],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_battle_start",
+      "phase": "battle",
+      "frame": 13439,
+      "frame_ref": 13439,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "magitek_command",
+      "phase": "battle",
+      "frame": 13655,
+      "frame_ref": 13655,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "fire_beam_select",
+      "phase": "battle",
+      "frame": 13763,
+      "frame_ref": 13763,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "first_fire_beam",
+      "phase": "battle",
+      "frame": 14087,
+      "frame_ref": 14087,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_battle_mid",
+      "phase": "battle",
+      "frame": 14411,
+      "frame_ref": 14411,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_damage_197",
+      "phase": "battle",
+      "frame": 14851,
+      "frame_ref": 14851,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_reward_xp",
+      "phase": "battle",
+      "frame": 15027,
+      "frame_ref": 15027,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_reward_tonic",
+      "phase": "battle",
+      "frame": 15291,
+      "frame_ref": 15291,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "guard_victory_field",
+      "phase": "field",
+      "frame": 15555,
+      "frame_ref": 15555,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "event_ptr",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "main_menu",
+      "phase": "menu",
+      "frame": 15623,
+      "frame_ref": 15623,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "inventory_tonic",
+      "phase": "menu",
+      "frame": 15691,
+      "frame_ref": 15691,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "menu_return",
+      "phase": "menu",
+      "frame": 15827,
+      "frame_ref": 15827,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "skills_magic",
+      "phase": "menu",
+      "frame": 16299,
+      "frame_ref": 16299,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory",
+        "saved_steps"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "cure_available",
+      "phase": "menu",
+      "frame": 16407,
+      "frame_ref": 16407,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory",
+        "saved_steps"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "cure_target",
+      "phase": "menu",
+      "frame": 16515,
+      "frame_ref": 16515,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory",
+        "saved_steps"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "cure_applied",
+      "phase": "menu",
+      "frame": 16623,
+      "frame_ref": 16623,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory",
+        "saved_steps"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "menu_closed",
+      "phase": "field",
+      "frame": 15935,
+      "frame_ref": 15935,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "town_middle_path",
+      "phase": "field",
+      "frame": 16031,
+      "frame_ref": 16031,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "town_crossing",
+      "phase": "field",
+      "frame": 16127,
+      "frame_ref": 16127,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "second_guard_dialogue",
+      "phase": "cutscene",
+      "frame": 16355,
+      "frame_ref": 16355,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "lobo_battle_start",
+      "phase": "battle",
+      "frame": 16649,
+      "frame_ref": 16649,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "lobo_fire_beam",
+      "phase": "battle",
+      "frame": 17041,
+      "frame_ref": 17041,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "lobo_battle_mid",
+      "phase": "battle",
+      "frame": 17139,
+      "frame_ref": 17139,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "lobo_reward_xp",
+      "phase": "battle",
+      "frame": 18217,
+      "frame_ref": 18217,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "lobo_victory_field",
+      "phase": "cutscene",
+      "frame": 18413,
+      "frame_ref": 18413,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "third_guard_start",
+      "phase": "battle",
+      "frame": 18707,
+      "frame_ref": 18707,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "third_guard_critical",
+      "phase": "battle",
+      "frame": 19491,
+      "frame_ref": 19491,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "third_guard_reward",
+      "phase": "battle",
+      "frame": 20177,
+      "frame_ref": 20177,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "third_guard_victory",
+      "phase": "field",
+      "frame": 20569,
+      "frame_ref": 20569,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "town_northern_path",
+      "phase": "field",
+      "frame": 20697,
+      "frame_ref": 20697,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "ambush_dialogue",
+      "phase": "cutscene",
+      "frame": 20825,
+      "frame_ref": 20825,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "pincer_battle_start",
+      "phase": "battle",
+      "frame": 21169,
+      "frame_ref": 21169,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "pincer_fire_beam",
+      "phase": "battle",
+      "frame": 22033,
+      "frame_ref": 22033,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "pincer_battle_mid",
+      "phase": "battle",
+      "frame": 22249,
+      "frame_ref": 22249,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "live_battle_targets",
+        "saved_characters",
+        "saved_inventory"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "pincer_victory",
+      "phase": "field",
+      "frame": 23657,
+      "frame_ref": 23657,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "event_ptr",
+        "saved_characters"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "town_northern_exit",
+      "phase": "field",
+      "frame": 23849,
+      "frame_ref": 23849,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "town_border",
+      "phase": "field",
+      "frame": 23913,
+      "frame_ref": 23913,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "saved_characters"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "north_bridge_0027",
+      "phase": "field",
+      "frame": 24009,
+      "frame_ref": 24009,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed",
+        "party_tile",
+        "saved_characters"
+      ],
+      "wram_igual": false
+    },
+    {
+      "id": "north_bridge_crossing",
+      "phase": "field",
+      "frame": 24041,
+      "frame_ref": 24041,
+      "observation_igual": false,
+      "campos_diferentes": [
+        "object_xy_fixed",
+        "party_tile",
+        "saved_characters"
+      ],
+      "wram_igual": false
+    }
+  ]
+}
