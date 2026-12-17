@@ -1,0 +1,27 @@
+# Gravações da Bancada FF6
+
+## g01 — rota completa (2026-12-17)
+Partida nova, sem save, ROM FF3 USA 1.0 (CRC32 A27F1C7A). Só botões apertados (`g01/trecho-001.txt`); sem ROM, save ou estados. Números e hashes em `g01/registro.json`.
+
+- 12 pacotes enviados (18:58 a 19:38). Cada um é um acúmulo do anterior (verificado: os eventos do anterior são prefixo do seguinte). **Vale só o último (19:38)**: 163.607 quadros, cenas 1–8, 12 e 13.
+- O trecho 1 de cada pacote (21.590 quadros) é um teste descartado.
+- Prova de reprodução: o replay do trecho no núcleo LakeSnes refaz um save de cartucho **idêntico** ao gravado (`srm_reproduzido_igual_ao_gravado: true`, SHA-256 no registro). Replay: `node tools/gravacao_cobertura.mjs PACOTE ROM bancada/build/core.wasm SAIDA.json` (≈15 min).
+- Limite: a cobertura é medida por mudanças na memória do jogo (mapa, passos, Gil, XP, itens, equipamento, PV/PM). Texto de diálogo e imagem não são medidos; falar com NPC está "suficiente por indício" (946 apertos de A).
+
+| Cena | Situação | Indício medido |
+|---|---|---|
+| 1 Abertura e Novo Jogo | suficiente | personagem novo, 5 trocas de mapa |
+| 2 Andar pelo mapa | suficiente | 54 mudanças de passos, 2 trocas de mapa |
+| 3 Falar e examinar | suficiente (indício fraco) | A apertado; um item ganho |
+| 4 Menu principal | suficiente | itens e equipamento mexidos |
+| 5 Primeira batalha | suficiente | XP e Gil subiram; comando Magitek **não provado** (ver nova cena) |
+| 6 Item em batalha | suficiente | item consumido e itens ganhos; 2 janelas |
+| 7 Fugir | suficiente | batalha sem XP nem Gil |
+| 8 Curar com item | suficiente | item consumido, PV subiu |
+| 9 Trocar equipamento | suficiente | arma/armadura tiradas e repostas (feito na cena 4) |
+| 12 Salvar e continuar | suficiente | save reproduzido idêntico |
+| 13 Mapa-múndi e encontro | suficiente | trocas de mapa, XP e Gil subiram |
+| 10 Esper | **pendente** | nenhuma mudança de esper |
+| 11 Loja | **pendente** | nenhuma compra/venda detectada |
+
+Novas cenas pedidas na bancada (lacunas): Magitek e magia em batalha (PM baixando), magia de cura no menu, equipar relíquia, loja, esper, derrota (Game Over).
