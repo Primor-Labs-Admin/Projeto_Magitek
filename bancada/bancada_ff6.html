@@ -150,9 +150,9 @@ const enc = new TextEncoder();
 
 /* ---------- roteiro: cada cena é uma coisa só, em passos curtos ---------- */
 const SCENES = [
- {t:"Magitek e magia em batalha", antes:"Abra o seu save (veja a nota acima) e escolha <b>Continue</b>. Guarde um <b>espaço de estado</b> (1) antes de entrar na batalha.",
-  passos:["Aperte “Começar esta cena”.","Entre numa batalha comum.","Num personagem que tenha <b>Magitek</b>: escolha Magitek e um ataque (por exemplo Fire Beam) em um inimigo.","Em outro personagem que tenha <b>Magic</b>: escolha uma magia que gaste MP e use em um inimigo.","Termine a batalha e volte a andar."],
-  fim:"Quando você voltar a andar no mapa.", dica:"O objetivo é o MP baixar durante a batalha. Anote no chat qual comando e qual magia usou."},
+ {t:"Magia em batalha", antes:"Abra o seu save (veja a nota acima) e escolha <b>Continue</b>. Guarde um <b>espaço de estado</b> (1) antes de entrar na batalha.",
+  passos:["Aperte “Começar esta cena”.","Entre numa batalha comum.","Num personagem que tenha <b>Magic</b>: escolha uma magia que gaste MP e use em um inimigo.","Se houver outro personagem com magia, use uma magia diferente nele.","Termine a batalha e volte a andar."],
+  fim:"Quando você voltar a andar no mapa.", dica:"Só vale magia de verdade (Magic), não Magitek, que já está gravado. Anote no chat qual magia usou."},
  {t:"Magia de cura pelo menu", antes:"Partindo do seu save (Continue). Alguém com a vida abaixo do máximo e com uma magia de cura.",
   passos:["Aperte “Começar esta cena”.","Abra o menu com <b>X</b> (tecla <kbd>S</kbd>).","Escolha <b>Magic</b> (ou Skills) e o personagem que sabe a cura.","Use a magia de cura no personagem ferido.","Feche o menu."],
   fim:"Quando o menu fechar.", dica:"Se ninguém souber magia de cura ainda, pule esta cena."},
