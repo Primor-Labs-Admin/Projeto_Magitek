@@ -148,26 +148,22 @@ const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, "0");
 const fmt = n => n.toLocaleString("pt-BR");
 const enc = new TextEncoder();
 
-/* ---------- roteiro: cada cena é uma coisa só, em passos curtos ---------- */
-const SCENES = [
- {t:"Magia em batalha", antes:"Abra o seu save (veja a nota acima) e escolha <b>Continue</b>. Guarde um <b>espaço de estado</b> (1) antes de entrar na batalha.",
-  passos:["Aperte “Começar esta cena”.","Entre numa batalha comum.","Num personagem que tenha <b>Magic</b>: escolha uma magia que gaste MP e use em um inimigo.","Se houver outro personagem com magia, use uma magia diferente nele.","Termine a batalha e volte a andar."],
-  fim:"Quando você voltar a andar no mapa.", dica:"Só vale magia de verdade (Magic), não Magitek, que já está gravado. Anote no chat qual magia usou."},
- {t:"Magia de cura pelo menu", antes:"Partindo do seu save (Continue). Alguém com a vida abaixo do máximo e com uma magia de cura.",
-  passos:["Aperte “Começar esta cena”.","Abra o menu com <b>X</b> (tecla <kbd>S</kbd>).","Escolha <b>Magic</b> (ou Skills) e o personagem que sabe a cura.","Use a magia de cura no personagem ferido.","Feche o menu."],
-  fim:"Quando o menu fechar.", dica:"Se ninguém souber magia de cura ainda, pule esta cena."},
+/* ---------- roteiro: cada cena é uma coisa só, em passos curtos ---------- */const SCENES = [
  {t:"Equipar uma relíquia", antes:"Partindo do seu save (Continue). Precisa ter uma relíquia (Relic) no inventário.",
   passos:["Aperte “Começar esta cena”.","Menu (<b>X</b>) → <b>Equip</b> e escolha um personagem.","Vá até a linha das <b>Relic</b>, escolha uma e confirme.","Tire a relíquia e coloque de novo.","Feche o menu."],
-  fim:"Quando o menu fechar.", dica:"Se você ainda não tem relíquia, pule esta cena."},
- {t:"Loja: comprar e vender", antes:"Partindo do seu save (Continue), dentro de uma cidade com loja aberta. Guarde um estado (2).",
+  fim:"Quando o menu fechar.", dica:"Se você ainda não tem relíquia, pule esta cena e volte depois."},
+ {t:"Loja: comprar e vender", antes:"Partindo do seu save (Continue), dentro de uma cidade com loja aberta. Guarde um estado (1).",
   passos:["Aperte “Começar esta cena”.","Fale com o vendedor com A.","Escolha <b>Buy</b>, compre <b>1</b> item e confirme.","Escolha <b>Sell</b> e venda <b>1</b> item que sobre.","Saia da loja."],
   fim:"Quando você sair da loja e puder andar.", dica:"Anote o nome do item comprado e do vendido."},
- {t:"Esper (quando houver)", antes:"Só quando o menu tiver a opção <b>Esper</b> liberada e você tiver pelo menos um. Guarde um estado (3).",
-  passos:["Aperte “Começar esta cena”.","Menu (<b>X</b>) → <b>Esper</b>.","Escolha um esper e depois o personagem que vai equipá-lo.","Entre no esper de novo e veja a lista de magias que ele ensina.","Volte e feche o menu."],
-  fim:"Quando o menu fechar.", dica:"Se esta opção ainda não existe no seu jogo, pule esta cena. Ela volta quando você chegar lá."},
- {t:"Derrota (Game Over)", antes:"<b>Guarde um espaço de estado</b> antes: aqui o jogo pode voltar ao título.",
+ {t:"Derrota (Game Over)", antes:"<b>Guarde um espaço de estado</b> antes (2): aqui o jogo pode voltar ao título.",
   passos:["Aperte “Começar esta cena”.","Entre numa batalha em que você possa perder.","Deixe todo o grupo ser derrotado, sem usar item nem fugir.","Aguarde a tela de fim de jogo e o retorno ao título."],
-  fim:"Quando o jogo mostrar o título de novo.", dica:"Depois, carregue o estado guardado para voltar ao ponto onde estava."}
+  fim:"Quando o jogo mostrar o título de novo.", dica:"Depois, carregue o estado guardado para voltar ao ponto onde estava."},
+ {t:"Quando houver: lutar com Fight", antes:"Só quando um personagem tiver o comando <b>Fight</b> (no começo do jogo só existe Magitek). Guarde um estado (3).",
+  passos:["Aperte “Começar esta cena”.","Entre numa batalha comum.","No personagem com Fight, escolha <b>Fight</b> e um inimigo.","Termine a batalha e volte a andar."],
+  fim:"Quando você voltar a andar no mapa.", dica:"Se o grupo ainda só tem Magitek, pule esta cena."},
+ {t:"Quando houver: Esper", antes:"Só quando o menu tiver a opção <b>Esper</b> liberada e você tiver pelo menos um. Guarde um estado (2).",
+  passos:["Aperte “Começar esta cena”.","Menu (<b>X</b>) → <b>Esper</b>.","Escolha um esper e depois o personagem que vai equipá-lo.","Entre no esper de novo e veja a lista de magias que ele ensina.","Volte e feche o menu."],
+  fim:"Quando o menu fechar.", dica:"Se esta opção ainda não existe no seu jogo, pule esta cena."}
 ];
 let sceneI = 0, done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem("ff6b.done2") || "[]")); } catch (e) {}

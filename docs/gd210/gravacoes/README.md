@@ -14,7 +14,7 @@ Partida nova, sem save, ROM FF3 USA 1.0 (CRC32 A27F1C7A). Só botões apertados 
 | 2 Andar pelo mapa | suficiente | 54 mudanças de passos, 2 trocas de mapa |
 | 3 Falar e examinar | suficiente (indício fraco) | A apertado; um item ganho |
 | 4 Menu principal | suficiente | itens e equipamento mexidos |
-| 5 Primeira batalha | suficiente | XP e Gil subiram; ataques feitos com Magitek (várias vezes), informado pelo produtor, que viu a gravação. O PM não serve de prova: o Magitek não gasta PM, o que a medição não enxerga |
+| 5 Primeira batalha | suficiente (só Magitek existe no começo do jogo) | XP e Gil subiram; ataques feitos com Magitek (várias vezes), informado pelo produtor, que viu a gravação. O PM não serve de prova: o Magitek não gasta PM, o que a medição não enxerga |
 | 6 Item em batalha | suficiente | item consumido e itens ganhos; 2 janelas |
 | 7 Fugir | suficiente | batalha sem XP nem Gil |
 | 8 Curar com item | suficiente | item consumido, PV subiu |
@@ -24,4 +24,6 @@ Partida nova, sem save, ROM FF3 USA 1.0 (CRC32 A27F1C7A). Só botões apertados 
 | 10 Esper | **pendente** | nenhuma mudança de esper |
 | 11 Loja | **pendente** | nenhuma compra/venda detectada |
 
-Novas cenas pedidas na bancada (lacunas): magia em batalha (magia de verdade, PM baixando), magia de cura no menu, equipar relíquia, loja, esper, derrota (Game Over).
+Magia: Terra usou magia desde o começo (informado pelo produtor). A gravação confirma: o PM de Terra baixou 8 vezes, com a vida subindo junto em 3 delas (cura). Não distingo se a cura foi no menu ou na batalha. Por isso saíram da lista a magia em batalha e a magia de cura.
+
+Cenas pedidas na bancada (lacunas), em ordem: equipar relíquia, loja, derrota (Game Over) e, só quando o jogo avançar, Fight (no começo só existe Magitek, informado pelo produtor) e esper.
