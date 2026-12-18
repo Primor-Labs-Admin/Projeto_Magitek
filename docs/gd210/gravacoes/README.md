@@ -32,3 +32,10 @@ Cenas pedidas na bancada (lacunas), em ordem: equipar relíquia, loja, derrota (
 
 ## Próxima: gravação geral (g02)
 Decisão do produtor (2026-12-17): jogar desde o começo numa gravação só, anotando o que aparece. A bancada ganhou "Anotar agora" (marcas `ANOTAÇÃO:` no trecho). Cuidado de escala: o replay roda a ≈170 quadros/s, então 1 hora de jogo (≈216 mil quadros) leva ≈21 min para reproduzir. Por isso, guardar estados periódicos para dividir em trechos, e baixar o pacote a cada ~30 min.
+
+## Inimigos encontrados em g01
+`g01/inimigos.json` (gerado por `tools/enemy_scan.c` + `tools/enemy_registry.py`): 12 inimigos distintos em 26 batalhas, ids lidos da RAM de batalha. Nomes e PV vêm da própria ROM; **os 12 PV observados na batalha batem com a tabela da ROM** (prova de que id→tabela está certo). Nomes conferidos na tela da batalha para 9 deles.
+Tabelas na ROM (arquivo): nomes `0xFC050 + 10*id`, estatísticas `0xF0000 + 32*id`. Só endereços e nomes são registrados; nenhum gráfico.
+
+## Estados e save enviados em 2026-12-17/18 (privados, não commitados)
+7 arquivos: 6 estados (18:58, 19:00, 19:16, 19:23, 19:38, 19:52) e 1 save (19:10). O de 19:52 está **além** da gravação g01 (mapa 57, 1770 passos contra 857 no fim de g01): falta o pacote de gravação correspondente.
