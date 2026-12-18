@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c99 -O2 -Wall -Wextra -Iinclude -fPIC
-SRCS = src/magitek_core.c src/magitek_field.c src/magitek_menu.c src/magitek_battle.c src/magitek_event.c src/magitek_map.c src/magitek_object.c src/magitek_shared.c src/magitek_assets.c src/magitek_persistence.c
-OBJS = build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o
+SRCS = src/magitek_core.c src/magitek_field.c src/magitek_menu.c src/magitek_battle.c src/magitek_event.c src/magitek_map.c src/magitek_object.c src/magitek_shared.c src/magitek_assets.c src/magitek_persistence.c src/magitek_gfx.c
+OBJS = build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_gfx.o
 
 all: build/libmagitek.so build/magitek_native
 
@@ -46,3 +46,6 @@ build/magitek_native: $(OBJS) src/magitek_cli.c include/magitek.h
 
 clean:
 	rm -rf build
+
+build/magitek_gfx.o: src/magitek_gfx.c include/magitek_gfx.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
