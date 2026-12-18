@@ -100,11 +100,16 @@ footer{font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 
     <section class="panel scene" aria-label="Roteiro">
       <h2>Roteiro de gravação</h2>
-      <p class="small" style="margin-top:0">Já registradas e fora da lista: abertura, andar, falar, menu, primeira batalha, item em batalha, fugir, curar com item, trocar equipamento, salvar e continuar, mapa-múndi. As cenas abaixo partem do seu save: em “Abrir um arquivo guardado”, escolha o <code>.zip</code> da última gravação.</p>
+      <p class="small" style="margin-top:0"><b>Gravação geral:</b> jogue o jogo desde o começo, do jeito normal. Vale tudo: andar, falar, lutar, menus, lojas, chefes. Quando acontecer algo que vale a pena registrar, aperte um botão de <b>Anotar agora</b> (abaixo). Não precisa parar o jogo. A lista de cenas ao lado é um guia do que ainda falta: faça cada uma quando aparecer.</p>
       <div class="nav"><button id="prev" aria-label="Cena anterior">◀</button><select id="sel" aria-label="Escolher a cena"></select><button id="next" aria-label="Próxima cena">▶</button></div>
       <div id="scene"></div>
       <div class="acts"><button id="mkStart" class="pri" disabled>▶ Começar esta cena</button><button id="mkEnd" disabled>■ Terminei esta cena</button></div>
       <p class="small" id="mkMsg">Aperte “Começar esta cena” e só depois faça os passos. Ao terminar, aperte “Terminei esta cena”.</p>
+      <h3 style="font-size:16px;margin-top:14px">Anotar agora</h3>
+      <div class="acts" id="chips" style="margin-top:6px"></div>
+      <div class="acts"><input id="note" type="text" maxlength="80" placeholder="Outra anotação (ex.: chefe da torre)" style="flex:1;min-height:44px;font:inherit;font-size:15px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button id="noteBtn" disabled>Anotar</button></div>
+      <p class="small" id="noteMsg">As anotações vão para o pacote, no quadro em que você apertou.</p>
+      <p class="small"><b>A cada ~30 minutos</b> baixe o pacote da gravação, para não perder nada se a página fechar. O pacote mais novo contém tudo dos anteriores. Guarde também um <b>estado</b> de vez em quando (antes de chefes, por exemplo).</p>
     </section>
   </div>
 
@@ -363,6 +368,7 @@ function renderRec() {
   $("#marks").scrollTop = 1e6;
 }
 function ui() {
+  document.querySelectorAll("#chips button,#noteBtn").forEach(b => b.disabled = !(I && cur));
   const ready = !!I && !!cur;
   $("#play").disabled = !ready; $("#reset").disabled = !ready; $("#dlSave").disabled = !ready; $("#dlPkg").disabled = !ready;
   $("#mkStart").disabled = !ready; $("#mkEnd").disabled = !ready || open === null;
@@ -426,6 +432,13 @@ for (const b of document.querySelectorAll(".pad button[data-b], #pad2 button[dat
 }
 if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { dl = d || null; }, () => {});
 
+
+const CHIPS = ["Loja","Chefe","Esper","Relíquia","Cena longa","Save no jogo","Nova magia","Game Over","Algo estranho"];
+$("#chips").innerHTML = CHIPS.map(c => `<button data-c="${c}" disabled>${c}</button>`).join("");
+function anotar(txt) { if (!cur || !txt) return; mark("ANOTAÇÃO: " + txt); $("#noteMsg").textContent = "Anotado: " + txt + " (quadro " + fmt(cur.frames) + ")"; }
+$("#chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) anotar(b.dataset.c); });
+$("#noteBtn").addEventListener("click", () => { anotar($("#note").value.trim().slice(0, 80)); $("#note").value = ""; });
+$("#note").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("#noteBtn").click(); });
 // gancho de teste (tests/page_test.py)
 window.ffBench = { slots, trechos: () => trechos, done: () => [...done], scenes: SCENES.length, runFrames(n, mask = 0) { touchMask = mask; for (let i = 0; i < n; i++) step(); touchMask = 0; draw(); return cur.frames; }, sram: () => sramNow(), state: () => stateNow(), zipRead, wramHash: () => crc32(take(I.exports.bench_wram(), 0x20000)) };
 renderScene(); renderSlots(); renderRec(); ui();

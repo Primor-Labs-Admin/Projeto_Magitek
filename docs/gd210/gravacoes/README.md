@@ -29,3 +29,6 @@ Magia: Terra usou magia desde o começo (informado pelo produtor). A gravação 
 Fight: o produtor usou Fight em batalha no mapa com Locke e Terra. A gravação é coerente: o XP de Locke subiu 6 vezes, a partir do quadro 134359. O comando em si não é medido. Saiu da lista.
 
 Cenas pedidas na bancada (lacunas), em ordem: equipar relíquia, loja, derrota (Game Over) e, só quando o jogo avançar, esper.
+
+## Próxima: gravação geral (g02)
+Decisão do produtor (2026-12-17): jogar desde o começo numa gravação só, anotando o que aparece. A bancada ganhou "Anotar agora" (marcas `ANOTAÇÃO:` no trecho). Cuidado de escala: o replay roda a ≈170 quadros/s, então 1 hora de jogo (≈216 mil quadros) leva ≈21 min para reproduzir. Por isso, guardar estados periódicos para dividir em trechos, e baixar o pacote a cada ~30 min.
