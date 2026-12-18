@@ -26,4 +26,6 @@ Partida nova, sem save, ROM FF3 USA 1.0 (CRC32 A27F1C7A). Só botões apertados 
 
 Magia: Terra usou magia desde o começo (informado pelo produtor). A gravação confirma: o PM de Terra baixou 8 vezes, com a vida subindo junto em 3 delas (cura). Não distingo se a cura foi no menu ou na batalha. Por isso saíram da lista a magia em batalha e a magia de cura.
 
-Cenas pedidas na bancada (lacunas), em ordem: equipar relíquia, loja, derrota (Game Over) e, só quando o jogo avançar, Fight (no começo só existe Magitek, informado pelo produtor) e esper.
+Fight: o produtor usou Fight em batalha no mapa com Locke e Terra. A gravação é coerente: o XP de Locke subiu 6 vezes, a partir do quadro 134359. O comando em si não é medido. Saiu da lista.
+
+Cenas pedidas na bancada (lacunas), em ordem: equipar relíquia, loja, derrota (Game Over) e, só quando o jogo avançar, esper.
