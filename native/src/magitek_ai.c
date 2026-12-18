@@ -3,10 +3,22 @@
 #define PTR_TAB 0xF8400u
 #define SCRIPT_BASE 0xF8700u
 #define NAMES_OFF 0x26F7B9u
+/* Byte counts come from the game's own interpreter: length table at file 0x021DAF (C2:1DAF), indexed by opcode-0xF0,
+ * values include the opcode byte. Do not edit by hand; tests/test_ai_native.py checks them against the user's ROM. */
 static int nargs_op(uint8_t op) {
-    switch (op) { case 0xF0: return 3; case 0xF1: return 1; case 0xF2: return 2; case 0xF3: return 2; case 0xF4: return 2;
-        case 0xF5: return 3; case 0xF6: return 2; case 0xF7: return 2; case 0xF8: return 2; case 0xF9: return 3;
-        case 0xFA: return 2; case 0xFB: return 2; default: return 0; }
+    static const uint8_t len[16] = {4, 2, 4, 3, 4, 4, 4, 2, 3, 4, 4, 3, 4, 1, 1, 1};
+    return len[op - 0xF0] - 1;
+}
+unsigned magitek_ai_queue_code(uint8_t op) {
+    switch (op) { case 0xF2: return 0x20; case 0xF3: return 0x21; case 0xF5: return 0x24; case 0xF7: return 0x23;
+        case 0xF8: return 0x2E; case 0xF9: return 0x2F; case 0xFA: return 0x2B; case 0xFB: return 0x30; default: return 0; }
+}
+int magitek_ai_tables_match(const uint8_t *rom, size_t size) {
+    static const uint16_t ops[16] = {0x1b22,0x1b47,0x1b6e,0x1b66,0x1b1c,0x1b57,0x1b05,0x1b8e,0x1b72,0x1b76,0x1ba0,0x1b6a,0x1a91,0x1a74,0x1a7b,0x1a7b};
+    static const uint8_t len[16] = {4, 2, 4, 3, 4, 4, 4, 2, 3, 4, 4, 3, 4, 1, 1, 1};
+    if (!rom || size < 0x021DBF) return 0;
+    for (int i = 0; i < 16; i++) { if (rom[0x021DAF+i] != len[i]) return 0; if ((rom[0x021D8F+2*i] | (rom[0x021D8F+2*i+1] << 8)) != ops[i]) return 0; }
+    return 1;
 }
 int magitek_ai_next(const uint8_t *rom, size_t size, uint32_t *pos, magitek_ai_cmd *c) {
     if (!rom || !pos || !c || *pos >= size) return 0;
@@ -15,9 +27,10 @@ int magitek_ai_next(const uint8_t *rom, size_t size, uint32_t *pos, magitek_ai_c
     else if (b == 0xFD) { c->kind = MAGITEK_AI_WAIT; p += 1; }
     else if (b == 0xFE) { c->kind = MAGITEK_AI_SEP; p += 1; }
     else if (b < 0xF0) { c->kind = MAGITEK_AI_ATTACK; c->a[0] = b; c->nargs = 1; p += 1; }
-    else if (b == 0xFC) { if (p + 3 >= size) return 0; c->kind = MAGITEK_AI_COND; c->a[0] = rom[p+1]; c->a[1] = rom[p+2]; c->a[2] = rom[p+3]; c->nargs = 3; p += 4; }
+    else if (b == 0xFC) { if (p + 3 >= size) return 0; c->kind = MAGITEK_AI_COND; c->a[0] = rom[p+1]; c->a[1] = rom[p+2]; c->a[2] = rom[p+3]; c->nargs = 3; p += 4; /* len[0xC]=4 */ }
     else { int n = nargs_op(b); if (p + 1 + n > size) return 0;
-        c->kind = b == 0xF0 ? MAGITEK_AI_RANDOM3 : b == 0xF1 ? MAGITEK_AI_TARGET : MAGITEK_AI_OTHER;
+        c->kind = b == 0xF0 ? MAGITEK_AI_RANDOM3 : b == 0xF1 ? MAGITEK_AI_TARGET : b == 0xF4 ? MAGITEK_AI_ATTACK_F4 : b == 0xF6 ? MAGITEK_AI_ATTACK_F6 : magitek_ai_queue_code(b) ? MAGITEK_AI_QUEUE : MAGITEK_AI_OTHER;
+        c->queue_code = (uint8_t)magitek_ai_queue_code(b);
         c->nargs = (uint8_t)n; for (int i = 0; i < n && i < 3; i++) c->a[i] = rom[p+1+i]; p += 1 + n; }
     *pos = p; return 1;
 }
@@ -36,7 +49,7 @@ unsigned magitek_ai_attacks_of(const uint8_t *rom, size_t size, unsigned id, uin
     uint32_t spans[2][2] = {{s.main_off, s.main_off + s.main_len}, {s.counter_off, s.counter_off + s.counter_len}};
     for (int k = 0; k < 2; k++) { uint32_t pos = spans[k][0]; magitek_ai_cmd c;
         while (pos < spans[k][1] && magitek_ai_next(rom, size, &pos, &c)) {
-            int cnt = c.kind == MAGITEK_AI_RANDOM3 ? 3 : c.kind == MAGITEK_AI_ATTACK ? 1 : 0;
+            int cnt = (c.kind == MAGITEK_AI_RANDOM3 || c.kind == MAGITEK_AI_ATTACK_F4) ? 3 : c.kind == MAGITEK_AI_ATTACK ? 1 : 0;
             for (int i = 0; i < cnt; i++) { uint8_t a = c.a[i]; if (a == 0xFE || a == 0xFD || a == 0xFF) continue;
                 unsigned j; for (j = 0; j < n; j++) if (ids[j] == a) break;
                 if (j == n && n < cap) ids[n++] = a; } } }

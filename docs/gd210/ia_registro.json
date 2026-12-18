@@ -387,6 +387,7 @@
     14
    ],
    "ataques_ids": [
+    5,
     194
    ],
    "script_lido_em_batalha": 0,
@@ -1209,16 +1210,11 @@
    ],
    "script_contra": [
     1018263,
-    122
+    19
    ],
    "ataques_ids": [
     239,
-    181,
-    48,
-    155,
-    238,
-    167,
-    221
+    181
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -1252,7 +1248,6 @@
     6
    ],
    "ataques_ids": [
-    48,
     155,
     238,
     167,
@@ -1437,8 +1432,7 @@
    "ataques_ids": [
     238,
     239,
-    233,
-    1,
+    5,
     6
    ],
    "script_lido_em_batalha": 0,
@@ -1567,10 +1561,7 @@
    "ataques_ids": [
     48,
     49,
-    194,
-    235,
-    238,
-    236
+    194
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -1894,7 +1885,6 @@
     81,
     82,
     83,
-    66,
     239
    ],
    "script_lido_em_batalha": 0,
@@ -2935,7 +2925,6 @@
     42
    ],
    "ataques_ids": [
-    48,
     239,
     238,
     112,
@@ -3176,10 +3165,6 @@
     9
    ],
    "ataques_ids": [
-    1,
-    2,
-    4,
-    5,
     239
    ],
    "script_lido_em_batalha": 0,
@@ -3462,14 +3447,7 @@
     23
    ],
    "ataques_ids": [
-    43,
-    44,
-    45,
-    46,
-    47,
-    239,
-    65,
-    67
+    239
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -4041,7 +4019,8 @@
    ],
    "ataques_ids": [
     238,
-    239
+    239,
+    5
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -4385,8 +4364,7 @@
    ],
    "ataques_ids": [
     238,
-    239,
-    20
+    239
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -4666,7 +4644,6 @@
    ],
    "ataques_ids": [
     239,
-    0,
     238,
     14
    ],
@@ -4735,14 +4712,12 @@
    ],
    "script_contra": [
     1024158,
-    19
+    66
    ],
    "ataques_ids": [
     239,
     238,
-    230,
-    11,
-    1
+    230
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -4758,8 +4733,8 @@
     18
    ],
    "ataques_ids": [
-    0,
     238,
+    0,
     181,
     239,
     2,
@@ -4818,10 +4793,7 @@
     40
    ],
    "ataques_ids": [
-    184,
-    232,
     28,
-    1,
     22,
     238,
     227,
@@ -5030,8 +5002,6 @@
     71
    ],
    "ataques_ids": [
-    1,
-    0,
     22,
     115,
     116,
@@ -5076,8 +5046,6 @@
     239,
     159,
     227,
-    43,
-    233,
     191,
     181,
     182,
@@ -5085,7 +5053,6 @@
     183,
     15,
     223,
-    0,
     198,
     221,
     180
@@ -5121,10 +5088,7 @@
     1025733,
     1
    ],
-   "ataques_ids": [
-    2,
-    0
-   ],
+   "ataques_ids": [],
    "script_lido_em_batalha": 5,
    "ataque_executado_confirmado": null
   },
@@ -5138,10 +5102,7 @@
     1025740,
     1
    ],
-   "ataques_ids": [
-    2,
-    0
-   ],
+   "ataques_ids": [],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
   },
@@ -5180,7 +5141,6 @@
     29
    ],
    "ataques_ids": [
-    0,
     198,
     238,
     17,
@@ -5236,9 +5196,7 @@
     10,
     223,
     14,
-    6,
-    0,
-    129
+    6
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -5253,9 +5211,7 @@
     1026425,
     1
    ],
-   "ataques_ids": [
-    130
-   ],
+   "ataques_ids": [],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
   },
@@ -5425,8 +5381,8 @@
     23
    ],
    "ataques_ids": [
-    11,
     218,
+    11,
     238
    ],
    "script_lido_em_batalha": 0,
@@ -5443,7 +5399,6 @@
     21
    ],
    "ataques_ids": [
-    0,
     161,
     165,
     238,
@@ -5466,8 +5421,6 @@
     34
    ],
    "ataques_ids": [
-    0,
-    37,
     24,
     239,
     82,
@@ -5537,8 +5490,7 @@
     202,
     10,
     197,
-    187,
-    0
+    187
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -5604,9 +5556,6 @@
     51
    ],
    "ataques_ids": [
-    1,
-    36,
-    0,
     222,
     19,
     239,
@@ -5699,15 +5648,12 @@
     31,
     28,
     232,
-    0,
     238,
     239,
     208,
     159,
     188,
     142,
-    1,
-    4,
     9,
     10,
     11
@@ -5899,7 +5845,6 @@
    ],
    "ataques_ids": [
     193,
-    0,
     239,
     9,
     10,
@@ -5947,9 +5892,7 @@
     27
    ],
    "ataques_ids": [
-    238,
-    0,
-    1
+    238
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -6983,9 +6926,7 @@
     1
    ],
    "ataques_ids": [
-    131,
-    2,
-    0
+    131
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -7001,9 +6942,7 @@
     10
    ],
    "ataques_ids": [
-    238,
-    2,
-    0
+    238
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -7053,10 +6992,7 @@
     1031874,
     31
    ],
-   "ataques_ids": [
-    2,
-    0
-   ],
+   "ataques_ids": [],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
   },
@@ -7076,8 +7012,7 @@
     9,
     2,
     8,
-    4,
-    0
+    4
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -7093,7 +7028,6 @@
     23
    ],
    "ataques_ids": [
-    233,
     3,
     5,
     155,
@@ -7116,10 +7050,7 @@
     27
    ],
    "ataques_ids": [
-    238,
-    0,
-    1,
-    4
+    238
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -7200,8 +7131,7 @@
    "ataques_ids": [
     0,
     5,
-    9,
-    2
+    9
    ],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
@@ -7216,11 +7146,7 @@
     1032114,
     1
    ],
-   "ataques_ids": [
-    0,
-    1,
-    2
-   ],
+   "ataques_ids": [],
    "script_lido_em_batalha": 0,
    "ataque_executado_confirmado": null
   },
@@ -7251,7 +7177,6 @@
     36
    ],
    "ataques_ids": [
-    0,
     20,
     9,
     141,
@@ -7303,6 +7228,6 @@
  "resumo": {
   "inimigos": 384,
   "com_leitura_em_batalha": 11,
-  "ataques_ids_distintos": 174
+  "ataques_ids_distintos": 168
  }
 }

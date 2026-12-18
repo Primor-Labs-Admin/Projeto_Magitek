@@ -13,6 +13,7 @@ class Scripts(ctypes.Structure):
 def lib():
     subprocess.run(["make", "-C", str(ROOT / "native")], check=True, capture_output=True)
     L = ctypes.CDLL(str(LIB))
+    L.magitek_ai_tables_match.argtypes = [ctypes.c_char_p, ctypes.c_size_t]
     L.magitek_ai_scripts_of.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint, ctypes.POINTER(Scripts)]
     L.magitek_ai_attacks_of.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint, ctypes.c_char_p, ctypes.c_uint]
     L.magitek_ai_attack_name.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint, ctypes.c_char_p, ctypes.c_size_t]
@@ -47,6 +48,8 @@ def test_attack_name_decoding(lib):
 @pytest.mark.skipif(not (os.environ.get("MAGITEK_TEST_ROM") and os.environ.get("MAGITEK_AI_TRACE")), reason="precisa de ROM e rastro privados")
 def test_rom_scripts_match_cpu_reads(lib):
     rom = Path(os.environ["MAGITEK_TEST_ROM"]).read_bytes()
+    assert lib.magitek_ai_tables_match(rom, len(rom)) == 1                       # tabelas do interpretador do jogo
+    assert lib.magitek_ai_tables_match(rom[:0x021DB0], 0x021DB0) == 0           # controle negativo: ROM curta
     spans = {}
     for i in range(384):
         s = Scripts(); assert lib.magitek_ai_scripts_of(rom, len(rom), i, ctypes.byref(s)) == 1       # os 384 decodificam com 2 FF
@@ -66,3 +69,4 @@ def test_rom_scripts_match_cpu_reads(lib):
     hit = sum(1 for a, n, en in runs if any(inside(i, a, n) for i in en))
     random.seed(1); neg = sum(1 for a, n, en in runs if any(inside(i, a, n) for i in random.sample([x for x in range(384) if x not in en], max(1, len(en)))))
     assert hit > 400 and neg == 0, (hit, neg, len(runs))
+    assert list(rom[0x021DAF:0x021DAF+16]) == [4, 2, 4, 3, 4, 4, 4, 2, 3, 4, 4, 3, 4, 1, 1, 1]   # tabela de tamanhos do proprio jogo
