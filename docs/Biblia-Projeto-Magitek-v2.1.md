@@ -162,6 +162,11 @@ As faixas GD abaixo são organização proposta, não prazo ou estimativa garant
 - Manter meta de 300 snapshots distintos com categoria, ponto de jogo e hash; preservar a ressalva dos 50 antigos. Não confundir snapshots com SRAM salva naturalmente. Privacidade: ROM e fixtures ficam no ambiente autorizado; código e ferramentas sem assets originais em release. A base de pesquisa tem material de terceiros: manter privada e respeitar licenças.
 - Publicar checkpoint versionado com README, HANDOVER, AGENTS, CHECKPOINT, TASK_QUEUE, logs e SHA-256. Verificar ZIP, manifesto e presença remota; comparar hash remoto se acesso permitir. Nunca sobrescrever baseline homologado. Se não houve implementação/compilação, dizer isso explicitamente.
 
+### Local da ROM e dos arquivos privados de jogo (desde 2026-12-19)
+- **ROM de trabalho:** `/mnt/project-files/magitek/rom/ff3_usa_1.0.sfc`, na pasta privada do Projeto Magitek no Claude (pasta compartilhada por todas as conversas do projeto). Conferida em 2026-12-19: 3.145.728 bytes, CRC32 `A27F1C7A`. Toda conversa nova pega a ROM daí; não pedir de novo ao autor.
+- **Gravações da Bancada FF6:** `/mnt/project-files/magitek/gravacoes/`. **Estados e saves:** `/mnt/project-files/magitek/estados/`.
+- Nada disso vai para o GitHub, nem para a CI, logs ou artefatos. O repositório guarda só código, endereços e números.
+
 Repositório permanente: `https://drive.google.com/drive/folders/1thQhZvBeTkdsAm5mdZBxkzOAsxvDtfnG`. Documentação: `01_Documentacao` (`18yMx0_prHNja6pdBzvJhqfcWITwgyGAy`). Releases: `06_Releases`. Bancos privados: `07_Automacao_e_Checkpoints`. GD190 código: `https://drive.google.com/file/d/1y2yjFai3asGraOnB3wcTEK0Cg5CxjiQ3/view`; fixtures: `https://drive.google.com/file/d/1sykdz2gkuj65Gb0rDP9mvANvWBa2mW7e/view`. V1.0 permanece no Drive, separada desta edição.
 
 ## 8. Diretrizes para os agentes de desenvolvimento
