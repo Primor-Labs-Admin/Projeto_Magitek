@@ -10,3 +10,11 @@ Construir: `make -C bancada build/index.html` (precisa de `pip install ziglang`)
 Testes: `node bancada/tests/core_test.mjs bancada/build/core.wasm ROM` e
 `python3 bancada/tests/page_test.py bancada/build/index.html ROM oracle/lakesnes_libretro.so`
 (o segundo prova que a gravação do pacote, reproduzida no oráculo libretro, refaz a mesma WRAM).
+
+## Reproduzir um pacote fora do navegador
+`gcc -O2 -shared -fPIC -I oracle/lakesnes -o bancada/build/libbench.so bancada/bench_ff6.c oracle/lakesnes/*.c` e
+`python3 -I tools/bancada_replay.py bancada/build/libbench.so ROM PACOTE.zip --json saida.json` (mapas, batalhas, formações e ids de monstros por quadro).
+
+Achado de 2026-12-19: o estado do LakeSnes não guarda todo o console. Carregar o `.state` de um trecho num núcleo novo
+diverge da página. A reprodução tem de rodar os trechos **em sequência no mesmo núcleo**, como a página fez; assim o
+save do fim bate byte a byte com o `save-atual.srm` do pacote. Registros públicos ficam em `docs/gravacoes/` (só números).

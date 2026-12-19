@@ -1,0 +1,93 @@
+{
+ "pacote": "ff6-gravacao-20261219-0820.zip",
+ "rom_crc32": "A27F1C7A",
+ "ferramenta": "tools/bancada_replay.py",
+ "prova": "reproduzido no nucleo LakeSnes da bancada (nativo), trechos em sequencia no mesmo nucleo; save do fim igual byte a byte ao save-atual.srm do pacote",
+ "trechos": [
+  {
+   "trecho": 1,
+   "inicio": "frio",
+   "quadros": 731,
+   "wram_crc_final": "D55906C7",
+   "sram_crc_final": "D8F49994",
+   "save_do_pacote_igual": null,
+   "mapas": [
+    {
+     "q": 0,
+     "mapa": 0
+    },
+    {
+     "q": 20,
+     "mapa": 3
+    }
+   ],
+   "batalhas": []
+  },
+  {
+   "trecho": 2,
+   "inicio": "estado",
+   "quadros": 22787,
+   "wram_crc_final": "7464AD1B",
+   "sram_crc_final": "0BE55699",
+   "save_do_pacote_igual": true,
+   "mapas": [
+    {
+     "q": 0,
+     "mapa": 57
+    },
+    {
+     "q": 2219,
+     "mapa": 55
+    },
+    {
+     "q": 6648,
+     "mapa": 54
+    },
+    {
+     "q": 7686,
+     "mapa": 0
+    },
+    {
+     "q": 8109,
+     "mapa": 55
+    },
+    {
+     "q": 17596,
+     "mapa": 56
+    },
+    {
+     "q": 21163,
+     "mapa": 0
+    },
+    {
+     "q": 22165,
+     "mapa": 50
+    },
+    {
+     "q": 22168,
+     "mapa": 0
+    },
+    {
+     "q": 22217,
+     "mapa": 50
+    },
+    {
+     "q": 22276,
+     "mapa": 0
+    }
+   ],
+   "batalhas": [
+    {
+     "q": 8914,
+     "formacao": 434,
+     "mapa": 55,
+     "monstros": [
+      66,
+      66
+     ]
+    }
+   ]
+  }
+ ],
+ "observacao": "Nomes de monstros e textos do jogo ficam fora do repositorio (registro privado na pasta do projeto)."
+}
