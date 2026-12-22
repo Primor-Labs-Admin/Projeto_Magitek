@@ -1,0 +1,1950 @@
+{
+ "pacote": "ff6-gravacao-20261222-autoplay.zip",
+ "trechos": [
+  {
+   "trecho": 1,
+   "inicio": "srm",
+   "quadros": 140057,
+   "wram_crc_final": "DD329208",
+   "sram_crc_final": "130E8A6D",
+   "mapas": [
+    {
+     "q": 20,
+     "mapa": 3
+    },
+    {
+     "q": 868,
+     "mapa": 84
+    },
+    {
+     "q": 1387,
+     "mapa": 86
+    },
+    {
+     "q": 1768,
+     "mapa": 75
+    },
+    {
+     "q": 2811,
+     "mapa": 0
+    },
+    {
+     "q": 7515,
+     "mapa": 93
+    },
+    {
+     "q": 7648,
+     "mapa": 0
+    },
+    {
+     "q": 7928,
+     "mapa": 93
+    },
+    {
+     "q": 8117,
+     "mapa": 94
+    },
+    {
+     "q": 8694,
+     "mapa": 93
+    },
+    {
+     "q": 8828,
+     "mapa": 0
+    },
+    {
+     "q": 12249,
+     "mapa": 93
+    },
+    {
+     "q": 12410,
+     "mapa": 0
+    },
+    {
+     "q": 16139,
+     "mapa": 95
+    },
+    {
+     "q": 16365,
+     "mapa": 100
+    },
+    {
+     "q": 16710,
+     "mapa": 96
+    },
+    {
+     "q": 16869,
+     "mapa": 100
+    },
+    {
+     "q": 30038,
+     "mapa": 96
+    },
+    {
+     "q": 30273,
+     "mapa": 100
+    },
+    {
+     "q": 36231,
+     "mapa": 96
+    },
+    {
+     "q": 39842,
+     "mapa": 102
+    },
+    {
+     "q": 43102,
+     "mapa": 96
+    },
+    {
+     "q": 43693,
+     "mapa": 102
+    },
+    {
+     "q": 43932,
+     "mapa": 100
+    },
+    {
+     "q": 44045,
+     "mapa": 102
+    },
+    {
+     "q": 44168,
+     "mapa": 100
+    },
+    {
+     "q": 47889,
+     "mapa": 96
+    },
+    {
+     "q": 48000,
+     "mapa": 100
+    },
+    {
+     "q": 48113,
+     "mapa": 96
+    },
+    {
+     "q": 48348,
+     "mapa": 100
+    },
+    {
+     "q": 48537,
+     "mapa": 102
+    },
+    {
+     "q": 48776,
+     "mapa": 100
+    },
+    {
+     "q": 53066,
+     "mapa": 97
+    },
+    {
+     "q": 57719,
+     "mapa": 103
+    },
+    {
+     "q": 58955,
+     "mapa": 84
+    },
+    {
+     "q": 59022,
+     "mapa": 103
+    },
+    {
+     "q": 59356,
+     "mapa": 98
+    },
+    {
+     "q": 90074,
+     "mapa": 5
+    },
+    {
+     "q": 90596,
+     "mapa": 103
+    },
+    {
+     "q": 92261,
+     "mapa": 98
+    },
+    {
+     "q": 127361,
+     "mapa": 100
+    },
+    {
+     "q": 127834,
+     "mapa": 101
+    },
+    {
+     "q": 132184,
+     "mapa": 0
+    },
+    {
+     "q": 132903,
+     "mapa": 3
+    },
+    {
+     "q": 133374,
+     "mapa": 0
+    },
+    {
+     "q": 133807,
+     "mapa": 103
+    },
+    {
+     "q": 133851,
+     "mapa": 0
+    },
+    {
+     "q": 137415,
+     "mapa": 108
+    },
+    {
+     "q": 137603,
+     "mapa": 109
+    },
+    {
+     "q": 138871,
+     "mapa": 110
+    },
+    {
+     "q": 139682,
+     "mapa": 0
+    },
+    {
+     "q": 139748,
+     "mapa": 110
+    }
+   ],
+   "batalhas": [
+    {
+     "q": 3056,
+     "formacao": 19,
+     "mapa": 0,
+     "inimigos": [
+      {
+       "id": 21,
+       "pv": 232
+      }
+     ]
+    },
+    {
+     "q": 5616,
+     "formacao": 23,
+     "mapa": 0,
+     "inimigos": [
+      {
+       "id": 168,
+       "pv": 132
+      },
+      {
+       "id": 168,
+       "pv": 132
+      }
+     ]
+    },
+    {
+     "q": 9380,
+     "formacao": 19,
+     "mapa": 0,
+     "inimigos": [
+      {
+       "id": 21,
+       "pv": 232
+      }
+     ]
+    },
+    {
+     "q": 12992,
+     "formacao": 19,
+     "mapa": 0,
+     "inimigos": [
+      {
+       "id": 21,
+       "pv": 232
+      }
+     ]
+    },
+    {
+     "q": 17049,
+     "formacao": 32,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 11,
+       "pv": 137
+      }
+     ]
+    },
+    {
+     "q": 21051,
+     "formacao": 32,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 11,
+       "pv": 137
+      }
+     ]
+    },
+    {
+     "q": 23467,
+     "formacao": 32,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 11,
+       "pv": 137
+      }
+     ]
+    },
+    {
+     "q": 25373,
+     "formacao": 32,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 11,
+       "pv": 137
+      }
+     ]
+    },
+    {
+     "q": 27561,
+     "formacao": 32,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 11,
+       "pv": 137
+      }
+     ]
+    },
+    {
+     "q": 30525,
+     "formacao": 32,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 11,
+       "pv": 137
+      }
+     ]
+    },
+    {
+     "q": 32472,
+     "formacao": 16,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 122,
+       "pv": 270
+      },
+      {
+       "id": 122,
+       "pv": 270
+      }
+     ]
+    },
+    {
+     "q": 36441,
+     "formacao": 29,
+     "mapa": 96,
+     "inimigos": [
+      {
+       "id": 134,
+       "pv": 134
+      },
+      {
+       "id": 134,
+       "pv": 134
+      },
+      {
+       "id": 134,
+       "pv": 134
+      }
+     ]
+    },
+    {
+     "q": 44408,
+     "formacao": 16,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 122,
+       "pv": 270
+      },
+      {
+       "id": 122,
+       "pv": 270
+      }
+     ]
+    },
+    {
+     "q": 49272,
+     "formacao": 16,
+     "mapa": 100,
+     "inimigos": [
+      {
+       "id": 122,
+       "pv": 270
+      },
+      {
+       "id": 122,
+       "pv": 270
+      }
+     ]
+    },
+    {
+     "q": 53339,
+     "formacao": 31,
+     "mapa": 97,
+     "inimigos": [
+      {
+       "id": 122,
+       "pv": 270
+      },
+      {
+       "id": 134,
+       "pv": 134
+      },
+      {
+       "id": 134,
+       "pv": 134
+      },
+      {
+       "id": 134,
+       "pv": 134
+      }
+     ]
+    },
+    {
+     "q": 59572,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 61510,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 63166,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 64981,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 67984,
+     "formacao": 28,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 122,
+       "pv": 270
+      },
+      {
+       "id": 134,
+       "pv": 134
+      },
+      {
+       "id": 134,
+       "pv": 134
+      }
+     ]
+    },
+    {
+     "q": 74731,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 77821,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 82830,
+     "formacao": 435,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 333,
+       "pv": 360
+      }
+     ]
+    },
+    {
+     "q": 82831,
+     "formacao": 435,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 259,
+       "pv": 11600
+      },
+      {
+       "id": 333,
+       "pv": 360
+      },
+      {
+       "id": 333,
+       "pv": 360
+      }
+     ]
+    },
+    {
+     "q": 92477,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 94302,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 96123,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 98509,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 100918,
+     "formacao": 28,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 122,
+       "pv": 270
+      },
+      {
+       "id": 134,
+       "pv": 134
+      },
+      {
+       "id": 134,
+       "pv": 134
+      }
+     ]
+    },
+    {
+     "q": 104207,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 107075,
+     "formacao": 30,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 50,
+       "pv": 147
+      }
+     ]
+    },
+    {
+     "q": 112001,
+     "formacao": 435,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 333,
+       "pv": 360
+      }
+     ]
+    },
+    {
+     "q": 112002,
+     "formacao": 435,
+     "mapa": 98,
+     "inimigos": [
+      {
+       "id": 259,
+       "pv": 11600
+      },
+      {
+       "id": 333,
+       "pv": 360
+      },
+      {
+       "id": 333,
+       "pv": 360
+      }
+     ]
+    },
+    {
+     "q": 128004,
+     "formacao": 33,
+     "mapa": 101,
+     "inimigos": [
+      {
+       "id": 70,
+       "pv": 15
+      }
+     ]
+    },
+    {
+     "q": 128005,
+     "formacao": 33,
+     "mapa": 101,
+     "inimigos": [
+      {
+       "id": 11,
+       "pv": 137
+      },
+      {
+       "id": 50,
+       "pv": 147
+      },
+      {
+       "id": 70,
+       "pv": 15
+      },
+      {
+       "id": 70,
+       "pv": 15
+      }
+     ]
+    },
+    {
+     "q": 135567,
+     "formacao": 23,
+     "mapa": 0,
+     "inimigos": [
+      {
+       "id": 168,
+       "pv": 132
+      },
+      {
+       "id": 168,
+       "pv": 132
+      }
+     ]
+    }
+   ],
+   "eventos": [
+    {
+     "q": 840,
+     "mapa": 3,
+     "equipamento": [
+      {
+       "personagem": 0,
+       "parte": "arma",
+       "para_id": 1
+      },
+      {
+       "personagem": 0,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 0,
+       "parte": "elmo",
+       "para_id": 105
+      },
+      {
+       "personagem": 0,
+       "parte": "armadura",
+       "para_id": 132
+      },
+      {
+       "personagem": 0,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 0,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 14,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 14,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 14,
+       "parte": "elmo",
+       "para_id": 105
+      },
+      {
+       "personagem": 14,
+       "parte": "armadura",
+       "para_id": 132
+      },
+      {
+       "personagem": 14,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 14,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 15,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 15,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 15,
+       "parte": "elmo",
+       "para_id": 105
+      },
+      {
+       "personagem": 15,
+       "parte": "armadura",
+       "para_id": 132
+      },
+      {
+       "personagem": 15,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 15,
+       "parte": "reliquia2",
+       "para_id": 255
+      }
+     ]
+    },
+    {
+     "q": 900,
+     "mapa": 84,
+     "gil": [
+      0,
+      1284
+     ],
+     "itens": [
+      {
+       "id": 0,
+       "delta": 1
+      },
+      {
+       "id": 1,
+       "delta": 1
+      },
+      {
+       "id": 90,
+       "delta": 2
+      },
+      {
+       "id": 105,
+       "delta": 3
+      },
+      {
+       "id": 132,
+       "delta": 2
+      },
+      {
+       "id": 163,
+       "delta": 1
+      },
+      {
+       "id": 164,
+       "delta": 1
+      },
+      {
+       "id": 170,
+       "delta": 1
+      },
+      {
+       "id": 232,
+       "delta": 10
+      },
+      {
+       "id": 233,
+       "delta": 3
+      },
+      {
+       "id": 235,
+       "delta": 1
+      },
+      {
+       "id": 238,
+       "delta": 1
+      },
+      {
+       "id": 240,
+       "delta": 4
+      },
+      {
+       "id": 242,
+       "delta": 1
+      },
+      {
+       "id": 243,
+       "delta": 1
+      },
+      {
+       "id": 244,
+       "delta": 1
+      },
+      {
+       "id": 246,
+       "delta": 4
+      },
+      {
+       "id": 247,
+       "delta": 1
+      },
+      {
+       "id": 248,
+       "delta": 1
+      }
+     ],
+     "equipamento": [
+      {
+       "personagem": 0,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 0,
+       "parte": "elmo",
+       "para_id": 106
+      },
+      {
+       "personagem": 0,
+       "parte": "armadura",
+       "para_id": 133
+      },
+      {
+       "personagem": 1,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 1,
+       "parte": "escudo",
+       "para_id": 91
+      },
+      {
+       "personagem": 1,
+       "parte": "elmo",
+       "para_id": 107
+      },
+      {
+       "personagem": 1,
+       "parte": "armadura",
+       "para_id": 134
+      },
+      {
+       "personagem": 1,
+       "parte": "reliquia1",
+       "para_id": 177
+      },
+      {
+       "personagem": 1,
+       "parte": "reliquia2",
+       "para_id": 190
+      },
+      {
+       "personagem": 2,
+       "parte": "arma",
+       "para_id": 29
+      },
+      {
+       "personagem": 2,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 2,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 2,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 2,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 2,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 3,
+       "parte": "arma",
+       "para_id": 37
+      },
+      {
+       "personagem": 3,
+       "parte": "escudo",
+       "para_id": 255
+      },
+      {
+       "personagem": 3,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 3,
+       "parte": "armadura",
+       "para_id": 138
+      },
+      {
+       "personagem": 3,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 3,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 4,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 4,
+       "parte": "escudo",
+       "para_id": 91
+      },
+      {
+       "personagem": 4,
+       "parte": "elmo",
+       "para_id": 107
+      },
+      {
+       "personagem": 4,
+       "parte": "armadura",
+       "para_id": 132
+      },
+      {
+       "personagem": 4,
+       "parte": "reliquia1",
+       "para_id": 230
+      },
+      {
+       "personagem": 4,
+       "parte": "reliquia2",
+       "para_id": 181
+      },
+      {
+       "personagem": 5,
+       "parte": "arma",
+       "para_id": 68
+      },
+      {
+       "personagem": 5,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 5,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 5,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 5,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 5,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 6,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 6,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 6,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 6,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 6,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 6,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 7,
+       "parte": "arma",
+       "para_id": 69
+      },
+      {
+       "personagem": 7,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 7,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 7,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 7,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 7,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 8,
+       "parte": "arma",
+       "para_id": 61
+      },
+      {
+       "personagem": 8,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 8,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 8,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 8,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 8,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 9,
+       "parte": "arma",
+       "para_id": 29
+      },
+      {
+       "personagem": 9,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 9,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 9,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 9,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 9,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 10,
+       "parte": "arma",
+       "para_id": 29
+      },
+      {
+       "personagem": 10,
+       "parte": "escudo",
+       "para_id": 92
+      },
+      {
+       "personagem": 10,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 10,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 10,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 10,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 11,
+       "parte": "arma",
+       "para_id": 10
+      },
+      {
+       "personagem": 11,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 11,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 11,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 11,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 11,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 12,
+       "parte": "arma",
+       "para_id": 71
+      },
+      {
+       "personagem": 12,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 12,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 12,
+       "parte": "armadura",
+       "para_id": 255
+      },
+      {
+       "personagem": 12,
+       "parte": "reliquia1",
+       "para_id": 255
+      },
+      {
+       "personagem": 12,
+       "parte": "reliquia2",
+       "para_id": 255
+      },
+      {
+       "personagem": 15,
+       "parte": "arma",
+       "para_id": 70
+      },
+      {
+       "personagem": 15,
+       "parte": "escudo",
+       "para_id": 255
+      },
+      {
+       "personagem": 15,
+       "parte": "elmo",
+       "para_id": 116
+      },
+      {
+       "personagem": 15,
+       "parte": "armadura",
+       "para_id": 137
+      },
+      {
+       "personagem": 15,
+       "parte": "reliquia1",
+       "para_id": 202
+      }
+     ]
+    },
+    {
+     "q": 4560,
+     "mapa": 0,
+     "gil": [
+      1284,
+      1470
+     ]
+    },
+    {
+     "q": 7290,
+     "mapa": 0,
+     "gil": [
+      1470,
+      1982
+     ]
+    },
+    {
+     "q": 10800,
+     "mapa": 0,
+     "gil": [
+      1982,
+      2168
+     ],
+     "itens": [
+      {
+       "id": 233,
+       "delta": 1
+      }
+     ]
+    },
+    {
+     "q": 14670,
+     "mapa": 0,
+     "gil": [
+      2168,
+      2354
+     ]
+    },
+    {
+     "q": 18750,
+     "mapa": 100,
+     "gil": [
+      2354,
+      2522
+     ]
+    },
+    {
+     "q": 20640,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 196,
+       "delta": 1
+      }
+     ]
+    },
+    {
+     "q": 22860,
+     "mapa": 100,
+     "gil": [
+      2522,
+      2690
+     ]
+    },
+    {
+     "q": 24990,
+     "mapa": 100,
+     "gil": [
+      2690,
+      2858
+     ]
+    },
+    {
+     "q": 27090,
+     "mapa": 100,
+     "gil": [
+      2858,
+      3026
+     ]
+    },
+    {
+     "q": 29220,
+     "mapa": 100,
+     "gil": [
+      3026,
+      3194
+     ]
+    },
+    {
+     "q": 30210,
+     "mapa": 96,
+     "itens": [
+      {
+       "id": 2,
+       "delta": 1
+      }
+     ]
+    },
+    {
+     "q": 32190,
+     "mapa": 100,
+     "gil": [
+      3194,
+      3362
+     ]
+    },
+    {
+     "q": 34920,
+     "mapa": 100,
+     "gil": [
+      3362,
+      3566
+     ]
+    },
+    {
+     "q": 38520,
+     "mapa": 96,
+     "gil": [
+      3566,
+      3872
+     ]
+    },
+    {
+     "q": 42390,
+     "mapa": 102,
+     "itens": [
+      {
+       "id": 240,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 42900,
+     "mapa": 102,
+     "itens": [
+      {
+       "id": 233,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 46800,
+     "mapa": 100,
+     "gil": [
+      3872,
+      4076
+     ]
+    },
+    {
+     "q": 47190,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 47610,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 47670,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 48300,
+     "mapa": 96,
+     "itens": [
+      {
+       "id": 247,
+       "delta": 1
+      }
+     ]
+    },
+    {
+     "q": 51930,
+     "mapa": 100,
+     "gil": [
+      4076,
+      4280
+     ]
+    },
+    {
+     "q": 52350,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -2
+      }
+     ]
+    },
+    {
+     "q": 52830,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 233,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 55950,
+     "mapa": 97,
+     "gil": [
+      4280,
+      4688
+     ]
+    },
+    {
+     "q": 56340,
+     "mapa": 97,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 56790,
+     "mapa": 97,
+     "itens": [
+      {
+       "id": 240,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 57300,
+     "mapa": 97,
+     "itens": [
+      {
+       "id": 233,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 58290,
+     "mapa": 103,
+     "itens": [
+      {
+       "id": 247,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 61020,
+     "mapa": 98,
+     "gil": [
+      4688,
+      4956
+     ]
+    },
+    {
+     "q": 62640,
+     "mapa": 98,
+     "gil": [
+      4956,
+      5224
+     ]
+    },
+    {
+     "q": 64620,
+     "mapa": 98,
+     "gil": [
+      5224,
+      5492
+     ]
+    },
+    {
+     "q": 66810,
+     "mapa": 98,
+     "gil": [
+      5492,
+      5760
+     ]
+    },
+    {
+     "q": 71070,
+     "mapa": 98,
+     "gil": [
+      5760,
+      6200
+     ]
+    },
+    {
+     "q": 76500,
+     "mapa": 98,
+     "gil": [
+      6200,
+      6468
+     ]
+    },
+    {
+     "q": 79740,
+     "mapa": 98,
+     "gil": [
+      6468,
+      6736
+     ]
+    },
+    {
+     "q": 81780,
+     "mapa": 98,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -2
+      }
+     ]
+    },
+    {
+     "q": 81840,
+     "mapa": 98,
+     "itens": [
+      {
+       "id": 232,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 82830,
+     "mapa": 98,
+     "equipamento": [
+      {
+       "personagem": 5,
+       "parte": "arma",
+       "para_id": 83
+      },
+      {
+       "personagem": 5,
+       "parte": "escudo",
+       "para_id": 255
+      },
+      {
+       "personagem": 5,
+       "parte": "elmo",
+       "para_id": 105
+      },
+      {
+       "personagem": 5,
+       "parte": "armadura",
+       "para_id": 134
+      }
+     ]
+    },
+    {
+     "q": 90630,
+     "mapa": 103,
+     "gil": [
+      6736,
+      4688
+     ],
+     "itens": [
+      {
+       "id": 232,
+       "delta": 3
+      }
+     ],
+     "equipamento": [
+      {
+       "personagem": 5,
+       "parte": "arma",
+       "para_id": 68
+      },
+      {
+       "personagem": 5,
+       "parte": "escudo",
+       "para_id": 90
+      },
+      {
+       "personagem": 5,
+       "parte": "elmo",
+       "para_id": 255
+      },
+      {
+       "personagem": 5,
+       "parte": "armadura",
+       "para_id": 255
+      }
+     ]
+    },
+    {
+     "q": 93810,
+     "mapa": 98,
+     "gil": [
+      4688,
+      4956
+     ]
+    },
+    {
+     "q": 95610,
+     "mapa": 98,
+     "gil": [
+      4956,
+      5224
+     ]
+    },
+    {
+     "q": 97500,
+     "mapa": 98,
+     "gil": [
+      5224,
+      5492
+     ]
+    },
+    {
+     "q": 100410,
+     "mapa": 98,
+     "gil": [
+      5492,
+      5760
+     ]
+    },
+    {
+     "q": 103110,
+     "mapa": 98,
+     "gil": [
+      5760,
+      6200
+     ]
+    },
+    {
+     "q": 106020,
+     "mapa": 98,
+     "gil": [
+      6200,
+      6468
+     ]
+    },
+    {
+     "q": 108780,
+     "mapa": 98,
+     "gil": [
+      6468,
+      6736
+     ]
+    },
+    {
+     "q": 109890,
+     "mapa": 98,
+     "itens": [
+      {
+       "id": 235,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 112020,
+     "mapa": 98,
+     "equipamento": [
+      {
+       "personagem": 5,
+       "parte": "arma",
+       "para_id": 83
+      },
+      {
+       "personagem": 5,
+       "parte": "escudo",
+       "para_id": 255
+      },
+      {
+       "personagem": 5,
+       "parte": "elmo",
+       "para_id": 105
+      },
+      {
+       "personagem": 5,
+       "parte": "armadura",
+       "para_id": 134
+      }
+     ]
+    },
+    {
+     "q": 123150,
+     "mapa": 98,
+     "itens": [
+      {
+       "id": 240,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 127560,
+     "mapa": 100,
+     "itens": [
+      {
+       "id": 247,
+       "delta": 1
+      }
+     ]
+    },
+    {
+     "q": 130380,
+     "mapa": 101,
+     "gil": [
+      6736,
+      7012
+     ],
+     "itens": [
+      {
+       "id": 232,
+       "delta": 1
+      }
+     ]
+    },
+    {
+     "q": 130830,
+     "mapa": 101,
+     "itens": [
+      {
+       "id": 240,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 131370,
+     "mapa": 101,
+     "itens": [
+      {
+       "id": 233,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 132870,
+     "mapa": 0,
+     "itens": [
+      {
+       "id": 247,
+       "delta": -1
+      }
+     ]
+    },
+    {
+     "q": 136890,
+     "mapa": 0,
+     "gil": [
+      7012,
+      7524
+     ]
+    },
+    {
+     "q": 139230,
+     "mapa": 110,
+     "itens": [
+      {
+       "id": 233,
+       "delta": 1
+      }
+     ]
+    }
+   ],
+   "menu_salvar": [],
+   "save_do_pacote_igual": true
+  }
+ ]
+}

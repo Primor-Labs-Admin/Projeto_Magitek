@@ -1,0 +1,1059 @@
+[
+ {
+  "mapa": 75,
+  "saidas": [
+   {
+    "x": 15,
+    "y": 18,
+    "destino": 81,
+    "dx": 4,
+    "dy": 16
+   },
+   {
+    "x": 23,
+    "y": 15,
+    "destino": 81,
+    "dx": 16,
+    "dy": 15
+   },
+   {
+    "x": 22,
+    "y": 14,
+    "destino": 86,
+    "dx": 8,
+    "dy": 27
+   },
+   {
+    "x": 48,
+    "y": 37,
+    "destino": 86,
+    "dx": 52,
+    "dy": 29
+   },
+   {
+    "x": 34,
+    "y": 35,
+    "destino": 86,
+    "dx": 4,
+    "dy": 6
+   },
+   {
+    "x": 37,
+    "y": 40,
+    "destino": 86,
+    "dx": 36,
+    "dy": 22
+   },
+   {
+    "x": 15,
+    "y": 37,
+    "destino": 76,
+    "dx": 52,
+    "dy": 14
+   },
+   {
+    "x": 22,
+    "y": 42,
+    "destino": 78,
+    "dx": 26,
+    "dy": 52
+   },
+   {
+    "x": 29,
+    "y": 17,
+    "destino": 77,
+    "dx": 103,
+    "dy": 16
+   },
+   {
+    "x": 35,
+    "y": 17,
+    "destino": 77,
+    "dx": 114,
+    "dy": 16
+   },
+   {
+    "x": 44,
+    "y": 30,
+    "destino": 85,
+    "dx": 104,
+    "dy": 57
+   },
+   {
+    "x": 46,
+    "y": 39,
+    "destino": 86,
+    "dx": 49,
+    "dy": 54
+   },
+   {
+    "x": 0,
+    "y": 0,
+    "comprimento": 48,
+    "vertical": true,
+    "destino": 511,
+    "dx": 84,
+    "dy": 112
+   },
+   {
+    "x": 56,
+    "y": 0,
+    "comprimento": 48,
+    "vertical": true,
+    "destino": 511,
+    "dx": 87,
+    "dy": 112
+   },
+   {
+    "x": 0,
+    "y": 1,
+    "comprimento": 64,
+    "vertical": false,
+    "destino": 511,
+    "dx": 85,
+    "dy": 111
+   },
+   {
+    "x": 18,
+    "y": 55,
+    "comprimento": 3,
+    "vertical": false,
+    "destino": 91,
+    "dx": 9,
+    "dy": 2
+   },
+   {
+    "x": 8,
+    "y": 32,
+    "comprimento": 3,
+    "vertical": false,
+    "destino": 80,
+    "dx": 88,
+    "dy": 46
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 23,
+    "y": 17,
+    "evento": "CA7B46"
+   }
+  ],
+  "baus": [
+   {
+    "x": 22,
+    "y": 18,
+    "tipo": 32,
+    "conteudo": 240
+   },
+   {
+    "x": 32,
+    "y": 16,
+    "tipo": 32,
+    "conteudo": 232
+   },
+   {
+    "x": 15,
+    "y": 45,
+    "tipo": 32,
+    "conteudo": 242
+   },
+   {
+    "x": 15,
+    "y": 47,
+    "tipo": 32,
+    "conteudo": 243
+   },
+   {
+    "x": 6,
+    "y": 31,
+    "tipo": 32,
+    "conteudo": 232
+   },
+   {
+    "x": 14,
+    "y": 28,
+    "tipo": 32,
+    "conteudo": 248
+   },
+   {
+    "x": 2,
+    "y": 43,
+    "tipo": 32,
+    "conteudo": 244
+   },
+   {
+    "x": 11,
+    "y": 23,
+    "tipo": 32,
+    "conteudo": 253
+   }
+  ]
+ },
+ {
+  "mapa": 84,
+  "saidas": [
+   {
+    "x": 15,
+    "y": 51,
+    "destino": 87,
+    "dx": 20,
+    "dy": 33
+   },
+   {
+    "x": 8,
+    "y": 58,
+    "destino": 83,
+    "dx": 45,
+    "dy": 14
+   },
+   {
+    "x": 57,
+    "y": 54,
+    "destino": 86,
+    "dx": 58,
+    "dy": 56
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 18,
+    "y": 49,
+    "evento": "CA7913"
+   },
+   {
+    "x": 12,
+    "y": 54,
+    "evento": "CA793E"
+   },
+   {
+    "x": 53,
+    "y": 57,
+    "evento": "CC9AEB"
+   }
+  ],
+  "baus": [
+   {
+    "x": 7,
+    "y": 52,
+    "tipo": 64,
+    "conteudo": 5
+   },
+   {
+    "x": 21,
+    "y": 56,
+    "tipo": 64,
+    "conteudo": 15
+   },
+   {
+    "x": 12,
+    "y": 55,
+    "tipo": 64,
+    "conteudo": 10
+   },
+   {
+    "x": 22,
+    "y": 55,
+    "tipo": 4,
+    "conteudo": 0
+   }
+  ]
+ },
+ {
+  "mapa": 86,
+  "saidas": [
+   {
+    "x": 8,
+    "y": 25,
+    "destino": 75,
+    "dx": 22,
+    "dy": 13
+   },
+   {
+    "x": 32,
+    "y": 11,
+    "destino": 86,
+    "dx": 9,
+    "dy": 8
+   },
+   {
+    "x": 10,
+    "y": 7,
+    "destino": 86,
+    "dx": 33,
+    "dy": 10
+   },
+   {
+    "x": 48,
+    "y": 32,
+    "destino": 87,
+    "dx": 56,
+    "dy": 49
+   },
+   {
+    "x": 52,
+    "y": 27,
+    "destino": 75,
+    "dx": 48,
+    "dy": 36
+   },
+   {
+    "x": 4,
+    "y": 4,
+    "destino": 75,
+    "dx": 34,
+    "dy": 34
+   },
+   {
+    "x": 36,
+    "y": 23,
+    "destino": 75,
+    "dx": 37,
+    "dy": 42
+   },
+   {
+    "x": 49,
+    "y": 55,
+    "destino": 75,
+    "dx": 46,
+    "dy": 41
+   },
+   {
+    "x": 7,
+    "y": 49,
+    "destino": 86,
+    "dx": 4,
+    "dy": 14
+   },
+   {
+    "x": 57,
+    "y": 57,
+    "destino": 84,
+    "dx": 56,
+    "dy": 55
+   },
+   {
+    "x": 4,
+    "y": 15,
+    "destino": 86,
+    "dx": 7,
+    "dy": 51
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 52,
+    "y": 29,
+    "evento": "CA8973"
+   },
+   {
+    "x": 3,
+    "y": 53,
+    "evento": "CA794A"
+   },
+   {
+    "x": 6,
+    "y": 38,
+    "evento": "CA798E"
+   },
+   {
+    "x": 8,
+    "y": 25,
+    "evento": "CA7FB9"
+   },
+   {
+    "x": 4,
+    "y": 4,
+    "evento": "CA7FE0"
+   },
+   {
+    "x": 36,
+    "y": 23,
+    "evento": "CA7FED"
+   },
+   {
+    "x": 49,
+    "y": 55,
+    "evento": "CA7FFA"
+   },
+   {
+    "x": 52,
+    "y": 27,
+    "evento": "CA8014"
+   }
+  ],
+  "baus": [
+   {
+    "x": 15,
+    "y": 10,
+    "tipo": 32,
+    "conteudo": 232
+   },
+   {
+    "x": 7,
+    "y": 31,
+    "tipo": 32,
+    "conteudo": 238
+   }
+  ]
+ },
+ {
+  "mapa": 93,
+  "saidas": [
+   {
+    "x": 7,
+    "y": 1,
+    "destino": 511,
+    "dx": 90,
+    "dy": 98
+   },
+   {
+    "x": 7,
+    "y": 9,
+    "destino": 94,
+    "dx": 80,
+    "dy": 36
+   },
+   {
+    "x": 0,
+    "y": 15,
+    "comprimento": 16,
+    "vertical": false,
+    "destino": 511,
+    "dx": 90,
+    "dy": 100
+   }
+  ],
+  "gatilhos": [],
+  "baus": []
+ },
+ {
+  "mapa": 94,
+  "saidas": [
+   {
+    "x": 80,
+    "y": 37,
+    "destino": 93,
+    "dx": 7,
+    "dy": 10
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 81,
+    "y": 35,
+    "evento": "CA80BF"
+   },
+   {
+    "x": 75,
+    "y": 28,
+    "evento": "CA80CF"
+   },
+   {
+    "x": 78,
+    "y": 29,
+    "evento": "CA80DF"
+   },
+   {
+    "x": 79,
+    "y": 29,
+    "evento": "CA80DF"
+   },
+   {
+    "x": 80,
+    "y": 36,
+    "evento": "CA80EF"
+   },
+   {
+    "x": 73,
+    "y": 31,
+    "evento": "CACD17"
+   },
+   {
+    "x": 81,
+    "y": 29,
+    "evento": "CACD17"
+   },
+   {
+    "x": 84,
+    "y": 29,
+    "evento": "CACD17"
+   }
+  ],
+  "baus": [
+   {
+    "x": 74,
+    "y": 27,
+    "tipo": 32,
+    "conteudo": 232
+   }
+  ]
+ },
+ {
+  "mapa": 95,
+  "saidas": [
+   {
+    "x": 11,
+    "y": 26,
+    "destino": 100,
+    "dx": 8,
+    "dy": 13
+   },
+   {
+    "x": 0,
+    "y": 37,
+    "comprimento": 28,
+    "vertical": false,
+    "destino": 0,
+    "dx": 102,
+    "dy": 101
+   }
+  ],
+  "gatilhos": [],
+  "baus": []
+ },
+ {
+  "mapa": 96,
+  "saidas": [
+   {
+    "x": 15,
+    "y": 21,
+    "destino": 100,
+    "dx": 19,
+    "dy": 16
+   },
+   {
+    "x": 16,
+    "y": 21,
+    "destino": 100,
+    "dx": 19,
+    "dy": 16
+   },
+   {
+    "x": 22,
+    "y": 21,
+    "destino": 100,
+    "dx": 44,
+    "dy": 24
+   },
+   {
+    "x": 29,
+    "y": 25,
+    "destino": 100,
+    "dx": 51,
+    "dy": 33
+   },
+   {
+    "x": 15,
+    "y": 12,
+    "destino": 100,
+    "dx": 35,
+    "dy": 7
+   },
+   {
+    "x": 25,
+    "y": 15,
+    "destino": 100,
+    "dx": 9,
+    "dy": 36
+   },
+   {
+    "x": 12,
+    "y": 8,
+    "comprimento": 2,
+    "vertical": true,
+    "destino": 102,
+    "dx": 51,
+    "dy": 46
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 16,
+    "y": 22,
+    "evento": "CA820F"
+   },
+   {
+    "x": 14,
+    "y": 12,
+    "evento": "CA8252"
+   }
+  ],
+  "baus": [
+   {
+    "x": 27,
+    "y": 14,
+    "tipo": 32,
+    "conteudo": 247
+   },
+   {
+    "x": 28,
+    "y": 27,
+    "tipo": 32,
+    "conteudo": 2
+   }
+  ]
+ },
+ {
+  "mapa": 97,
+  "saidas": [
+   {
+    "x": 33,
+    "y": 24,
+    "destino": 100,
+    "dx": 58,
+    "dy": 46
+   },
+   {
+    "x": 55,
+    "y": 10,
+    "destino": 103,
+    "dx": 54,
+    "dy": 9
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 34,
+    "y": 24,
+    "evento": "CA8230"
+   }
+  ],
+  "baus": [
+   {
+    "x": 27,
+    "y": 14,
+    "tipo": 32,
+    "conteudo": 247
+   },
+   {
+    "x": 28,
+    "y": 27,
+    "tipo": 32,
+    "conteudo": 2
+   }
+  ]
+ },
+ {
+  "mapa": 98,
+  "saidas": [
+   {
+    "x": 10,
+    "y": 10,
+    "destino": 103,
+    "dx": 59,
+    "dy": 9
+   },
+   {
+    "x": 23,
+    "y": 32,
+    "destino": 100,
+    "dx": 8,
+    "dy": 48
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 11,
+    "y": 32,
+    "evento": "CA8267"
+   },
+   {
+    "x": 10,
+    "y": 32,
+    "evento": "CA8267"
+   }
+  ],
+  "baus": []
+ },
+ {
+  "mapa": 100,
+  "saidas": [
+   {
+    "x": 7,
+    "y": 13,
+    "destino": 95,
+    "dx": 10,
+    "dy": 26
+   },
+   {
+    "x": 19,
+    "y": 17,
+    "destino": 96,
+    "dx": 16,
+    "dy": 22
+   },
+   {
+    "x": 43,
+    "y": 24,
+    "destino": 96,
+    "dx": 21,
+    "dy": 21
+   },
+   {
+    "x": 50,
+    "y": 33,
+    "destino": 96,
+    "dx": 28,
+    "dy": 25
+   },
+   {
+    "x": 34,
+    "y": 7,
+    "destino": 96,
+    "dx": 14,
+    "dy": 12
+   },
+   {
+    "x": 7,
+    "y": 29,
+    "destino": 102,
+    "dx": 43,
+    "dy": 51
+   },
+   {
+    "x": 9,
+    "y": 37,
+    "destino": 96,
+    "dx": 25,
+    "dy": 16
+   },
+   {
+    "x": 30,
+    "y": 52,
+    "destino": 102,
+    "dx": 34,
+    "dy": 50
+   },
+   {
+    "x": 58,
+    "y": 45,
+    "destino": 97,
+    "dx": 34,
+    "dy": 24
+   },
+   {
+    "x": 7,
+    "y": 48,
+    "destino": 98,
+    "dx": 22,
+    "dy": 32
+   },
+   {
+    "x": 17,
+    "y": 59,
+    "destino": 101,
+    "dx": 10,
+    "dy": 49
+   },
+   {
+    "x": 56,
+    "y": 7,
+    "destino": 100,
+    "dx": 30,
+    "dy": 36
+   },
+   {
+    "x": 31,
+    "y": 36,
+    "destino": 100,
+    "dx": 57,
+    "dy": 7
+   }
+  ],
+  "gatilhos": [],
+  "baus": [
+   {
+    "x": 30,
+    "y": 33,
+    "tipo": 32,
+    "conteudo": 196
+   },
+   {
+    "x": 8,
+    "y": 52,
+    "tipo": 32,
+    "conteudo": 247
+   }
+  ]
+ },
+ {
+  "mapa": 101,
+  "saidas": [
+   {
+    "x": 10,
+    "y": 48,
+    "comprimento": 2,
+    "vertical": false,
+    "destino": 100,
+    "dx": 17,
+    "dy": 58
+   },
+   {
+    "x": 5,
+    "y": 57,
+    "comprimento": 19,
+    "vertical": false,
+    "destino": 0,
+    "dx": 98,
+    "dy": 93
+   }
+  ],
+  "gatilhos": [],
+  "baus": []
+ },
+ {
+  "mapa": 102,
+  "saidas": [
+   {
+    "x": 42,
+    "y": 50,
+    "destino": 100,
+    "dx": 6,
+    "dy": 29
+   },
+   {
+    "x": 43,
+    "y": 50,
+    "destino": 100,
+    "dx": 6,
+    "dy": 29
+   },
+   {
+    "x": 35,
+    "y": 50,
+    "destino": 100,
+    "dx": 30,
+    "dy": 53
+   },
+   {
+    "x": 50,
+    "y": 46,
+    "comprimento": 2,
+    "vertical": true,
+    "destino": 96,
+    "dx": 11,
+    "dy": 8
+   }
+  ],
+  "gatilhos": [],
+  "baus": []
+ },
+ {
+  "mapa": 103,
+  "saidas": [
+   {
+    "x": 60,
+    "y": 9,
+    "destino": 98,
+    "dx": 11,
+    "dy": 10
+   },
+   {
+    "x": 53,
+    "y": 9,
+    "destino": 97,
+    "dx": 54,
+    "dy": 10
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 57,
+    "y": 8,
+    "evento": "CC9AEB"
+   }
+  ],
+  "baus": []
+ },
+ {
+  "mapa": 108,
+  "saidas": [
+   {
+    "x": 10,
+    "y": 48,
+    "comprimento": 2,
+    "vertical": false,
+    "destino": 109,
+    "dx": 9,
+    "dy": 29
+   },
+   {
+    "x": 6,
+    "y": 57,
+    "comprimento": 18,
+    "vertical": false,
+    "destino": 0,
+    "dx": 104,
+    "dy": 65
+   }
+  ],
+  "gatilhos": [],
+  "baus": []
+ },
+ {
+  "mapa": 109,
+  "saidas": [
+   {
+    "x": 9,
+    "y": 30,
+    "destino": 108,
+    "dx": 10,
+    "dy": 49
+   },
+   {
+    "x": 11,
+    "y": 8,
+    "destino": 110,
+    "dx": 44,
+    "dy": 27
+   },
+   {
+    "x": 14,
+    "y": 17,
+    "destino": 110,
+    "dx": 22,
+    "dy": 53
+   },
+   {
+    "x": 25,
+    "y": 15,
+    "destino": 110,
+    "dx": 42,
+    "dy": 44
+   },
+   {
+    "x": 22,
+    "y": 34,
+    "destino": 111,
+    "dx": 42,
+    "dy": 50
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 15,
+    "y": 22,
+    "evento": "CAF6F0"
+   },
+   {
+    "x": 22,
+    "y": 21,
+    "evento": "CAF745"
+   },
+   {
+    "x": 15,
+    "y": 24,
+    "evento": "CAF717"
+   },
+   {
+    "x": 25,
+    "y": 23,
+    "evento": "CB002B"
+   }
+  ],
+  "baus": [
+   {
+    "x": 26,
+    "y": 21,
+    "tipo": 32,
+    "conteudo": 248
+   }
+  ]
+ },
+ {
+  "mapa": 110,
+  "saidas": [
+   {
+    "x": 44,
+    "y": 28,
+    "destino": 109,
+    "dx": 11,
+    "dy": 10
+   },
+   {
+    "x": 42,
+    "y": 45,
+    "destino": 109,
+    "dx": 25,
+    "dy": 16
+   },
+   {
+    "x": 50,
+    "y": 54,
+    "destino": 112,
+    "dx": 7,
+    "dy": 43
+   },
+   {
+    "x": 22,
+    "y": 54,
+    "destino": 109,
+    "dx": 14,
+    "dy": 18
+   }
+  ],
+  "gatilhos": [
+   {
+    "x": 27,
+    "y": 50,
+    "evento": "CB0412"
+   },
+   {
+    "x": 50,
+    "y": 39,
+    "evento": "CC9AEB"
+   }
+  ],
+  "baus": [
+   {
+    "x": 28,
+    "y": 49,
+    "tipo": 32,
+    "conteudo": 240
+   },
+   {
+    "x": 42,
+    "y": 9,
+    "tipo": 32,
+    "conteudo": 242
+   },
+   {
+    "x": 43,
+    "y": 9,
+    "tipo": 32,
+    "conteudo": 235
+   },
+   {
+    "x": 43,
+    "y": 11,
+    "tipo": 32,
+    "conteudo": 190
+   },
+   {
+    "x": 43,
+    "y": 13,
+    "tipo": 32,
+    "conteudo": 240
+   },
+   {
+    "x": 45,
+    "y": 13,
+    "tipo": 32,
+    "conteudo": 3
+   },
+   {
+    "x": 55,
+    "y": 48,
+    "tipo": 32,
+    "conteudo": 233
+   },
+   {
+    "x": 60,
+    "y": 19,
+    "tipo": 32,
+    "conteudo": 180
+   }
+  ]
+ }
+]
