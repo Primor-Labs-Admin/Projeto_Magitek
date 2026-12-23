@@ -140,6 +140,15 @@ class Srv:
         t = d + "/ultimo.tmp"; open(t, "w").write(nome); os.replace(t, d + "/ultimo")
         return nome, self.E.frames
 
+    def abre(self, nome):
+        """volta a um ponto em disco sem religar o daemon"""
+        z = zipfile.ZipFile("%s/pontos/%s.zip" % (RUN, nome)); e = self.E
+        assert z.read("inicio.srm") == e.srm0, "ponto de outra gravacao"
+        e.l.bench_state_load.argtypes = [C.c_void_p, C.c_uint32]
+        assert e._give(e.l.bench_state_load, z.read("estado.state")) == 1
+        e.log = json.loads(z.read("log.json")); e.frames = sum(n for _, n in e.log)
+        return nome, e.frames
+
     def reply(self, s):
         try:
             self.conn.sendall(s.encode()); self.conn.close()
