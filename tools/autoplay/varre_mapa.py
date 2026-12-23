@@ -41,18 +41,21 @@ def dfs_tudo(logf, maxd=900):
             if pid==0:
                 os.close(r)
                 try:
-                    m,p=mapid(),pos()
+                    m,p,b2=mapid(),pos(),E.r8(0xB2)
                     def estourou(*a):
                         log('LENTO %d %s %s ev %x modo %s cam %s'%(m,p,d,evp(),mode(),''.join(path+[d]))); os._exit(0)
                     signal.signal(signal.SIGALRM,estourou); signal.alarm(25)
                     mudou=passo(d); signal.alarm(0)
                     if mudou:
                         k=(mapid(),pos(),E.r8(0xB2))   # B2 = andar (por cima ou por baixo da escada)
+                        if idle() and pos()!=(0,0):   # aresta do grafo, para caminho mais curto depois (caminho_curto)
+                            open(logf+'.ar','a').write('%d %d %d %d %s %d %d %d %d\n'%(m,p[0],p[1],b2,d,k[0],k[1][0],k[1][1],k[2]))
                         if k not in seen and idle() and pos()!=(0,0):
                             seen.add(k)
+                            open(logf+'.cam','a').write('%d %d %d %d %s\n'%(k[0],k[1][0],k[1][1],k[2],''.join(path+[d])))
                             if k[0]!=m or abs(k[1][0]-p[0])+abs(k[1][1]-p[1])>2:
                                 log('%d %s %s -> %d %s prof %d cam %s'%(m,p,d,k[0],k[1],len(path)+1,''.join(path+[d])))
-                            if k[0] in (221,225,226,179): rec(path+[d])
+                            if k[0] in S.G.get('VARRE',(221,225,226,179)): rec(path+[d])
                     with os.fdopen(w,'wb') as f: pickle.dump(seen,f)
                 except BaseException as ex:
                     log('ERRO %r'%ex)
