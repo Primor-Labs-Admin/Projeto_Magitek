@@ -992,7 +992,7 @@ def cura_magica():
     for i,c in enumerate(ORDER):
         if c not in (0,6) or hp(c)[0]==0 or mp(c)<5 or not any(baixo(t) for t in ORDER) or not idle() or mode()=="batalha": continue
         E.press('X',4,90)
-        for k in range(8): E.press('UP',2,8)
+        pass
         E.press('DOWN',4,20); E.press('A',4,40)        # Skills
         for k in range(i): E.press('DOWN',4,16)
         E.press('A',4,60); E.press('A',4,60); E.press('A',4,60)   # quem, Magic, Cure
@@ -1167,3 +1167,95 @@ def wgoto(tx,ty,maxsteps=400):
         else: wimp.add(nt)
     return 'limite'
 S.G.update(wgoto=wgoto)
+
+def alcance():
+    from collections import deque
+    x,y=pos(); q=deque([(x,y)]); seen={(x,y)}
+    ex={}
+    for e in exits():
+        for i in range(e[2]): ex[(e[0]+i,e[1]) if e[3] in('p','h') else (e[0],e[1]+i)]=e
+    tr={(a,b) for a,b,c in triggers()}
+    while q:
+        cx,cy=q.popleft()
+        if (cx,cy) in ex and (cx,cy)!=(x,y): continue
+        a=props(cx,cy)[0]
+        cand=[(d,cx+dx,cy+dy) for d,(dx,dy,_) in DIRS.items()]
+        for d,sx_,ax,ay,bit in (('R',1,1,-1,0x40),('L',-1,-1,1,0x40),('L',-1,-1,-1,0x80),('R',1,1,1,0x80)):
+            if (a&bit and (a&7)!=7) or (props(cx+ax,cy+ay)[0]&bit and (props(cx+ax,cy+ay)[0]&7)!=7 and (props(cx+sx_,cy)[0]&7)==7): cand.insert(0,(d,cx+ax,cy+ay))
+        for d,nx,ny in cand:
+            if not(0<=nx<128 and 0<=ny<128) or (nx,ny) in seen: continue
+            if abs(nx-cx)+abs(ny-cy)==1 and not dirok(cx,cy,nx,ny,d): continue
+            if zc(a,props(nx,ny)[0]): seen.add((nx,ny)); q.append((nx,ny))
+    return [(p,ex[p][4],ex[p][5],ex[p][6]) for p in sorted(seen) if p in ex], sorted(seen&tr), len(seen)
+S.G.update(alcance=alcance)
+
+def perto(p):
+    ex,_,_=alcance()
+    c=[e for e in ex if e[1]!=511]
+    return min(c,key=lambda e:abs(e[0][0]-p[0])+abs(e[0][1]-p[1])) if c else None
+def explora(alvo=(226,),lim=900):
+    used=S.G.setdefault('usadas',set()); f0=[E.frames]
+    def vai_porta(porta,dest):
+        for k in range(3):
+            r=to(dest,at=porta)
+            if mode()=='batalha': bfight(False,20000); E.run(0,100); continue
+            return r
+    def dfs(d):
+        if d>30: return False
+        here=mapid(); ex,tr,n=alcance()
+        x,y=pos(); v=perto((x,y))
+        if v and abs(v[0][0]-x)+abs(v[0][1]-y)<=2: used.add((here,v[0]))
+        for p,dest,dx,dy in ex:
+            if dest==511 or (here,p) in used: continue
+            if len(used)>lim: return False
+            used.add((here,p))
+            r=vai_porta(p,dest); E.run(0,40)
+            if mapid()!=dest: print('nao passou',here,p,'->',dest,r,mapid(),pos()); 
+            if mapid()==here and abs(pos()[0]-dx)+abs(pos()[1]-dy)>3: continue
+            m2=mapid(); p2=pos(); print('  '*d,here,p,'=>',m2,p2,'q',E.frames,flush=True)
+            if m2 in alvo: print('ACHEI',m2,p2); return True
+            if dfs(d+1): return True
+            v=perto((x,y))
+            b=[e for e in alcance()[0] if e[1]==here and abs(e[2]-p[0])+abs(e[3]-p[1])<=2]
+            if not b: print('sem volta de',mapid(),pos()); return False
+            used.add((mapid(),b[0][0])); vai_porta(b[0][0],here); E.run(0,40)
+            if mapid()!=here: print('volta falhou',mapid(),pos()); return False
+        return False
+    return dfs(0)
+S.G.update(explora=explora,perto=perto)
+
+def tateia(lim=400):
+    # anda de verdade e anota por onde da para ir (sem confiar no mapa calculado)
+    ex=set()
+    for e in exits():
+        for i in range(e[2]): ex.add((e[0]+i,e[1]) if e[3] in('p','h') else (e[0],e[1]+i))
+    seen=set(); portas=set(); pulos=[]; m0=mapid()
+    OPO={'L':'R','R':'L','U':'D','D':'U'}
+    def passo(d):
+        p=pos(); E.press(DIRS[d][2],5,30)
+        if mode()=='batalha': bfight(False,20000); E.run(0,100)
+        for i in range(60):
+            if idle(): break
+            E.run('A',3); E.run(0,12)
+        return pos()!=p
+    stack=[(pos(),iter('LRUD'),None)]; seen.add(pos()); n=0
+    while stack and n<lim and mapid()==m0:
+        p,it,vinda=stack[-1]
+        d=next(it,None)
+        if d is None:
+            stack.pop()
+            if vinda: passo(OPO[vinda])
+            continue
+        if pos()!=p: stack.pop(); continue
+        dx,dy,_=DIRS[d]
+        if (p[0]+dx,p[1]+dy) in ex: portas.add((p[0]+dx,p[1]+dy)); continue
+        if (p[0]+dx,p[1]+dy) in seen: continue
+        if not passo(d): continue
+        n+=1; q=pos()
+        if abs(q[0]-p[0])+abs(q[1]-p[1])>2: pulos.append((p,d,q))
+        if mapid()!=m0: break
+        if q in seen: passo(OPO[d]); continue
+        seen.add(q); stack.append((q,iter('LRUD'),d))
+    print('tateou',len(seen),'portas',sorted(portas),'pulos',pulos,'mapa',mapid(),pos())
+    print(sorted(seen,key=lambda t:(t[1],t[0])))
+S.G.update(tateia=tateia)
