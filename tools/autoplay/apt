@@ -1,0 +1,4 @@
+#!/bin/bash
+# apt SEGUNDOS arquivo.py : roda no daemon; se passar do tempo, interrompe (SIGUSR1) sem perder o jogo e mostra onde parou
+( sleep "$1"; kill -USR1 "$(cat "$AP_RUN/vivo.pid")" 2>/dev/null ) >/dev/null 2>&1 & v=$!
+"$(dirname "$0")/ap" "$2"; kill $v 2>/dev/null; true

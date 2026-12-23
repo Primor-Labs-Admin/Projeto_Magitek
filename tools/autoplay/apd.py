@@ -15,6 +15,18 @@ class Restored(BaseException):
     pass
 
 
+class Interrompido(Exception):
+    """kill -USR1 no pid de run/vivo.pid para o comando atual sem perder o jogo"""
+
+
+_DENTRO = [False, False]   # [rodando quadros, parada pendente]: a parada espera o log ser gravado
+
+
+def _parar(*a):
+    if _DENTRO[0]: _DENTRO[1] = True
+    else: raise Interrompido("comando interrompido por SIGUSR1")
+
+
 class Emu:
     def __init__(self, srm):
         rom = open(ROM, "rb").read()
@@ -39,10 +51,15 @@ class Emu:
     def run(self, mask, n=1):
         if isinstance(mask, str): mask = sum(M[x] for x in mask.split("+")) if mask else 0
         if n <= 0: return
+        _DENTRO[0] = True
         self.l.bench_run_n(mask, n)
         if self.log and self.log[-1][0] == mask: self.log[-1][1] += n
         else: self.log.append([mask, n])
         self.frames += n
+        _DENTRO[0] = False
+        if _DENTRO[1]:
+            _DENTRO[1] = False
+            _parar()
 
     def press(self, b, hold=4, wait=8):
         self.run(b, hold); self.run(0, wait)
@@ -117,6 +134,7 @@ class Srv:
         if pid > 0:
             frozen(name, self.conn, self.srv)
             raise Restored()
+        self.vivo()   # quem segue jogando e o filho
         return name
 
     def restore(self, name):
@@ -171,11 +189,14 @@ class Srv:
                 out = io.StringIO()
                 try:
                     with contextlib.redirect_stdout(out):
+                        signal.signal(signal.SIGUSR1, _parar)
                         exec(compile(buf.decode(), "<cmd>", "exec"), self.G)
                 except Restored: raise
                 except SystemExit: raise
                 except Exception:
                     out.write(traceback.format_exc())
+                finally: signal.signal(signal.SIGUSR1, signal.SIG_IGN)
+                open(RUN + "/saida.txt", "w").write(out.getvalue())
                 if self.conn: self.reply(out.getvalue())
             except Restored:
                 self.conn = None
