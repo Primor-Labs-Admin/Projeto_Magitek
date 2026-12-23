@@ -507,6 +507,7 @@ def try_heal(c,me):
     if c==0 and mp(0)>=5: cure_battle(me,who); return True
     if m-h>120 and inv_index('Potion') is not None: return use_battle(me,who,'Potion')
     if inv_index('Tonic') is not None: return use_battle(me,who,'Tonic')
+    if inv_index('Elixir') is not None and r<0.4: return use_battle(me,who,'Elixir')
     if r<0.25 and inv_index('X-Potion') is not None: return use_battle(me,who,'X-Potion')
     return False
 S.G.update(inv_index=inv_index,use_battle=use_battle,try_heal=try_heal)
@@ -620,3 +621,549 @@ def use_battle(me,who,name):
     E.press('A',4,16); E.press('A',4,24); target(me,who); S.G['usou']=S.G.get('usou',[])+[(name,who,E.frames)]
     return True
 S.G.update(try_heal=try_heal,_th3=_th3,use_battle=use_battle)
+
+def order():
+    g=E.r8(0x1A6D)
+    m=[(E.r8(0x1850+c)>>3&3,c) for c in range(16) if E.r8(0x1850+c)&7==g and E.r8(0x1850+c)&0x40]
+    return [c for _,c in sorted(m)]
+def refresh(): ORDER[:]=order()
+S.G.update(order=order,refresh=refresh)
+
+def narshe(maxn=25, goal=None):
+    goal=goal or (lambda a,b:(a,b) in ((19,36),(18,37),(20,37),(19,38)))
+    for n in range(maxn):
+        E.run(0,30)
+        if mapid()!=22: return 'saiu do mapa %d'%mapid()
+        if mode()=='batalha':
+            refresh(); m=mons(); bfight(any('Kefka' in x for x in m),40000); E.run(0,240); print('batalha',ORDER,m,[hp(c)[0] for c in ORDER],E.frames); continue
+        if not idle(): E.run('A',3); E.run(0,20); continue
+        k=[(x,y) for i,x,y in npcpos() if i==16]
+        blocked.clear(); refresh()
+        r=walk(goal,8)
+        if r=='chegou' and k:
+            x,y=pos(); d='DOWN' if k[0][1]>y else 'UP' if k[0][1]<y else 'RIGHT' if k[0][0]>x else 'LEFT'
+            E.press(d,8,10); E.press('A',4,40)
+        print('passo',n,r,pos(),k,E.r8(0x1A6D),flush=True)
+    return 'continua'
+S.G.update(narshe=narshe)
+
+def act(c,boss):
+    if c==11:
+        E.press('A',4,30); E.press('A',4,30); E.run(0,20); return
+    return _act2(c,boss)
+S.G.update(act=act)
+
+def act(c,boss):
+    if c==11:
+        E.press('A',4,30); E.press('A',4,30); E.run(0,20); return
+    return _act2(c,boss)
+def go2(goal,maxn=80):
+    for n in range(maxn):
+        if mapid()!=22: return 'fim %d'%mapid()
+        S.G.setdefault('rastro',[]).append((E.frames,E.r8(0x1A6D),pos(),idle(),mode(),[(n,x,y) for n,x,y in npcpos() if 16<n<40 and y<=10]))
+        if mode()=='batalha':
+            refresh(); m=mons(); bfight(any('Kefka' in x for x in m),40000); E.run(0,240)
+            print('batalha',ORDER,m,[hp(c)[0] for c in ORDER],E.frames,flush=True); continue
+        if not idle(): E.run('A',3); E.run(0,12); continue
+        if S.G.get('grp') and E.r8(0x1A6D)!=S.G['grp']: return 'limite outro grupo'
+        x,y=pos()
+        if goal(x,y): return 'chegou'
+        S.G['avoid']=set(); blocked.clear()
+        p=bfs(x,y,goal); S.G['avoid']=set()
+        if not p: E.run(0,30); continue
+        for d in p[:4]:
+            E.press(DIRS[d][2],16,2)
+            if mode()=='batalha' or not idle(): break
+    return 'limite %s'%(pos(),)
+S.G.update(act=act,go2=go2)
+
+def go2(goal,budget=4000):
+    f0=E.frames; log=[]
+    while E.frames-f0<budget:
+        if mapid()!=22: return 'fim %d'%mapid()
+        S.G.setdefault('rastro',[]).append((E.frames,E.r8(0x1A6D),pos(),idle(),mode(),[(n,x,y) for n,x,y in npcpos() if 16<n<40 and y<=10]))
+        if mode()=='batalha':
+            refresh(); m=mons(); bfight(any('Kefka' in x for x in m),6000); E.run(0,240)
+            print('batalha',ORDER,m,[hp(c)[0] for c in ORDER],E.frames,'quem',S.G.get('quem'),'soldados perto',[(n,x,y) for n,x,y in npcpos() if 16<n<40 and 5<y<12]); return 'batalha'
+        if not idle(): E.run('A',3); E.run(0,12); continue
+        if S.G.get('grp') and E.r8(0x1A6D)!=S.G['grp']: return 'limite outro grupo'
+        x,y=pos()
+        if goal(x,y): return 'chegou'
+        blocked.clear(); p=bfs(x,y,goal)
+        if not p: E.run(0,30); continue
+        for d in p[:4]:
+            E.press(DIRS[d][2],16,2)
+            if mode()=='batalha' or not idle(): break
+    return 'limite %s'%(pos(),)
+S.G.update(go2=go2)
+
+def war(frames=12000):
+    G=lambda a,b:(a,b) in ((19,36),(18,37),(20,37),(19,38))
+    f0=E.frames
+    while E.frames-f0<frames and mapid()==22:
+        if idle() and mode()!='batalha' and E.r8(0x1A6D)!=1:
+            E.press('Y',4,60); continue
+        r=go2(G,800)
+        if r!='batalha' and not r.startswith('limite'): break
+        print(E.frames-f0,r,pos(),E.r8(0x1A6D),[hp(c)[0] for c in (0,4,5,6,1,2,11)])
+    print(mapid(),pos(),mode(),npcpos()[:3])
+S.G.update(war=war)
+
+def act(c,boss):
+    if c==11:
+        E.press('A',4,40); E.press('A',4,40); E.run(0,20); return
+    return _act2(c,boss)
+def go3(goal,budget=1500,av=2):
+    f0=E.frames
+    while E.frames-f0<budget:
+        if mapid()!=22: return 'fim %d'%mapid()
+        S.G.setdefault('rastro',[]).append((E.frames,E.r8(0x1A6D),pos(),idle(),mode(),[(n,x,y) for n,x,y in npcpos() if 16<n<40 and y<=10]))
+        if mode()=='batalha':
+            refresh(); m=mons(); 
+            f1=E.frames
+            while mode()=='batalha' and E.frames-f1<20000:
+                bfight(any('Kefka' in x for x in m),3000); E.run(0,120)
+            print('batalha',ORDER,m,[hp(c)[0] for c in ORDER],E.frames,'quem',S.G.get('quem'),'soldados perto',[(n,x,y) for n,x,y in npcpos() if 16<n<40 and 5<y<12]); return 'batalha'
+        if not idle(): E.run('A',3); E.run(0,12); continue
+        if S.G.get('grp') and E.r8(0x1A6D)!=S.G['grp']: return 'limite outro grupo'
+        x,y=pos()
+        if goal(x,y): return 'chegou'
+        sold=[(a,b) for i,a,b in npcpos() if i not in (16,37) and 8<b<36]
+        p=None
+        for r in range(av,-1,-1):
+            S.G['avoid']={(a+dx,b+dy) for a,b in sold for dx in range(-r,r+1) for dy in range(-r,r+1) if abs(dx)+abs(dy)<=r}-{(x,y)}
+            blocked.clear(); p=bfs(x,y,goal)
+            if p: break
+        S.G['avoid']=set()
+        if not p: E.run(0,30); continue
+        for d in p[:2]:
+            E.press(DIRS[d][2],16,2)
+            if mode()=='batalha' or not idle(): break
+    return 'limite %s'%(pos(),)
+def war2_(frames=8000):
+    G=lambda a,b:(a,b) in ((19,36),(18,37),(20,37),(19,38))
+    f0=E.frames
+    while E.frames-f0<frames and mapid()==22:
+        if idle() and mode()!='batalha' and E.r8(0x1A6D)!=1:
+            E.press('Y',4,60); continue
+        S.G['grp']=1; r=go3(G,600); S.G['grp']=None
+        print(E.frames-f0,r,pos(),E.r8(0x1A6D),[hp(c)[0] for c in (0,4,5,6,1,2,11)])
+        if r!='batalha' and not r.startswith('limite'): break
+    print(mapid(),pos(),mode(),npcpos()[:4])
+S.G.update(act=act,go3=go3,war2_=war2_)
+
+def act(c,boss):
+    if c==11:
+        E.press('RIGHT',4,20); E.press('A',4,30); E.run(0,20); return
+    return _act2(c,boss)
+S.G.update(act=act)
+
+def try_heal(c,me):
+    w=need_heal()
+    if w is None or c not in (0,6): return False
+    r,who,h,m=w
+    if h==0 or mp(c)<5: return False
+    if c==6: E.press('DOWN',4,18); E.press('DOWN',4,18)
+    else: E.press('DOWN',4,18)
+    E.press('A',4,34); E.press('A',4,30); target(me,who); return True
+S.G.update(try_heal=try_heal)
+
+def curar():
+    refresh()
+    for i,c in enumerate(ORDER):
+        h,m=hp(c)
+        if h==0 and islot('Fenix Down') is not None: use('Fenix Down',i)
+        h,m=hp(c)
+        if h<0.7*m:
+            if m-h>150 and islot('Potion') is not None: use('Potion',i)
+            elif islot('Tonic') is not None: use('Tonic',i,max(1,(m-h)//60))
+def lineup(g1,g2,g3):
+    def P(b): E.press(b,4,14)
+    def place(col,g,i):
+        for k in range(12): P('LEFT')
+        for k in range(col): P('RIGHT')
+        P('A'); P('DOWN'); P('DOWN')
+        for k in range(12): P('LEFT')
+        for k in range(2*g+i%2): P('RIGHT')
+        if i//2: P('DOWN')
+        P('A')
+        for k in range(3): P('UP')
+    cols={0:0,1:1,2:2,4:3,5:4,6:5,11:6}
+    for g,L in enumerate((g1,g2,g3)):
+        for i,c in enumerate(L): place(cols[c],g,i)
+    E.press('START',4,120); E.run(0,200); print(scene(30000), mapid(), pos())
+def mv(tx,ty,budget=600):
+    r=go3(lambda a,b:(a,b)==(tx,ty),budget,av=0); print(E.r8(0x1A6D),r,pos(),mode())
+def guard():
+    E.press('Y',4,60); mv(21,7); E.press('Y',4,60); mv(20,8); E.press('Y',4,60); print('ativo',E.r8(0x1A6D),pos())
+def war3_(frames=8000):
+    G=lambda a,b:(a,b) in ((19,36),(18,37),(20,37),(19,38))
+    f0=E.frames
+    while E.frames-f0<frames and mapid()==22:
+        if idle() and mode()!='batalha' and E.r8(0x1A6D)!=1:
+            E.press('Y',4,60); continue
+        if idle() and mode()!='batalha': cura_todos(); curar()
+        S.G['grp']=1; r=go3(G,600); S.G['grp']=None
+        print(E.frames-f0,r,pos(),E.r8(0x1A6D),[hp(c)[0] for c in (0,1,2,4,5,6,11)])
+        if r=='chegou':
+            k=[(x,y) for i,x,y in npcpos() if i==16][0]; x,y=pos()
+            d='DOWN' if k[1]>y else 'UP' if k[1]<y else 'RIGHT' if k[0]>x else 'LEFT'
+            E.press(d,8,10); E.press('A',4,60)
+        elif r!='batalha' and not r.startswith('limite'): break
+    print(mapid(),pos(),mode(),npcpos()[:4])
+S.G.update(curar=curar,lineup=lineup,mv=mv,guard=guard,war3_=war3_)
+
+def bfight(boss=False, maxf=20000, stop=None):
+    f0=E.frames; idle_=0; acts=0
+    while E.frames-f0<maxf and inbattle():
+        s=menu_slot()
+        if s is None:
+            E.run(0,8); idle_+=1
+            if idle_%40==0: E.press('A',3,10)
+            if idle_%150==0: E.press('B',3,10); E.press('B',3,10)
+            continue
+        idle_=0
+        c=ORDER[s] if s<len(ORDER) else 0
+        E.run(0,6)
+        if try_heal(c,s): E.run(0,20)
+        else: act(c,boss)
+        acts+=1
+        if acts%25==0: E.press('B',3,10); E.press('B',3,10); E.press('UP',3,10); E.press('UP',3,10)
+        if stop and acts>=stop: break
+    if not inbattle(): E.run(0,150)
+    return acts
+S.G.update(bfight=bfight)
+
+def try_heal(c,me):
+    w=need_heal(0.5)
+    if w is None or c==11: return False
+    r,who,h,m=w
+    if h==0:
+        if inv_index('Fenix Down') is not None: return use_battle(me,who,'Fenix Down')
+        return False
+    if c in (0,6) and mp(c)>=5:
+        if c==6: E.press('DOWN',4,18); E.press('DOWN',4,18)
+        else: E.press('DOWN',4,18)
+        E.press('A',4,34); E.press('A',4,30); target(me,who); return True
+    if inv_index('Potion') is not None: return use_battle(me,who,'Potion')
+    if inv_index('Tonic') is not None: return use_battle(me,who,'Tonic')
+    if inv_index('Elixir') is not None and r<0.4: return use_battle(me,who,'Elixir')
+    return False
+S.G.update(try_heal=try_heal)
+
+def fileiras():
+    refresh()
+    want=[i for i,c in enumerate(ORDER) if c!=2 and not E.r8(0x1850+c)&0x20]
+    if want:
+        E.press('X',4,90); E.press('LEFT',4,20)
+        for k in range(4): E.press('UP',4,10)
+        at=0
+        for i in want:
+            while at<i: E.press('DOWN',4,14); at+=1
+            E.press('A',4,20); E.press('A',4,30)
+        for k in range(3): E.press('B',4,30)
+        E.run(0,40)
+    print(ORDER,[hex(E.r8(0x1850+c)) for c in ORDER])
+def all_back():
+    for k in range(3):
+        fileiras(); E.press('Y',4,60)
+S.G.update(fileiras=fileiras,all_back=all_back)
+
+def bfight(boss=False, maxf=20000, stop=None):
+    f0=E.frames; idle_=0; acts=0
+    while E.frames-f0<maxf and inbattle():
+        s=menu_slot()
+        if s is None:
+            E.run(0,8); idle_+=1
+            if idle_%40==0: E.press('A',3,10)
+            if idle_%150==0: E.press('B',3,10); E.press('B',3,10)
+            continue
+        idle_=0
+        c=ORDER[s] if s<len(ORDER) else 0
+        E.press('B',3,5); E.press('B',3,8)
+        s2=menu_slot()
+        if s2 is None: continue
+        c=ORDER[s2] if s2<len(ORDER) else 0
+        if try_heal(c,s2): E.run(0,20)
+        else: act(c,boss)
+        acts+=1
+        if stop and acts>=stop: break
+    if not inbattle(): E.run(0,150)
+    return acts
+S.G.update(bfight=bfight)
+
+def sel(s,k):
+    # cursor do menu de batalha do slot s esta em $890F+s (0=Fight,1=habilidade,2=Magic,3=Item)
+    for i in range(6):
+        if E.r8(0x890F+s)==k: return True
+        E.press('DOWN',3,8)
+    return False
+def use_battle(me,who,name):
+    j=inv_index(name)
+    if j is None or not sel(me,3): return False
+    E.press('A',4,34)
+    for k in range(40): E.press('UP',2,3)
+    E.press('DOWN',4,14)
+    for k in range(j): E.press('DOWN',4,8)
+    E.press('A',4,16); E.press('A',4,24); target(me,who); S.G['usou']=S.G.get('usou',[])+[(name,who,E.frames)]
+    return True
+def try_heal(c,me):
+    w=need_heal(0.5)
+    if w is None or c==11: return False
+    r,who,h,m=w
+    if h==0: return use_battle(me,who,'Fenix Down') if inv_index('Fenix Down') is not None else False
+    if c in (0,6) and E.r16(0x3C08+2*me)>=5 and sel(me,2):
+        E.press('A',4,34); E.press('A',4,30); target(me,who); return True
+    if inv_index('Potion') is not None: return use_battle(me,who,'Potion')
+    if inv_index('Tonic') is not None: return use_battle(me,who,'Tonic')
+    if inv_index('Elixir') is not None and r<0.4: return use_battle(me,who,'Elixir')
+    return False
+def act(c,boss):
+    if menu_slot() is None: return
+    s=E.r8(0x62CA)&3
+    P=lambda b,w=14: E.press(b,4,w)
+    if c==11:                                            # Rage: primeiro da lista
+        sel(s,0); P('A',30)
+        for k in range(12): E.press('UP',2,3)
+        P('A',20); P('A')
+    elif c==4: sel(s,1); P('A',24); P('A',20); P('A')          # Tools: AutoCrossbow
+    elif c==5: sel(s,1); P('A',30); P('LEFT',8); P('RIGHT',8); P('LEFT',8); P('A',24); P('A')  # Pummel
+
+    elif c==2: sel(s,1); P('A',60); P('A',20)        # SwdTech
+    else: sel(s,0); P('A',20); P('A')
+    E.run(0,20)
+def bfight(boss=False, maxf=20000, stop=None):
+    f0=E.frames; idle_=0; acts=0
+    while E.frames-f0<maxf and inbattle():
+        s=menu_slot()
+        if s is None:
+            E.run(0,8); idle_+=1
+            if idle_%60==0: E.press('B',3,10); E.press('B',3,10)
+            if (idle_%4==3 and (not any(mhp()) or all(E.r16(0x3BF4+2*i) in (0,65535) for i in range(4)))) or idle_%90==89: E.press("A",3,10)
+            continue
+        idle_=0
+        c=ORDER[s] if s<len(ORDER) else 0
+        if not try_heal(c,s): act(c,boss)
+        else: E.run(0,20)
+        acts+=1
+        if stop and acts>=stop: break
+    if not inbattle(): E.run(0,150)
+    return acts
+S.G.update(sel=sel,use_battle=use_battle,try_heal=try_heal,act=act,bfight=bfight)
+
+def target(me,who):
+    pres=[s for s in range(4) if E.r8(0x3ED8+2*s)!=255]
+    if me in pres and who in pres:
+        for k in range((pres.index(who)-pres.index(me))%len(pres)): E.press('DOWN',4,14)
+    E.press('A',4,20)
+def bfight(boss=False, maxf=20000, stop=None):
+    f0=E.frames; idle_=0; acts=0
+    while E.frames-f0<maxf and inbattle():
+        if menu_slot() is None:
+            E.run(0,8); idle_+=1
+            if idle_%60==0: E.press('B',3,10); E.press('B',3,10)
+            if (idle_%4==3 and (not any(mhp()) or all(E.r16(0x3BF4+2*i) in (0,65535) for i in range(4)))) or idle_%90==89: E.press('A',3,10)
+            continue
+        idle_=0
+        ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]; S.G["quem"]=list(ORDER)
+        s=E.r8(0x62CA)&3; c=ORDER[s]
+        if c==255: E.press('B',3,10); continue
+        if not try_heal(c,s): act(c,boss)
+        else: E.run(0,20)
+        acts+=1
+        if stop and acts>=stop: break
+    if not inbattle(): E.run(0,150); refresh()
+    return acts
+S.G.update(target=target,bfight=bfight)
+
+def cura_todos():
+    def precisa(): return any(hp(c)[0]<0.7*hp(c)[1] for c in (0,1,2,4,5,6,11)) and any(islot(n) is not None for n in ('Potion','Tonic'))
+    if precisa():
+        for k in range(3):
+            E.press('Y',4,60); curar()
+    for k in range(3):
+        if E.r8(0x1A6D)!=1: E.press('Y',4,60)
+    refresh()
+S.G.update(cura_todos=cura_todos)
+
+def cura_magica():
+    refresh()
+    def baixo(t): return 0<hp(t)[0]<0.75*hp(t)[1]
+    for i,c in enumerate(ORDER):
+        if c not in (0,6) or hp(c)[0]==0 or mp(c)<5 or not any(baixo(t) for t in ORDER) or not idle() or mode()=="batalha": continue
+        E.press('X',4,90)
+        for k in range(8): E.press('UP',2,8)
+        E.press('DOWN',4,20); E.press('A',4,40)        # Skills
+        for k in range(i): E.press('DOWN',4,16)
+        E.press('A',4,60); E.press('A',4,60); E.press('A',4,60)   # quem, Magic, Cure
+        at=0
+        for j,t in enumerate(ORDER):
+            if not baixo(t): continue
+            while at<j: E.press('DOWN',4,16); at+=1
+            for k in range(6):
+                if not baixo(t) or mp(c)<5: break
+                E.press('A',4,70)
+        for k in range(6): E.press('B',4,40)
+        E.run(0,40)
+def cura_todos():
+    def precisa(): return any(0<hp(c)[0]<0.75*hp(c)[1] for c in (0,1,2,4,5,6,11))
+    if precisa():
+        for k in range(3):
+            E.press('Y',4,60); cura_magica(); curar()
+    for k in range(3):
+        if E.r8(0x1A6D)!=1: E.press('Y',4,60)
+    refresh()
+S.G.update(cura_todos=cura_todos,cura_magica=cura_magica)
+
+def cura_todos():
+    def baixo(c): return 0<hp(c)[0]<0.5*hp(c)[1]
+    if any(baixo(c) for c in (0,1,2,4,5,6,11)) and idle() and mode()!='batalha':
+        lugar={2:(18,14),3:(23,12)}
+        for k in range(3):
+            E.press('Y',4,60)
+            g=E.r8(0x1A6D)
+            if not idle() or mode()=='batalha': break
+            refresh()
+            if any(baixo(c) for c in ORDER):
+                p=pos(); cura_magica(); curar()
+                if g in lugar and pos()!=lugar[g]: print('grupo',g,'saiu do lugar',p,pos()); mv(*lugar[g])
+    for k in range(3):
+        if E.r8(0x1A6D)!=1 and idle(): E.press('Y',4,60)
+    refresh()
+S.G.update(cura_todos=cura_todos)
+
+def ir(g,tgt,vezes=30):
+    for k in range(vezes):
+        if mapid()!=22: return 'fim'
+        for i in range(3):
+            if idle() and mode()!='batalha' and E.r8(0x1A6D)!=g: E.press('Y',4,60)
+        S.G['grp']=g; r=go3(lambda a,b:(a,b)==tgt,900,av=1); S.G['grp']=None
+        E.run(0,60)
+        if r=='chegou' and E.r8(0x1A6D)==g: print('grupo',g,'em',pos()); return 'ok'
+    print('grupo',g,'parou em',pos(),r)
+S.G.update(ir=ir)
+
+_bf=bfight
+def bfight(boss=False,maxf=20000,stop=None):
+    # guarda o ultimo estado da luta (quem, PV, inimigos) para saber como terminou
+    m=mons(); t0=E.frames
+    n=_bf(boss,min(maxf,600),stop)
+    while not stop and inbattle() and E.frames-t0<maxf:
+        S.G['ultima']=([E.r8(0x3ED8+2*i) for i in range(4)],[E.r16(0x3BF4+2*i) for i in range(4)],mhp(),m,E.frames)
+        n+=_bf(boss,600,stop)
+    if not inbattle(): S.G.setdefault('lutas',[]).append(S.G.get('ultima'))
+    return n
+S.G.update(bfight=bfight)
+
+def rapido(tgt,lim=900):
+    # anda o grupo ativo sem checagens demoradas; para se comecar luta
+    f0=E.frames
+    while E.frames-f0<lim:
+        x,y=pos()
+        if (x,y)==tgt: return 'ok'
+        blocked.clear(); p=bfs(x,y,lambda a,b:(a,b)==tgt)
+        if not p: return 'sem caminho %s'%(pos(),)
+        for d in p[:4]:
+            E.press(DIRS[d][2],16,1)
+        if pos()==(x,y):
+            if mode()=='batalha': return 'batalha'
+            E.run(0,8)
+    return 'limite %s'%(pos(),)
+S.G.update(rapido=rapido)
+
+def vai(g):
+    for i in range(4):
+        if E.r8(0x1A6D)==g: break
+        E.press('Y',3,45)
+    E.run(0,6)
+S.G.update(vai=vai)
+
+def rumo(frames=12000):
+    # grupo 1 vai ate o Kefka, curando quando precisa
+    G=lambda a,b:(a,b) in ((19,36),(18,37),(20,37))
+    f0=E.frames; r=None
+    while E.frames-f0<frames and mapid()==22:
+        if mode()=='batalha': bfight(any('Kefka' in x for x in mons()),3000); continue
+        if idle() and E.r8(0x1A6D)!=1: vai(1); continue
+        if idle() and any(0<hp(c)[0]<0.6*hp(c)[1] for c in ORDER): cura_magica(); curar(); continue
+        S.G['grp']=1; r=go3(G,200,av=2); S.G['grp']=None
+        if r=='chegou' and E.r8(0x1A6D)==1: break
+    print(r,mapid(),pos(),E.r8(0x1A6D),mode(),[hp(c)[0] for c in (0,1,2,4,5,6,11)],'mp',mp(0),mp(6),E.frames)
+S.G.update(rumo=rumo)
+
+def intruso():
+    # soldados que passaram para cima das passagens: o grupo leste vai pega-los e volta
+    def acima(): return [(x,y) for n,x,y in npcpos() if 16<n<37 and y<=12 and x>=18]
+    for k in range(6):
+        if mapid()!=22 or not acima(): break
+        vai(3); tgt=acima()[0]
+        x,y=pos(); blocked.clear(); p=bfs(x,y,lambda a,b:abs(a-tgt[0])+abs(b-tgt[1])<=1)
+        if p is None: break
+        for d in p[:4]:
+            E.press(DIRS[d][2],16,1)
+            if mode()=='batalha' or not idle(): break
+        E.run(0,30)
+        if mode()=='batalha' or not idle(): E.run(0,120); bfight(False,20000); E.run(0,100)
+    if mapid()==22 and idle(): vai(3); print('volta',rapido((23,12)),pos())
+    vai(1); refresh()
+S.G.update(intruso=intruso)
+
+def corrida(atraso=0, quadros=60000):
+    lineup([5,0,6],[4,1],[2,11]); all_back(); E.run(0,atraso)
+    vai(1); print(rapido((18,18))); vai(2); print(rapido((18,14))); vai(3); print(rapido((23,12)))
+    vai(1); refresh()
+    return segue(quadros)
+def segue(quadros=60000):
+    G=lambda a,b:(a,b) in ((19,36),(18,37),(20,37))
+    f0=E.frames
+    while E.frames-f0<quadros and mapid()==22:
+        if mode()=='batalha':
+            m=mons()
+            if any('Kefka' in x for x in m): S.ck('kf'); print('KEFKA', E.frames); return 'kefka'
+            bfight(False,20000); E.run(0,100); continue
+        if not idle(): E.run('A',3); E.run(0,12); continue
+        if any(16<n<37 and y<=12 and x>=18 for n,x,y in npcpos()): intruso(); continue
+        if E.r8(0x1A6D)!=1: vai(1); refresh(); continue
+        refresh()
+        if any(0<hp(c)[0]<0.6*hp(c)[1] for c in ORDER) and any(c in (0,6) and mp(c)>=5 for c in ORDER): cura_magica(); refresh()
+        S.G['grp']=1; r=go3(G,200,av=2); S.G['grp']=None
+        if r=='chegou':
+            k=[(x,y) for i,x,y in npcpos() if i==16][0]; x,y=pos()
+            d='DOWN' if k[1]>y else 'UP' if k[1]<y else 'RIGHT' if k[0]>x else 'LEFT'
+            E.press(d,8,10); E.press('A',4,90); E.run(0,200)
+    return 'mapa %d q %d'%(mapid(),E.frames-f0)
+S.G.update(corrida=corrida,segue=segue)
+def wgoto(tx,ty,maxsteps=400):
+    avoid=({(e[0],e[1]) for e in exits(0)}|{(e[0],e[1]) for e in triggers(0)})-{(tx,ty)}
+    for n in range(maxsteps):
+        s=wpos()
+        if mapid() not in (0,1): return 'mapa %d'%mapid()
+        if s==(tx,ty):
+            E.run(0,150); return 'chegou mapa %d pos %s'%(mapid(),pos())
+        pq=[(0,s)]; prev={s:None}; dist={s:0}; found=False
+        while pq:
+            c0,c=heapq.heappop(pq)
+            if c==(tx,ty): found=True; break
+            if c0>dist[c]: continue
+            for d,(dx,dy,_) in DIRS.items():
+                nc=((c[0]+dx)&255,(c[1]+dy)&255)
+                t=wtile(*nc)
+                if t in wimp or nc in avoid or (c,d) in wblocked: continue
+                if abs(nc[0]-s[0])>60 or abs(nc[1]-s[1])>60: continue
+                w=c0+(1 if t in wpas else 4)
+                if w<dist.get(nc,1e9): dist[nc]=w; prev[nc]=(c,d); heapq.heappush(pq,(w,nc))
+        if not found: return 'sem caminho de %s'%(s,)
+        c=(tx,ty)
+        while prev[c][0]!=s: c=prev[c][0]
+        d=prev[c][1]; dx,dy,_=DIRS[d]; nt=wtile(s[0]+dx,s[1]+dy)
+        r=wstep(d)
+        if r=='ok': wpas.add(nt); continue
+        E.run(0,100)
+        if mapid() not in (0,1): return 'mapa %d pos %s'%(mapid(),pos())
+        if inbattle():
+            fight(); S.G['nbat']=S.G.get('nbat',0)+1; continue
+        if wpos()!=s: continue
+        if nt in wpas: wblocked.add((s,d))
+        else: wimp.add(nt)
+    return 'limite'
+S.G.update(wgoto=wgoto)

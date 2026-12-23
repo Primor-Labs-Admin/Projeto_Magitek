@@ -214,7 +214,7 @@ import heapq
 wimp=S.G.get('wimp',set()); wpas=S.G.get('wpas',set())
 def wtile(x,y): return E.r8(0x10000+((y&255)<<8)+(x&255))
 def wgoto(tx,ty,maxsteps=400):
-    avoid={(e[0],e[1]) for e in exits(0)}-{(tx,ty)}
+    avoid=({(e[0],e[1]) for e in exits(0)}|{(e[0],e[1]) for e in triggers(0)})-{(tx,ty)}
     for n in range(maxsteps):
         s=wpos()
         if mapid() not in (0,1): return 'mapa %d'%mapid()
