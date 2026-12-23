@@ -40,6 +40,10 @@ def test_negative_cases(lib):
     unterminated = fake_rom({0: bytes([0xF0, 0xEE, 0xEE, 0xEF])})                          # sem FF: nao pode inventar fim
     assert lib.magitek_ai_scripts_of(unterminated[:0xF8704], 0xF8704, 0, ctypes.byref(s)) == 0
     nm = ctypes.create_string_buffer(16); assert lib.magitek_ai_attack_name(rom, len(rom), 0x10, nm, 16) == 0
+def test_queue_names(lib):
+    lib.magitek_ai_queue_name.restype = ctypes.c_char_p; lib.magitek_ai_queue_code.argtypes = [ctypes.c_uint8]
+    assert lib.magitek_ai_queue_name(0x20) == b"change_formation" and lib.magitek_ai_queue_code(0xF2) == 0x20
+    assert lib.magitek_ai_queue_name(0x99) == b"unknown" and lib.magitek_ai_queue_code(0xF0) == 0   # controle negativo
 def test_attack_name_decoding(lib):
     rom = bytearray(0x300000); txt = bytes([0x81, 0x9A, 0xAD, 0xAD, 0xA5, 0x9E, 0xFF]) + bytes(3)   # "Battle" pelo alfabeto do FF6
     rom[0x26F7B9+10*(0xEE-0x51):0x26F7B9+10*(0xEE-0x51)+10] = txt

@@ -13,6 +13,17 @@ unsigned magitek_ai_queue_code(uint8_t op) {
     switch (op) { case 0xF2: return 0x20; case 0xF3: return 0x21; case 0xF5: return 0x24; case 0xF7: return 0x23;
         case 0xF8: return 0x2E; case 0xF9: return 0x2F; case 0xFA: return 0x2B; case 0xFB: return 0x30; default: return 0; }
 }
+const char *magitek_ai_queue_name(unsigned code) {
+    switch (code) { case 0x20: return "change_formation";      /* C2:5072 writes $11E0 and rebuilds the enemy slots */
+        case 0x21: return "animation_10";                      /* C2:50D1 */
+        case 0x23: return "animation_0F";                      /* C2:4F57 */
+        case 0x24: return "enemy_state_change";                /* C2:4F97, sub-op in arg2 (0 heal+return, 1 remove, 2 return, ...) */
+        case 0x2E: return "variable_add_or_set";               /* C2:1DFA */
+        case 0x2F: return "variable_bit_toggle_set_clear";     /* C2:1E1A */
+        case 0x30: return "misc_sub_command";                  /* C2:1E5E, sub-op in arg1 (0..13) */
+        case 0x2B: return "unread";                            /* C2:642D */
+        default: return "unknown"; }
+}
 int magitek_ai_tables_match(const uint8_t *rom, size_t size) {
     static const uint16_t ops[16] = {0x1b22,0x1b47,0x1b6e,0x1b66,0x1b1c,0x1b57,0x1b05,0x1b8e,0x1b72,0x1b76,0x1ba0,0x1b6a,0x1a91,0x1a74,0x1a7b,0x1a7b};
     static const uint8_t len[16] = {4, 2, 4, 3, 4, 4, 4, 2, 3, 4, 4, 3, 4, 1, 1, 1};

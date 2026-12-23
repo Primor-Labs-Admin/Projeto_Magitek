@@ -33,6 +33,8 @@ typedef enum {
 typedef struct { magitek_ai_kind kind; uint8_t op; uint8_t a[3]; uint8_t nargs; uint32_t off; uint8_t queue_code; } magitek_ai_cmd;
 /* Internal action code queued by 0xF2..0xFB (from the game's handlers: F2=0x20 F3=0x21 F5=0x24 F7=0x23 F8=0x2E F9=0x2F FA=0x2B FB=0x30), 0 if none. */
 unsigned magitek_ai_queue_code(uint8_t op);
+/* Short English identifier for what the game does with a queued code (read from its handlers); "unread" where not read yet. */
+const char *magitek_ai_queue_name(unsigned code);
 int magitek_ai_scripts_of(const uint8_t *rom, size_t size, unsigned enemy_id, magitek_ai_scripts *out);
 /* Decode the command that starts at file offset *pos and advance it. Returns 0 at the end of the buffer. */
 int magitek_ai_next(const uint8_t *rom, size_t size, uint32_t *pos, magitek_ai_cmd *cmd);
