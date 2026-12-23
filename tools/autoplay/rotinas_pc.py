@@ -1097,7 +1097,7 @@ def quem(m=None):
     """NPCs visiveis do mapa: numero, posicao e primeiras falas do evento"""
     m=mapid() if m is None else m; b=0x41A10; p0=R[b+2*m]|R[b+2*m+1]<<8; p1=R[b+2*m+2]|R[b+2*m+3]<<8; vis={n[0]:n[1:] for n in npcs()} if m==mapid() else {}
     for i,o in enumerate(range(b+p0,b+p1,9)):
-        n=16+i; f=0x300+((R[o+2]>>6)|((R[o+3]&0x7F)<<2)); on=flag(f)
+        n=16+i; f=0x300+((R[o+2]>>6)|(R[o+3]<<2)); on=flag(f)
         if not on and m==mapid(): continue
         q=((R[o]|R[o+1]<<8|R[o+2]<<16)&0x3FFFF); t=R[0xA0000+q:0xA0000+q+60]; l=[]
         for j in range(len(t)-2):
@@ -1189,3 +1189,56 @@ def daryl_entra():
         aperta(70,8,n=1)
     print(aperta(71,9,'RIGHT')); pr((79,3)); return mapid(),pos()
 S.G.update(daryl_sai=daryl_sai,daryl_entra=daryl_entra)
+
+def viaja(tx,ty,raio=5):
+    """da aeronave voando (ou parada) ate a cidade (tx,ty): voa, pousa perto e entra a pe"""
+    if mode()=='mundo' and E.r8(0x20)==0 and av()['x']==wpos()[0] and not S.G.get('voando'): pass
+    P=[]
+    for r in range(1,raio+1):
+        for x in range(tx-r,tx+r+1):
+            for y in range(ty-r,ty+r+1):
+                if max(abs(x-tx),abs(y-ty))==r and not wprop(x&255,y&255)&0x12: P.append((x&255,y&255))
+    for p in P[:12]:
+        # precisa haver caminho a pe
+        q=deque([p]); v={p}; ok=False
+        while q and len(v)<3000:
+            c=q.popleft()
+            if c==(tx,ty): ok=True; break
+            for d,(dx,dy,_) in DIRS.items():
+                n=((c[0]+dx)&255,(c[1]+dy)&255)
+                if n not in v and not wprop(*n)&0x10: v.add(n); q.append(n)
+        if not ok: continue
+        r=pousa(*p)
+        if mode()=='mundo' and wpos()==p: 
+            print('  pousou',p,r[0]); r=mundo(tx,ty); E.run(0,200); return r,mapid(),pos()
+        print('  tentativa',p,r)
+    return 'nao deu'
+S.G['viaja']=viaja
+
+def decola():
+    """no convés da Falcon (mapa 11): vai ao timao e levanta voo"""
+    if mode()=='mundo': return av()
+    if mapid()==12: porta((17,45)) if any(e[:2]==(17,45) for e in exits()) else None
+    corre_((15,8)); E.press('LEFT',3,12); S.G['pare']=1; E.press('A',4,60); segue(3000,[0]); S.G['pare']=0
+    for k in range(20):
+        if mode()=='mundo': break
+        E.press('A',4,30)
+    E.run(0,120); return av()
+S.G['decola']=decola
+
+def troca(ids,i=None):
+    """na sala da aeronave (mapa 12): fala com alguem do grupo parado e forma o grupo ids"""
+    n=[x[0] for x in npcs() if x[0]>15 and x[0]<30]
+    disp=[c for c in range(14) if E.r16(0x1EDE)>>c&1]
+    for k in (n if i is None else [i]):
+        S.G['pare']=1; r=fala(k); S.G['pare']=0
+        if 'escolha' not in str(r): continue
+        segue(3000,[1]); E.run(0,90)
+        if mode()!='menu': continue
+        grupo(ids,disp); E.press('START',4,60); 
+        for q in range(10):
+            if mode()=='campo': break
+            E.run(0,30)
+        segue(3000); refresh(); return ORDER
+    return 'nao deu'
+S.G['troca']=troca
