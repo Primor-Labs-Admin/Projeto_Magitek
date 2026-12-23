@@ -121,7 +121,8 @@ def cuida(fr=0.6):
     """cura de campo: magia de quem souber Cure, depois Potion; Tincture se a Celes ficar sem PM"""
     refresh()
     for c in ORDER:
-        if hp(c)[0]==0 and islot('Fenix Down') is not None: usa('Fenix Down',c)
+        if hp(c)[0]==0 and E.r8(0x1614+37*c)&2 and islot('Revivify') is not None: usa('Revivify',c)
+        if hp(c)[0]==0 and islot('Fenix Down') is not None and not E.r8(0x1614+37*c)&0x42: usa('Fenix Down',c)
     if any(hp(c)[0]<fr*hp(c)[1] for c in ORDER):
         for q in ORDER:
             sp='Cure 2' if E.r8(0x1A6E+54*q+SP.index('Cure 2'))==255 else 'Cure'
@@ -529,14 +530,14 @@ S.G.update(decola=decola)
 
 def wprop(x,y):
     """tile do mundo da Balance: bit 0x02 aeronave nao pousa, 0x10 nao se anda, 0x40 pode haver batalha"""
-    t=wtile(x&255,y&255); return R[0x2E9B14+2*t]
+    t=wtile(x&255,y&255); return R[0x2E9B14+2*t+(0x200 if mapid()==1 else 0)]
 def pousa(x,y):
     """voa ate (x,y) e pousa"""
     if wprop(x,y)&0x02: return 'nao pousa ai'
     r=voa(x,y,0.45); a=av(); E.press('B',5,300); return r[0],a,mode(),wpos()
 def mundo(tx,ty,lim=500,livre=False):
     """anda pelo mapa-mundi usando as propriedades dos tiles; luta no caminho"""
-    ev={(e[0],e[1]) for e in exits(0)}|{(e[0],e[1]) for e in triggers(0)}
+    ev={(e[0],e[1]) for e in exits(mapid())}|{(e[0],e[1]) for e in triggers(mapid())}
     for n in range(lim):
         if mapid() not in (0,1): return 'mapa %d'%mapid()
         s=wpos()
@@ -970,3 +971,221 @@ def com_log(p,LG):
         a=p(c,s); LG.append((E.frames,c,a,max([x for x in mhp() if x<65535] or [0]),bhp(),[bpm(i) for i in range(4)])); return a
     return f
 S.G['com_log']=com_log
+
+def flag(f): return (E.r8(0x1E80+f//8)>>(f%8))&1
+def pesca(rodadas=12):
+    """ilha solitaria: pega so os peixes bons (NPC 17 e 18 do mapa 398) e da ao Cid ate ele sarar"""
+    for r in range(rodadas):
+        if mapid()==397: porta((100,46))
+        if mapid()==396: porta((8,14))
+        E.run(0,20); tem=[n[0] for n in npcs() if n[0] in (17,18)]; print('  peixes',[n for n in npcs() if n[0]>16],flush=True)
+        for i in tem:
+            for k in range(12):
+                n=[x for x in npcs() if x[0]==i]
+                if not n or flag(0x1D2+i-17): break
+                fala(i)
+            print('  peixe',i,flag(0x1D2+i-17),flush=True)
+        porta((4,1))
+        if not (flag(0x1D2) or flag(0x1D3)): E.run(0,20); continue
+        porta((8,6)); E.run(0,20); print(fala(16)); print(segue(20000),'cid',E.r16(0x1FC2+14),flush=True)
+        if flag(0xB3) or flag(0xB4): return 'Cid bom' if flag(0xB3) else 'Cid morreu'
+    return 'limite'
+S.G.update(flag=flag,pesca=pesca)
+def cid(): return E.r16(0x1FC2+14)
+def caca(i,fl,lim=2500):
+    """persegue um NPC que anda ate pegar (flag fl acende)"""
+    f0=E.frames
+    while E.frames-f0<lim:
+        if flag(fl): return True
+        n=[x for x in npcs() if x[0]==i]
+        if not n: return False
+        x,y=pos(); dx,dy=n[0][1]-x,n[0][2]-y
+        if abs(dx)+abs(dy)<=1:
+            b='RIGHT' if dx>0 else 'LEFT' if dx<0 else 'DOWN' if dy>0 else 'UP'
+            E.run(M[b],2); E.run(0,1); E.run(M['A'],3); E.run(0,5)
+            if not idle(): segue(3000)
+            continue
+        t=(n[0][1],n[0][2]); c=bfs(x,y,lambda a,b:abs(a-t[0])+abs(b-t[1])<=1)
+        if not c: E.run(0,6); continue
+        E.run(M[{'U':'UP','D':'DOWN','L':'LEFT','R':'RIGHT'}[c[0]]],8); E.run(0,1)
+    return False
+def pesca(rodadas=12):
+    for r in range(rodadas):
+        if mapid()==397: porta((100,46))
+        if mapid()==396: porta((8,14))
+        E.run(0,10); tem=[n[0] for n in npcs() if n[0] in (17,18)]; print('  peixes',[n for n in npcs() if n[0]>16],cid(),flush=True)
+        for i in tem: print('  peixe',i,caca(i,0x1D2+i-17),cid(),flush=True)
+        porta((4,1))
+        if not (flag(0x1D2) or flag(0x1D3)): E.run(0,10); continue
+        porta((8,6)); E.run(0,10); print(fala(16)); print(segue(20000),'cid',cid(),flush=True)
+        if flag(0xB3) or flag(0xB4): return 'Cid bom' if flag(0xB3) else 'Cid morreu'
+    return 'limite'
+S.G.update(cid=cid,caca=caca,pesca=pesca)
+def pesca(rodadas=14):
+    """ilha solitaria: falar com Cid sorteia os peixes (flags 0x369 = +32, 0x36A = +16); so desce com os dois bons"""
+    f0=E.frames
+    for r in range(rodadas):
+        if mapid()==397:
+            for k in range(12):
+                if flag(0x369) and flag(0x36A): break
+                fala(16); segue(6000)
+                if flag(0xB3) or flag(0xB4): return 'Cid bom' if flag(0xB3) else 'Cid morreu'
+            porta((100,46))
+        if mapid()==396: porta((8,14))
+        E.run(0,6); a=cid()
+        for i in (18,17):
+            if any(n[0]==i for n in npcs()): caca(i,0x1D2+i-17)
+        porta((4,1)); porta((8,6)); fala(16); segue(6000); print('  rodada',r,'praia',a,'depois',cid(),E.frames-f0,flush=True)
+        if flag(0xB3) or flag(0xB4): return 'Cid bom' if flag(0xB3) else 'Cid morreu'
+    return 'limite'
+S.G['pesca']=pesca
+
+def sai_casa(m0):
+    """volta ao mapa m0 pela saida ou gatilho mais perto"""
+    for k in range(3):
+        if mapid()==m0: break
+        p=pos(); q=sorted([a[:2] for a in exits() if a[4] in (m0,511)]+[a[:2] for a in triggers()],key=lambda a:abs(a[0]-p[0])+abs(a[1]-p[1]))
+        if not q: break
+        q=q[min(k,len(q)-1)]
+        if corre_((q[0],q[1]-1)).startswith('chegou'): E.press('DOWN',16,30)
+        else: porta(q)
+        if mode()!='campo' or not idle(): segue(3000)
+    E.run(0,40)
+def vai_loja(porta_xy,npc_perto=None,lista=None):
+    """entra pela porta, fala com o balconista, mostra a loja, compra lista [(item,qtd)] e sai"""
+    m0=mapid(); r=passa(*porta_xy); E.run(0,40)
+    if mapid()==m0: return 'nao entrou',r
+    for i in ([npc_perto] if npc_perto else [n[0] for n in npcs() if n[0]>15]):
+        if mode()=='campo': fala(i)
+        if mode()=='menu': break
+        if not idle(): segue(3000)
+    o=None
+    if mode()=='menu':
+        o=loja(E.r8(0x201)); 
+        if lista: o=(o,compra([(a,b) for a,b in lista if a in [k[0] for k in o]]))
+        fecha()
+    sai_casa(m0)
+    return o,mapid(),pos()
+S.G.update(vai_loja=vai_loja,sai_casa=sai_casa)
+_bfight1=bfight
+def bfight(boss=False,maxf=20000,stop=None):
+    """igual a anterior; S.G['pos_luta']=x (0..1) cura com Potion/Cure logo depois de cada luta"""
+    r=_bfight1(boss,maxf,stop); x=S.G.get('pos_luta',0)
+    if x and not S.G.get('_cur'):
+        for k in range(30):
+            if mode()=='campo' and idle(): break
+            E.run(0,10)
+        else: return r
+        if mapid()!=5 and any(0<hp(c)[0]<x*hp(c)[1] for c in ORDER):
+            S.G['_cur']=1
+            try: cuida(x)
+            finally: S.G['_cur']=0
+    return r
+S.G['bfight']=bfight
+
+_bfight2=bfight
+def bfight(boss=False,maxf=20000,stop=None):
+    """S.G['foge']=quadros: segura L+R antes de lutar"""
+    n=S.G.get('foge',0); f0=E.frames
+    if n:
+        while inbattle() and E.frames-f0<n: E.run(M['L']|M['R'],20)
+        if not inbattle(): print('   fugiu',E.frames-f0,[hp(c)[0] for c in ORDER],flush=True); E.run(0,60); return mode()
+    return _bfight2(boss,maxf,stop)
+S.G['bfight']=bfight
+
+def quem(m=None):
+    """NPCs visiveis do mapa: numero, posicao e primeiras falas do evento"""
+    m=mapid() if m is None else m; b=0x41A10; p0=R[b+2*m]|R[b+2*m+1]<<8; p1=R[b+2*m+2]|R[b+2*m+3]<<8; vis={n[0]:n[1:] for n in npcs()} if m==mapid() else {}
+    for i,o in enumerate(range(b+p0,b+p1,9)):
+        n=16+i; f=0x300+((R[o+2]>>6)|((R[o+3]&0x7F)<<2)); on=flag(f)
+        if not on and m==mapid(): continue
+        q=((R[o]|R[o+1]<<8|R[o+2]<<16)&0x3FFFF); t=R[0xA0000+q:0xA0000+q+60]; l=[]
+        for j in range(len(t)-2):
+            if t[j]==0x4B: 
+                d=(t[j+1]|t[j+2]<<8)&0x1FFF
+                if 0<d<0xC00: l.append('%x:%s'%(d,falas.fala(E.rom,d)[:70].replace('\n',' ')))
+            if t[j]==0xFE and l: break
+        print(n,vis.get(n,(R[o+4]&0x7F,R[o+5]&0x3F)),hex(q),hex(f),' | '.join(l[:3]) or bytes(t[:12]).hex(' '))
+S.G['quem']=quem
+
+def aperta(x,y,d='UP',n=3):
+    """pisa em (x,y), vira para d e aperta A (alavancas, tartarugas, placas)"""
+    r=corre_((x,y))
+    if pos()!=(x,y): return r
+    for k in range(n):
+        E.press(d,2,8)
+        if pos()!=(x,y): break
+        E.press('A',4,30)
+        if not idle(): break
+    s=segue(9000); return r,s,mapid(),pos()
+def pr(q):
+    """porta com resumo"""
+    r=porta(q)
+    if not idle() or mode()!='campo': print('  cena',segue(60000))
+    print(' ',q,r[-1],'->',mapid(),pos(),[hp(c)[0] for c in ORDER],flush=True)
+S.G.update(aperta=aperta,pr=pr)
+
+def limpa():
+    """tira zumbi (Revivify), pedra (Soft/Remedy), veneno (Antidote) e reergue caidos"""
+    for c in ORDER:
+        st=E.r8(0x1614+37*c)
+        if st&2 and islot('Revivify') is not None: usa('Revivify',c)
+        if st&0x40 and islot('Soft') is not None: usa('Soft',c)
+        if st&4 and islot('Antidote') is not None: usa('Antidote',c)
+        if st&1 and islot('Eyedrop') is not None: usa('Eyedrop',c)
+        if st&0x20 and islot('Green Cherry') is not None: usa('Green Cherry',c)
+_cuida1=cuida
+def cuida(fr=0.6):
+    if any(E.r8(0x1614+37*c)&0x66 for c in ORDER): limpa()
+    return _cuida1(fr)
+S.G.update(limpa=limpa,cuida=cuida,cura_magica=cuida)
+
+def treina(n,a,b,plano=None,cura=.55):
+    """anda entre a e b ate vencer n lutas; plano economico; devolve niveis, PM e magias novas"""
+    pl=S.G.get('plano'); S.G['plano']=plano or pl_treino; k=[0]; b0=S.G['bfight']; pc=S.G.get('pos_luta',0); S.G['pos_luta']=cura
+    def bf(*x,**y): k[0]+=1; return b0(*x,**y)
+    S.G['bfight']=bf
+    try:
+        while k[0]<n and mapid()!=5:
+            corre_(a); corre_(b)
+            if mode()!='campo' or not idle(): segue(9000)
+    finally: S.G['bfight']=b0; S.G['plano']=pl; S.G['pos_luta']=pc
+    return k[0],[(c,E.r8(0x1608+37*c),hp(c),mp(c),{SP[i]:E.r8(0x1A6E+54*c+i) for i in range(54) if 0<E.r8(0x1A6E+54*c+i)<255}) for c in ORDER]
+def pl_treino(c,s):
+    a=cura_acao(c,s,.4)
+    if a: return a
+    if c==5: return ('blitz','Fire Dance') if vivos()>1 else ('blitz','AuraBolt')
+    if c==4: return ('tools',) if vivos()>1 else ('ataque',)
+    return ('ataque',)
+S.G.update(treina=treina,pl_treino=pl_treino)
+
+_cura2=cura_acao
+def cura_acao(c,s,fr=0.55):
+    """igual a anterior, mas trata zumbi com Revivify e nao gasta Fenix nele"""
+    z=[i for i in range(4) if E.r8(0x3ED8+2*i)<16 and E.r8(0x3EE4+2*i)&2]
+    if not z: return _cura2(c,s,fr)
+    agora=E.frames
+    for i in z:
+        if not 0<=agora-PEND.get(i,-10**9)<900 and inv_index('Revivify') is not None: PEND[i]=agora; return ('item','Revivify',i)
+    for i in z: PEND[i]=agora
+    return _cura2(c,s,fr)
+S.G['cura_acao']=cura_acao
+
+def daryl_sai():
+    for q in ((100,29),(122,29)): pr(q)
+    print(aperta(79,6,'DOWN')); 
+    for k in range(4):
+        if not flag(0x2B5): break
+        aperta(70,8,n=1)
+    pr((69,6))
+    for q in ((56,10),(37,10),(13,10)): pr(q)
+    print(passa(8,14)); E.run(0,200); return mode(),wpos()
+def daryl_entra():
+    print(mundo(25,52)); E.run(0,200)
+    for q in ((8,8),(13,24),(37,22)): pr(q)
+    print(aperta(56,14,'DOWN'))
+    for k in range(4):
+        if flag(0x2B5): break
+        aperta(70,8,n=1)
+    print(aperta(71,9,'RIGHT')); pr((79,3)); return mapid(),pos()
+S.G.update(daryl_sai=daryl_sai,daryl_entra=daryl_entra)
