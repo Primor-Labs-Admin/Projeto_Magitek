@@ -1318,7 +1318,7 @@ def rota(cam,cura=300):
                 lutou=assenta() or lutou
                 if (mapid(),pos())==a and idle(): break
         if lutou:
-            if mapid() not in (221,225,226,179): return 'derrota? mapa %d passo %d'%(mapid(),n)
+            if mapid() in (5,22): return 'derrota? mapa %d passo %d'%(mapid(),n)
             if any(0<=hp(c)[0]<cura for c in (1,4,5,6)): refresh(); cura_magica()
     return 'fim %d %s'%(mapid(),pos())
 def caminho(log,texto):
@@ -1329,7 +1329,7 @@ S.G.update(rota=rota,caminho=caminho)
 def andar(t,cura=250,lim=80):
     for n in range(lim):
         lutou=assenta()
-        if mapid() not in (221,225,226,179): return 'parou mapa %d'%mapid()
+        if mapid() in (5,22): return 'parou mapa %d'%mapid()
         if lutou and any(hp(c)[0]<cura for c in (1,4,5,6)): refresh(); cura_magica()
         if pos()==t: return 'chegou'
         blocked.clear(); p=bfs(*pos(), lambda a,b:(a,b)==t)
@@ -1338,3 +1338,200 @@ def andar(t,cura=250,lim=80):
         if pos()==a and idle(): E.press(DIRS[p[0]][2],12,60)
     return 'limite %s'%(pos(),)
 S.G.update(andar=andar)
+
+def conversa(n=200):
+    idl=0
+    for i in range(n):
+        E.press('A',4,40)
+        if mode()=='menu': return 'menu'
+        idl=idl+1 if idle() else 0
+        if idl>4: break
+    return i
+S.G.update(conversa=conversa)
+
+def porta(p,lim=150):
+    # vai ate uma saida (mesmo andando por cima dela) e informa onde caiu
+    m0=mapid()
+    r=andar(p,lim=lim)
+    E.run(0,100)
+    if mapid()==m0:
+        for d in ('UP','DOWN','LEFT','RIGHT'):
+            if abs(pos()[0]-p[0])+abs(pos()[1]-p[1])<=1: E.press(d,20,100)
+            if mapid()!=m0: break
+    E.run(0,100)
+    return mapid(),pos(),idle(),r
+S.G.update(porta=porta)
+
+def passo_(d,n=1):
+    # passos simples, sem apertar nada em cenas
+    for i in range(n):
+        a=pos(); E.press(d,5,30)
+        if not idle(): return 'cena'
+        if pos()==a: E.press(d,12,60)
+    return pos()
+S.G.update(passo_=passo_)
+
+def filme(n=8,passo=90,apertar=True,nome='f'):
+    import shutil
+    for i in range(n):
+        E.run(0,passo); view(); shutil.copy('/tmp/ap/s.png','/tmp/ap/%s%d.png'%(nome,i))
+        if apertar: E.press('A',4,10)
+S.G.update(filme=filme)
+
+def ate_escolha(n=60,passo=60):
+    for i in range(n):
+        E.run(0,passo)
+        if E.r8(0x56F)>=2: E.run(0,60); view(); return 'escolha %d sel %d'%(E.r8(0x56F),E.r8(0x56E))
+        E.press('A',4,10)
+    view(); return 'sem escolha, ev %x'%evp()
+S.G.update(ate_escolha=ate_escolha)
+
+def npcs():
+    r=[]
+    for n in range(0,48):
+        b=0x0867+41*n
+        if E.r8(b)&0x40: r.append((n,E.r16(b+3)>>4,E.r16(b+6)>>4))
+    return r
+S.G.update(npcs=npcs)
+
+def falar_com(n,tent=8):
+    for k in range(tent):
+        q=[(x,y) for i,x,y in npcs() if i==n]
+        if not q: return 'sumiu'
+        x,y=q[0]
+        for adj,d in (((x,y+1),'UP'),((x-1,y),'RIGHT'),((x+1,y),'LEFT'),((x,y-1),'DOWN')):
+            blocked.clear()
+            if not bfs(*pos(), lambda a,b:(a,b)==adj) and pos()!=adj: continue
+            andar(adj,lim=40)
+            if pos()!=adj: continue
+            E.press(d,3,20); E.press('A',4,60)
+            if not idle(): 
+                conversa(300); return 'falou %s'%((x,y),)
+    return 'nao consegui %s'%(pos(),)
+S.G.update(falar_com=falar_com)
+
+def ir_(t,lim=40):
+    for i in range(lim):
+        if not idle(): return 'cena'
+        if pos()==t: return 'chegou'
+        blocked.clear(); p=bfs(*pos(), lambda a,b:(a,b)==t)
+        if not p: return 'sem caminho'
+        a=pos(); E.press(DIRS[p[0]][2],5,30)
+        if pos()==a and idle(): E.press(DIRS[p[0]][2],12,60)
+        if pos()==a: return 'parado'
+    return 'limite'
+S.G.update(ir_=ir_)
+
+def solta(n=40):
+    for i in range(n):
+        E.run(0,40)
+        if idle():
+            E.run(0,60)
+            if idle(): return True
+        E.press('A',4,10)
+    return False
+def segue_ator(n=19):
+    q=[(x,y) for i,x,y in npcs() if i==n]
+    if not q: return 'sumiu'
+    x,y=q[0]
+    for adj,d in (((x-1,y),'RIGHT'),((x+1,y),'LEFT'),((x,y+1),'UP'),((x,y-1),'DOWN')):
+        r=ir_(adj)
+        if r=='cena': return 'cena'
+        if pos()==adj:
+            E.press(d,3,20); E.press('A',4,60)
+            if not idle(): return 'falou %s'%((x,y),)
+    return 'nada %s %s'%(pos(),(x,y))
+S.G.update(solta=solta,segue_ator=segue_ator)
+
+def solta(n=80):
+    for i in range(n):
+        if idle():
+            E.run(0,12)
+            if idle(): return True
+        E.press('A',4,8)
+    return False
+def danca(nvezes=3):
+    for k in range(nvezes):
+        r=segue_ator(); print(k,r,E.frames)
+        if not r.startswith('falou'): return r
+        solta()
+    return 'ok'
+S.G.update(solta=solta,danca=danca)
+
+def ir_(t,lim=80):
+    # andar segurando a direcao (sem pausas entre os quadrados)
+    for i in range(lim):
+        if not idle(): return 'cena'
+        if pos()==t: return 'chegou'
+        blocked.clear(); p=bfs(*pos(), lambda a,b:(a,b)==t)
+        if not p: return 'sem caminho'
+        a=pos(); d=DIRS[p[0]][2]
+        for f in range(40):
+            E.run(d,1)
+            if pos()!=a or not idle(): break
+        if pos()==a and idle(): return 'parado'
+    return 'limite'
+def segue_ator(n=19):
+    q=[(x,y) for i,x,y in npcs() if i==n]
+    if not q: return 'sumiu'
+    x,y=q[0]
+    for adj,d in (((x-1,y),'RIGHT'),((x+1,y),'LEFT'),((x,y+1),'UP'),((x,y-1),'DOWN')):
+        r=ir_(adj)
+        if r=='cena': return 'cena'
+        if pos()==adj:
+            for k in range(20):
+                E.run(d,3); E.press('A',3,5)
+                if not idle(): return 'falou %s'%((x,y),)
+    return 'nada %s %s'%(pos(),(x,y))
+S.G.update(ir_=ir_,segue_ator=segue_ator)
+
+def rapida(t,fim=None):
+    # corre ate um quadrado (ou porta) e espera a troca de sala
+    m=mapid(); r=ir_(t)
+    for i in range(30):
+        if mapid()!=m: break
+        if pos()==t: E.run(0,10)
+        else: break
+    for i in range(40):
+        E.run(0,8)
+        if idle() and mapid()!=m: break
+    return r,mapid(),pos()
+S.G.update(rapida=rapida)
+
+def corre(t,n=12):
+    for k in range(n):
+        r=ir_(t)
+        if r=='chegou': return r
+        if r in ('cena','parado'):
+            E.run(0,20)
+            if mode()=='batalha': bfight(False,20000); E.run(0,60); assenta()
+            elif not idle(): assenta()
+    return '%s %s'%(r,pos())
+S.G.update(corre=corre)
+
+def invoca(s):
+    sel(s,2); E.press('A',4,30); E.press('UP',4,20); E.press('A',4,20); E.press('A',4,20); E.run(0,20)
+def chefe(plano,maxf=30000,log=False):
+    # plano: {personagem: quantas invocacoes de esper}; depois ataca
+    f0=E.frames; idle_=0; usados={}
+    while E.frames-f0<maxf and inbattle():
+        if menu_slot() is None:
+            E.run(0,8); idle_+=1
+            if idle_%60==0: E.press('B',3,10); E.press('B',3,10)
+            if idle_%90==89: E.press('A',3,10)
+            continue
+        idle_=0
+        ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]
+        s=E.r8(0x62CA)&3; c=ORDER[s]
+        if c==255: E.press('B',3,10); continue
+        if usados.get(c,0)<plano.get(c,0):
+            invoca(s); usados[c]=usados.get(c,0)+1
+            if log: print('invocou',c,mhp()[:1],E.frames-f0)
+        else:
+            for k in range(3): E.press('B',3,8)
+            if menu_slot() is None: continue
+            if not try_heal(c,s): act(c,True)
+            else: E.run(0,20)
+    if not inbattle(): E.run(0,200); refresh()
+    return mode(),mapid()
+S.G.update(invoca=invoca,chefe=chefe)
