@@ -155,7 +155,7 @@ def estado(nome):
     import zipfile, ctypes as C
     L=E.l; L.bench_state_dump.restype=C.c_void_p
     b=C.string_at(L.bench_state_dump(), L.bench_state_size())
-    p='/mnt/project-files/magitek/estados/ff6-estado-%s.zip'%nome
+    import os; p=os.environ.get('AP_ESTADOS','/mnt/project-files/magitek/estados')+'/ff6-estado-%s.zip'%nome
     z=zipfile.ZipFile(p,'w',zipfile.ZIP_STORED); z.writestr('estado.state',b); z.close()
     return len(b)
 S.G.update(estado=estado)
@@ -1374,7 +1374,7 @@ S.G.update(passo_=passo_)
 def filme(n=8,passo=90,apertar=True,nome='f'):
     import shutil
     for i in range(n):
-        E.run(0,passo); view(); shutil.copy('/tmp/ap/s.png','/tmp/ap/%s%d.png'%(nome,i))
+        E.run(0,passo); view(); shutil.copy(RUN+'/s.png',RUN+'/%s%d.png'%(nome,i))
         if apertar: E.press('A',4,10)
 S.G.update(filme=filme)
 

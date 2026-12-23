@@ -4,8 +4,9 @@
 # So serve para jogar depressa; toda gravacao e conferida depois no nucleo original com tools/bancada_replay.py.
 set -e
 R="$(cd "$(dirname "$0")/../.." && pwd)"
-rm -rf /tmp/fastcore && mkdir -p /tmp/fastcore /tmp/ap/ck && cp -r "$R/oracle/lakesnes" /tmp/fastcore/ && cp "$R/bancada/bench_ff6.c" /tmp/fastcore/
-cd /tmp/fastcore
+N="${AP_NUCLEO:-/tmp/fastcore}"; RUN="${AP_RUN:-/tmp/ap}"
+rm -rf "$N/lakesnes" && mkdir -p "$N" "$RUN/ck" && cp -r "$R/oracle/lakesnes" "$N"/ && cp "$R/bancada/bench_ff6.c" "$N"/
+cd "$N"
 python3 - <<'PY'
 p='lakesnes/ppu.c'; s=open(p).read()
 a="  // NOTE: if frameskipping, return here. (ppu_evaluateSprites() must run regardless)"
@@ -15,4 +16,4 @@ open(p,'w').write(s)
 open('bench_ff6.c','a').write('\n#include "cpu.h"\nextern int g_skip_render;\nvoid bench_skip(int v){g_skip_render=v;}\nvoid bench_run_n(uint32_t mask,int n){bench_set_buttons(mask);for(int i=0;i<n;i++)snes_runFrame(g);}\nuint32_t bench_pc(void){return ((uint32_t)g->cpu->k<<16)|g->cpu->pc;}\n')
 PY
 gcc -O3 -shared -fPIC -I lakesnes -o libfast.so bench_ff6.c lakesnes/*.c -lm
-echo /tmp/fastcore/libfast.so
+echo "$N/libfast.so"

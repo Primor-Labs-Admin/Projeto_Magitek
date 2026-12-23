@@ -1,10 +1,11 @@
 """Daemon do autoplay: segura o nucleo, grava entradas, aceita scripts python por socket, checkpoints por fork."""
 import ctypes as C, os, sys, socket, json, zlib, time, signal, traceback, io, zipfile, contextlib
 
-LIB = "/tmp/fastcore/libfast.so"
-ROM = "/mnt/project-files/magitek/rom/ff3_usa_1.0.sfc"
-SOCK = "/tmp/ap/sock"
-CK = "/tmp/ap/ck"
+RUN = os.environ.get("AP_RUN", "/tmp/ap")
+LIB = os.environ.get("AP_NUCLEO", "/tmp/fastcore") + "/libfast.so"
+ROM = os.environ.get("AP_ROM", "/mnt/project-files/magitek/rom/ff3_usa_1.0.sfc")
+SOCK = RUN + "/sock"
+CK = RUN + "/ck"
 BTN = ["B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R"]
 M = {b: 1 << i for i, b in enumerate(BTN)}
 M[""] = 0
@@ -101,7 +102,7 @@ def frozen(name, conn, srv):
 class Srv:
     def __init__(self, emu):
         self.E = emu
-        self.G = {"E": emu, "M": M, "S": self}
+        self.G = {"E": emu, "M": M, "S": self, "RUN": RUN}
         self.conn = None
         self.srv = None
 
@@ -125,6 +126,20 @@ class Srv:
         self.srv.close()
         os._exit(0)
 
+    def vivo(self):
+        open(RUN + "/vivo.pid", "w").write(str(os.getpid()))
+
+    def salva(self, nome):
+        """ponto em disco (estado + entradas gravadas); religa com: apd.py --ponto NOME"""
+        L = self.E.l; L.bench_state_dump.restype = C.c_void_p
+        n = L.bench_state_size(); b = C.string_at(L.bench_state_dump(), n)
+        d = RUN + "/pontos"; os.makedirs(d, exist_ok=True); f = "%s/%s.zip" % (d, nome)
+        z = zipfile.ZipFile(f + ".tmp", "w", zipfile.ZIP_DEFLATED)
+        z.writestr("estado.state", b); z.writestr("inicio.srm", self.E.srm0); z.writestr("log.json", json.dumps(self.E.log)); z.close()
+        os.replace(f + ".tmp", f)
+        t = d + "/ultimo.tmp"; open(t, "w").write(nome); os.replace(t, d + "/ultimo")
+        return nome, self.E.frames
+
     def reply(self, s):
         try:
             self.conn.sendall(s.encode()); self.conn.close()
@@ -135,6 +150,7 @@ class Srv:
         if os.path.exists(SOCK): os.remove(SOCK)
         self.srv = socket.socket(socket.AF_UNIX); self.srv.bind(SOCK); self.srv.listen(8)
         signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+        self.vivo()
         while True:
             try:
                 self.conn, _ = self.srv.accept()
@@ -154,12 +170,21 @@ class Srv:
                 if self.conn: self.reply(out.getvalue())
             except Restored:
                 self.conn = None
+                self.vivo()
                 continue
 
 
 if __name__ == "__main__":
-    srm = open(sys.argv[1], "rb").read() if len(sys.argv) > 1 else None
     os.makedirs(CK, exist_ok=True)
+    if len(sys.argv) > 1 and sys.argv[1] == "--ponto":
+        nome = sys.argv[2] if len(sys.argv) > 2 else open(RUN + "/pontos/ultimo").read().strip()
+        z = zipfile.ZipFile("%s/pontos/%s.zip" % (RUN, nome))
+        e = Emu(z.read("inicio.srm"))
+        e.l.bench_state_load.argtypes = [C.c_void_p, C.c_uint32]
+        assert e._give(e.l.bench_state_load, z.read("estado.state")) == 1
+        e.log = json.loads(z.read("log.json")); e.frames = sum(n for _, n in e.log)
+        Srv(e).serve()
+    srm = open(sys.argv[1], "rb").read() if len(sys.argv) > 1 else None
     e=Emu(srm)
     if len(sys.argv)>2:
         for m,n in json.load(open(sys.argv[2])): e.run(m,n)

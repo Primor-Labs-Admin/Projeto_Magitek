@@ -139,7 +139,7 @@ def goto(tx,ty,maxsteps=400,near=False):
             return r
         if not idle(): return 'evento'
     return 'limite'
-def view(name='/tmp/ap/s.png'):
+def view(name=RUN+'/s.png'):
     E.draw(); E.shot(name); print('q',E.frames,'mapa',mapid(),'pos',pos(),'ev',hex(evp()))
 def mash(n=10,b='A',gap=12):
     for i in range(n): E.press(b,3,gap)
@@ -453,7 +453,7 @@ def pack(path):
     z.writestr('trecho-001.txt',E.trecho_txt())
     z.writestr('save-atual.srm',E.sram())
     z.writestr('LEIA-ME.txt',"Pacote de gravação da Bancada FF6 (Projeto Magitek), feito pelo jogador automático.\n\ntrecho-001.txt: o que foi apertado, quadro a quadro.\ntrecho-001-inicio.srm: save de onde o trecho começou (console ligado do zero).\nsave-atual.srm: o save do cartucho no fim.\n\nNão contém a ROM.\n")
-    z.close(); json.dump(E.log,open('/tmp/ap/log.json','w')); return E.frames
+    z.close(); json.dump(E.log,open(RUN+'/log.json','w')); return E.frames
 S.G.update(pack=pack)
 
 # ---- lib17
