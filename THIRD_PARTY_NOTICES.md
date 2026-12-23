@@ -7,3 +7,6 @@
 - Final Fantasy VI belongs to its respective rightsholders. The original assets, music, dialogue, ROM and derived data containers are not licensed by these notices and must not be redistributed through this repository.
 
 No new blanket project license is asserted here. Distribution of derived code requires review of applicable licenses and rights.
+
+## LakeSnes (oráculo diferencial secundário)
+Código em `oracle/lakesnes/`, commit upstream 048a0d72568668f74e0cdf371dcd9e8efd614965 (github.com/angelo-wf/LakeSnes), licença MIT (texto em `oracle/LICENSE-LakeSnes-MIT.txt`). Única alteração: ver `oracle/PATCHES.md`. Não faz parte do produto.

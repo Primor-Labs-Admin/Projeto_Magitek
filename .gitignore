@@ -45,3 +45,5 @@ private/
 fixtures/private/
 reports/local/
 studio/bin/
+bancada/build/
+oracle/*.so

@@ -1,0 +1,166 @@
+"""Daemon do autoplay: segura o nucleo, grava entradas, aceita scripts python por socket, checkpoints por fork."""
+import ctypes as C, os, sys, socket, json, zlib, time, signal, traceback, io, zipfile, contextlib
+
+LIB = "/tmp/fastcore/libfast.so"
+ROM = "/mnt/project-files/magitek/rom/ff3_usa_1.0.sfc"
+SOCK = "/tmp/ap/sock"
+CK = "/tmp/ap/ck"
+BTN = ["B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R"]
+M = {b: 1 << i for i, b in enumerate(BTN)}
+M[""] = 0
+
+
+class Restored(BaseException):
+    pass
+
+
+class Emu:
+    def __init__(self, srm):
+        rom = open(ROM, "rb").read()
+        self.rom = rom
+        L = self.l = C.CDLL(LIB)
+        L.bench_alloc.restype = C.c_void_p; L.bench_alloc.argtypes = [C.c_uint32]
+        for f in ("bench_load_rom", "bench_load_sram"): getattr(L, f).argtypes = [C.c_void_p, C.c_uint32]
+        L.bench_run_n.argtypes = [C.c_uint32, C.c_int]
+        for f in ("bench_wram", "bench_pixels", "bench_sram_dump"): getattr(L, f).restype = C.c_void_p
+        assert self._give(L.bench_load_rom, rom) == 1
+        if srm: assert self._give(L.bench_load_sram, srm) == 1
+        self.srm0 = srm
+        self.log = []          # RLE [mask, n]
+        self.frames = 0
+        self.marks = []
+        self.ram = (C.c_uint8 * 0x20000).from_address(L.bench_wram())
+        L.bench_skip(1)
+
+    def _give(self, fn, b):
+        p = self.l.bench_alloc(len(b)); C.memmove(p, b, len(b)); return fn(p, len(b))
+
+    def run(self, mask, n=1):
+        if isinstance(mask, str): mask = sum(M[x] for x in mask.split("+")) if mask else 0
+        if n <= 0: return
+        self.l.bench_run_n(mask, n)
+        if self.log and self.log[-1][0] == mask: self.log[-1][1] += n
+        else: self.log.append([mask, n])
+        self.frames += n
+
+    def press(self, b, hold=4, wait=8):
+        self.run(b, hold); self.run(0, wait)
+
+    def pcbank(self): return self.l.bench_pc()>>16
+    def r8(self, a): return self.ram[a]
+    def r16(self, a): return self.ram[a] | self.ram[a + 1] << 8
+    def mem(self, a, n): return bytes(self.ram[a:a + n])
+    def wram(self): return bytes(self.ram)
+
+    def shot(self, path, scale=2):
+        # redesenha o quadro atual sem avancar o log: nao da; entao o ultimo quadro precisa ter sido desenhado.
+        px = C.string_at(self.l.bench_pixels(), 256 * 224 * 4)
+        rows = []
+        for y in range(224):
+            row = px[y * 1024:(y + 1) * 1024]
+            if scale > 1:
+                row = b"".join(row[i:i + 4] * scale for i in range(0, 1024, 4))
+            rows.extend([b"\0" + row] * scale)
+        raw = b"".join(rows)
+        ch = lambda t, d: len(d).to_bytes(4, "big") + t + d + zlib.crc32(t + d).to_bytes(4, "big")
+        open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", (256 * scale).to_bytes(4, "big") + (224 * scale).to_bytes(4, "big") + bytes([8, 6, 0, 0, 0]))
+                               + ch(b"IDAT", zlib.compress(raw, 1)) + ch(b"IEND", b""))
+
+    def draw(self, mask=0):
+        """roda 1 quadro com desenho ligado (para captura)"""
+        self.l.bench_skip(0); self.run(mask, 1); self.l.bench_skip(1)
+
+    def sram(self):
+        n = self.l.bench_sram_size(); return C.string_at(self.l.bench_sram_dump(), n)
+
+    def trecho_txt(self):
+        out = ["# trecho 1: começa com o console ligado do zero e o save de trecho-001-inicio.srm"]
+        f = 0
+        for mask, n in self.log:
+            if mask: out.append("%d %d %s" % (f, f + n, " ".join(b for i, b in enumerate(BTN) if mask >> i & 1)))
+            f += n
+        out.append("# fim quadros=%d" % f)
+        return "\n".join(out) + "\n"
+
+
+def frozen(name, conn, srv):
+    """processo pai vira o checkpoint congelado; acorda com arquivo .wake"""
+    try: conn.close()
+    except Exception: pass
+    open("%s/%s.pid" % (CK, name), "w").write(str(os.getpid()))
+    wake = "%s/%s.wake" % (CK, name)
+    while True:
+        time.sleep(0.05)
+        if os.path.exists(wake):
+            os.remove(wake)
+            pid = os.fork()
+            if pid == 0: return  # filho: vira o servidor
+            # pai continua congelado
+
+
+class Srv:
+    def __init__(self, emu):
+        self.E = emu
+        self.G = {"E": emu, "M": M, "S": self}
+        self.conn = None
+        self.srv = None
+
+    def ck(self, name):
+        pf = "%s/%s.pid" % (CK, name)
+        if os.path.exists(pf):
+            try: os.kill(int(open(pf).read()), signal.SIGKILL)
+            except Exception: pass
+            os.remove(pf)
+        sys.stdout.flush()
+        pid = os.fork()
+        if pid > 0:
+            frozen(name, self.conn, self.srv)
+            raise Restored()
+        return name
+
+    def restore(self, name):
+        assert os.path.exists("%s/%s.pid" % (CK, name)), "sem checkpoint " + name
+        self.reply("restaurado " + name)
+        open("%s/%s.wake" % (CK, name), "w").write("1")
+        self.srv.close()
+        os._exit(0)
+
+    def reply(self, s):
+        try:
+            self.conn.sendall(s.encode()); self.conn.close()
+        except Exception: pass
+        self.conn = None
+
+    def serve(self):
+        if os.path.exists(SOCK): os.remove(SOCK)
+        self.srv = socket.socket(socket.AF_UNIX); self.srv.bind(SOCK); self.srv.listen(8)
+        signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+        while True:
+            try:
+                self.conn, _ = self.srv.accept()
+                buf = b""
+                while True:
+                    d = self.conn.recv(65536)
+                    if not d: break
+                    buf += d
+                out = io.StringIO()
+                try:
+                    with contextlib.redirect_stdout(out):
+                        exec(compile(buf.decode(), "<cmd>", "exec"), self.G)
+                except Restored: raise
+                except SystemExit: raise
+                except Exception:
+                    out.write(traceback.format_exc())
+                if self.conn: self.reply(out.getvalue())
+            except Restored:
+                self.conn = None
+                continue
+
+
+if __name__ == "__main__":
+    srm = open(sys.argv[1], "rb").read() if len(sys.argv) > 1 else None
+    os.makedirs(CK, exist_ok=True)
+    e=Emu(srm)
+    if len(sys.argv)>2:
+        for m,n in json.load(open(sys.argv[2])): e.run(m,n)
+    Srv(e).serve()
