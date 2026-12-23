@@ -1259,3 +1259,82 @@ def tateia(lim=400):
     print('tateou',len(seen),'portas',sorted(portas),'pulos',pulos,'mapa',mapid(),pos())
     print(sorted(seen,key=lambda t:(t[1],t[0])))
 S.G.update(tateia=tateia)
+
+def passos(tgt,lim=80):
+    # segue o caminho calculado um quadrado por toque (funciona nas escadas)
+    m0=mapid()
+    for k in range(lim):
+        if mapid()!=m0: E.run(0,120); return 'mapa %d %s'%(mapid(),pos())
+        if pos()==tgt: return 'chegou'
+        blocked.clear(); S.G['avoid']=set()
+        p=bfs(*pos(), lambda a,b:(a,b)==tgt)
+        if not p: return 'sem caminho %s'%(pos(),)
+        a=pos(); E.press(DIRS[p[0]][2],5,30)
+        if mode()=='batalha': bfight(False,20000); E.run(0,100); continue
+        for i in range(60):
+            if idle(): break
+            E.run('A',3); E.run(0,12)
+        if pos()==a and mapid()==m0:
+            E.press(DIRS[p[0]][2],12,60)
+            if pos()==a and mapid()==m0: return 'parado em %s indo %s'%(a,p[0])
+    return 'limite %s'%(pos(),)
+S.G.update(passos=passos)
+
+def assenta():
+    # espera o passo terminar de verdade: a batalha demora a aparecer depois do passo
+    lutou=False
+    f0=E.frames
+    for i in range(300):
+        if E.frames-f0>40000: break
+        if idle() and pos()!=(0,0): break
+        if mode()=='batalha': bfight(False,20000); E.run(0,150); lutou=True; continue
+        E.run('A',3); E.run(0,20)
+    return lutou
+S.G.update(assenta=assenta)
+
+def rota(cam,cura=300):
+    # refaz um caminho descoberto na varredura, jogando de verdade (com batalhas)
+    for n,d in enumerate(cam):
+        m=mapid(); p=pos(); E.press(DIRS[d][2],5,30)
+        if mapid()==m and pos()==p:
+            alvo=(p[0]+DIRS[d][0],p[1]+DIRS[d][1])
+            for e in exits():
+                for i in range(e[2]):
+                    if alvo==((e[0]+i,e[1]) if e[3] in('p','h') else (e[0],e[1]+i)): E.press(DIRS[d][2],20,60); E.run(0,200)
+        lutou=assenta()
+        porta=False
+        if mapid()==m:
+            for e in exits():
+                for i in range(e[2]):
+                    if pos()==((e[0]+i,e[1]) if e[3] in('p','h') else (e[0],e[1]+i)): porta=True
+        if porta:
+            for i in range(20):
+                if mapid()!=m: break
+                E.run(0,20)
+            lutou=assenta() or lutou
+        if mapid()!=m or abs(pos()[0]-p[0])+abs(pos()[1]-p[1])>1:
+            for i in range(12):
+                a=(mapid(),pos()); E.run(0,50)
+                lutou=assenta() or lutou
+                if (mapid(),pos())==a and idle(): break
+        if lutou:
+            if mapid() not in (221,225,226,179): return 'derrota? mapa %d passo %d'%(mapid(),n)
+            if any(0<=hp(c)[0]<cura for c in (1,4,5,6)): refresh(); cura_magica()
+    return 'fim %d %s'%(mapid(),pos())
+def caminho(log,texto):
+    for l in open(log):
+        if texto in l and 'LENTO' not in l: return l.split(' cam ')[1].strip()
+S.G.update(rota=rota,caminho=caminho)
+
+def andar(t,cura=250,lim=80):
+    for n in range(lim):
+        lutou=assenta()
+        if mapid() not in (221,225,226,179): return 'parou mapa %d'%mapid()
+        if lutou and any(hp(c)[0]<cura for c in (1,4,5,6)): refresh(); cura_magica()
+        if pos()==t: return 'chegou'
+        blocked.clear(); p=bfs(*pos(), lambda a,b:(a,b)==t)
+        if not p: return 'sem caminho %s'%(pos(),)
+        a=pos(); E.press(DIRS[p[0]][2],5,30); E.run(0,20)
+        if pos()==a and idle(): E.press(DIRS[p[0]][2],12,60)
+    return 'limite %s'%(pos(),)
+S.G.update(andar=andar)
