@@ -10,7 +10,7 @@ def busca_tempo(alvo, mapa_destino=None, maxd=900, limite=1500):
     import pickle, time
     m0 = mapid(); t0 = time.time()
     def chave():
-        return (pos(), E.r8(0x1EBE), E.r8(0x118F) // 12, E.r8(0x1195) // 12)
+        return (pos(), E.r8(0x1EBE), E.r8(0x118F) // 12, E.r8(0x1195) // 12, E.r8(0xB2))
     visto = {chave()}
     def rec(path, rastro=()):
         nonlocal visto
@@ -59,6 +59,12 @@ def passo_tempo(a):
     for i in range(90):
         if idle() and pos() != (0, 0): break
         E.run(0, 10)
+    for i in range(40):   # evento com texto: avanca com A (nunca dentro de luta)
+        if idle() or E.pcbank() == 0xC1: break
+        E.press('A', 3, 30)
+    for i in range(8):   # espera o passo acabar (escadas demoram mais)
+        p = pos(); E.run(0, 16)
+        if pos() == p: break
 def segue_tempo(p):
     m0 = mapid()
     for i, a in enumerate(p):
@@ -77,7 +83,7 @@ def busca_curta(alvo, mapa_destino=None, maxn=20000, limite=480):
             import heapq, time
             L = E.l; L.bench_state_dump.restype = C.c_void_p
             snap = lambda: C.string_at(L.bench_state_dump(), L.bench_state_size())
-            chave = lambda: (pos(), E.r8(0x1EBE), E.r8(0x118F) // 12, E.r8(0x1195) // 12)
+            chave = lambda: (pos(), E.r8(0x1EBE), E.r8(0x118F) // 12, E.r8(0x1195) // 12, E.r8(0xB2))
             m0 = mapid(); fila = [(0, 0, snap(), '')]; visto = {chave()}; n = 0; t0 = time.time()
             while fila and n < maxn and res == '!' and time.time() - t0 < limite:
                 _, _, s, path = heapq.heappop(fila)
