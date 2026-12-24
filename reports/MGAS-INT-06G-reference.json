@@ -1,0 +1,115 @@
+{
+  "reference": "archived observations only; no fresh replay",
+  "fresh_emulator_replay": false,
+  "gd210_anchor_verified": true,
+  "cases": [
+    {
+      "id": "guard_battle_start",
+      "scopes": {
+        "masks": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "equipped": {
+          "bytes": 30,
+          "mismatches": []
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "actor_magic": {
+          "bytes": 486,
+          "mismatches": []
+        }
+      }
+    },
+    {
+      "id": "lobo_battle_start",
+      "scopes": {
+        "masks": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "equipped": {
+          "bytes": 30,
+          "mismatches": []
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "actor_magic": {
+          "bytes": 486,
+          "mismatches": []
+        }
+      }
+    },
+    {
+      "id": "third_guard_start",
+      "scopes": {
+        "masks": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "equipped": {
+          "bytes": 30,
+          "mismatches": []
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "actor_magic": {
+          "bytes": 486,
+          "mismatches": []
+        }
+      }
+    },
+    {
+      "id": "pincer_battle_start",
+      "scopes": {
+        "masks": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "equipped": {
+          "bytes": 30,
+          "mismatches": []
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "actor_magic": {
+          "bytes": 486,
+          "mismatches": []
+        }
+      }
+    }
+  ],
+  "totals": {
+    "masks": 32,
+    "equipped": 120,
+    "inventory": 5120,
+    "master": 432,
+    "actor_magic": 1944
+  },
+  "limitations": "Occupied hand slots only; ordinary learned spell ID, target, MP only. Runtime disabled flags, esper/lore/Gogo, KO and graphics not validated by these captures."
+}

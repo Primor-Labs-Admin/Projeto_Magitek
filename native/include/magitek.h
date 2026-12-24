@@ -141,6 +141,22 @@ int magitek_inventory_add(MagitekState *st, uint8_t item_id, uint8_t qty);
 int magitek_inventory_take(MagitekState *st, uint8_t item_id);
 
 /* Battle ATB / Damage subsystem (T13) */
+/* INT-05: decision from already-updated living masks; not termination. */
+enum { MG_END_INVALID=-1, MG_END_UNSUPPORTED=-2, MG_END_CONTINUE=0,
+ MG_END_VICTORY=1, MG_END_DEFEAT=2, MG_END_WARP=3, MG_END_TIMER=4,
+ MG_END_ENGULFED=5, MG_END_GAU_LEAP=6, MG_END_BANON=7,
+ MG_END_IMMEDIATE=8, MG_END_GAU_RAGE=9, MG_END_FINAL_STAGE=10,
+ MG_END_GAU_CHECK=11, MG_END_SHADOW_CHECK=12, MG_END_COLOSSEUM=13 };
+int magitek_battle_check_end(const MagitekState *s);
+typedef struct {
+ uint32_t total_exp,exp_per_survivor,gil_award,gil_before,gil_after;
+ uint32_t exp_before[4],exp_award[4],exp_after[4];
+ uint8_t survivors,cat_hood,applied;
+} MagitekWinRewards;
+/* Return 1 applied, 0 already applied or not ordinary victory, -1 invalid.
+ * Zero receipt once per battle. Only XP and gil are committed. */
+int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt);
+
 /* Legacy prototype, NOT original combat algorithm. */
 uint16_t magitek_calc_damage(uint16_t atk, uint16_t def, uint8_t rng_val);
 /* Isolated original CalcDmgMod helpers: 16-bit arithmetic, no ATB or target logic. */
@@ -153,7 +169,7 @@ uint16_t magitek_damage_cap(uint16_t previous, uint16_t delta);
  * APIs formation, monster, load_tables, load_monster_stats, random, ai_start,
  * ai_attack, rand_target, player_prepare, player_hit_frame, monster_hit_frame
  * and ordinary_frame (including _ex) accept caller-verified USA 1.0 ROM or
- * immutable validated MGAS with required typed sections. Animation and field
+ * immutable validated MGAS with required typed sections. Animation APIs accept MGAS type 13 (bounded script interval); field
  * APIs still require their original data sources. No complete scheduler. */
 int magitek_battle_formation(const uint8_t *,size_t,unsigned,uint8_t *,size_t);
 int magitek_battle_monster(const uint8_t *,size_t,unsigned,uint8_t *,size_t);
@@ -204,6 +220,7 @@ typedef struct {
 } MagitekPhysicalHit;
 uint16_t magitek_player_physical_base(uint8_t,uint8_t,uint8_t);
 int magitek_battle_player_hit_frame(MagitekState *,const uint8_t *,size_t,MagitekPhysicalHit *);
+int magitek_battle_player_hit_frame_ex(MagitekState *,const uint8_t *,size_t,MagitekPhysicalHit *);
 int magitek_battle_monster_hit_frame(MagitekState *,const uint8_t *,size_t,MagitekPhysicalHit *);
 /* GD190 opt-in projection: ordinary Magitek-target miss, critical and bounded
  * lethal HP/status update. Not full death cleanup or animation. Unconsumed
@@ -227,7 +244,8 @@ int magitek_battle_animation_release(MagitekState *);
 /* GD170: bounded sprite-script interpreter, independent of battle clock.
  * Context flags describe the actor, not measured timing. No drawing or WRAM writes.
  * step: 0 waiting, 1 displayed frame, 2 end, -1 invalid, -2 unsupported.
- * Failed steps leave the thread unchanged. */
+ * Failed steps leave the thread unchanged. MGAS offsets are relative to D0
+ * and restricted to the script interval [0,0x7fb2). */
 typedef struct {
     uint16_t pc, loop_pc, return_pc;
     uint16_t loop_left;
@@ -237,6 +255,8 @@ typedef struct {
     int32_t thread_x, thread_y, actor_x, actor_y;
 } MagitekAnimThread;
 int magitek_anim_start(MagitekAnimThread *,const uint8_t *,size_t,uint16_t,unsigned,unsigned,unsigned);
+/* Start by original D1:EAD8 pointer table index (0..659), not effect ID. */
+int magitek_anim_start_index(MagitekAnimThread *,const uint8_t *,size_t,unsigned,unsigned,unsigned,unsigned);
 int magitek_anim_step(MagitekAnimThread *,const uint8_t *,size_t);
 /* GD190: simultaneous sprite threads and one ordinary graphics clock frame.
  * Initialize individual slots with magitek_anim_start. Zero unused slots.
@@ -247,6 +267,23 @@ enum { MG_ANIM_GROUP_SLOTS=8 };
 typedef struct { MagitekAnimThread threads[MG_ANIM_GROUP_SLOTS]; } MagitekAnimGroup;
 typedef struct { uint8_t active_mask,displayed_mask,ended_mask; } MagitekAnimFrame;
 int magitek_battle_anim_group_frame(MagitekState *,MagitekAnimGroup *,const uint8_t *,size_t,MagitekAnimFrame *);
+/* INT-03: bounded sprite-only scheduler, up to 85 tracks. This is not the
+ * original heterogeneous BG/esper scheduler. ABI4 state and old group API
+ * unchanged. Each visible frame, blank, end and centered SFX is reported in
+ * deterministic slot/opcode order. No automatic graphics release. */
+enum { MG_SPRITE_TRACKS_MAX=85, MG_SPRITE_EVENTS_MAX=512 };
+enum { MG_SPRITE_FRAME=1, MG_SPRITE_BLANK=2, MG_SPRITE_END=3, MG_SPRITE_SFX=4 };
+typedef struct {
+    MagitekAnimThread thread;
+    uint8_t palette, priority, back_sprite, visible;
+} MagitekSpriteTrack;
+typedef struct { uint8_t kind,slot,value,pan; } MagitekSpriteEvent;
+/* Caller's disjoint track/output arrays. On error all outputs and the
+ * battle state remain unchanged. default_sfx resolves opcode 80/8c arg 0.
+ * Events are notifications, not an SPC700 command transport. */
+int magitek_battle_sprite_frame(MagitekState *,MagitekSpriteTrack *,size_t,
+    const uint8_t *,size_t,uint8_t,MagitekSpriteEvent *,size_t,size_t *);
+
 
 /* GD80: native map resource decoding, not full map initialization. */
 int magitek_decode_lzss(const uint8_t *,size_t,uint8_t *,size_t,size_t *);

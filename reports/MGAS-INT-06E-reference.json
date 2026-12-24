@@ -1,0 +1,65 @@
+{
+  "reference": "archived Snes9x observations; no fresh emulator replay",
+  "fresh_emulator_replay": false,
+  "core_required_sha256": "370989f3d3873442299a6389718abb3bd369246daa1103b81f57c249bc1731b3",
+  "gd210_anchor_sha256": "1bad5ed24f5ff5c61c3ca18d0d1ee362b0576e2099ae167c729ee5f1d9a70415",
+  "gd210_anchor_wram_sha256": "4d720faddea0ea06868ffef32e781356500ed3fac5feccd72932a08e20a3b657",
+  "cases": [
+    {
+      "rate_scope_bytes": 16,
+      "rate_mismatches": 0,
+      "id": "guard_battle_start",
+      "party_scope_bytes": 84,
+      "party_mismatches": 0,
+      "party_mismatch_addresses": [],
+      "ai_scope_bytes": 24,
+      "ai_mismatches": 0
+    },
+    {
+      "rate_scope_bytes": 16,
+      "rate_mismatches": 0,
+      "id": "lobo_battle_start",
+      "party_scope_bytes": 84,
+      "party_mismatches": 2,
+      "party_mismatch_addresses": [
+        "0x3c32",
+        "0x3c34"
+      ],
+      "ai_scope_bytes": 24,
+      "ai_mismatches": 0
+    },
+    {
+      "rate_scope_bytes": 16,
+      "rate_mismatches": 0,
+      "id": "third_guard_start",
+      "party_scope_bytes": 84,
+      "party_mismatches": 2,
+      "party_mismatch_addresses": [
+        "0x3c32",
+        "0x3c34"
+      ],
+      "ai_scope_bytes": 24,
+      "ai_mismatches": 0
+    },
+    {
+      "rate_scope_bytes": 19,
+      "rate_mismatches": 0,
+      "id": "pincer_battle_start",
+      "party_scope_bytes": 84,
+      "party_mismatches": 2,
+      "party_mismatch_addresses": [
+        "0x3c32",
+        "0x3c34"
+      ],
+      "ai_scope_bytes": 24,
+      "ai_mismatches": 0
+    }
+  ],
+  "party_scope_bytes": 336,
+  "party_mismatches": 6,
+  "ai_scope_bytes": 96,
+  "ai_mismatches": 0,
+  "rate_scope_bytes": 67,
+  "rate_mismatches": 0,
+  "limitation": "Six temporary-character maximum MP byte differences in later original snapshots. Subsequent command/spell/status setup remains unimplemented. ATB arithmetic tested synthetically, not validated at an original instruction boundary."
+}

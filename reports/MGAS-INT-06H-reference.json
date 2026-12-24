@@ -1,0 +1,174 @@
+{
+  "reference": "archived observations only",
+  "fresh_emulator_replay": false,
+  "gd210_anchor_verified": true,
+  "cases": [
+    {
+      "id": "guard_battle_start",
+      "scopes": {
+        "mask": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "hands": {
+          "bytes": 40,
+          "mismatches": [
+            "0x2b95",
+            "0x2ba9",
+            "0x2baa",
+            "0x2bab",
+            "0x2bad"
+          ]
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "ordinary_magic": {
+          "bytes": 486,
+          "mismatches": []
+        },
+        "enabled_flags": {
+          "bytes": 237,
+          "mismatches": []
+        }
+      }
+    },
+    {
+      "id": "lobo_battle_start",
+      "scopes": {
+        "mask": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "hands": {
+          "bytes": 40,
+          "mismatches": [
+            "0x2b95",
+            "0x2ba9",
+            "0x2baa",
+            "0x2bab",
+            "0x2bad"
+          ]
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "ordinary_magic": {
+          "bytes": 486,
+          "mismatches": []
+        },
+        "enabled_flags": {
+          "bytes": 237,
+          "mismatches": []
+        }
+      }
+    },
+    {
+      "id": "third_guard_start",
+      "scopes": {
+        "mask": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "hands": {
+          "bytes": 40,
+          "mismatches": [
+            "0x2b95",
+            "0x2ba9",
+            "0x2baa",
+            "0x2bab",
+            "0x2bad"
+          ]
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "ordinary_magic": {
+          "bytes": 486,
+          "mismatches": []
+        },
+        "enabled_flags": {
+          "bytes": 237,
+          "mismatches": []
+        }
+      }
+    },
+    {
+      "id": "pincer_battle_start",
+      "scopes": {
+        "mask": {
+          "bytes": 8,
+          "mismatches": []
+        },
+        "hands": {
+          "bytes": 40,
+          "mismatches": [
+            "0x2b95",
+            "0x2ba9",
+            "0x2baa",
+            "0x2bab",
+            "0x2bad"
+          ]
+        },
+        "inventory": {
+          "bytes": 1280,
+          "mismatches": []
+        },
+        "master": {
+          "bytes": 108,
+          "mismatches": []
+        },
+        "ordinary_magic": {
+          "bytes": 486,
+          "mismatches": []
+        },
+        "enabled_flags": {
+          "bytes": 237,
+          "mismatches": []
+        }
+      }
+    }
+  ],
+  "totals": {
+    "mask": {
+      "bytes": 32,
+      "mismatches": 0
+    },
+    "hands": {
+      "bytes": 160,
+      "mismatches": 20
+    },
+    "inventory": {
+      "bytes": 5120,
+      "mismatches": 0
+    },
+    "master": {
+      "bytes": 432,
+      "mismatches": 0
+    },
+    "ordinary_magic": {
+      "bytes": 1944,
+      "mismatches": 0
+    },
+    "enabled_flags": {
+      "bytes": 948,
+      "mismatches": 0
+    }
+  },
+  "limitations": "Enabled flags use existing spell IDs, costs and MP; no Lore/Esper list initialization or spell execution. Hand residual fields may differ. No live or whole-machine equivalence."
+}

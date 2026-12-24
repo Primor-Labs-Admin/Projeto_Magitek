@@ -34,3 +34,53 @@ int magitek_rom_verify(const uint8_t *data,size_t len,size_t *offset){
     if(strcmp(hash,expected))return 0;
     *offset=start;return 1;
 }
+
+/* Shared TRS compositor uses caller-supplied non-overlapping buffers. */
+static int overlaps(const void *a,size_t an,const void *b,size_t bn){
+    if(!a||!b||!an||!bn)return 0;
+    uintptr_t x=(uintptr_t)a,y=(uintptr_t)b;
+    return x<=y ? y-x<an : x-y<bn;
+}
+int magitek_hd_present_rgb24(const uint8_t *base,size_t base_bytes,unsigned w,unsigned h,unsigned factor,
+    const CtHdCell *map,size_t map_count,const CtHdAtlas *atlas,
+    const uint8_t *under,size_t under_bytes,const uint8_t *under_ok,size_t under_count,
+    uint8_t *out,size_t out_bytes){
+    size_t bn,on;
+    if(!base||!out||(factor!=2&&factor!=4)||w>8192u/factor||h>8192u/factor||
+       !CtHdSize(w,h,3,&bn)||!CtHdSize(w*factor,h*factor,3,&on)||base_bytes<bn||out_bytes<on||
+       map_count>SIZE_MAX/sizeof *map)return 0;
+    if(overlaps(out,on,base,bn)||overlaps(out,on,map,map_count*sizeof *map)||
+       overlaps(out,on,under,under_bytes)||overlaps(out,on,under_ok,under_count)||
+       overlaps(out,on,atlas,sizeof *atlas)||(atlas&&overlaps(out,on,atlas->rgba,atlas->bytes)))return 0;
+    return CtHdPresent(base,base_bytes,w,h,factor,map,map_count,atlas,under,under_bytes,under_ok,under_count,out,out_bytes);
+}
+
+/* BRR prediction adapted from TRS motor/src/sound/mixer.c brrDecode, itself
+ * derived from LakeSnes S-DSP (MIT; notices in shared/). Use explicit floor
+ * division and 16-bit wrapping instead of signed left/right shifts. */
+static int32_t floor_pow2(int32_t n,unsigned k){
+    int32_t d=(int32_t)(1u<<k);return n>=0?n/d:-((-n+d-1)/d);
+}
+int magitek_brr_decode_block(const uint8_t *block,size_t bytes,int16_t history[2],int16_t *out,size_t samples){
+    if(!block||bytes!=9||!history||!out||samples<16||((history[0]|history[1])&1)||
+       overlaps(history,2*sizeof *history,out,16*sizeof *out))return 0;
+    int32_t older=history[0]/2,old=history[1]/2;int16_t decoded[16];
+    unsigned shift=block[0]>>4,filter=(block[0]>>2)&3u;
+    for(unsigned i=0;i<16;i++){
+        unsigned nibble=(block[1+i/2]>>(i%2?0:4))&15u;
+        int32_t x=nibble>=8?(int32_t)nibble-16:(int32_t)nibble;
+        x=shift<=12?floor_pow2(x*(int32_t)(1u<<shift),1):(x<0?-4096:0);
+        switch(filter){
+        case 1:x+=old+floor_pow2(-old,4);break;
+        case 2:x+=2*old+floor_pow2(-3*old,5)-older+floor_pow2(older,4);break;
+        case 3:x+=2*old+floor_pow2(-13*old,6)-older+floor_pow2(3*older,4);break;
+        default:break;
+        }
+        if(x < -32768)x=-32768;
+        if(x > 32767)x=32767;
+        uint32_t bits=(uint32_t)(x*2)&65535u;
+        decoded[i]=(int16_t)(bits>=32768u?(int32_t)bits-65536:(int32_t)bits);
+        older=old;old=decoded[i]/2;
+    }
+    memmove(out,decoded,sizeof decoded);history[0]=decoded[14];history[1]=decoded[15];return 1;
+}

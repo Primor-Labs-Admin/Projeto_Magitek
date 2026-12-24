@@ -692,3 +692,8 @@ V2.0 consolida a base pré-existente e os doze módulos, sem nova compilação d
 ## Adendo de continuidade — repositório oficial (15/12/2026)
 
 O produtor estabeleceu https://github.com/Primor-Labs-Admin/Projeto_Magitek como referência permanente do código. A publicação inicial parte de MGAS-INT-01, checkpoint técnico experimental (517 testes Python + 1 CTest registrados), não uma versão jogável. Main recebe checkpoints verificados; develop recebe integrações e experimental/* recebe trabalho isolado. O Drive continua guardando a documentação, a base SQLite privada, snapshots íntegros e fixtures privadas. CI sem material comercial, com regressão privada separada. Não alterar a main de The Rainbow Shell. Antes de promover, registrar commit, build, escopo dos testes, divergências, licenças e hashes; nunca distribuir ROM, MGAS derivado, assets comerciais ou saves privados.
+
+
+## Adendo MGAS-INT-02 — 15/12/2026
+
+Ver `MGAS-INT-02.md`: fontes M04/M11, seis novas categorias MGAS, 660 ponteiros, oito threads experimentais, testes GD210 naturais/controlados e primitivas audiovisuais reaproveitadas. 561 testes privados, 1 CTest, 172 testes locais sem ROM. A equivalência é limitada aos escopos medidos; PPU, SPC, renderização integral, campanha e ROM-free continuam pendentes. Preservar edição v2.1 original no Drive; este adendo registra implementação, não reauditoria.

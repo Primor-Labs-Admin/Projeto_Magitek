@@ -15,6 +15,8 @@ jobs:
           python-version: '3.12'
       - name: Dependencies
         run: python -m pip install -r requirements.txt
+      - name: SDL2 runtime
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-2.0-0
       - name: Build native (strict)
         run: make -C native CFLAGS='-std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC'
       - name: Synthetic and isolated regression (no private ROM)
@@ -28,6 +30,12 @@ jobs:
           tests/test_gd150_animation.py
           tests/test_trs_shared.py
           tests/test_trs_persistence.py
+          tests/test_mgas_animation.py
+          tests/test_trs_av.py
+          tests/test_mgas_render.py
+          tests/test_mgas_sprite_scheduler.py
+          tests/test_mgas_audio.py
+          tests/test_mgas_victory.py tests/test_mgas_victory_finish.py tests/test_mgas_terminate.py tests/test_mgas_encounter.py tests/test_mgas_battle_init.py tests/test_mgas_init_props.py tests/test_mgas_commands.py tests/test_mgas_aftermath.py tests/test_mgas_init_integration.py tests/test_mgas_retal.py tests/test_first_playable.py tests/test_first_playable_r02.py -k "not real_"
       - name: CMake and CTest (Godot disabled)
         run: |
           cmake -S . -B build/ci -DMAGITEK_GODOT=OFF -DCMAKE_C_FLAGS='-Wall -Wextra -Werror'

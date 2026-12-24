@@ -43,13 +43,37 @@ const uint8_t *magitek_asset_get(const uint8_t *data,size_t size,uint32_t type,u
     for(uint32_t i=0;i<count;i++){const uint8_t *e=data+HEADER+(size_t)i*ENTRY;if(rd32(e)==type&&rd32(e+4)==id){*len=rd32(e+12);return data+rd32(e+8);}}
     return NULL;
 }
+int magitek_asset_get_many(const uint8_t *data,size_t size,MagitekAssetSection *sections,size_t count){
+    if(!sections||!count||count>32||!magitek_assets_validate(data,size))return 0;
+    const uint8_t *staged[32];uint32_t entries=rd32(data+8);
+    for(size_t j=0;j<count;j++){
+        staged[j]=NULL;
+        for(uint32_t i=0;i<entries;i++){
+            const uint8_t *e=data+HEADER+(size_t)i*ENTRY;
+            if(rd32(e)==sections[j].type&&rd32(e+4)==sections[j].id){
+                if(rd32(e+12)!=sections[j].length)return 0;
+                staged[j]=data+rd32(e+8);break;
+            }
+        }
+        if(!staged[j])return 0;
+    }
+    for(size_t j=0;j<count;j++)sections[j].data=staged[j];
+    return 1;
+}
 int magitek_asset_record(const uint8_t *data,size_t size,uint32_t type,unsigned index,uint8_t *out,size_t capacity){
     /* 1 formation records include the original next-byte lookahead;
        the canonical table is 576*15+1 bytes, not 576*16. */
     static const struct {size_t stride,count,copy,extra;} rows[]={
         {0,0,0,0},{15,576,16,1},{32,384,32,0},{4,576,4,0},
         {14,256,14,0},{30,256,30,0},{9,128,9,0},{33,415,33,0},{22,64,22,0},{1,256,1,0},
-        {2,384,2,0},{1,0x3950,1,0},{1,32,1,0}};
+        {2,384,2,0},{1,0x3950,1,0},{1,32,1,0},
+        {1,0x7fb2,1,0},{14,406,14,0},{2,33,2,0},
+        {1,0xcf4a-0x9842,1,0},{1,0xead8-0x0141,1,0},{2,(0xf000-0xead8)/2,2,0},
+        {5,384,5,0},{16,768,16,0},{8,128,8,0},{32,48,32,0},{1,0x2c370,1,0},
+        {16,240,16,0},{2,0x6000/2,2,0},{2,0x2000/2,2,0},
+        {24,0x1c998/24,24,0},{16,0x59a0/16,16,0},{6,650,6,0},{2,2949,2,0},
+        {3,63,3,0},{2,63,2,0},{2,63,2,0},{2,63,2,0},{1,0x85c7a-0x54a35,1,0},
+        {2,98,2,0},{1,98,1,0},{1,98,1,0},{1,512,1,0},{4,384,4,0},{11,27,11,0},{2,32,2,0},{1,16,1,0}};
     if(!out||type==0||type>=sizeof rows/sizeof rows[0]||index>=rows[type].count||capacity<rows[type].copy)return 0;
     size_t n=0;const uint8_t *p=magitek_asset_get(data,size,type,0,&n);
     if(!p||n!=rows[type].stride*rows[type].count+rows[type].extra)return 0;

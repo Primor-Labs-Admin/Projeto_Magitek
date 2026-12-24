@@ -1,0 +1,34 @@
+{
+  "reference": "Snes9x 1.63 R04 hash-verified archived captures",
+  "fresh_emulator_replay": false,
+  "scope": "ordinary victory reward/save fields only, not field graphics or termination",
+  "cases": [
+    {
+      "pre": "guard_reward_xp",
+      "post": "guard_victory_field",
+      "scope_bytes": 1926,
+      "scope_mismatches": 0,
+      "save_mirror_bytes": 2560,
+      "save_mirror_mismatches": 2,
+      "rom_mgas_equal": true
+    },
+    {
+      "pre": "lobo_reward_xp",
+      "post": "lobo_victory_field",
+      "scope_bytes": 1926,
+      "scope_mismatches": 0,
+      "save_mirror_bytes": 2560,
+      "save_mirror_mismatches": 0,
+      "rom_mgas_equal": true
+    },
+    {
+      "pre": "third_guard_reward",
+      "post": "third_guard_victory",
+      "scope_bytes": 1926,
+      "scope_mismatches": 0,
+      "save_mirror_bytes": 2560,
+      "save_mirror_mismatches": 1,
+      "rom_mgas_equal": true
+    }
+  ]
+}

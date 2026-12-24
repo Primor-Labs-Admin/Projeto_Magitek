@@ -10,3 +10,11 @@ No new blanket project license is asserted here. Distribution of derived code re
 
 ## LakeSnes (oráculo diferencial secundário)
 Código em `oracle/lakesnes/`, commit upstream 048a0d72568668f74e0cdf371dcd9e8efd614965 (github.com/angelo-wf/LakeSnes), licença MIT (texto em `oracle/LICENSE-LakeSnes-MIT.txt`). Única alteração: ver `oracle/PATCHES.md`. Não faz parte do produto.
+
+## MGAS-INT-02 audiovisual reuse
+
+Rainbow Shell commit 747b983c8b39c30310dab41d758bf27ef72ce1ad: `ct_hd_present.h`, `external_pcm.h`, `external_pcm.c` copied exactly; `magitek_brr_decode_block` adapted from `motor/src/sound/mixer.c` and LakeSnes `motor/snes/dsp.c`. MIT notices preserved under `native/include/shared/`, including LICENSE.LakeSnes.txt (angelo_wf and contributors). Exact source blob IDs and scope in docs/MGAS-INT-02.md. No commercial audio, graphics or other resources included.
+
+## MGAS-INT-04 LakeSnes
+
+Adapted SPC700, S-DSP, APU and state handler from Rainbow Shell `motor/snes` (LakeSnes MIT). Original notice retained in `native/vendor/lakesnes/LICENSE.LakeSnes.txt`. No proprietary IPL or commercial sound driver included. See `docs/MGAS-INT-04.md` and `tools/mg04_dsp_reference.py`.
