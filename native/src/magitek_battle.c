@@ -1,5 +1,7 @@
+#include <string.h>
 #include "magitek.h"
 #include "magitek_assets.h"
+#include "magitek_battle_init.h"
 
 /* One bounded section view: raw ROM remains caller-verified, MGAS is
  * structurally/hash validated by asset_get. No synthetic ROM or fallback. */
@@ -678,30 +680,83 @@ int magitek_battle_animation_release(MagitekState *s){
 /* GD170: D0 sprite animation control subset (C1:C653 frame loop and
  * animation command handlers). This is a single thread, not a PPU or
  * battle-renderer handoff. Movement is represented as relative coordinates. */
-int magitek_anim_start(MagitekAnimThread *t,const uint8_t *rom,size_t size,uint16_t pc,unsigned monster,unsigned needs_step,unsigned magitek){
- if(!t||!rom||size!=0x300000u||pc>0xfffdu||monster>1||needs_step>1||magitek>1)return -1;
- MagitekAnimThread a={0};a.pc=(uint16_t)(pc+2);a.rate=(uint8_t)((rom[0x100000u+pc]>>4)+1u);a.counter=1;a.active=1;
+/* Legacy caller-verified ROM keeps its full D0 bank for diagnostic callers.
+ * MGAS exposes only the script interval, never treats properties as opcodes. */
+static const uint8_t *anim_view(const uint8_t *data,size_t size,size_t *n){
+ if(!data)return NULL;
+ if(size==0x300000u && !(data[0]=='M'&&data[1]=='G'&&data[2]=='A'&&data[3]=='S')){
+  *n=0x10000u;return data+0x100000u;
+ }
+ const uint8_t *p=battle_data(data,size,13,0x100000u,0x7fb2u);
+ if(p)*n=0x7fb2u;
+ return p;
+}
+static int anim_start_view(MagitekAnimThread *t,const uint8_t *b,size_t n,uint16_t pc,unsigned monster,unsigned needs_step,unsigned magitek){
+ if(!t||!b||(size_t)pc+2u>=n||monster>1||needs_step>1||magitek>1)return -1;
+ MagitekAnimThread a={0};a.pc=(uint16_t)(pc+2);a.rate=(uint8_t)((b[pc]>>4)+1u);a.counter=1;a.active=1;
  a.monster=(uint8_t)monster;a.needs_step=(uint8_t)needs_step;a.magitek=(uint8_t)magitek;*t=a;return 0;
 }
-int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
- if(!t||!rom||size!=0x300000u||t->monster>1||t->needs_step>1||t->magitek>1)return -1;
+int magitek_anim_start(MagitekAnimThread *t,const uint8_t *rom,size_t size,uint16_t pc,unsigned monster,unsigned needs_step,unsigned magitek){
+ size_t n=0;const uint8_t *b=anim_view(rom,size,&n);
+ return anim_start_view(t,b,n,pc,monster,needs_step,magitek);
+}
+/* D1:EAD8 contains 660 little-endian D0 offsets; index lookup is
+ * separate from effect ID selection (S3816, lines 1665–1696). */
+int magitek_anim_start_index(MagitekAnimThread *t,const uint8_t *data,size_t size,unsigned index,unsigned monster,unsigned needs_step,unsigned magitek){
+ if(index>=660u)return -1;
+ const uint8_t *p=battle_data(data,size,18,0x11ead8u,660u*2u);if(!p)return -1;
+ uint16_t pc=battle_rd16(p+2u*index);size_t n=0;
+ const uint8_t *b=anim_view(data,size,&n);
+ /* Indexed starts must always point into the real script interval. */
+ if(n>0x7fb2u)n=0x7fb2u;
+ return anim_start_view(t,b,n,pc,monster,needs_step,magitek);
+}
+typedef struct {
+ MagitekSpriteTrack *track;MagitekSpriteEvent *events;size_t *used,cap;
+ uint8_t slot,default_sfx;
+} SpriteDispatch;
+static int sprite_event(SpriteDispatch *d,uint8_t kind,uint8_t value,uint8_t pan){
+ if(!d)return 1;
+ if(*d->used>=d->cap)return 0;
+ d->events[(*d->used)++]=(MagitekSpriteEvent){kind,d->slot,value,pan};return 1;
+}
+static int anim_step_dispatch(MagitekAnimThread *t,const uint8_t *b,size_t length,SpriteDispatch *d){
+ if(!t||!b||t->active>1||t->monster>1||t->needs_step>1||t->magitek>1)return -1;
  if(!t->active)return 2;
- MagitekAnimThread a=*t;const uint8_t *b=rom+0x100000u;
+ MagitekAnimThread a=*t;
+ if(a.pc>=length)return -2;
  /* 8-bit DEC: rate zero represents 256 ticks, as in the original. */
  a.counter=(uint8_t)(a.counter-1u);if(a.counter){*t=a;return 0;}a.counter=a.rate;
  for(unsigned budget=0;budget<1024;budget++){
-  unsigned p=a.pc, op=b[p];if(p==65535u)return -2;
+  unsigned p=a.pc;if(p>=length||p==65535u)return -2;unsigned op=b[p];
   unsigned next=p+1u, n=0;
-  if(op<0x80u){a.frame=(uint8_t)op;a.pc=(uint16_t)next;*t=a;return 1;}
+  if(op<0x80u){
+   if(d){if(!sprite_event(d,op==0x1f?MG_SPRITE_BLANK:MG_SPRITE_FRAME,(uint8_t)op,0))return -2;
+    d->track->visible=(uint8_t)(op!=0x1f);}
+   a.frame=(uint8_t)op;a.pc=(uint16_t)next;*t=a;return 1;
+  }
   switch(op){
-   case 0xff: if(a.call_active||a.loop_active)return -2;a.active=0;*t=a;return 2;
+   case 0xff:
+    if(a.call_active||a.loop_active||!sprite_event(d,MG_SPRITE_END,0,0))return -2;
+    if(d)d->track->visible=0;
+    a.active=0;*t=a;return 2;
+   case 0x80:if(!d)return -2;n=2;break;
+   case 0x90:case 0x99:case 0xf4:if(!d)return -2;n=1;break;
    case 0x81:n=2;break;case 0x83:case 0x84:case 0x86:case 0x89:case 0xc8:case 0xdb:n=1;break;
    case 0xbf:case 0xfa:n=2;break;case 0xf8:n=4;break;case 0xf9:n=3;break;
    case 0x8a:case 0xc0:break;default:return -2;
   }
-  if(next+n>65535u)return -2;
-  unsigned v=b[next];unsigned dest=next+n;
+  if(next+n>65535u||next+n>length)return -2;
+  unsigned v=n?b[next]:0;unsigned dest=next+n;
   switch(op){
+   /* C1:C9F7/CA09/CA17, F255, FC37, F30F. These handlers
+    * require renderer context, so the legacy step API still refuses them. */
+   case 0x80:
+    if(v!=0x8c||!sprite_event(d,MG_SPRITE_SFX,b[next+1]?b[next+1]:d->default_sfx,0x80))return -2;
+    break;
+   case 0x90:if(v&~0x30u)return -2;d->track->priority=(uint8_t)v;break;
+   case 0x99:if(v&~0x0eu)return -2;d->track->palette=(uint8_t)v;break;
+   case 0xf4:d->track->back_sprite=(uint8_t)(v&1u);break;
    case 0x81:a.pose_left=b[next];a.pose_right=b[next+1];break;
    case 0x83:case 0x86:{
     /* Only the two forward/back encodings used by D0:7019/7040.
@@ -725,10 +780,19 @@ int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
    case 0xfa:dest=battle_rd16(b+next);break;
    default:return -2;
   }
-  if(dest>65535u)return -2;
+  if(dest>65535u||dest>=length)return -2;
   a.pc=(uint16_t)dest;
  }
  return -2;
+}
+
+static int anim_step_view(MagitekAnimThread *t,const uint8_t *b,size_t length){
+ return anim_step_dispatch(t,b,length,NULL);
+}
+
+int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
+ size_t n=0;const uint8_t *b=anim_view(rom,size,&n);
+ return anim_step_view(t,b,n);
 }
 
 /* GD190: a scoped multi-thread sprite scheduler. One ordinary graphics
@@ -737,7 +801,8 @@ int magitek_anim_step(MagitekAnimThread *t,const uint8_t *rom,size_t size){
  * The D0 threads are only one subsystem: ending every thread is NOT a
  * genuine renderer release. The caller must dispatch other graphics work. */
 int magitek_battle_anim_group_frame(MagitekState *s,MagitekAnimGroup *g,const uint8_t *rom,size_t size,MagitekAnimFrame *out){
- if(!s||!g||!rom||!out||size!=0x300000u||s->mode!=MG_MODE_BATTLE)return MG_CLOCK_INVALID;
+ if(!s||!g||!out||s->mode!=MG_MODE_BATTLE)return MG_CLOCK_INVALID;
+ size_t length=0;const uint8_t *b=anim_view(rom,size,&length);if(!b)return MG_CLOCK_INVALID;
  MagitekAnimGroup staged=*g;MagitekAnimFrame r={0};MagitekState battle=*s;
  unsigned before=0;
  for(unsigned i=0;i<MG_ANIM_GROUP_SLOTS;i++){
@@ -745,7 +810,7 @@ int magitek_battle_anim_group_frame(MagitekState *s,MagitekAnimGroup *g,const ui
   if(t->active>1)return MG_CLOCK_INVALID;
   if(!t->active)continue;
   unsigned bit=1u<<i;before|=bit;
-  int rc=magitek_anim_step(t,rom,size);
+  int rc=anim_step_view(t,b,length);
   if(rc<0)return rc==-1?MG_CLOCK_INVALID:MG_CLOCK_SPECIAL;
   if(rc==1)r.displayed_mask|=(uint8_t)bit;
   if(rc==2)r.ended_mask|=(uint8_t)bit;
@@ -755,6 +820,33 @@ int magitek_battle_anim_group_frame(MagitekState *s,MagitekAnimGroup *g,const ui
  int rc=magitek_battle_animation_clock_frame(&battle,2,-1);
  if(rc!=MG_CLOCK_IDLE&&rc!=MG_CLOCK_TICK)return rc;
  *s=battle;*g=staged;*out=r;return rc;
+}
+
+/* A separate sprite-only batch preserves ABI4 and the old eight-slot API.
+ * All side effects are staged until the clock and every track have succeeded. */
+int magitek_battle_sprite_frame(MagitekState *s,MagitekSpriteTrack *tracks,size_t count,
+ const uint8_t *rom,size_t size,uint8_t default_sfx,MagitekSpriteEvent *out,size_t capacity,size_t *written){
+ if(!s||!tracks||!written||(!out&&capacity)||!count||count>MG_SPRITE_TRACKS_MAX||
+    capacity>MG_SPRITE_EVENTS_MAX||s->mode!=MG_MODE_BATTLE)return MG_CLOCK_INVALID;
+ size_t length=0;const uint8_t *b=anim_view(rom,size,&length);if(!b)return MG_CLOCK_INVALID;
+ MagitekSpriteTrack stage[MG_SPRITE_TRACKS_MAX];MagitekSpriteEvent events[MG_SPRITE_EVENTS_MAX];
+ size_t used=0;unsigned active=0;MagitekState battle=*s;
+ memcpy(stage,tracks,count*sizeof *tracks);
+ for(size_t i=0;i<count;i++){
+  MagitekSpriteTrack *t=&stage[i];
+  if(t->thread.active>1||(t->palette&~0x0eu)||(t->priority&~0x30u)||t->back_sprite>1||t->visible>1)return MG_CLOCK_INVALID;
+  if(!t->thread.active)continue;
+  active++;
+  SpriteDispatch d={t,events,&used,capacity,(uint8_t)i,default_sfx};
+  int rc=anim_step_dispatch(&t->thread,b,length,&d);
+  if(rc<0)return rc==-1?MG_CLOCK_INVALID:MG_CLOCK_SPECIAL;
+ }
+ if(!active)return MG_CLOCK_SPECIAL;
+ int rc=magitek_battle_animation_clock_frame(&battle,2,-1);
+ if(rc!=MG_CLOCK_IDLE&&rc!=MG_CLOCK_TICK)return rc;
+ *s=battle;memcpy(tracks,stage,count*sizeof *tracks);
+ if(used)memcpy(out,events,used*sizeof *out);
+ *written=used;return rc;
 }
 
 /* GD210 — player input, USA 1.0. Sources KB v2.0 S3831:64-72,
@@ -871,7 +963,7 @@ uint16_t magitek_player_physical_base(uint8_t level,uint8_t power,uint8_t vigor)
 /* Opt-in single-target, single-weapon, nonlethal ordinary Fight. No
  * graphics, special weapons, misses, criticals, death or retargeting.
  * Sources S3414, S3567, S3825, S3571; transactional unsupported boundary. */
-int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out){
+static int player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out,int extended){
  if(!s||!out||s->mode!=MG_MODE_BATTLE||!battle_data(rom,size,9,0xfd00u,256))return -1;
  MagitekState stage=*s;uint8_t *w=stage.wram;MagitekPhysicalHit r={0};uint8_t x;
  if(w[0x3a64]!=w[0x3a65]||w[0x3a68]!=w[0x3a69]||w[0x3a66]==w[0x3a67])return 0;
@@ -893,12 +985,120 @@ int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t si
  int variance=magitek_battle_random(&stage,rom,size,256);if(variance<0)return 0;
  uint16_t base=magitek_player_physical_base(w[0x3b18+x],w[0x3b68+x],w[0x3b2c+x]);
  uint16_t damage=magitek_damage_defense(magitek_damage_variance(base,(uint8_t)variance),w[0x3bb8+y]);uint16_t hp=battle_rd16(w+0x3bf4+y);
- if(damage>=hp||hp-damage<=(battle_rd16(w+0x3c1c+y)>>3)||magitek_battle_apply_nonlethal(&stage,slot,damage))return 0;
+ if(damage>=hp){
+  /* Narrow ordinary KO projection: no other status, action, retaliation,
+   * immunity or jump. Real graphics and AfterAction remain separate. */
+  if(!extended||!hp||damage>9999||w[0x3aa0+y]!=1||w[0x3204+y]||
+     w[0x32cd+y]!=255||battle_rd16(w+0x3268+y)!=65535u||
+     battle_rd16(w+0x3018+y)!=a.targets||battle_rd16(w+0x331c+y)!=65535u||
+     battle_rd16(w+0x3dd4+y)||battle_rd16(w+0x3de8+y)||battle_rd16(w+0x3dfc+y)||
+     battle_rd16(w+0x3e10+y)||battle_rd16(w+0x3e4c+y)||battle_rd16(w+0x3e74+y)||
+     (battle_rd16(w+0x3f2c)&a.targets)||(battle_rd16(w+0x2f4e)&a.targets)||w[0x3a89])return 0;
+  if(w[0x32cc+y]!=255){MagitekState check=stage;if(magitek_battle_remove_monster_actions(&check,slot)!=1)return 0;}
+  battle_wr16(w,0x3bf4+y,0);w[0x3e60+y]=0x80;w[0x3e61+y]=2;
+  w[0x3ee4+y]=0x80;w[0x3204+y]=0x40;
+  battle_wr16(w,0x3a56,(uint16_t)(battle_rd16(w+0x3a56)|a.targets));
+ }else if(hp-damage<=(battle_rd16(w+0x3c1c+y)>>3)||magitek_battle_apply_nonlethal(&stage,slot,damage))return 0;
  if(magitek_battle_action_read(&stage,x/2,&a,&mp,1)!=1)return 0;
  w[0x3aa0+x]=(uint8_t)((w[0x3aa0+x]&0xd7)|0x40);w[0x3204+x]|=4;w[0x3205+x]|=0x80;
  w[0x3a7c]=0;w[0x3a7d]=a.attack;battle_wr16(w,0x3a30,a.targets);battle_wr16(w,0x3a4e,a.targets);w[0x3ec9]=1;
  w[0x3a82]=w[0x3a83]=255;w[0x3a4c]=0;battle_wr16(w,0x3a5a,0);
  w[0x327c+y]=w[0x3290+y]=w[0x32a5+y]=x;w[0x32e0+y]=(uint8_t)(0x80|x/2);w[0x3d48+y]=w[0x3d5d+y]=0;
- r.actor=x/2;r.attack=a.attack;r.targets=a.targets;r.base_damage=base;r.damage=damage;r.hp_before=hp;r.hp_after=hp-damage;r.hit_rate=(uint8_t)rate;r.hit_roll=(uint8_t)hit;r.critical_roll=(uint8_t)crit;r.variance_roll=(uint8_t)variance;r.rng_calls=(uint8_t)(w[0xbe]-initial);
+ r.actor=x/2;r.attack=a.attack;r.targets=a.targets;r.base_damage=base;r.damage=damage;r.hp_before=hp;r.hp_after=battle_rd16(w+0x3bf4+y);r.hit_rate=(uint8_t)rate;r.hit_roll=(uint8_t)hit;r.critical_roll=(uint8_t)crit;r.variance_roll=(uint8_t)variance;r.rng_calls=(uint8_t)(w[0xbe]-initial);
  *s=stage;*out=r;return 1;
 }
+
+int magitek_battle_player_hit_frame(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out){return player_hit_frame(s,rom,size,out,0);}
+int magitek_battle_player_hit_frame_ex(MagitekState *s,const uint8_t *rom,size_t size,MagitekPhysicalHit *out){return player_hit_frame(s,rom,size,out,1);}
+
+/* INT-05: C2:47ED-488C decision projection; no graphics, RNG, events,
+ * SRAM or mode transition. Caller must have completed UpdateDead first.
+ * Raw special indices are pre-multiplied by two. */
+static int battle_check_end(const MagitekState *s,int resolved){
+ if(!s||s->mode!=MG_MODE_BATTLE)return MG_END_INVALID;
+ const uint8_t *w=s->wram;
+ if(w[0x3ee0]&&w[0x3a6e]){
+  switch(w[0x3a6e]){
+   case 2:return MG_END_WARP;
+   case 4:return MG_END_GAU_LEAP;
+   case 6:return MG_END_BANON;
+   case 8:return MG_END_IMMEDIATE;
+   case 10:return MG_END_GAU_RAGE;
+   case 12:return MG_END_FINAL_STAGE;
+   default:return MG_END_UNSUPPORTED;
+  }
+ }
+ if(w[0x1dd1]&0x20)return MG_END_TIMER;
+ if(w[0x3a95])return MG_END_CONTINUE;
+ if(!w[0x3a74]){
+  if(w[0x3a8a]&&w[0x3a8a]==w[0x3a8d])return MG_END_ENGULFED;
+  if(w[0x3a39])return MG_END_WARP;
+  return MG_END_DEFEAT;
+ }
+ if(w[0x3a77])return MG_END_CONTINUE;
+ if(!w[0x3ee0]){
+  unsigned id=battle_rd16(w+0x11e0);
+  if(id==0x1d7||id==0x200||id==0x201)return MG_END_FINAL_STAGE;
+ }
+ /* Preserve conditional random branches as explicit handoffs. Shadow
+  * consumes RNG even if departure is impossible; do not bypass that. */
+ if(!resolved&&!(w[0x300b]&0x80)&&(w[0x11e4]&1))return MG_END_GAU_CHECK;
+ if(!resolved&&!(w[0x3003]&0x80))return MG_END_SHADOW_CHECK;
+ if(w[0x3a97])return MG_END_COLOSSEUM;
+ return MG_END_VICTORY;
+}
+
+int magitek_battle_check_end(const MagitekState *s){return battle_check_end(s,0);}
+int magitek_battle_check_end_resolved(const MagitekState *s){return battle_check_end(s,1);}
+
+static uint32_t win_rd24(const uint8_t *p){return p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16);}
+static void win_wr24(uint8_t *p,uint32_t v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8);p[2]=(uint8_t)(v>>16);}
+static uint32_t win_cap(uint32_t old,uint32_t add,uint32_t cap){return old>cap||add>cap-old?cap:old+add;}
+
+/* C2:5D91-5E59, 5F9D-5FC5, 6235-6276: XP/gil projection only.
+ * The receipt is a caller-owned, zero-initialized one-battle token. Do
+ * not reset it before the next battle. No level-ups, item drops, magic,
+ * morph, graphics, SRAM sync, or field transition are implied. */
+static int battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt,int resolved){
+ if(!s||!receipt||s->mode!=MG_MODE_BATTLE)return -1;
+ if(receipt->applied)return 0;
+ if(battle_check_end(s,resolved)!=MG_END_VICTORY)return 0;
+ const uint8_t *w=s->wram;MagitekWinRewards r={0};
+ unsigned count=0,ptr[4]={0},mask=w[0x3a74];
+ if(mask&0xf0)return -1;
+ for(unsigned i=0;i<4;i++)if(mask&(1u<<i))count++;
+ if(!count||count!=w[0x3a76])return -1;
+ for(unsigned i=0;i<6;i++){
+  unsigned x=8+2*i;
+  if(!(w[0x3ee4+x]&0xc2))continue;
+  if(!(w[0x11e4]&2))r.total_exp+=battle_rd16(w+0x3d84+x);
+  r.gil_award+=battle_rd16(w+0x3d98+x);
+ }
+ r.exp_per_survivor=r.total_exp/count;
+ r.survivors=(uint8_t)count;
+ r.gil_before=win_rd24(w+0x1860);
+ if(r.gil_before>9999999u)return -1;
+ for(unsigned i=0;i<4;i++){
+  unsigned x=2*i;
+  if(battle_rd16(w+0x3018+x)!=(1u<<i))return -1;
+  if(!(mask&(1u<<i)))continue;
+  ptr[i]=battle_rd16(w+0x3010+x);
+  if(ptr[i]>=16u*37u||ptr[i]%37u||w[0x3ed8+x]&0x80)return -1;
+  for(unsigned j=0;j<i;j++)if((mask&(1u<<j))&&ptr[j]==ptr[i])return -1;
+  r.exp_before[i]=win_rd24(w+0x1611+ptr[i]);
+  if(r.exp_before[i]>15000000u)return -1;
+  r.exp_award[i]=r.exp_per_survivor*((w[0x3c59+x]&8)?2u:1u);
+  r.exp_after[i]=win_cap(r.exp_before[i],r.exp_award[i],15000000u);
+  if(w[0x3c59+x]&16)r.cat_hood=1;
+ }
+ if(r.cat_hood)r.gil_award*=2u;
+ r.gil_after=win_cap(r.gil_before,r.gil_award,9999999u);
+ r.applied=1;
+ /* All validation precedes writes. No mutation on unsupported states. */
+ for(unsigned i=0;i<4;i++)if(mask&(1u<<i))win_wr24(s->wram+0x1611+ptr[i],r.exp_after[i]);
+ win_wr24(s->wram+0x1860,r.gil_after);
+ *receipt=r;return 1;
+}
+
+int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *r){return battle_win_rewards(s,r,0);}
+int magitek_battle_win_rewards_resolved(MagitekState *s,MagitekWinRewards *r){return battle_win_rewards(s,r,1);}

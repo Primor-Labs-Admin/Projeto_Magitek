@@ -1,0 +1,31 @@
+{
+  "revision": "MGAS-INT-03-EXPERIMENTAL",
+  "base": "MGAS-INT-02",
+  "base_remote_commit": "cf0589de3cc4efe3ddec55c6750335ae5c5d306a",
+  "base_remote_tree": "a66efea47d173e783ef214ec00cdcd17f00f7b3c",
+  "target_branch": "experimental/mgas-int-03",
+  "python_passed": 613,
+  "python_skipped": 0,
+  "python_seconds": 109.4,
+  "regression_evidence_status": "preserved existing execution log; not rerun during packaging",
+  "mgas_categories": 35,
+  "rom_free_runtime": false,
+  "full_battle_autonomy": false,
+  "full_graphics_autonomy": false,
+  "spc_dsp_integrated": false,
+  "opaque_monster_pixels_compared": 5848,
+  "pixel_tolerance_per_channel": 2,
+  "sprite_scheduler_slots": 85,
+  "private_assets_included": false,
+  "evidence": [
+    "reports/MGAS-INT-03-build.txt",
+    "reports/MGAS-INT-03-pytest.txt",
+    "reports/MGAS-INT-03-targeted.txt",
+    "tools/mg03_render_reference.py",
+    "tests/test_mgas_render.py",
+    "tests/test_mgas_sprite_scheduler.py"
+  ],
+  "previous_checkpoint": "reports/prior_manifests/MGAS-INT-02-CHECKPOINT.json",
+  "manifest": "SHA256SUMS-MGAS-INT-03.txt",
+  "ci_remote": "verify on published commit; not asserted by this static manifest"
+}

@@ -1,0 +1,1208 @@
+{
+"origem": "gravacao g01, 136 quadros (1 a cada 1200), ROM FF3 USA 1.0",
+"nota": "so enderecos e contagens; blocos = tiles 4bpp consecutivos da VRAM achados byte a byte na ROM",
+"media_achados_pct": 58.0,
+"quadros_analisados": 136,
+"blocos": [
+{
+"snes": "$C4:87C0",
+"rom": 296896,
+"tiles": 40,
+"n_quadros": 95
+},
+{
+"snes": "$C4:8CE0",
+"rom": 298208,
+"tiles": 13,
+"n_quadros": 95
+},
+{
+"snes": "$D2:F080",
+"rom": 1241216,
+"tiles": 8,
+"n_quadros": 50
+},
+{
+"snes": "$D2:F280",
+"rom": 1241728,
+"tiles": 8,
+"n_quadros": 50
+},
+{
+"snes": "$D5:1760",
+"rom": 1382240,
+"tiles": 4,
+"n_quadros": 2
+},
+{
+"snes": "$D5:E2C0",
+"rom": 1434304,
+"tiles": 4,
+"n_quadros": 1
+},
+{
+"snes": "$D7:99C0",
+"rom": 1546688,
+"tiles": 4,
+"n_quadros": 1
+},
+{
+"snes": "$D8:2180",
+"rom": 1581440,
+"tiles": 8,
+"n_quadros": 19
+},
+{
+"snes": "$D8:3000",
+"rom": 1585152,
+"tiles": 18,
+"n_quadros": 76
+},
+{
+"snes": "$D8:3380",
+"rom": 1586048,
+"tiles": 42,
+"n_quadros": 76
+},
+{
+"snes": "$D8:3920",
+"rom": 1587488,
+"tiles": 5,
+"n_quadros": 72
+},
+{
+"snes": "$D8:39E0",
+"rom": 1587680,
+"tiles": 7,
+"n_quadros": 72
+},
+{
+"snes": "$D8:3AE0",
+"rom": 1587936,
+"tiles": 4,
+"n_quadros": 72
+},
+{
+"snes": "$D8:3C20",
+"rom": 1588256,
+"tiles": 5,
+"n_quadros": 60
+},
+{
+"snes": "$D8:3D20",
+"rom": 1588512,
+"tiles": 13,
+"n_quadros": 60
+},
+{
+"snes": "$D8:3EE0",
+"rom": 1588960,
+"tiles": 21,
+"n_quadros": 64
+},
+{
+"snes": "$D8:41A0",
+"rom": 1589664,
+"tiles": 17,
+"n_quadros": 64
+},
+{
+"snes": "$D8:45A0",
+"rom": 1590688,
+"tiles": 5,
+"n_quadros": 64
+},
+{
+"snes": "$D8:4820",
+"rom": 1591328,
+"tiles": 7,
+"n_quadros": 65
+},
+{
+"snes": "$D8:4920",
+"rom": 1591584,
+"tiles": 7,
+"n_quadros": 66
+},
+{
+"snes": "$D8:4A20",
+"rom": 1591840,
+"tiles": 7,
+"n_quadros": 65
+},
+{
+"snes": "$D8:4B20",
+"rom": 1592096,
+"tiles": 6,
+"n_quadros": 64
+},
+{
+"snes": "$D8:4C00",
+"rom": 1592320,
+"tiles": 4,
+"n_quadros": 1
+},
+{
+"snes": "$D8:4E00",
+"rom": 1592832,
+"tiles": 4,
+"n_quadros": 1
+},
+{
+"snes": "$D8:BB20",
+"rom": 1620768,
+"tiles": 4,
+"n_quadros": 1
+},
+{
+"snes": "$D8:C3C0",
+"rom": 1622976,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$D8:C460",
+"rom": 1623136,
+"tiles": 4,
+"n_quadros": 7
+},
+{
+"snes": "$D8:C520",
+"rom": 1623328,
+"tiles": 4,
+"n_quadros": 7
+},
+{
+"snes": "$D8:C5B0",
+"rom": 1623472,
+"tiles": 4,
+"n_quadros": 7
+},
+{
+"snes": "$DF:DB40",
+"rom": 2087744,
+"tiles": 24,
+"n_quadros": 5
+},
+{
+"snes": "$DF:DE60",
+"rom": 2088544,
+"tiles": 101,
+"n_quadros": 5
+},
+{
+"snes": "$DF:F300",
+"rom": 2093824,
+"tiles": 32,
+"n_quadros": 2
+},
+{
+"snes": "$DF:FA80",
+"rom": 2095744,
+"tiles": 4,
+"n_quadros": 2
+},
+{
+"snes": "$E0:84A0",
+"rom": 2131104,
+"tiles": 25,
+"n_quadros": 16
+},
+{
+"snes": "$E0:87E0",
+"rom": 2131936,
+"tiles": 15,
+"n_quadros": 16
+},
+{
+"snes": "$E0:89E0",
+"rom": 2132448,
+"tiles": 9,
+"n_quadros": 16
+},
+{
+"snes": "$E0:8B20",
+"rom": 2132768,
+"tiles": 5,
+"n_quadros": 16
+},
+{
+"snes": "$E0:8BE0",
+"rom": 2132960,
+"tiles": 7,
+"n_quadros": 16
+},
+{
+"snes": "$E0:8CE0",
+"rom": 2133216,
+"tiles": 46,
+"n_quadros": 16
+},
+{
+"snes": "$E0:92C0",
+"rom": 2134720,
+"tiles": 9,
+"n_quadros": 16
+},
+{
+"snes": "$E0:9400",
+"rom": 2135040,
+"tiles": 131,
+"n_quadros": 27
+},
+{
+"snes": "$E0:DFE0",
+"rom": 2154464,
+"tiles": 67,
+"n_quadros": 75
+},
+{
+"snes": "$E0:E860",
+"rom": 2156640,
+"tiles": 112,
+"n_quadros": 75
+},
+{
+"snes": "$E0:F6E0",
+"rom": 2160352,
+"tiles": 67,
+"n_quadros": 75
+},
+{
+"snes": "$E1:2E60",
+"rom": 2174560,
+"tiles": 4,
+"n_quadros": 12
+},
+{
+"snes": "$E1:2F00",
+"rom": 2174720,
+"tiles": 114,
+"n_quadros": 12
+},
+{
+"snes": "$E1:3DA0",
+"rom": 2178464,
+"tiles": 12,
+"n_quadros": 13
+},
+{
+"snes": "$E1:3F40",
+"rom": 2178880,
+"tiles": 97,
+"n_quadros": 13
+},
+{
+"snes": "$E1:4BE0",
+"rom": 2182112,
+"tiles": 10,
+"n_quadros": 1
+},
+{
+"snes": "$E1:5540",
+"rom": 2184512,
+"tiles": 9,
+"n_quadros": 1
+},
+{
+"snes": "$E1:5680",
+"rom": 2184832,
+"tiles": 15,
+"n_quadros": 1
+},
+{
+"snes": "$E1:5880",
+"rom": 2185344,
+"tiles": 6,
+"n_quadros": 1
+},
+{
+"snes": "$E1:5CC0",
+"rom": 2186432,
+"tiles": 4,
+"n_quadros": 1
+},
+{
+"snes": "$E1:C500",
+"rom": 2213120,
+"tiles": 25,
+"n_quadros": 11
+},
+{
+"snes": "$E1:CA00",
+"rom": 2214400,
+"tiles": 58,
+"n_quadros": 12
+},
+{
+"snes": "$E1:D1A0",
+"rom": 2216352,
+"tiles": 6,
+"n_quadros": 12
+},
+{
+"snes": "$E1:D320",
+"rom": 2216736,
+"tiles": 4,
+"n_quadros": 13
+},
+{
+"snes": "$E1:D4A0",
+"rom": 2217120,
+"tiles": 19,
+"n_quadros": 11
+},
+{
+"snes": "$E1:D720",
+"rom": 2217760,
+"tiles": 17,
+"n_quadros": 11
+},
+{
+"snes": "$E1:D960",
+"rom": 2218336,
+"tiles": 8,
+"n_quadros": 11
+},
+{
+"snes": "$E1:DAA0",
+"rom": 2218656,
+"tiles": 28,
+"n_quadros": 11
+},
+{
+"snes": "$E1:DE40",
+"rom": 2219584,
+"tiles": 50,
+"n_quadros": 11
+},
+{
+"snes": "$E1:E4C0",
+"rom": 2221248,
+"tiles": 11,
+"n_quadros": 10
+},
+{
+"snes": "$E1:E640",
+"rom": 2221632,
+"tiles": 72,
+"n_quadros": 11
+},
+{
+"snes": "$E1:EF80",
+"rom": 2224000,
+"tiles": 58,
+"n_quadros": 13
+},
+{
+"snes": "$E1:F6E0",
+"rom": 2225888,
+"tiles": 6,
+"n_quadros": 13
+},
+{
+"snes": "$E1:F7C0",
+"rom": 2226112,
+"tiles": 15,
+"n_quadros": 13
+},
+{
+"snes": "$E1:F9C0",
+"rom": 2226624,
+"tiles": 30,
+"n_quadros": 15
+},
+{
+"snes": "$E1:FDA0",
+"rom": 2227616,
+"tiles": 27,
+"n_quadros": 13
+},
+{
+"snes": "$E2:0140",
+"rom": 2228544,
+"tiles": 4,
+"n_quadros": 13
+},
+{
+"snes": "$E2:3000",
+"rom": 2240512,
+"tiles": 29,
+"n_quadros": 26
+},
+{
+"snes": "$E2:33C0",
+"rom": 2241472,
+"tiles": 79,
+"n_quadros": 26
+},
+{
+"snes": "$E2:3DC0",
+"rom": 2244032,
+"tiles": 4,
+"n_quadros": 26
+},
+{
+"snes": "$E2:3E60",
+"rom": 2244192,
+"tiles": 8,
+"n_quadros": 26
+},
+{
+"snes": "$E2:3F80",
+"rom": 2244480,
+"tiles": 112,
+"n_quadros": 31
+},
+{
+"snes": "$E2:4DE0",
+"rom": 2248160,
+"tiles": 17,
+"n_quadros": 21
+},
+{
+"snes": "$E2:5020",
+"rom": 2248736,
+"tiles": 37,
+"n_quadros": 20
+},
+{
+"snes": "$E2:54E0",
+"rom": 2249952,
+"tiles": 14,
+"n_quadros": 20
+},
+{
+"snes": "$E2:56C0",
+"rom": 2250432,
+"tiles": 8,
+"n_quadros": 20
+},
+{
+"snes": "$E2:57E0",
+"rom": 2250720,
+"tiles": 6,
+"n_quadros": 20
+},
+{
+"snes": "$E2:58C0",
+"rom": 2250944,
+"tiles": 48,
+"n_quadros": 20
+},
+{
+"snes": "$E2:6700",
+"rom": 2254592,
+"tiles": 16,
+"n_quadros": 23
+},
+{
+"snes": "$E2:6920",
+"rom": 2255136,
+"tiles": 15,
+"n_quadros": 24
+},
+{
+"snes": "$E2:6F00",
+"rom": 2256640,
+"tiles": 25,
+"n_quadros": 4
+},
+{
+"snes": "$E2:7240",
+"rom": 2257472,
+"tiles": 6,
+"n_quadros": 4
+},
+{
+"snes": "$E2:7320",
+"rom": 2257696,
+"tiles": 22,
+"n_quadros": 4
+},
+{
+"snes": "$E2:7680",
+"rom": 2258560,
+"tiles": 94,
+"n_quadros": 4
+},
+{
+"snes": "$E2:8260",
+"rom": 2261600,
+"tiles": 10,
+"n_quadros": 4
+},
+{
+"snes": "$E2:83C0",
+"rom": 2261952,
+"tiles": 21,
+"n_quadros": 4
+},
+{
+"snes": "$E2:8680",
+"rom": 2262656,
+"tiles": 12,
+"n_quadros": 4
+},
+{
+"snes": "$E2:8840",
+"rom": 2263104,
+"tiles": 8,
+"n_quadros": 4
+},
+{
+"snes": "$E2:8980",
+"rom": 2263424,
+"tiles": 21,
+"n_quadros": 4
+},
+{
+"snes": "$E2:8C40",
+"rom": 2264128,
+"tiles": 20,
+"n_quadros": 4
+},
+{
+"snes": "$E2:B760",
+"rom": 2275168,
+"tiles": 254,
+"n_quadros": 4
+},
+{
+"snes": "$E3:2000",
+"rom": 2301952,
+"tiles": 37,
+"n_quadros": 1
+},
+{
+"snes": "$E3:24C0",
+"rom": 2303168,
+"tiles": 9,
+"n_quadros": 1
+},
+{
+"snes": "$E3:2600",
+"rom": 2303488,
+"tiles": 16,
+"n_quadros": 1
+},
+{
+"snes": "$E3:2820",
+"rom": 2304032,
+"tiles": 59,
+"n_quadros": 1
+},
+{
+"snes": "$E3:2FA0",
+"rom": 2305952,
+"tiles": 14,
+"n_quadros": 1
+},
+{
+"snes": "$E3:3180",
+"rom": 2306432,
+"tiles": 19,
+"n_quadros": 1
+},
+{
+"snes": "$E3:3400",
+"rom": 2307072,
+"tiles": 27,
+"n_quadros": 1
+},
+{
+"snes": "$E3:37A0",
+"rom": 2308000,
+"tiles": 21,
+"n_quadros": 1
+},
+{
+"snes": "$E3:3A60",
+"rom": 2308704,
+"tiles": 15,
+"n_quadros": 1
+},
+{
+"snes": "$E3:3C80",
+"rom": 2309248,
+"tiles": 26,
+"n_quadros": 1
+},
+{
+"snes": "$E3:C0C0",
+"rom": 2343104,
+"tiles": 21,
+"n_quadros": 31
+},
+{
+"snes": "$E3:C380",
+"rom": 2343808,
+"tiles": 16,
+"n_quadros": 31
+},
+{
+"snes": "$E3:C5A0",
+"rom": 2344352,
+"tiles": 12,
+"n_quadros": 31
+},
+{
+"snes": "$E3:C740",
+"rom": 2344768,
+"tiles": 52,
+"n_quadros": 31
+},
+{
+"snes": "$E3:CE00",
+"rom": 2346496,
+"tiles": 15,
+"n_quadros": 31
+},
+{
+"snes": "$E3:D020",
+"rom": 2347040,
+"tiles": 5,
+"n_quadros": 31
+},
+{
+"snes": "$E4:09C0",
+"rom": 2361792,
+"tiles": 29,
+"n_quadros": 3
+},
+{
+"snes": "$E4:0DA0",
+"rom": 2362784,
+"tiles": 8,
+"n_quadros": 3
+},
+{
+"snes": "$E4:0EE0",
+"rom": 2363104,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E4:0FA0",
+"rom": 2363296,
+"tiles": 8,
+"n_quadros": 3
+},
+{
+"snes": "$E4:10E0",
+"rom": 2363616,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E4:12E0",
+"rom": 2364128,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E4:14E0",
+"rom": 2364640,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E4:15E0",
+"rom": 2364896,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E4:18E0",
+"rom": 2365664,
+"tiles": 5,
+"n_quadros": 3
+},
+{
+"snes": "$E4:19E0",
+"rom": 2365920,
+"tiles": 5,
+"n_quadros": 3
+},
+{
+"snes": "$E4:1AE0",
+"rom": 2366176,
+"tiles": 11,
+"n_quadros": 3
+},
+{
+"snes": "$E4:1C60",
+"rom": 2366560,
+"tiles": 24,
+"n_quadros": 3
+},
+{
+"snes": "$E4:1FA0",
+"rom": 2367392,
+"tiles": 11,
+"n_quadros": 3
+},
+{
+"snes": "$E4:21C0",
+"rom": 2367936,
+"tiles": 125,
+"n_quadros": 3
+},
+{
+"snes": "$E4:3180",
+"rom": 2371968,
+"tiles": 10,
+"n_quadros": 3
+},
+{
+"snes": "$E4:EF40",
+"rom": 2420544,
+"tiles": 56,
+"n_quadros": 3
+},
+{
+"snes": "$E4:F660",
+"rom": 2422368,
+"tiles": 20,
+"n_quadros": 3
+},
+{
+"snes": "$E4:F920",
+"rom": 2423072,
+"tiles": 15,
+"n_quadros": 3
+},
+{
+"snes": "$E4:FB20",
+"rom": 2423584,
+"tiles": 36,
+"n_quadros": 3
+},
+{
+"snes": "$E4:FFC0",
+"rom": 2424768,
+"tiles": 20,
+"n_quadros": 3
+},
+{
+"snes": "$E5:0260",
+"rom": 2425440,
+"tiles": 76,
+"n_quadros": 3
+},
+{
+"snes": "$E5:0C00",
+"rom": 2427904,
+"tiles": 16,
+"n_quadros": 3
+},
+{
+"snes": "$E5:0E20",
+"rom": 2428448,
+"tiles": 7,
+"n_quadros": 3
+},
+{
+"snes": "$E5:1A60",
+"rom": 2431584,
+"tiles": 9,
+"n_quadros": 3
+},
+{
+"snes": "$E5:1BA0",
+"rom": 2431904,
+"tiles": 16,
+"n_quadros": 3
+},
+{
+"snes": "$E5:1DC0",
+"rom": 2432448,
+"tiles": 46,
+"n_quadros": 3
+},
+{
+"snes": "$E5:23A0",
+"rom": 2433952,
+"tiles": 12,
+"n_quadros": 3
+},
+{
+"snes": "$E5:2700",
+"rom": 2434816,
+"tiles": 11,
+"n_quadros": 3
+},
+{
+"snes": "$E5:2940",
+"rom": 2435392,
+"tiles": 7,
+"n_quadros": 3
+},
+{
+"snes": "$E5:2A60",
+"rom": 2435680,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E5:2B00",
+"rom": 2435840,
+"tiles": 6,
+"n_quadros": 3
+},
+{
+"snes": "$E5:2CA0",
+"rom": 2436256,
+"tiles": 16,
+"n_quadros": 3
+},
+{
+"snes": "$E5:2EC0",
+"rom": 2436800,
+"tiles": 15,
+"n_quadros": 3
+},
+{
+"snes": "$E5:30C0",
+"rom": 2437312,
+"tiles": 5,
+"n_quadros": 3
+},
+{
+"snes": "$E5:3300",
+"rom": 2437888,
+"tiles": 34,
+"n_quadros": 3
+},
+{
+"snes": "$E5:3760",
+"rom": 2439008,
+"tiles": 15,
+"n_quadros": 3
+},
+{
+"snes": "$E5:4140",
+"rom": 2441536,
+"tiles": 32,
+"n_quadros": 4
+},
+{
+"snes": "$E5:46C0",
+"rom": 2442944,
+"tiles": 69,
+"n_quadros": 5
+},
+{
+"snes": "$E5:4FA0",
+"rom": 2445216,
+"tiles": 91,
+"n_quadros": 1
+},
+{
+"snes": "$E5:5C00",
+"rom": 2448384,
+"tiles": 15,
+"n_quadros": 1
+},
+{
+"snes": "$E5:5E00",
+"rom": 2448896,
+"tiles": 47,
+"n_quadros": 1
+},
+{
+"snes": "$E5:6400",
+"rom": 2450432,
+"tiles": 18,
+"n_quadros": 1
+},
+{
+"snes": "$E5:96A0",
+"rom": 2463392,
+"tiles": 61,
+"n_quadros": 3
+},
+{
+"snes": "$E5:9E60",
+"rom": 2465376,
+"tiles": 32,
+"n_quadros": 3
+},
+{
+"snes": "$E5:A280",
+"rom": 2466432,
+"tiles": 68,
+"n_quadros": 3
+},
+{
+"snes": "$E5:AB20",
+"rom": 2468640,
+"tiles": 76,
+"n_quadros": 3
+},
+{
+"snes": "$E5:B4E0",
+"rom": 2471136,
+"tiles": 12,
+"n_quadros": 3
+},
+{
+"snes": "$E6:0000",
+"rom": 2490368,
+"tiles": 24,
+"n_quadros": 59
+},
+{
+"snes": "$E6:0380",
+"rom": 2491264,
+"tiles": 4,
+"n_quadros": 6
+},
+{
+"snes": "$E6:0C00",
+"rom": 2493440,
+"tiles": 4,
+"n_quadros": 36
+},
+{
+"snes": "$E6:1B00",
+"rom": 2497280,
+"tiles": 7,
+"n_quadros": 17
+},
+{
+"snes": "$E6:1E00",
+"rom": 2498048,
+"tiles": 4,
+"n_quadros": 17
+},
+{
+"snes": "$E6:2200",
+"rom": 2499072,
+"tiles": 4,
+"n_quadros": 17
+},
+{
+"snes": "$E6:2400",
+"rom": 2499584,
+"tiles": 4,
+"n_quadros": 17
+},
+{
+"snes": "$E6:2A00",
+"rom": 2501120,
+"tiles": 112,
+"n_quadros": 53
+},
+{
+"snes": "$E6:3A60",
+"rom": 2505312,
+"tiles": 7,
+"n_quadros": 10
+},
+{
+"snes": "$E6:3C00",
+"rom": 2505728,
+"tiles": 8,
+"n_quadros": 6
+},
+{
+"snes": "$E6:3D80",
+"rom": 2506112,
+"tiles": 36,
+"n_quadros": 11
+},
+{
+"snes": "$E6:4C00",
+"rom": 2509824,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E6:4D80",
+"rom": 2510208,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E6:64C0",
+"rom": 2516160,
+"tiles": 9,
+"n_quadros": 3
+},
+{
+"snes": "$E6:6700",
+"rom": 2516736,
+"tiles": 8,
+"n_quadros": 10
+},
+{
+"snes": "$E6:7400",
+"rom": 2520064,
+"tiles": 15,
+"n_quadros": 3
+},
+{
+"snes": "$E6:7600",
+"rom": 2520576,
+"tiles": 15,
+"n_quadros": 3
+},
+{
+"snes": "$E6:7E00",
+"rom": 2522624,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E6:7F80",
+"rom": 2523008,
+"tiles": 4,
+"n_quadros": 3
+},
+{
+"snes": "$E9:70E0",
+"rom": 2715872,
+"tiles": 8,
+"n_quadros": 9
+},
+{
+"snes": "$E9:7320",
+"rom": 2716448,
+"tiles": 8,
+"n_quadros": 1
+},
+{
+"snes": "$E9:B998",
+"rom": 2734488,
+"tiles": 8,
+"n_quadros": 6
+},
+{
+"snes": "$E9:CC70",
+"rom": 2739312,
+"tiles": 12,
+"n_quadros": 1
+},
+{
+"snes": "$E9:D4E8",
+"rom": 2741480,
+"tiles": 41,
+"n_quadros": 8
+},
+{
+"snes": "$EB:68F8",
+"rom": 2844920,
+"tiles": 44,
+"n_quadros": 2
+},
+{
+"snes": "$EC:0BD0",
+"rom": 2886608,
+"tiles": 13,
+"n_quadros": 15
+},
+{
+"snes": "$ED:0360",
+"rom": 2949984,
+"tiles": 93,
+"n_quadros": 12
+},
+{
+"snes": "$ED:0F20",
+"rom": 2952992,
+"tiles": 7,
+"n_quadros": 12
+},
+{
+"snes": "$ED:1920",
+"rom": 2955552,
+"tiles": 10,
+"n_quadros": 1
+},
+{
+"snes": "$ED:1BE0",
+"rom": 2956256,
+"tiles": 5,
+"n_quadros": 1
+},
+{
+"snes": "$ED:1D00",
+"rom": 2956544,
+"tiles": 12,
+"n_quadros": 19
+},
+{
+"snes": "$ED:1EA0",
+"rom": 2956960,
+"tiles": 12,
+"n_quadros": 19
+},
+{
+"snes": "$ED:3CC0",
+"rom": 2964672,
+"tiles": 4,
+"n_quadros": 4
+},
+{
+"snes": "$ED:3DA0",
+"rom": 2964896,
+"tiles": 14,
+"n_quadros": 1
+},
+{
+"snes": "$ED:48C0",
+"rom": 2967744,
+"tiles": 8,
+"n_quadros": 9
+},
+{
+"snes": "$ED:4A80",
+"rom": 2968192,
+"tiles": 6,
+"n_quadros": 9
+},
+{
+"snes": "$ED:4B60",
+"rom": 2968416,
+"tiles": 4,
+"n_quadros": 18
+},
+{
+"snes": "$ED:5AC0",
+"rom": 2972352,
+"tiles": 5,
+"n_quadros": 12
+},
+{
+"snes": "$ED:5B80",
+"rom": 2972544,
+"tiles": 9,
+"n_quadros": 12
+},
+{
+"snes": "$ED:5CC0",
+"rom": 2972864,
+"tiles": 5,
+"n_quadros": 12
+},
+{
+"snes": "$ED:62C0",
+"rom": 2974400,
+"tiles": 9,
+"n_quadros": 12
+},
+{
+"snes": "$ED:6400",
+"rom": 2974720,
+"tiles": 22,
+"n_quadros": 12
+},
+{
+"snes": "$ED:69E0",
+"rom": 2976224,
+"tiles": 39,
+"n_quadros": 12
+}
+]
+}

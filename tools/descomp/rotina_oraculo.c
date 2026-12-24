@@ -1,0 +1,68 @@
+/* Executa UMA rotina original da ROM no nucleo 65816 do LakeSnes, sobre uma
+ * WRAM dada, e para quando ela retorna. Serve de gabarito para a versao em C.
+ * Sem PPU, som, DMA ou interrupcoes: tocar outro registrador e erro. */
+#include <stdint.h>
+#include <string.h>
+#include <stdlib.h>
+#include "cpu.h"
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; } Regs;
+typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t bad; } Bus;
+
+static uint8_t rd(void *m, uint32_t a){
+    Bus *b = m; uint32_t k = (a >> 16) & 255, o = a & 0xffff;
+    if(k == 0x7e || k == 0x7f) return b->w[((k & 1) << 16) | o];
+    if(k >= 0xc0 && k < 0xf0) return b->rom[((k - 0xc0) << 16) | o];
+    if((k & 0x7f) < 0x40){
+        if(o < 0x2000) return b->w[o];
+        if(o >= 0x8000 && (k & 0x3f) < 0x30) return b->rom[((k & 0x3f) << 16) | o];
+        if(o == 0x4214) return (uint8_t)b->quot;
+        if(o == 0x4215) return b->quot >> 8;
+        if(o == 0x4216) return (uint8_t)b->prod;
+        if(o == 0x4217) return b->prod >> 8;
+    }
+    if(!b->bad) b->bad = a | 0x01000000u;
+    return 0;
+}
+static void wr(void *m, uint32_t a, uint8_t v){
+    Bus *b = m; uint32_t k = (a >> 16) & 255, o = a & 0xffff;
+    if(k == 0x7e || k == 0x7f){ b->w[((k & 1) << 16) | o] = v; return; }
+    if((k & 0x7f) < 0x40){
+        if(o < 0x2000){ b->w[o] = v; return; }
+        switch(o){
+            case 0x4202: b->ma = v; return;
+            case 0x4203: b->prod = (uint16_t)(b->ma * v); return;
+            case 0x4204: b->dividend = (uint16_t)((b->dividend & 0xff00) | v); return;
+            case 0x4205: b->dividend = (uint16_t)((b->dividend & 0xff) | v << 8); return;
+            case 0x4206:
+                b->quot = v ? b->dividend / v : 0xffff;
+                b->prod = v ? b->dividend % v : b->dividend;
+                return;
+        }
+    }
+    if(!b->bad) b->bad = a | 0x02000000u;
+}
+static void idle(void *m, bool w){ (void)m; (void)w; }
+
+/* 0 = retornou; 1 = passou do limite; 2 = acesso fora do previsto. */
+int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *cover, uint32_t limit){
+    Bus b; Cpu *c; uint32_t n;
+    memset(&b, 0, sizeof b); b.rom = rom; b.w = w;
+    c = cpu_init(&b, rd, wr, idle);
+    cpu_reset(c, true);
+    b.bad = 0;
+    cpu_runOpcode(c);              /* consome o reset */
+    b.bad = 0;
+    c->e = false; c->i = true; c->d = false; c->c = r->c; c->mf = r->m8; c->xf = r->x8;
+    c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16; c->pc = (uint16_t)pc;
+    c->sp = 0x01ef;
+    w[0x1f0] = 0xfe; w[0x1f1] = 0xff;   /* RTS volta a banco:FFFF */
+    for(n = 0; n < limit; n++){
+        if(c->pc == 0xffff && c->sp == 0x1f1) break;
+        if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = 1;
+        cpu_runOpcode(c);
+        if(b.bad) break;
+    }
+    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->bad = b.bad;
+    cpu_free(c);
+    return b.bad ? 2 : n >= limit ? 1 : 0;
+}

@@ -1,0 +1,9 @@
+{
+  "core_sha256": "4160a461006d32965dcbc177cbeed5a3073709ec9a6df6481de6dd813faacff8",
+  "pinned_core_sha256": "370989f3d3873442299a6389718abb3bd369246daa1103b81f57c249bc1731b3",
+  "core_matches_pin": false,
+  "anchor_hash_matches": true,
+  "anchor_load": false,
+  "anchor_wram_matches": false,
+  "error": "RuntimeError: retro_unserialize failed"
+}

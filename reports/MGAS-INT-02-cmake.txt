@@ -1,0 +1,19 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /mnt/data/magitek-github-init/build/int02
+[  7%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_field.c.o
+[ 14%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_core.c.o
+[ 21%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_menu.c.o
+[ 28%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_battle.c.o
+[ 35%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_event.c.o
+[ 42%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_map.c.o
+[ 50%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_object.c.o
+[ 57%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_shared.c.o
+[ 64%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_assets.c.o
+[ 71%] Building C object CMakeFiles/magitek_core.dir/native/src/magitek_persistence.c.o
+[ 78%] Building C object CMakeFiles/magitek_core.dir/native/src/shared/external_pcm.c.o
+[ 85%] Linking C static library libmagitek_core.a
+[ 85%] Built target magitek_core
+[ 92%] Building CXX object CMakeFiles/session_test.dir/tests/session_test.cpp.o
+[100%] Linking CXX executable session_test
+[100%] Built target session_test

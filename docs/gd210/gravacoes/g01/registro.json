@@ -1,0 +1,377 @@
+{
+ "gravacao": "g01",
+ "descricao": "Rota completa gravada na Bancada FF6 (build c434932), partida nova sem save, ROM FF3 USA 1.0 CRC32 A27F1C7A. Apenas botoes apertados; sem ROM, save ou estados.",
+ "pacote_final": "2026-12-17 1938",
+ "trecho": "trecho-001.txt (= trecho-002 do pacote original; o trecho 1 do pacote era um teste descartado)",
+ "trecho_sha256": "3492f4bdf6919dfc527f903c45ef0723e4334aeae7877848499a9c4702cb003d",
+ "quadros": 163607,
+ "srm_reproduzido_igual_ao_gravado": true,
+ "sram_sha256": "109e9005c95be5cd3a1c3786c8573108268c152ff5719f30d1564e1276a71d6f",
+ "wram_sha256_final": "1c432e5ff87e1ee30d9a86f1003d0e91f068696ca6fc28e0b579c60cb08614d9",
+ "botoes_apertados": {
+  "B": 81,
+  "Y": 15,
+  "SELECT": 0,
+  "START": 2,
+  "UP": 203,
+  "DOWN": 292,
+  "LEFT": 167,
+  "RIGHT": 224,
+  "A": 946,
+  "X": 13,
+  "L": 1,
+  "R": 1
+ },
+ "cenas": [
+  {
+   "cena": 1,
+   "quadro_ini": 122,
+   "quadro_fim": 20089,
+   "quadros": 19967,
+   "indicios": {
+    "personagem_novo": 3,
+    "mapa": 5,
+    "gil": 1,
+    "passos": 5
+   }
+  },
+  {
+   "cena": 2,
+   "quadro_ini": 21862,
+   "quadro_fim": 25061,
+   "quadros": 3199,
+   "indicios": {
+    "passos": 54,
+    "mapa": 2,
+    "xp": 3,
+    "gil": 1,
+    "flags_evento": 1,
+    "hp_baixou": 1
+   }
+  },
+  {
+   "cena": 5,
+   "quadro_ini": 49789,
+   "quadro_fim": 53769,
+   "quadros": 3980,
+   "indicios": {
+    "xp": 6,
+    "gil": 2,
+    "flags_evento": 2,
+    "hp_baixou": 5,
+    "mapa": 4,
+    "passos": 25
+   }
+  },
+  {
+   "cena": 4,
+   "quadro_ini": 55677,
+   "quadro_fim": 62661,
+   "quadros": 6984,
+   "indicios": {
+    "mapa": 4,
+    "item": 8,
+    "eq": 3,
+    "passos": 23,
+    "gil": 4,
+    "flags_evento": 4,
+    "xp": 12,
+    "hp_subiu": 6,
+    "hp_baixou": 6
+   }
+  },
+  {
+   "cena": 6,
+   "quadro_ini": 64838,
+   "quadro_fim": 84208,
+   "quadros": 19370,
+   "indicios": {
+    "passos": 22,
+    "mapa": 2,
+    "item": 1,
+    "hp_subiu": 2,
+    "mp_baixou": 1,
+    "hp_baixou": 1
+   }
+  },
+  {
+   "cena": 7,
+   "quadro_ini": 85267,
+   "quadro_fim": 86961,
+   "quadros": 1694,
+   "indicios": {
+    "passos": 19,
+    "mapa": 3,
+    "flags_evento": 1,
+    "hp_baixou": 1
+   }
+  },
+  {
+   "cena": 8,
+   "quadro_ini": 88042,
+   "quadro_fim": 88788,
+   "quadros": 746,
+   "indicios": {
+    "mapa": 1,
+    "item": 1,
+    "hp_subiu": 1
+   }
+  },
+  {
+   "cena": 3,
+   "quadro_ini": 96666,
+   "quadro_fim": 105138,
+   "quadros": 8472,
+   "indicios": {
+    "cmd": 1,
+    "mapa": 6,
+    "passos": 67,
+    "xp": 1,
+    "gil": 1,
+    "hp_baixou": 1
+   }
+  },
+  {
+   "cena": 12,
+   "quadro_ini": 106339,
+   "quadro_fim": 106935,
+   "quadros": 596,
+   "indicios": {
+    "passos": 4,
+    "gil": 3,
+    "item": 6,
+    "flags_evento": 3,
+    "xp": 7,
+    "cmd": 7,
+    "hp_baixou": 6,
+    "mp_baixou": 2,
+    "lv": 6,
+    "esper": 6,
+    "eq": 6,
+    "personagem_novo": 13,
+    "hp_subiu": 3
+   }
+  },
+  {
+   "cena": 3,
+   "quadro_ini": 110328,
+   "quadro_fim": 110677,
+   "quadros": 349,
+   "indicios": {
+    "item": 1
+   }
+  },
+  {
+   "cena": 6,
+   "quadro_ini": 134859,
+   "quadro_fim": 147410,
+   "quadros": 12551,
+   "indicios": {
+    "xp": 22,
+    "gil": 6,
+    "hp_baixou": 20,
+    "mapa": 19,
+    "passos": 42,
+    "item": 4,
+    "flags_evento": 1
+   }
+  },
+  {
+   "cena": 13,
+   "quadro_ini": 160917,
+   "quadro_fim": 163484,
+   "quadros": 2567,
+   "indicios": {
+    "passos": 41,
+    "mapa": 4,
+    "xp": 4,
+    "gil": 2,
+    "item": 1,
+    "flags_evento": 1
+   }
+  }
+ ],
+ "pacotes": [
+  {
+   "id": "2026-12-17 1858",
+   "zip_sha256": "7b963c3ee660a412ad93b528e7e1d0fd0c5447f4bf42ec514105be264109b169",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "067d11d8d73ff132ee819d57840bdc53c70073b104678d4b881f13573d6e1e52",
+   "quadros_t2": 20890,
+   "cenas_marcadas": [
+    1
+   ]
+  },
+  {
+   "id": "2026-12-17 1900",
+   "zip_sha256": "d15cf3419021c43279803aaa039ada5fef1155b6276fc431a18d2007ba3ee370",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "d920c1f55e9e5f1e0c3084230936554799b9db863db7e96452559ddd36d02572",
+   "quadros_t2": 25585,
+   "cenas_marcadas": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "2026-12-17 1907",
+   "zip_sha256": "767377d886f4ba2838684da43c31b97fca51d90f9ebdd830a184a30a77fedba6",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "a475529ea3c0d4c1e19708f1aa31254c7e5eff25673d56d1345835a2a549909f",
+   "quadros_t2": 53916,
+   "cenas_marcadas": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "id": "2026-12-17 1910",
+   "zip_sha256": "ab7e762cb3e34d787b2d600ce60f77b64cc9459837ea4f4cab0557e0dc52b0a6",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "39af36bbcaac61e52c5a9f2042ee4a52de5db5f0b055416d80278850d174f7ba",
+   "quadros_t2": 62834,
+   "cenas_marcadas": [
+    1,
+    2,
+    4,
+    5
+   ]
+  },
+  {
+   "id": "2026-12-17 1916",
+   "zip_sha256": "bce404aaab31f3d049239b002ea7f73f618fafe170fea2e5fdaf57792fe36937",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "a7f954807acc143e3553c9186f1004471c4812bd3e2e8d177e1c1d9e78681905",
+   "quadros_t2": 84292,
+   "cenas_marcadas": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "id": "2026-12-17 1917",
+   "zip_sha256": "b14db4a8fb53cc5f185122db77961e3565f00e16c581fb36a5a9fbad8146378e",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "cd812eda51e7c51ce792cf6172ab4bf9f1c998f98b1e50968ec2f84cd43223af",
+   "quadros_t2": 87105,
+   "cenas_marcadas": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "id": "2026-12-17 19171",
+   "zip_sha256": "805be4f319ad34af578fc048e037fbf978e25394278fd47aa5cea5052eb2d8f9",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "f081b809b209418e0c0e264a9010247dd9dd2b5d1e9f6e66e460bbe2ffcdaf9d",
+   "quadros_t2": 88887,
+   "cenas_marcadas": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "id": "2026-12-17 1922",
+   "zip_sha256": "e4d144a941f94b51d2f85de05d243e183a90ec92abce39de789857b4e718951d",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "c27495509a637ebe8209631cf7b62928c8b650a95da80916193e3938255661c2",
+   "quadros_t2": 105283,
+   "cenas_marcadas": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "id": "2026-12-17 19221",
+   "zip_sha256": "85a2953370029148da934195b914a7c8ad4d60ec4fa08e3a2114c395f4bb790a",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "ce8c8e8b30848b2d63645b70c4c2f21cfaa78172e2e73b89b9d310710960e7b9",
+   "quadros_t2": 107051,
+   "cenas_marcadas": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "id": "2026-12-17 1923",
+   "zip_sha256": "df7e205d3688fa8de77fe7176fcd1273198077c12920c0cc65307de97c44f05b",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "b2c3ef4a868138aed6463184870b41cef830aa93e5480fc24d29dab1faa40708",
+   "quadros_t2": 110761,
+   "cenas_marcadas": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "id": "2026-12-17 1933",
+   "zip_sha256": "2a2875e478f44300db0bc3f09de53fbeca5bdff334e7ccf309d90a3366878b0d",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "77e7aa9234954a2295f7e4c08da7b30997e6ad7b13318d1b6694bb2cf88fe124",
+   "quadros_t2": 147550,
+   "cenas_marcadas": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "id": "2026-12-17 1938",
+   "zip_sha256": "575b726b40156a77e4ed63c85e34b23c99a7a469ccc60672a3be01321dacabb8",
+   "trecho1_sha256": "1c8baaedcab92e89b597e43ad8707360e722ddbdf6c1eaf690f997ca4f3ce792",
+   "trecho2_sha256": "3492f4bdf6919dfc527f903c45ef0723e4334aeae7877848499a9c4702cb003d",
+   "quadros_t2": 163607,
+   "cenas_marcadas": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    12,
+    13
+   ]
+  }
+ ]
+}
