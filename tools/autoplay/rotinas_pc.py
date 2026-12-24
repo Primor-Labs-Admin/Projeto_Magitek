@@ -1425,3 +1425,284 @@ def vai_mapa(alvo,seg=100):
             if abs(x[0]-pos()[0])+abs(x[1]-pos()[1])<=2: vis.add((mapid(),x[0],x[1]))
     return 'tempo',mapid(),pos()
 S.G.update(saidas=saidas,vai_mapa=vai_mapa)
+
+# ---- Deserto de Maranda (mapa-mundi 1, ~(65,190)): Hoover e Cactrot dao 10.000 gil e 5-10 pontos de magia por luta
+def ate_luta(a,b,lim=300):
+    """no mapa-mundi, vai e volta entre a e b ate comecar uma luta"""
+    for i in range(lim):
+        s=wpos(); t=b if i//6%2 else a
+        E.run('LEFT' if t[0]<s[0] else 'RIGHT' if t[0]>s[0] else 'UP' if t[1]<s[1] else 'DOWN' if t[1]>s[1] else 'LEFT',16)
+        if mode(4)!='mundo':
+            E.run(0,120)
+            if mode()=='batalha': return True
+    return False
+def pl_cac(c,s):
+    """Cactrot: 3 de vida, cada golpe certeiro tira 1; ferramentas e SwdTech nao erram"""
+    if mons()==['Cactrot']: return ('tools',) if c==4 else ('swdtech',) if c==2 else ('blitz','AuraBolt') if c==5 else ('ataque',)
+def treina_w(n,a,b,plano=None,seg=105,cura=.75,pmmin=.3):
+    """n lutas no mapa-mundi, curando entre elas; Tent quando o PM ou a vida cai. Para em derrota ou no tempo"""
+    t0=_time.time(); k=0; g0=gil(); f0=E.frames
+    while k<n and _time.time()-t0<seg:
+        if not ate_luta(a,b): return 'sem luta',k
+        luta(plano or (lambda c,s: pl_cac(c,s) or padrao(c,s)),maxf=25000); k+=1
+        if mode()=='batalha': return 'luta longa',k,mons()
+        if mapid()==5 or not any(hp(c)[0] for c in ORDER): return 'derrota',k
+        refresh(); mal=sum(1 for c in ORDER if hp(c)[0]<cura*hp(c)[1])
+        if any(mp(c)<pmmin*(E.r16(0x160F+37*c)&0x3FFF) for c in ORDER) and islot('Tent') is not None:
+            for c in ORDER:
+                if hp(c)[0]==0: usa('Fenix Down',c)
+            descansa()
+        elif mal: cuida(cura)
+    return k,gil()-g0,E.frames-f0,resumo(),[(NM[c],E.r8(0x1608+37*c),hp(c),mp(c)) for c in ORDER]
+S.G.update(ate_luta=ate_luta,pl_cac=pl_cac,treina_w=treina_w)
+NM=['Terra','Locke','Cyan','Shadow','Edgar','Sabin','Celes','Strago','Relm','Setzer','Mog','Gau','Gogo','Umaro']
+def ficha(ids=range(14),mag=True):
+    """nivel, vida, PM, esper, equipamento e magias de cada um"""
+    for c in ids:
+        o=37*c
+        if not (E.r16(0x1EDE)>>c)&1: continue
+        print(c,NM[c],'nv',E.r8(0x1608+o),'pv',hp(c),'pm',mp(c),E.r16(0x160F+o)&0x3FFF,'esp',ESPERS[E.r8(0x161E+o)] if E.r8(0x161E+o)<27 else '-',[ITEMS[E.r8(0x161F+o+i)] if E.r8(0x161F+o+i)!=255 else '-' for i in range(6)])
+        if c<12 and mag: print('    ',[SP[i] for i in range(54) if E.r8(0x1A6E+54*c+i)==255],{SP[i]:E.r8(0x1A6E+54*c+i) for i in range(54) if 0<E.r8(0x1A6E+54*c+i)<255})
+S.G.update(NM=NM,ficha=ficha)
+def troca(ids,i=None):
+    """na sala da aeronave (mapa 12): forma o grupo ids. A pergunta 6DC (tirar equipamento) recebe 'nao fazer nada'"""
+    n=[x[0] for x in npcs() if 15<x[0]<30]; disp=[c for c in range(14) if E.r16(0x1EDE)>>c&1]
+    for k in (n if i is None else [i]):
+        S.G['pare']=1; r=fala(k); S.G['pare']=0
+        if 'escolha' not in str(r): continue
+        if 'escolha 528' not in str(r): segue(3000,[2]); continue
+        segue(3000,[1]); E.run(0,90)
+        if mode()!='menu': continue
+        grupo(ids,disp); E.press('START',4,60)
+        for q in range(10):
+            if mode()=='campo': break
+            E.run(0,30)
+        segue(3000); refresh(); return list(ORDER)
+    return 'nao deu'
+S.G['troca']=troca
+def veste(c,esp=None,arma=None,escudo=None,rel=()):
+    """Optimum e depois troca o que for pedido; rel = ate 2 reliquias; esp = nome do esper"""
+    refresh()
+    with _cl.redirect_stdout(_io.StringIO()): otimo(c)
+    if arma: equipa(c,0,arma)
+    if escudo: equipa(c,1,escudo)
+    for i,r in enumerate(rel):
+        if r: reliquia(c,i,r)
+    if esp: esper(c,ESPERS.index(esp))
+    print(NM[c],[ITEMS[E.r8(0x161F+37*c+i)] if E.r8(0x161F+37*c+i)!=255 else '-' for i in range(6)],esp,flush=True)
+S.G['veste']=veste
+def despe():
+    """tira o equipamento de quem esta fora do grupo (pergunta 6DC, 1a resposta)"""
+    if mapid()==11: corre_((24,8)); E.run(0,100)
+    for k in [x[0] for x in npcs() if x[0]>15]:
+        S.G['pare']=1; r=str(fala(k)); S.G['pare']=0
+        if 'escolha 6dc' in r: segue(3000,[0]); return 'ok',k
+        if 'escolha' in r: segue(3000,[0])
+    return 'nao achei'
+S.G['despe']=despe
+def despe():
+    """tira o equipamento de quem esta fora do grupo: NPC 30 da sala da aeronave (pergunta 6DC, 1a resposta)"""
+    if mapid()==11: corre_((24,8)); E.run(0,100)
+    for k in range(4):
+        S.G['pare']=1; r=str(fala(30)); S.G['pare']=0
+        if 'escolha 6dc' in r: segue(3000,[0]); return 'ok'
+        if 'escolha' in r: segue(3000,[0]); continue
+        q={(50,26),(36,38),(8,53),(23,44)}&{x[:2] for x in saidas()}
+        if q: porta(sorted(q,key=lambda a:abs(a[0]-pos()[0])+abs(a[1]-pos()[1]))[0]); E.run(0,60)
+    return 'nao achei'
+S.G['despe']=despe
+_padrao1=padrao
+def padrao(c,s): return pl_cac(c,s) or _padrao1(c,s)
+S.G['padrao']=padrao
+def sessao(ids,roupas):
+    """da beira do deserto: volta a aeronave, forma o grupo ids, tira o equipamento dos outros, veste (dict id->args de veste) e volta ao deserto"""
+    print(embarca()); 
+    with _cl.redirect_stdout(_io.StringIO()): r=novo_grupo(ids); d=despe()
+    print(r,d)
+    for c in ids: veste(c,*roupas.get(c,()))
+    with _cl.redirect_stdout(_io.StringIO()): q=porta((17,43)); decola()
+    p=pousa(60,189); E.run(0,200); print(p[0],mode(),wpos()); descansa(); return mundo(62,190),list(ORDER)
+S.G['sessao']=sessao
+def treina_w(n,a,b,plano=None,seg=105,cura=.75,pmmin=.3):
+    """n lutas no mapa-mundi, curando entre elas; Tent quando o PM cai. Derrota: volta ao estado de antes da luta e tenta com outro tempo"""
+    t0=_time.time(); k=0; g0=gil(); f0=E.frames; der=0
+    while k<n and _time.time()-t0<seg:
+        s=foto_estado()
+        if not ate_luta(a,b): return 'sem luta',k
+        luta(plano or padrao,maxf=25000)
+        if mode()=='batalha' or mapid()==5 or not any(hp(c)[0] for c in ORDER) or wpos()[0] not in range(min(a[0],b[0])-3,max(a[0],b[0])+4):
+            der+=1; volta_estado(s); refresh(); E.run(0,40+37*der)
+            if der>8: return 'muitas derrotas',k
+            continue
+        k+=1; refresh(); mal=sum(1 for c in ORDER if hp(c)[0]<cura*hp(c)[1])
+        if any(mp(c)<pmmin*(E.r16(0x160F+37*c)&0x3FFF) for c in ORDER) and islot('Tent') is not None:
+            for c in ORDER:
+                if hp(c)[0]==0: usa('Fenix Down',c)
+            descansa()
+        elif mal: cuida(cura)
+    return k,'derrotas desfeitas',der,gil()-g0,E.frames-f0,resumo(),[(NM[c],E.r8(0x1608+37*c),hp(c),mp(c)) for c in ORDER]
+S.G['treina_w']=treina_w
+def pl_trit(c,s):
+    """Tritoch: a vida so aparece depois dos lobos; so o fogo serve (Fire 3 e Fire Dance)"""
+    a=cura_acao(c,s,.4)
+    if a: return a
+    if c==5: return ('blitz','Fire Dance')
+    l=lista_magia(s)
+    for n,p in (('Fire 3',51),('Fire 2',20),('Fire',4)):
+        if SP.index(n) in l and bpm(s)>=p: return ('magia',n)
+    return ('ataque',)
+S.G['pl_trit']=pl_trit
+def ensina(n): return [(E.rom[0x186E00+11*n+2*i],E.rom[0x186E00+11*n+2*i+1]) for i in range(5) if E.rom[0x186E00+11*n+2*i+1]!=255]
+VALOR={'Ultima':400,'Cure 3':60,'Life 2':45,'Cure 2':60,'Life':30,'Fire 3':40,'Ice 3':40,'Bolt 3':40,'Fire 2':12,'Ice 2':12,'Bolt 2':12,'Osmose':25,'Life 3':15,'Haste2':10,'Regen':6,'Cure':15,'Remedy':5,'Dispel':5,'Rflect':3,'Shell':3,'Safe':3,'X-Zone':3}
+def nota_esper(c,n):
+    r=0
+    for t,m in ensina(n):
+        k=E.r8(0x1A6E+54*c+m)
+        if k!=255: r+=VALOR.get(SP[m],1)*min(1,.35+t/max(1,100-k))
+    return r
+def roda_esper(so=None):
+    """troca o esper de quem ja aprendeu tudo do seu (ou quem esta sem); cada esper so pode estar com um"""
+    m=[]
+    for c in ORDER:
+        if c>11 or (so and c not in so): continue
+        a=E.r8(0x161E+37*c)
+        if a<27 and nota_esper(c,a)>0: continue
+        us={E.r8(0x161E+37*k) for k in range(12) if k!=c}
+        op=[(nota_esper(c,n),n) for n in range(27) if E.r8(0x1A69+n//8)>>(n%8)&1 and n not in us and n!=a]
+        if op and max(op)[0]>0: n=max(op)[1]; m.append((NM[c],ESPERS[n],esper(c,n)))
+    return m
+S.G.update(ensina=ensina,VALOR=VALOR,nota_esper=nota_esper,roda_esper=roda_esper)
+def treina_w(n,a,b,plano=None,seg=105,cura=.75,pmmin=.3,roda=True):
+    """n lutas no mapa-mundi, curando entre elas; Tent quando o PM cai. Derrota: volta ao estado de antes da luta e tenta com outro tempo"""
+    t0=_time.time(); k=0; g0=gil(); f0=E.frames; der=0; tr=[]
+    while k<n and _time.time()-t0<seg:
+        if roda: tr+=roda_esper()
+        s=foto_estado()
+        if not ate_luta(a,b): return 'sem luta',k
+        luta(plano or padrao,maxf=25000)
+        if mode()=='batalha' or mapid()==5 or not any(hp(c)[0] for c in ORDER) or wpos()[0] not in range(min(a[0],b[0])-3,max(a[0],b[0])+4):
+            der+=1; volta_estado(s); refresh(); E.run(0,40+37*der)
+            if der>8: return 'muitas derrotas',k
+            continue
+        k+=1; refresh(); mal=sum(1 for c in ORDER if hp(c)[0]<cura*hp(c)[1])
+        if any(mp(c)<pmmin*(E.r16(0x160F+37*c)&0x3FFF) for c in ORDER) and islot('Tent') is not None:
+            for c in ORDER:
+                if hp(c)[0]==0: usa('Fenix Down',c)
+            descansa()
+        elif mal: cuida(cura)
+    return k,'derrotas desfeitas',der,gil()-g0,E.frames-f0,resumo(),tr,[(NM[c],E.r8(0x1608+37*c),hp(c),mp(c)) for c in ORDER]
+S.G['treina_w']=treina_w
+_faz1=faz
+def faz(c,s,a):
+    """Gau nao tem Fight: sem magia ele defende (direita + A)"""
+    if c==11 and a[0]=='ataque':
+        E.press('RIGHT',4,16); E.press('A',4,16); return True
+    return _faz1(c,s,a)
+S.G['faz']=faz
+def entra(x,y):
+    """entra na saida (x,y); se a casa da saida for porta fechada, encosta por um vizinho alcancavel e empurra (2 toques)"""
+    m=mapid(); t=regiao()
+    if (x,y) in t: q_(porta,(x,y))
+    if mapid()==m:
+        for dx,dy,d in ((0,1,'UP'),(0,-1,'DOWN'),(-1,0,'RIGHT'),(1,0,'LEFT')):
+            v=(x+dx,y+dy)
+            if v not in t: continue
+            S.G['evita']={(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i) for e in exits() for i in range(e[2])}-{(x,y)}
+            try: r=corre_(v)
+            finally: S.G['evita']=set()
+            for k in range(3):
+                if mapid()!=m or abs(pos()[0]-x)+abs(pos()[1]-y)>3: break
+                E.press(d,10,40)
+                if not idle() or mode()!='campo': segue(9000)
+            if mapid()!=m or abs(pos()[0]-x)+abs(pos()[1]-y)>3: break
+    E.run(0,60)
+    if not idle() or mode()!='campo': segue(9000)
+    return mapid(),pos(),[(hp(c)[0],mp(c)) for c in ORDER]
+def alc():
+    """saidas, baus e gatilhos ao alcance (contando portas fechadas encostadas na area alcancavel)"""
+    t=regiao(); v=lambda c:c in t or any((c[0]+a,c[1]+b) in t for a,b in ((0,1),(0,-1),(1,0),(-1,0)))
+    ex=[(e[0]+i,e[1],e[4],e[5],e[6]) if e[3] in ('p','h') else (e[0],e[1]+i,e[4],e[5],e[6]) for e in exits() for i in range(e[2])]
+    return dict(saidas=[e for e in ex if v(e[:2])],baus=[b[:2] for b in chests() if v(b[:2]) and not (E.r8(0x1E40+b[2]//8)>>(b[2]%8))&1],gat=[(a,b,hex(c)) for a,b,c in triggers() if v((a,b))])
+def q_(f,*a):
+    with _cl.redirect_stdout(_io.StringIO()): return f(*a)
+S.G.update(entra=entra,alc=alc,q_=q_)
+FORCA['Ultima']=(150,0)
+def pl_torre(c,s):
+    """torre do Kefka: cura; Ultima/nivel 3 quando o grupo inimigo e forte; senao golpes sem PM"""
+    a=cura_acao(c,s,S.G.get('limiar',.5))
+    if a: return a
+    pl=pl_cac(c,s)
+    if pl: return pl
+    tot=sum(h for h in mhp() if 0<h<65535); l=lista_magia(s); mx=max(1,E.r16(0x160F+37*c)&0x3FFF)
+    cus=E.r8(0x208E+0x13C*s+4+4*l[SP.index('Ultima')]+3) if SP.index('Ultima') in l else 999
+    if tot>S.G.get('forte',9000) and cus<=80 and bpm(s)>=cus: return ('magia','Ultima')
+    if tot>6000 and bpm(s)>.3*mx: return ataque(c,s,True)
+    if c==5: return ('blitz','Fire Dance' if vivos()>1 else 'AuraBolt')
+    if c==11: return ataque(c,s,True) if bpm(s)>40 else ('ataque',)
+    return ('ataque',)
+_bfight3=bfight
+def bfight(boss=False,maxf=20000,stop=None):
+    """rede de seguranca: derrota volta ao comeco da mesma luta e tenta de novo, com outro tempo e gastando mais"""
+    s=foto_estado(); n=mons()
+    for k in range(S.G.get('tentativas',5)):
+        S.G['forte']=9000 if k==0 else 3000; r=_bfight3(boss,maxf,stop)
+        if not (mapid()==5 or not any(hp(c)[0] for c in ORDER)): S.G['forte']=9000; return r
+        print('   derrota desfeita',k,n,flush=True); volta_estado(s); refresh(); PEND.clear(); E.run(0,11+17*k)
+    S.G['forte']=9000; return _bfight3(boss,maxf,stop)
+S.G.update(pl_torre=pl_torre,bfight=bfight)
+def ponto_save():
+    """vai ao ponto de salvamento da sala (evento 0x29aeb), usa Tent e grava o jogo pelo menu nao: so descansa"""
+    q=[(a,b) for a,b,c in triggers() if c==0x29aeb]
+    if not q: return 'sem save'
+    x,y=q[0]; t=regiao()
+    for dx,dy,d in ((1,0,'LEFT'),(-1,0,'RIGHT'),(0,1,'UP'),(0,-1,'DOWN')):
+        if (x+dx,y+dy) not in t: continue
+        corre_((x+dx,y+dy)); E.run(d,20); E.run(0,20)
+        if not idle(): segue(3000)
+        if pos()==(x,y): break
+    if pos()!=(x,y): return 'nao pisei',pos()
+    for c in ORDER:
+        if hp(c)[0]==0: usa('Fenix Down',c)
+    return descansa()
+S.G['ponto_save']=ponto_save
+_cura3=cura_acao
+def cura_acao(c,s,fr=0.55):
+    """igual a anterior, mas usa Cure 3 quando o personagem sabe e tem PM"""
+    a=_cura3(c,s,fr)
+    if a and a[0] in('magia','item') and a[1] in('Cure 2','Cure','Potion','X-Potion') and SP.index('Cure 3') in lista_magia(s) and bpm(s)>=40: return ('magia','Cure 3',a[2])
+    return a
+def pl_chefao(c,s):
+    """chefes da torre: cura abaixo de 55%, Ultima com todos, depois o melhor golpe; Tincture em quem ficou sem PM"""
+    a=cura_acao(c,s,.55)
+    if a: return a
+    l=lista_magia(s); cus=40 if c==6 else 80
+    if SP.index('Ultima') in l and bpm(s)>=cus: return ('magia','Ultima')
+    if c!=5 and bpm(s)<60 and inv_index('Elixir') is not None and S.G.get('elixir_ok') and c in (0,6,7,8): return ('item','Elixir',s)
+    if c==5: return ('blitz','AuraBolt' if vivos()==1 and fator(0x20)>=1 else 'Fire Dance' if vivos()>1 else 'Suplex')
+    if c==11: return ataque(c,s,True) if bpm(s)>40 else ('ataque',)
+    return ataque(c,s,True)
+S.G.update(cura_acao=cura_acao,pl_chefao=pl_chefao)
+def ver():
+    """o que da para alcancar, NPCs, gatilhos, saidas e baus da sala"""
+    print(alc()); quem(); print('gat',[(a,b,hex(c)) for a,b,c in triggers()],'sai',[e[:7] for e in exits()],'bau',chests())
+S.G['ver']=ver
+def anda(d,n=1):
+    """n passos longos na direcao d (UP/DOWN/LEFT/RIGHT), passando cena que aparecer"""
+    for k in range(n):
+        E.run(d,16); E.run(0,6)
+        if not idle() and mode()!='batalha': break
+def chefe_(d,passos=4,mostra=40):
+    """anda na direcao d ate a luta do chefe comecar, luta com pl_chefao (com a rede de seguranca) e passa a cena"""
+    pl=S.G.get('plano'); LG=[]; S.G['plano']=com_log(pl_chefao,LG); r=None
+    try:
+        for k in range(passos):
+            anda(d)
+            if not idle() or mode()!='campo': break
+        if mode()!='batalha': r=cena(12000)
+        if mode()=='batalha': r=mons(); print(r,mhp(),flush=True); bfight(maxf=60000)
+        r=r,segue(9000)
+    finally: S.G['plano']=pl
+    f0=LG[0][0] if LG else 0
+    for x in LG[-mostra:]: print(x[0]-f0,NM[x[1]],x[2],x[3],x[4],x[5])
+    return r,mapid(),pos(),[(hp(c)[0],mp(c)) for c in ORDER]
+S.G.update(anda=anda,chefe_=chefe_)
