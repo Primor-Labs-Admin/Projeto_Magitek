@@ -114,6 +114,7 @@ void snes_handleState(Snes* snes, StateHandler* sh) {
   input_handleState(snes->input1, sh);
   input_handleState(snes->input2, sh);
   cart_handleState(snes->cart, sh);
+  if(!sh->saving) build_accesstime(snes, true); /* PATCH Magitek (PATCHES.md #2): a tabela depende de fastMem, que acabou de mudar */
 }
 
 void snes_runFrame(Snes* snes) {

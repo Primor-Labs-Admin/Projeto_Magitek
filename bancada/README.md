@@ -18,3 +18,7 @@ Testes: `node bancada/tests/core_test.mjs bancada/build/core.wasm ROM` e
 Achado de 2026-12-19: o estado do LakeSnes não guarda todo o console. Carregar o `.state` de um trecho num núcleo novo
 diverge da página. A reprodução tem de rodar os trechos **em sequência no mesmo núcleo**, como a página fez; assim o
 save do fim bate byte a byte com o `save-atual.srm` do pacote. Registros públicos ficam em `docs/gravacoes/` (só números).
+
+Causa achada e corrigida em 2026-12-24 (PATCHES.md #2): a tabela de tempo de acesso (FastROM, $420D) nao era refeita ao
+carregar um estado. Agora um estado carregado num nucleo novo segue igual. Pacotes antigos continuam valendo.
+Teste sem wasm: `python3 -I bancada/tests/core_test_nativo.py LIB ROM [PONTO.zip]`.
