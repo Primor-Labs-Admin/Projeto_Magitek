@@ -1,0 +1,265 @@
+{
+ "batalhas_detectadas": 26,
+ "inimigos": [
+  {
+   "id": 25,
+   "nome": "Lobo",
+   "endereco_nome": "0x0FC14A",
+   "endereco_estatisticas": "0x0F0320",
+   "primeiro_quadro": 22989,
+   "ultimo_quadro": 159069,
+   "batalhas": 11,
+   "mapas": [
+    0,
+    19,
+    255
+   ],
+   "formacoes": [
+    0,
+    1,
+    4,
+    17,
+    41
+   ],
+   "pv_max_observado": [
+    27
+   ],
+   "pv_tabela_rom": 27,
+   "pv_confere": true
+  },
+  {
+   "id": 0,
+   "nome": "Guard",
+   "endereco_nome": "0x0FC050",
+   "endereco_estatisticas": "0x0F0000",
+   "primeiro_quadro": 27769,
+   "ultimo_quadro": 43369,
+   "batalhas": 4,
+   "mapas": [
+    0
+   ],
+   "formacoes": [
+    2,
+    41,
+    84
+   ],
+   "pv_max_observado": [
+    40
+   ],
+   "pv_tabela_rom": 40,
+   "pv_confere": true
+  },
+  {
+   "id": 27,
+   "nome": "Vomammoth",
+   "endereco_nome": "0x0FC15E",
+   "endereco_estatisticas": "0x0F0360",
+   "primeiro_quadro": 41479,
+   "ultimo_quadro": 143769,
+   "batalhas": 7,
+   "mapas": [
+    0,
+    255
+   ],
+   "formacoes": [
+    17,
+    84
+   ],
+   "pv_max_observado": [
+    115
+   ],
+   "pv_tabela_rom": 115,
+   "pv_confere": true
+  },
+  {
+   "id": 19,
+   "nome": "Were-Rat",
+   "endereco_nome": "0x0FC10E",
+   "endereco_estatisticas": "0x0F0260",
+   "primeiro_quadro": 46779,
+   "ultimo_quadro": 104119,
+   "batalhas": 4,
+   "mapas": [
+    0,
+    42
+   ],
+   "formacoes": [
+    14,
+    44,
+    45
+   ],
+   "pv_max_observado": [
+    24
+   ],
+   "pv_tabela_rom": 24,
+   "pv_confere": true
+  },
+  {
+   "id": 77,
+   "nome": "Repo Man",
+   "endereco_nome": "0x0FC352",
+   "endereco_estatisticas": "0x0F09A0",
+   "primeiro_quadro": 51819,
+   "ultimo_quadro": 116359,
+   "batalhas": 4,
+   "mapas": [
+    0
+   ],
+   "formacoes": [
+    26,
+    44
+   ],
+   "pv_max_observado": [
+    35
+   ],
+   "pv_tabela_rom": 35,
+   "pv_confere": true
+  },
+  {
+   "id": 256,
+   "nome": "Whelk",
+   "endereco_nome": "0x0FCA50",
+   "endereco_estatisticas": "0x0F2000",
+   "primeiro_quadro": 65629,
+   "ultimo_quadro": 83639,
+   "batalhas": 1,
+   "mapas": [
+    0
+   ],
+   "formacoes": [
+    432
+   ],
+   "pv_max_observado": [
+    50000
+   ],
+   "pv_tabela_rom": 50000,
+   "pv_confere": true
+  },
+  {
+   "id": 308,
+   "nome": "Head",
+   "endereco_nome": "0x0FCC58",
+   "endereco_estatisticas": "0x0F2680",
+   "primeiro_quadro": 65629,
+   "ultimo_quadro": 82769,
+   "batalhas": 1,
+   "mapas": [
+    0
+   ],
+   "formacoes": [
+    432
+   ],
+   "pv_max_observado": [
+    1600
+   ],
+   "pv_tabela_rom": 1600,
+   "pv_confere": true
+  },
+  {
+   "id": 276,
+   "nome": "Tritoch",
+   "endereco_nome": "0x0FCB18",
+   "endereco_estatisticas": "0x0F2280",
+   "primeiro_quadro": 93259,
+   "ultimo_quadro": 95669,
+   "batalhas": 1,
+   "mapas": [
+    0,
+    42,
+    767
+   ],
+   "formacoes": [
+    447
+   ],
+   "pv_max_observado": [
+    12000
+   ],
+   "pv_tabela_rom": 12000,
+   "pv_confere": true
+  },
+  {
+   "id": 70,
+   "nome": "Vaporite",
+   "endereco_nome": "0x0FC30C",
+   "endereco_estatisticas": "0x0F08C0",
+   "primeiro_quadro": 107879,
+   "ultimo_quadro": 115589,
+   "batalhas": 3,
+   "mapas": [
+    0
+   ],
+   "formacoes": [
+    26
+   ],
+   "pv_max_observado": [
+    15
+   ],
+   "pv_tabela_rom": 15,
+   "pv_confere": true
+  },
+  {
+   "id": 377,
+   "nome": "Soldier",
+   "endereco_nome": "0x0FCF0A",
+   "endereco_estatisticas": "0x0F2F20",
+   "primeiro_quadro": 120019,
+   "ultimo_quadro": 121559,
+   "batalhas": 1,
+   "mapas": [
+    0,
+    5
+   ],
+   "formacoes": [
+    485
+   ],
+   "pv_max_observado": [
+    1
+   ],
+   "pv_tabela_rom": 1,
+   "pv_confere": true
+  },
+  {
+   "id": 100,
+   "nome": "Marshal",
+   "endereco_nome": "0x0FC438",
+   "endereco_estatisticas": "0x0F0C80",
+   "primeiro_quadro": 144899,
+   "ultimo_quadro": 146189,
+   "batalhas": 1,
+   "mapas": [
+    0,
+    255,
+    512
+   ],
+   "formacoes": [
+    4
+   ],
+   "pv_max_observado": [
+    420
+   ],
+   "pv_tabela_rom": 420,
+   "pv_confere": true
+  },
+  {
+   "id": 23,
+   "nome": "Leafer",
+   "endereco_nome": "0x0FC136",
+   "endereco_estatisticas": "0x0F02E0",
+   "primeiro_quadro": 161069,
+   "ultimo_quadro": 162949,
+   "batalhas": 2,
+   "mapas": [
+    0,
+    255
+   ],
+   "formacoes": [
+    6
+   ],
+   "pv_max_observado": [
+    33
+   ],
+   "pv_tabela_rom": 33,
+   "pv_confere": true
+  }
+ ]
+}

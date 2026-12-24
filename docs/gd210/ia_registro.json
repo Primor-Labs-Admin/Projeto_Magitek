@@ -1,0 +1,7233 @@
+{
+ "fonte": "tools/ai_registry.py + native/src/magitek_ai.c",
+ "inimigos": [
+  {
+   "id": 0,
+   "script_principal": [
+    1017600,
+    5
+   ],
+   "script_contra": [
+    1017605,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 21,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 1,
+   "script_principal": [
+    1018212,
+    2
+   ],
+   "script_contra": [
+    1018214,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 2,
+   "script_principal": [
+    1018223,
+    2
+   ],
+   "script_contra": [
+    1018225,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 3,
+   "script_principal": [
+    1019815,
+    15
+   ],
+   "script_contra": [
+    1019830,
+    16
+   ],
+   "ataques_ids": [
+    81,
+    82,
+    238,
+    83,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 4,
+   "script_principal": [
+    1021381,
+    10
+   ],
+   "script_contra": [
+    1021391,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 5,
+   "script_principal": [
+    1020543,
+    13
+   ],
+   "script_contra": [
+    1020556,
+    23
+   ],
+   "ataques_ids": [
+    239,
+    8,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 6,
+   "script_principal": [
+    1019357,
+    10
+   ],
+   "script_contra": [
+    1019367,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    0,
+    5
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 7,
+   "script_principal": [
+    1023167,
+    36
+   ],
+   "script_contra": [
+    1023203,
+    6
+   ],
+   "ataques_ids": [
+    238,
+    101,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 8,
+   "script_principal": [
+    1018413,
+    10
+   ],
+   "script_contra": [
+    1018423,
+    1
+   ],
+   "ataques_ids": [
+    4,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 9,
+   "script_principal": [
+    1021104,
+    10
+   ],
+   "script_contra": [
+    1021114,
+    14
+   ],
+   "ataques_ids": [
+    239,
+    27,
+    6,
+    7,
+    46
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 10,
+   "script_principal": [
+    1021392,
+    19
+   ],
+   "script_contra": [
+    1021411,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    11,
+    239,
+    190
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 11,
+   "script_principal": [
+    1017827,
+    10
+   ],
+   "script_contra": [
+    1017837,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 12,
+   "script_principal": [
+    1019792,
+    5
+   ],
+   "script_contra": [
+    1019797,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    148,
+    149,
+    150
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 13,
+   "script_principal": [
+    1023209,
+    35
+   ],
+   "script_contra": [
+    1023244,
+    1
+   ],
+   "ataques_ids": [
+    139,
+    140,
+    142,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    205,
+    155,
+    156,
+    163,
+    143,
+    144,
+    162,
+    158,
+    159,
+    160
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 14,
+   "script_principal": [
+    1018424,
+    12
+   ],
+   "script_contra": [
+    1018436,
+    1
+   ],
+   "ataques_ids": [
+    16,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 15,
+   "script_principal": [
+    1018437,
+    16
+   ],
+   "script_contra": [
+    1018453,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    226
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 16,
+   "script_principal": [
+    1020579,
+    15
+   ],
+   "script_contra": [
+    1020594,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    166
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 17,
+   "script_principal": [
+    1018011,
+    12
+   ],
+   "script_contra": [
+    1018023,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 18,
+   "script_principal": [
+    1017787,
+    5
+   ],
+   "script_contra": [
+    1017792,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 19,
+   "script_principal": [
+    1017642,
+    10
+   ],
+   "script_contra": [
+    1017652,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 28,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 20,
+   "script_principal": [
+    1020753,
+    9
+   ],
+   "script_contra": [
+    1020762,
+    14
+   ],
+   "ataques_ids": [
+    5,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 21,
+   "script_principal": [
+    1017793,
+    10
+   ],
+   "script_contra": [
+    1017803,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    184
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 22,
+   "script_principal": [
+    1023245,
+    25
+   ],
+   "script_contra": [
+    1023270,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    185,
+    186,
+    207,
+    197
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 23,
+   "script_principal": [
+    1017712,
+    10
+   ],
+   "script_contra": [
+    1017722,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 4,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 24,
+   "script_principal": [
+    1018149,
+    15
+   ],
+   "script_contra": [
+    1018164,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 25,
+   "script_principal": [
+    1017606,
+    15
+   ],
+   "script_contra": [
+    1017621,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 97,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 26,
+   "script_principal": [
+    1018234,
+    10
+   ],
+   "script_contra": [
+    1018244,
+    14
+   ],
+   "ataques_ids": [
+    194,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 27,
+   "script_principal": [
+    1017622,
+    19
+   ],
+   "script_contra": [
+    1017641,
+    1
+   ],
+   "ataques_ids": [
+    186,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 45,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 28,
+   "script_principal": [
+    1018548,
+    12
+   ],
+   "script_contra": [
+    1018560,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 29,
+   "script_principal": [
+    1019436,
+    7
+   ],
+   "script_contra": [
+    1019443,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 30,
+   "script_principal": [
+    1021412,
+    15
+   ],
+   "script_contra": [
+    1021427,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 31,
+   "script_principal": [
+    1019461,
+    31
+   ],
+   "script_contra": [
+    1019492,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    186,
+    179,
+    178,
+    239,
+    142
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 32,
+   "script_principal": [
+    1019765,
+    5
+   ],
+   "script_contra": [
+    1019770,
+    22
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    223
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 33,
+   "script_principal": [
+    1019965,
+    16
+   ],
+   "script_contra": [
+    1019981,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 34,
+   "script_principal": [
+    1017892,
+    35
+   ],
+   "script_contra": [
+    1017927,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    179
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 35,
+   "script_principal": [
+    1018728,
+    5
+   ],
+   "script_contra": [
+    1018733,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    105,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 36,
+   "script_principal": [
+    1022014,
+    14
+   ],
+   "script_contra": [
+    1022028,
+    20
+   ],
+   "ataques_ids": [
+    14,
+    44
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 37,
+   "script_principal": [
+    1023563,
+    31
+   ],
+   "script_contra": [
+    1023594,
+    16
+   ],
+   "ataques_ids": [
+    204,
+    238,
+    197,
+    198,
+    239,
+    192
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 38,
+   "script_principal": [
+    1021629,
+    34
+   ],
+   "script_contra": [
+    1021663,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    214,
+    19,
+    203,
+    20,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 39,
+   "script_principal": [
+    1021613,
+    15
+   ],
+   "script_contra": [
+    1021628,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    19,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 40,
+   "script_principal": [
+    1017723,
+    10
+   ],
+   "script_contra": [
+    1017733,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 41,
+   "script_principal": [
+    1018165,
+    2
+   ],
+   "script_contra": [
+    1018167,
+    23
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 42,
+   "script_principal": [
+    1018648,
+    19
+   ],
+   "script_contra": [
+    1018667,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    231,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 43,
+   "script_principal": [
+    1021774,
+    15
+   ],
+   "script_contra": [
+    1021789,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    143,
+    178
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 44,
+   "script_principal": [
+    1020084,
+    9
+   ],
+   "script_contra": [
+    1020093,
+    13
+   ],
+   "ataques_ids": [
+    238,
+    173,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 45,
+   "script_principal": [
+    1019341,
+    15
+   ],
+   "script_contra": [
+    1019356,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    148,
+    149,
+    150
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 46,
+   "script_principal": [
+    1017754,
+    10
+   ],
+   "script_contra": [
+    1017764,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 47,
+   "script_principal": [
+    1018190,
+    10
+   ],
+   "script_contra": [
+    1018200,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 48,
+   "script_principal": [
+    1020185,
+    12
+   ],
+   "script_contra": [
+    1020197,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    184
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 49,
+   "script_principal": [
+    1019995,
+    5
+   ],
+   "script_contra": [
+    1020000,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 50,
+   "script_principal": [
+    1017838,
+    15
+   ],
+   "script_contra": [
+    1017853,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 51,
+   "script_principal": [
+    1021128,
+    10
+   ],
+   "script_contra": [
+    1021138,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    206,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 52,
+   "script_principal": [
+    1021695,
+    10
+   ],
+   "script_contra": [
+    1021705,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    235
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 53,
+   "script_principal": [
+    1020208,
+    12
+   ],
+   "script_contra": [
+    1020220,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    8
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 54,
+   "script_principal": [
+    1018048,
+    15
+   ],
+   "script_contra": [
+    1018063,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 55,
+   "script_principal": [
+    1020634,
+    5
+   ],
+   "script_contra": [
+    1020639,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 56,
+   "script_principal": [
+    1017928,
+    19
+   ],
+   "script_contra": [
+    1017947,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 57,
+   "script_principal": [
+    1017948,
+    24
+   ],
+   "script_contra": [
+    1017972,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 58,
+   "script_principal": [
+    1018484,
+    24
+   ],
+   "script_contra": [
+    1018508,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    142,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 59,
+   "script_principal": [
+    1021664,
+    15
+   ],
+   "script_contra": [
+    1021679,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    22,
+    158
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 60,
+   "script_principal": [
+    1020198,
+    9
+   ],
+   "script_contra": [
+    1020207,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 61,
+   "script_principal": [
+    1018981,
+    24
+   ],
+   "script_contra": [
+    1019005,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    21,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 62,
+   "script_principal": [
+    1020510,
+    15
+   ],
+   "script_contra": [
+    1020525,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    203,
+    105
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 63,
+   "script_principal": [
+    1018561,
+    20
+   ],
+   "script_contra": [
+    1018581,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    165,
+    201
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 64,
+   "script_principal": [
+    1020640,
+    2
+   ],
+   "script_contra": [
+    1020642,
+    1
+   ],
+   "ataques_ids": [
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 65,
+   "script_principal": [
+    1019037,
+    10
+   ],
+   "script_contra": [
+    1019047,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    162
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 66,
+   "script_principal": [
+    1018258,
+    5
+   ],
+   "script_contra": [
+    1018263,
+    19
+   ],
+   "ataques_ids": [
+    239,
+    181
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 67,
+   "script_principal": [
+    1019730,
+    19
+   ],
+   "script_contra": [
+    1019749,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    181,
+    221
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 68,
+   "script_principal": [
+    1018282,
+    103
+   ],
+   "script_contra": [
+    1018385,
+    6
+   ],
+   "ataques_ids": [
+    155,
+    238,
+    167,
+    239,
+    181,
+    221,
+    171
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 69,
+   "script_principal": [
+    1021321,
+    14
+   ],
+   "script_contra": [
+    1021335,
+    1
+   ],
+   "ataques_ids": [
+    182,
+    205,
+    221,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 70,
+   "script_principal": [
+    1017653,
+    15
+   ],
+   "script_contra": [
+    1017668,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 8,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 71,
+   "script_principal": [
+    1019113,
+    10
+   ],
+   "script_contra": [
+    1019123,
+    83
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    174
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 72,
+   "script_principal": [
+    1019623,
+    10
+   ],
+   "script_contra": [
+    1019633,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    235,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 73,
+   "script_principal": [
+    1020346,
+    12
+   ],
+   "script_contra": [
+    1020358,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 74,
+   "script_principal": [
+    1019846,
+    14
+   ],
+   "script_contra": [
+    1019860,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    144,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 75,
+   "script_principal": [
+    1020359,
+    15
+   ],
+   "script_contra": [
+    1020374,
+    1
+   ],
+   "ataques_ids": [
+    5,
+    238,
+    174,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 76,
+   "script_principal": [
+    1020242,
+    33
+   ],
+   "script_contra": [
+    1020275,
+    1
+   ],
+   "ataques_ids": [
+    144
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 77,
+   "script_principal": [
+    1017669,
+    6
+   ],
+   "script_contra": [
+    1017675,
+    11
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 40,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 78,
+   "script_principal": [
+    1018742,
+    20
+   ],
+   "script_contra": [
+    1018762,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    5,
+    6
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 79,
+   "script_principal": [
+    1018454,
+    5
+   ],
+   "script_contra": [
+    1018459,
+    14
+   ],
+   "ataques_ids": [
+    228,
+    162
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 80,
+   "script_principal": [
+    1021139,
+    10
+   ],
+   "script_contra": [
+    1021149,
+    13
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    168,
+    139
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 81,
+   "script_principal": [
+    1021336,
+    14
+   ],
+   "script_contra": [
+    1021350,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    223,
+    207,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 82,
+   "script_principal": [
+    1018771,
+    19
+   ],
+   "script_contra": [
+    1018790,
+    1
+   ],
+   "ataques_ids": [
+    5,
+    6,
+    7,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 83,
+   "script_principal": [
+    1018791,
+    15
+   ],
+   "script_contra": [
+    1018806,
+    11
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    188
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 84,
+   "script_principal": [
+    1020643,
+    2
+   ],
+   "script_contra": [
+    1020645,
+    7
+   ],
+   "ataques_ids": [
+    153,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 85,
+   "script_principal": [
+    1022208,
+    69
+   ],
+   "script_contra": [
+    1022277,
+    11
+   ],
+   "ataques_ids": [
+    48,
+    49,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 86,
+   "script_principal": [
+    1023152,
+    14
+   ],
+   "script_contra": [
+    1023166,
+    1
+   ],
+   "ataques_ids": [
+    145,
+    144,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 87,
+   "script_principal": [
+    1021366,
+    14
+   ],
+   "script_contra": [
+    1021380,
+    1
+   ],
+   "ataques_ids": [
+    155,
+    189,
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 88,
+   "script_principal": [
+    1020221,
+    12
+   ],
+   "script_contra": [
+    1020233,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    102
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 89,
+   "script_principal": [
+    1018509,
+    10
+   ],
+   "script_contra": [
+    1018519,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    185
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 90,
+   "script_principal": [
+    1018391,
+    10
+   ],
+   "script_contra": [
+    1018401,
+    1
+   ],
+   "ataques_ids": [
+    0,
+    238,
+    239,
+    236
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 91,
+   "script_principal": [
+    1021680,
+    14
+   ],
+   "script_contra": [
+    1021694,
+    1
+   ],
+   "ataques_ids": [
+    155,
+    189,
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 92,
+   "script_principal": [
+    1017734,
+    5
+   ],
+   "script_contra": [
+    1017739,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 93,
+   "script_principal": [
+    1017740,
+    13
+   ],
+   "script_contra": [
+    1017753,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 94,
+   "script_principal": [
+    1018537,
+    10
+   ],
+   "script_contra": [
+    1018547,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 95,
+   "script_principal": [
+    1020326,
+    19
+   ],
+   "script_contra": [
+    1020345,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    105
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 96,
+   "script_principal": [
+    1018092,
+    10
+   ],
+   "script_contra": [
+    1018102,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 97,
+   "script_principal": [
+    1020595,
+    12
+   ],
+   "script_contra": [
+    1020607,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    156,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 98,
+   "script_principal": [
+    1017765,
+    10
+   ],
+   "script_contra": [
+    1017775,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 99,
+   "script_principal": [
+    1017776,
+    10
+   ],
+   "script_contra": [
+    1017786,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 100,
+   "script_principal": [
+    1017686,
+    25
+   ],
+   "script_contra": [
+    1017711,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    173
+   ],
+   "script_lido_em_batalha": 16,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 101,
+   "script_principal": [
+    1018598,
+    7
+   ],
+   "script_contra": [
+    1018605,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 102,
+   "script_principal": [
+    1019206,
+    10
+   ],
+   "script_contra": [
+    1019216,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    46
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 103,
+   "script_principal": [
+    1022069,
+    10
+   ],
+   "script_contra": [
+    1022079,
+    20
+   ],
+   "ataques_ids": [
+    238,
+    101,
+    81,
+    82,
+    83,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 104,
+   "script_principal": [
+    1022177,
+    13
+   ],
+   "script_contra": [
+    1022190,
+    18
+   ],
+   "ataques_ids": [
+    239,
+    8,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 105,
+   "script_principal": [
+    1021211,
+    16
+   ],
+   "script_contra": [
+    1021227,
+    1
+   ],
+   "ataques_ids": [
+    14,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 106,
+   "script_principal": [
+    1023362,
+    47
+   ],
+   "script_contra": [
+    1023409,
+    20
+   ],
+   "ataques_ids": [
+    47,
+    14,
+    15,
+    35,
+    46,
+    53,
+    28,
+    239,
+    9,
+    10,
+    11,
+    51,
+    37,
+    52,
+    31,
+    19
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 107,
+   "script_principal": [
+    1018945,
+    24
+   ],
+   "script_contra": [
+    1018969,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    7,
+    239,
+    169
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 108,
+   "script_principal": [
+    1018668,
+    19
+   ],
+   "script_contra": [
+    1018687,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    159,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 109,
+   "script_principal": [
+    1021301,
+    19
+   ],
+   "script_contra": [
+    1021320,
+    1
+   ],
+   "ataques_ids": [
+    148,
+    149,
+    150,
+    228,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 110,
+   "script_principal": [
+    1019651,
+    9
+   ],
+   "script_contra": [
+    1019660,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    163
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 111,
+   "script_principal": [
+    1020608,
+    10
+   ],
+   "script_contra": [
+    1020618,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    229
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 112,
+   "script_principal": [
+    1021228,
+    15
+   ],
+   "script_contra": [
+    1021243,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    166
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 113,
+   "script_principal": [
+    1018024,
+    10
+   ],
+   "script_contra": [
+    1018034,
+    14
+   ],
+   "ataques_ids": [
+    194,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 114,
+   "script_principal": [
+    1019945,
+    5
+   ],
+   "script_contra": [
+    1019950,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    147,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 115,
+   "script_principal": [
+    1018828,
+    10
+   ],
+   "script_contra": [
+    1018838,
+    12
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 116,
+   "script_principal": [
+    1021162,
+    15
+   ],
+   "script_contra": [
+    1021177,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 117,
+   "script_principal": [
+    1019217,
+    19
+   ],
+   "script_contra": [
+    1019236,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    53,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 118,
+   "script_principal": [
+    1018201,
+    10
+   ],
+   "script_contra": [
+    1018211,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 119,
+   "script_principal": [
+    1021010,
+    19
+   ],
+   "script_contra": [
+    1021029,
+    1
+   ],
+   "ataques_ids": [
+    179,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 120,
+   "script_principal": [
+    1018633,
+    14
+   ],
+   "script_contra": [
+    1018647,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 121,
+   "script_principal": [
+    1018614,
+    18
+   ],
+   "script_contra": [
+    1018632,
+    1
+   ],
+   "ataques_ids": [
+    194,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 122,
+   "script_principal": [
+    1017854,
+    2
+   ],
+   "script_contra": [
+    1017856,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 123,
+   "script_principal": [
+    1018970,
+    10
+   ],
+   "script_contra": [
+    1018980,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 124,
+   "script_principal": [
+    1020014,
+    5
+   ],
+   "script_contra": [
+    1020019,
+    13
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 125,
+   "script_principal": [
+    1022099,
+    5
+   ],
+   "script_contra": [
+    1022104,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 126,
+   "script_principal": [
+    1020867,
+    29
+   ],
+   "script_contra": [
+    1020896,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    186,
+    179,
+    185,
+    188,
+    142
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 127,
+   "script_principal": [
+    1023656,
+    87
+   ],
+   "script_contra": [
+    1023743,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    13,
+    223
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 128,
+   "script_principal": [
+    1023429,
+    7
+   ],
+   "script_contra": [
+    1023436,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    179,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 129,
+   "script_principal": [
+    1018920,
+    24
+   ],
+   "script_contra": [
+    1018944,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    178,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 130,
+   "script_principal": [
+    1019674,
+    20
+   ],
+   "script_contra": [
+    1019694,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 131,
+   "script_principal": [
+    1019892,
+    20
+   ],
+   "script_contra": [
+    1019912,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    146,
+    239,
+    186,
+    207,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 132,
+   "script_principal": [
+    1023512,
+    29
+   ],
+   "script_contra": [
+    1023541,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    235,
+    180
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 133,
+   "script_principal": [
+    1021441,
+    5
+   ],
+   "script_contra": [
+    1021446,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    165
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 134,
+   "script_principal": [
+    1017870,
+    21
+   ],
+   "script_contra": [
+    1017891,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 135,
+   "script_principal": [
+    1021750,
+    12
+   ],
+   "script_contra": [
+    1021762,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    147
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 136,
+   "script_principal": [
+    1019237,
+    11
+   ],
+   "script_contra": [
+    1019248,
+    1
+   ],
+   "ataques_ids": [
+    231,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 137,
+   "script_principal": [
+    1020424,
+    20
+   ],
+   "script_contra": [
+    1020444,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    143,
+    147,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 138,
+   "script_principal": [
+    1021814,
+    7
+   ],
+   "script_contra": [
+    1021821,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    173,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 139,
+   "script_principal": [
+    1020396,
+    5
+   ],
+   "script_contra": [
+    1020401,
+    11
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 140,
+   "script_principal": [
+    1018688,
+    10
+   ],
+   "script_contra": [
+    1018698,
+    13
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 141,
+   "script_principal": [
+    1019006,
+    15
+   ],
+   "script_contra": [
+    1019021,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 142,
+   "script_principal": [
+    1020776,
+    22
+   ],
+   "script_contra": [
+    1020798,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    104,
+    119
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 143,
+   "script_principal": [
+    1020848,
+    5
+   ],
+   "script_contra": [
+    1020853,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 144,
+   "script_principal": [
+    1018711,
+    16
+   ],
+   "script_contra": [
+    1018727,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 145,
+   "script_principal": [
+    1020619,
+    14
+   ],
+   "script_contra": [
+    1020633,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    165,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 146,
+   "script_principal": [
+    1021030,
+    10
+   ],
+   "script_contra": [
+    1021040,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    235
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 147,
+   "script_principal": [
+    1022048,
+    20
+   ],
+   "script_contra": [
+    1022068,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    8,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 148,
+   "script_principal": [
+    1018064,
+    11
+   ],
+   "script_contra": [
+    1018075,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 149,
+   "script_principal": [
+    1021544,
+    19
+   ],
+   "script_contra": [
+    1021563,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    181,
+    221,
+    201
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 150,
+   "script_principal": [
+    1019423,
+    12
+   ],
+   "script_contra": [
+    1019435,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    208
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 151,
+   "script_principal": [
+    1020305,
+    20
+   ],
+   "script_contra": [
+    1020325,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 152,
+   "script_principal": [
+    1020032,
+    20
+   ],
+   "script_contra": [
+    1020052,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    174,
+    158
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 153,
+   "script_principal": [
+    1021734,
+    15
+   ],
+   "script_contra": [
+    1021749,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 154,
+   "script_principal": [
+    1021244,
+    19
+   ],
+   "script_contra": [
+    1021263,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    21,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 155,
+   "script_principal": [
+    1023462,
+    15
+   ],
+   "script_contra": [
+    1023477,
+    1
+   ],
+   "ataques_ids": [
+    188,
+    232,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 156,
+   "script_principal": [
+    1020921,
+    5
+   ],
+   "script_contra": [
+    1020926,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 157,
+   "script_principal": [
+    1021564,
+    14
+   ],
+   "script_contra": [
+    1021578,
+    14
+   ],
+   "ataques_ids": [
+    205,
+    215,
+    181,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 158,
+   "script_principal": [
+    1020671,
+    17
+   ],
+   "script_contra": [
+    1020688,
+    1
+   ],
+   "ataques_ids": [
+    163,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 159,
+   "script_principal": [
+    1017973,
+    37
+   ],
+   "script_contra": [
+    1018010,
+    1
+   ],
+   "ataques_ids": [
+    191,
+    238,
+    181,
+    239,
+    221
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 160,
+   "script_principal": [
+    1019249,
+    50
+   ],
+   "script_contra": [
+    1019299,
+    42
+   ],
+   "ataques_ids": [
+    239,
+    238,
+    112,
+    155,
+    181
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 161,
+   "script_principal": [
+    1023048,
+    22
+   ],
+   "script_contra": [
+    1023070,
+    6
+   ],
+   "ataques_ids": [
+    239,
+    183,
+    212,
+    205,
+    180
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 162,
+   "script_principal": [
+    1018402,
+    10
+   ],
+   "script_contra": [
+    1018412,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 163,
+   "script_principal": [
+    1020106,
+    22
+   ],
+   "script_contra": [
+    1020128,
+    15
+   ],
+   "ataques_ids": [
+    194,
+    223,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 164,
+   "script_principal": [
+    1019861,
+    15
+   ],
+   "script_contra": [
+    1019876,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    235,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 165,
+   "script_principal": [
+    1021264,
+    10
+   ],
+   "script_contra": [
+    1021274,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 166,
+   "script_principal": [
+    1021351,
+    14
+   ],
+   "script_contra": [
+    1021365,
+    1
+   ],
+   "ataques_ids": [
+    141,
+    142,
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 167,
+   "script_principal": [
+    1020497,
+    12
+   ],
+   "script_contra": [
+    1020509,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 168,
+   "script_principal": [
+    1017812,
+    14
+   ],
+   "script_contra": [
+    1017826,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 169,
+   "script_principal": [
+    1020412,
+    11
+   ],
+   "script_contra": [
+    1020423,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 170,
+   "script_principal": [
+    1018891,
+    15
+   ],
+   "script_contra": [
+    1018906,
+    14
+   ],
+   "ataques_ids": [
+    228,
+    239,
+    179,
+    162
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 171,
+   "script_principal": [
+    1021528,
+    15
+   ],
+   "script_contra": [
+    1021543,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    140,
+    239,
+    152,
+    168,
+    139
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 172,
+   "script_principal": [
+    1021476,
+    15
+   ],
+   "script_contra": [
+    1021491,
+    14
+   ],
+   "ataques_ids": [
+    146,
+    211,
+    187,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 173,
+   "script_principal": [
+    1021075,
+    20
+   ],
+   "script_contra": [
+    1021095,
+    9
+   ],
+   "ataques_ids": [
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 174,
+   "script_principal": [
+    1019926,
+    6
+   ],
+   "script_contra": [
+    1019932,
+    13
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 175,
+   "script_principal": [
+    1019368,
+    10
+   ],
+   "script_contra": [
+    1019378,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    1,
+    6
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 176,
+   "script_principal": [
+    1021763,
+    10
+   ],
+   "script_contra": [
+    1021773,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 177,
+   "script_principal": [
+    1021447,
+    15
+   ],
+   "script_contra": [
+    1021462,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    185
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 178,
+   "script_principal": [
+    1019951,
+    2
+   ],
+   "script_contra": [
+    1019953,
+    1
+   ],
+   "ataques_ids": [
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 179,
+   "script_principal": [
+    1019597,
+    13
+   ],
+   "script_contra": [
+    1019610,
+    13
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    188
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 180,
+   "script_principal": [
+    1020695,
+    11
+   ],
+   "script_contra": [
+    1020706,
+    13
+   ],
+   "ataques_ids": [
+    185,
+    239,
+    184
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 181,
+   "script_principal": [
+    1021178,
+    10
+   ],
+   "script_contra": [
+    1021188,
+    23
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    169,
+    190
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 182,
+   "script_principal": [
+    1018103,
+    12
+   ],
+   "script_contra": [
+    1018115,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    0,
+    1,
+    2
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 183,
+   "script_principal": [
+    1023437,
+    11
+   ],
+   "script_contra": [
+    1023448,
+    14
+   ],
+   "ataques_ids": [
+    156,
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 184,
+   "script_principal": [
+    1019522,
+    10
+   ],
+   "script_contra": [
+    1019532,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 185,
+   "script_principal": [
+    1020294,
+    10
+   ],
+   "script_contra": [
+    1020304,
+    1
+   ],
+   "ataques_ids": [
+    188,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 186,
+   "script_principal": [
+    1018473,
+    10
+   ],
+   "script_contra": [
+    1018483,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 187,
+   "script_principal": [
+    1023610,
+    37
+   ],
+   "script_contra": [
+    1023647,
+    9
+   ],
+   "ataques_ids": [
+    180,
+    13,
+    139
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 188,
+   "script_principal": [
+    1021839,
+    14
+   ],
+   "script_contra": [
+    1021853,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    144,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 189,
+   "script_principal": [
+    1023271,
+    32
+   ],
+   "script_contra": [
+    1023303,
+    23
+   ],
+   "ataques_ids": [
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 190,
+   "script_principal": [
+    1021505,
+    9
+   ],
+   "script_contra": [
+    1021514,
+    14
+   ],
+   "ataques_ids": [
+    35,
+    4,
+    199,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 191,
+   "script_principal": [
+    1021867,
+    19
+   ],
+   "script_contra": [
+    1021886,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    111,
+    239,
+    190
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 192,
+   "script_principal": [
+    1020161,
+    10
+   ],
+   "script_contra": [
+    1020171,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    4,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 193,
+   "script_principal": [
+    1023326,
+    22
+   ],
+   "script_contra": [
+    1023348,
+    14
+   ],
+   "ataques_ids": [
+    227,
+    238,
+    166,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 194,
+   "script_principal": [
+    1019407,
+    15
+   ],
+   "script_contra": [
+    1019422,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 195,
+   "script_principal": [
+    1020276,
+    7
+   ],
+   "script_contra": [
+    1020283,
+    11
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    45,
+    46,
+    51
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 196,
+   "script_principal": [
+    1020943,
+    15
+   ],
+   "script_contra": [
+    1020958,
+    9
+   ],
+   "ataques_ids": [
+    27,
+    41,
+    26,
+    32,
+    30,
+    29,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 197,
+   "script_principal": [
+    1020827,
+    7
+   ],
+   "script_contra": [
+    1020834,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 198,
+   "script_principal": [
+    1020689,
+    5
+   ],
+   "script_contra": [
+    1020694,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 199,
+   "script_principal": [
+    1019061,
+    11
+   ],
+   "script_contra": [
+    1019072,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 200,
+   "script_principal": [
+    1021275,
+    12
+   ],
+   "script_contra": [
+    1021287,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    101
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 201,
+   "script_principal": [
+    1020660,
+    10
+   ],
+   "script_contra": [
+    1020670,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    159
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 202,
+   "script_principal": [
+    1020053,
+    7
+   ],
+   "script_contra": [
+    1020060,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 203,
+   "script_principal": [
+    1019073,
+    11
+   ],
+   "script_contra": [
+    1019084,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 204,
+   "script_principal": [
+    1021058,
+    16
+   ],
+   "script_contra": [
+    1021074,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 205,
+   "script_principal": [
+    1020652,
+    7
+   ],
+   "script_contra": [
+    1020659,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 206,
+   "script_principal": [
+    1020967,
+    10
+   ],
+   "script_contra": [
+    1020977,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 207,
+   "script_principal": [
+    1018116,
+    10
+   ],
+   "script_contra": [
+    1018126,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 208,
+   "script_principal": [
+    1019533,
+    7
+   ],
+   "script_contra": [
+    1019540,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 209,
+   "script_principal": [
+    1018850,
+    40
+   ],
+   "script_contra": [
+    1018890,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 210,
+   "script_principal": [
+    1021723,
+    10
+   ],
+   "script_contra": [
+    1021733,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 211,
+   "script_principal": [
+    1020486,
+    10
+   ],
+   "script_contra": [
+    1020496,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 212,
+   "script_principal": [
+    1021803,
+    10
+   ],
+   "script_contra": [
+    1021813,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 213,
+   "script_principal": [
+    1019954,
+    10
+   ],
+   "script_contra": [
+    1019964,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    105,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 214,
+   "script_principal": [
+    1019541,
+    7
+   ],
+   "script_contra": [
+    1019548,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 215,
+   "script_principal": [
+    1020375,
+    7
+   ],
+   "script_contra": [
+    1020382,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    150
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 216,
+   "script_principal": [
+    1019877,
+    14
+   ],
+   "script_contra": [
+    1019891,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    178,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 217,
+   "script_principal": [
+    1022640,
+    5
+   ],
+   "script_contra": [
+    1022645,
+    14
+   ],
+   "ataques_ids": [
+    148,
+    149,
+    239,
+    215
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 218,
+   "script_principal": [
+    1020978,
+    10
+   ],
+   "script_contra": [
+    1020988,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 219,
+   "script_principal": [
+    1020445,
+    14
+   ],
+   "script_contra": [
+    1020459,
+    27
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    157
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 220,
+   "script_principal": [
+    1022129,
+    5
+   ],
+   "script_contra": [
+    1022134,
+    29
+   ],
+   "ataques_ids": [
+    239,
+    238,
+    11,
+    12,
+    15,
+    235
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 221,
+   "script_principal": [
+    1020719,
+    20
+   ],
+   "script_contra": [
+    1020739,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    5
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 222,
+   "script_principal": [
+    1019493,
+    15
+   ],
+   "script_contra": [
+    1019508,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    162,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 223,
+   "script_principal": [
+    1018817,
+    10
+   ],
+   "script_contra": [
+    1018827,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    38
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 224,
+   "script_principal": [
+    1023542,
+    10
+   ],
+   "script_contra": [
+    1023552,
+    11
+   ],
+   "ataques_ids": [
+    238,
+    19,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 225,
+   "script_principal": [
+    1020143,
+    17
+   ],
+   "script_contra": [
+    1020160,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 226,
+   "script_principal": [
+    1021887,
+    19
+   ],
+   "script_contra": [
+    1021906,
+    1
+   ],
+   "ataques_ids": [
+    214,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 227,
+   "script_principal": [
+    1019750,
+    14
+   ],
+   "script_contra": [
+    1019764,
+    1
+   ],
+   "ataques_ids": [
+    182,
+    187,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 228,
+   "script_principal": [
+    1023478,
+    20
+   ],
+   "script_contra": [
+    1023498,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    185,
+    186,
+    228,
+    142,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 229,
+   "script_principal": [
+    1019695,
+    34
+   ],
+   "script_contra": [
+    1019729,
+    1
+   ],
+   "ataques_ids": [
+    9,
+    0,
+    239,
+    5
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 230,
+   "script_principal": [
+    1020061,
+    9
+   ],
+   "script_contra": [
+    1020070,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    231
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 231,
+   "script_principal": [
+    1020989,
+    10
+   ],
+   "script_contra": [
+    1020999,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    1,
+    6
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 232,
+   "script_principal": [
+    1019022,
+    2
+   ],
+   "script_contra": [
+    1019024,
+    13
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 233,
+   "script_principal": [
+    1021907,
+    15
+   ],
+   "script_contra": [
+    1021922,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 234,
+   "script_principal": [
+    1022624,
+    5
+   ],
+   "script_contra": [
+    1022629,
+    11
+   ],
+   "ataques_ids": [
+    115,
+    179,
+    221,
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 235,
+   "script_principal": [
+    1019557,
+    15
+   ],
+   "script_contra": [
+    1019572,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    147
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 236,
+   "script_principal": [
+    1021923,
+    20
+   ],
+   "script_contra": [
+    1021943,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    178,
+    231
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 237,
+   "script_principal": [
+    1022605,
+    18
+   ],
+   "script_contra": [
+    1022623,
+    1
+   ],
+   "ataques_ids": [
+    162,
+    157,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 238,
+   "script_principal": [
+    1019573,
+    15
+   ],
+   "script_contra": [
+    1019588,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    189
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 239,
+   "script_principal": [
+    1018127,
+    10
+   ],
+   "script_contra": [
+    1018137,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 240,
+   "script_principal": [
+    1022163,
+    5
+   ],
+   "script_contra": [
+    1022168,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 241,
+   "script_principal": [
+    1021957,
+    19
+   ],
+   "script_contra": [
+    1021976,
+    14
+   ],
+   "ataques_ids": [
+    13,
+    18,
+    15,
+    238,
+    239,
+    16,
+    17
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 242,
+   "script_principal": [
+    1020799,
+    27
+   ],
+   "script_contra": [
+    1020826,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 243,
+   "script_principal": [
+    1021000,
+    10
+   ],
+   "script_contra": [
+    1021010,
+    19
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    0,
+    5,
+    179
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 244,
+   "script_principal": [
+    1018138,
+    10
+   ],
+   "script_contra": [
+    1018148,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 245,
+   "script_principal": [
+    1018076,
+    15
+   ],
+   "script_contra": [
+    1018091,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 246,
+   "script_principal": [
+    1022659,
+    22
+   ],
+   "script_contra": [
+    1022681,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    207,
+    112,
+    152
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 247,
+   "script_principal": [
+    1021990,
+    23
+   ],
+   "script_contra": [
+    1022013,
+    1
+   ],
+   "ataques_ids": [
+    0,
+    5,
+    9,
+    46,
+    36,
+    31
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 248,
+   "script_principal": [
+    1020910,
+    10
+   ],
+   "script_contra": [
+    1020920,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 249,
+   "script_principal": [
+    1023105,
+    33
+   ],
+   "script_contra": [
+    1023138,
+    14
+   ],
+   "ataques_ids": [
+    151,
+    238,
+    148,
+    8,
+    16,
+    165,
+    236
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 250,
+   "script_principal": [
+    1022118,
+    5
+   ],
+   "script_contra": [
+    1022123,
+    6
+   ],
+   "ataques_ids": [
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 251,
+   "script_principal": [
+    1023076,
+    15
+   ],
+   "script_contra": [
+    1023091,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    139,
+    226,
+    140
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 252,
+   "script_principal": [
+    1022682,
+    17
+   ],
+   "script_contra": [
+    1022699,
+    31
+   ],
+   "ataques_ids": [
+    148,
+    239,
+    13,
+    177
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 253,
+   "script_principal": [
+    1022599,
+    5
+   ],
+   "script_contra": [
+    1022604,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    155,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 254,
+   "script_principal": [
+    1021592,
+    20
+   ],
+   "script_contra": [
+    1021612,
+    1
+   ],
+   "ataques_ids": [
+    239,
+    183,
+    182
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 255,
+   "script_principal": [
+    1023761,
+    115
+   ],
+   "script_contra": [
+    1023876,
+    107
+   ],
+   "ataques_ids": [
+    239,
+    238,
+    14
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 256,
+   "script_principal": [
+    1023983,
+    49
+   ],
+   "script_contra": [
+    1024032,
+    18
+   ],
+   "ataques_ids": [
+    184
+   ],
+   "script_lido_em_batalha": 241,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 257,
+   "script_principal": [
+    1024050,
+    19
+   ],
+   "script_contra": [
+    1024069,
+    26
+   ],
+   "ataques_ids": [
+    188,
+    238,
+    184,
+    144,
+    185
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 258,
+   "script_principal": [
+    1019379,
+    5
+   ],
+   "script_contra": [
+    1019384,
+    23
+   ],
+   "ataques_ids": [
+    239,
+    181,
+    221
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 259,
+   "script_principal": [
+    1024095,
+    63
+   ],
+   "script_contra": [
+    1024158,
+    66
+   ],
+   "ataques_ids": [
+    239,
+    238,
+    230
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 260,
+   "script_principal": [
+    1024224,
+    39
+   ],
+   "script_contra": [
+    1024263,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    0,
+    181,
+    239,
+    2,
+    3
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 261,
+   "script_principal": [
+    1023020,
+    5
+   ],
+   "script_contra": [
+    1023025,
+    23
+   ],
+   "ataques_ids": [
+    239,
+    215,
+    204,
+    197
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 262,
+   "script_principal": [
+    1024281,
+    50
+   ],
+   "script_contra": [
+    1024331,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    211,
+    169,
+    233
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 263,
+   "script_principal": [
+    1024349,
+    109
+   ],
+   "script_contra": [
+    1024458,
+    40
+   ],
+   "ataques_ids": [
+    28,
+    22,
+    238,
+    227,
+    239,
+    5
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 264,
+   "script_principal": [
+    1024498,
+    63
+   ],
+   "script_contra": [
+    1024561,
+    48
+   ],
+   "ataques_ids": [
+    36,
+    1,
+    6,
+    186
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 265,
+   "script_principal": [
+    1024609,
+    64
+   ],
+   "script_contra": [
+    1024673,
+    48
+   ],
+   "ataques_ids": [
+    9,
+    238,
+    0,
+    228,
+    5
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 266,
+   "script_principal": [
+    1024721,
+    136
+   ],
+   "script_contra": [
+    1024857,
+    122
+   ],
+   "ataques_ids": [
+    193,
+    102,
+    124,
+    24,
+    1,
+    6,
+    0,
+    5,
+    179,
+    142,
+    169,
+    45,
+    46,
+    188,
+    114,
+    238,
+    201,
+    110,
+    230,
+    2,
+    7,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 267,
+   "script_principal": [
+    1024979,
+    44
+   ],
+   "script_contra": [
+    1025023,
+    18
+   ],
+   "ataques_ids": [
+    31,
+    238,
+    230,
+    180,
+    177,
+    227,
+    1,
+    239,
+    173
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 268,
+   "script_principal": [
+    1025041,
+    62
+   ],
+   "script_contra": [
+    1025103,
+    18
+   ],
+   "ataques_ids": [
+    175,
+    191,
+    11,
+    19,
+    7,
+    180,
+    185,
+    227,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 269,
+   "script_principal": [
+    1025121,
+    49
+   ],
+   "script_contra": [
+    1025170,
+    63
+   ],
+   "ataques_ids": [
+    5,
+    191,
+    188,
+    238,
+    2,
+    7,
+    239,
+    185
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 270,
+   "script_principal": [
+    1025233,
+    49
+   ],
+   "script_contra": [
+    1025282,
+    63
+   ],
+   "ataques_ids": [
+    7,
+    191,
+    188,
+    238,
+    0,
+    5,
+    239,
+    9
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 271,
+   "script_principal": [
+    1025345,
+    10
+   ],
+   "script_contra": [
+    1025355,
+    29
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    186
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 272,
+   "script_principal": [
+    1025384,
+    88
+   ],
+   "script_contra": [
+    1025472,
+    71
+   ],
+   "ataques_ids": [
+    22,
+    115,
+    116,
+    232,
+    238,
+    186,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 273,
+   "script_principal": [
+    1025543,
+    16
+   ],
+   "script_contra": [
+    1025559,
+    27
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 274,
+   "script_principal": [
+    1022730,
+    272
+   ],
+   "script_contra": [
+    1023002,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    208,
+    176,
+    239,
+    159,
+    227,
+    191,
+    181,
+    182,
+    205,
+    183,
+    15,
+    223,
+    198,
+    221,
+    180
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 275,
+   "script_principal": [
+    1025586,
+    131
+   ],
+   "script_contra": [
+    1025717,
+    10
+   ],
+   "ataques_ids": [
+    183,
+    181,
+    182
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 276,
+   "script_principal": [
+    1025727,
+    6
+   ],
+   "script_contra": [
+    1025733,
+    1
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 5,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 277,
+   "script_principal": [
+    1025734,
+    6
+   ],
+   "script_contra": [
+    1025740,
+    1
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 278,
+   "script_principal": [
+    1025741,
+    193
+   ],
+   "script_contra": [
+    1025934,
+    32
+   ],
+   "ataques_ids": [
+    216,
+    28,
+    36,
+    5,
+    9,
+    0,
+    179,
+    17,
+    15
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 279,
+   "script_principal": [
+    1025966,
+    124
+   ],
+   "script_contra": [
+    1026090,
+    29
+   ],
+   "ataques_ids": [
+    198,
+    238,
+    17,
+    26,
+    22,
+    228,
+    8,
+    21,
+    223,
+    239,
+    5,
+    196,
+    15
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 280,
+   "script_principal": [
+    1026119,
+    48
+   ],
+   "script_contra": [
+    1026167,
+    12
+   ],
+   "ataques_ids": [
+    139,
+    140,
+    238,
+    5,
+    179,
+    9
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 281,
+   "script_principal": [
+    1026179,
+    146
+   ],
+   "script_contra": [
+    1026325,
+    48
+   ],
+   "ataques_ids": [
+    238,
+    35,
+    239,
+    10,
+    223,
+    14,
+    6
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 282,
+   "script_principal": [
+    1026373,
+    52
+   ],
+   "script_contra": [
+    1026425,
+    1
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 283,
+   "script_principal": [
+    1026426,
+    86
+   ],
+   "script_contra": [
+    1026512,
+    23
+   ],
+   "ataques_ids": [
+    219,
+    200,
+    239,
+    3,
+    176,
+    238,
+    8
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 284,
+   "script_principal": [
+    1026535,
+    96
+   ],
+   "script_contra": [
+    1026631,
+    21
+   ],
+   "ataques_ids": [
+    152,
+    46,
+    197,
+    239,
+    6,
+    187,
+    151,
+    10,
+    14,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 285,
+   "script_principal": [
+    1026652,
+    29
+   ],
+   "script_contra": [
+    1026681,
+    22
+   ],
+   "ataques_ids": [
+    148,
+    238,
+    13,
+    10,
+    143,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 286,
+   "script_principal": [
+    1026703,
+    63
+   ],
+   "script_contra": [
+    1026766,
+    24
+   ],
+   "ataques_ids": [
+    238,
+    206,
+    239,
+    168,
+    225
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 287,
+   "script_principal": [
+    1026790,
+    81
+   ],
+   "script_contra": [
+    1026871,
+    25
+   ],
+   "ataques_ids": [
+    175,
+    36,
+    5,
+    9,
+    49,
+    25,
+    147,
+    27,
+    32
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 288,
+   "script_principal": [
+    1026896,
+    136
+   ],
+   "script_contra": [
+    1027032,
+    29
+   ],
+   "ataques_ids": [
+    175,
+    36,
+    6,
+    10,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 289,
+   "script_principal": [
+    1027061,
+    70
+   ],
+   "script_contra": [
+    1027131,
+    25
+   ],
+   "ataques_ids": [
+    175,
+    36,
+    7,
+    11,
+    28,
+    31,
+    37,
+    46
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 290,
+   "script_principal": [
+    1027156,
+    45
+   ],
+   "script_contra": [
+    1027201,
+    23
+   ],
+   "ataques_ids": [
+    218,
+    11,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 291,
+   "script_principal": [
+    1027224,
+    139
+   ],
+   "script_contra": [
+    1027363,
+    21
+   ],
+   "ataques_ids": [
+    161,
+    165,
+    238,
+    189,
+    166,
+    8,
+    3
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 292,
+   "script_principal": [
+    1027384,
+    81
+   ],
+   "script_contra": [
+    1027465,
+    34
+   ],
+   "ataques_ids": [
+    24,
+    239,
+    82,
+    238,
+    230,
+    83,
+    227,
+    81,
+    144
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 293,
+   "script_principal": [
+    1022331,
+    5
+   ],
+   "script_contra": [
+    1022336,
+    14
+   ],
+   "ataques_ids": [
+    5,
+    6,
+    7,
+    35,
+    41,
+    36
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 294,
+   "script_principal": [
+    1027499,
+    15
+   ],
+   "script_contra": [
+    1027514,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 295,
+   "script_principal": [
+    1027531,
+    81
+   ],
+   "script_contra": [
+    1027612,
+    59
+   ],
+   "ataques_ids": [
+    239,
+    154,
+    201,
+    238,
+    202,
+    10,
+    197,
+    187
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 296,
+   "script_principal": [
+    1027671,
+    66
+   ],
+   "script_contra": [
+    1027737,
+    33
+   ],
+   "ataques_ids": [
+    220,
+    11,
+    190,
+    160,
+    7,
+    238,
+    168,
+    206,
+    199
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 297,
+   "script_principal": [
+    1027770,
+    68
+   ],
+   "script_contra": [
+    1027838,
+    22
+   ],
+   "ataques_ids": [
+    183,
+    177,
+    198,
+    204,
+    223,
+    143,
+    238,
+    215,
+    32,
+    239,
+    9
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 298,
+   "script_principal": [
+    1027860,
+    133
+   ],
+   "script_contra": [
+    1027993,
+    51
+   ],
+   "ataques_ids": [
+    222,
+    19,
+    239,
+    210,
+    224,
+    192,
+    238,
+    9,
+    10,
+    11,
+    20,
+    209
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 299,
+   "script_principal": [
+    1022350,
+    5
+   ],
+   "script_contra": [
+    1022355,
+    14
+   ],
+   "ataques_ids": [
+    4,
+    12,
+    38,
+    27,
+    29
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 300,
+   "script_principal": [
+    1028044,
+    84
+   ],
+   "script_contra": [
+    1028128,
+    23
+   ],
+   "ataques_ids": [
+    238,
+    208,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 301,
+   "script_principal": [
+    1028151,
+    76
+   ],
+   "script_contra": [
+    1028227,
+    277
+   ],
+   "ataques_ids": [
+    163,
+    238,
+    239,
+    208,
+    0,
+    150,
+    184,
+    4,
+    169
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 302,
+   "script_principal": [
+    1028504,
+    95
+   ],
+   "script_contra": [
+    1028599,
+    143
+   ],
+   "ataques_ids": [
+    31,
+    28,
+    232,
+    238,
+    239,
+    208,
+    159,
+    188,
+    142,
+    9,
+    10,
+    11
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 303,
+   "script_principal": [
+    1028742,
+    7
+   ],
+   "script_contra": [
+    1028749,
+    11
+   ],
+   "ataques_ids": [
+    238,
+    179,
+    203
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 304,
+   "script_principal": [
+    1022307,
+    10
+   ],
+   "script_contra": [
+    1022317,
+    14
+   ],
+   "ataques_ids": [
+    16,
+    17,
+    12,
+    18,
+    26,
+    30,
+    28
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 305,
+   "script_principal": [
+    1028760,
+    25
+   ],
+   "script_contra": [
+    1028785,
+    10
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 306,
+   "script_principal": [
+    1022288,
+    5
+   ],
+   "script_contra": [
+    1022293,
+    14
+   ],
+   "ataques_ids": [
+    0,
+    1,
+    2,
+    25,
+    32,
+    31
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 307,
+   "script_principal": [
+    1022369,
+    12
+   ],
+   "script_contra": [
+    1022381,
+    14
+   ],
+   "ataques_ids": [
+    3,
+    8,
+    13,
+    51,
+    44,
+    33,
+    25,
+    39
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 308,
+   "script_principal": [
+    1028795,
+    5
+   ],
+   "script_contra": [
+    1028800,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 64,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 309,
+   "script_principal": [
+    1028809,
+    50
+   ],
+   "script_contra": [
+    1028859,
+    25
+   ],
+   "ataques_ids": [
+    238,
+    184,
+    111,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 310,
+   "script_principal": [
+    1028884,
+    51
+   ],
+   "script_contra": [
+    1028935,
+    10
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    232,
+    236,
+    188
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 311,
+   "script_principal": [
+    1028945,
+    2
+   ],
+   "script_contra": [
+    1028947,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 312,
+   "script_principal": [
+    1028948,
+    128
+   ],
+   "script_contra": [
+    1029076,
+    18
+   ],
+   "ataques_ids": [
+    193,
+    239,
+    9,
+    10,
+    11,
+    8,
+    22,
+    14,
+    21,
+    141,
+    238,
+    153
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 313,
+   "script_principal": [
+    1022395,
+    5
+   ],
+   "script_contra": [
+    1022400,
+    14
+   ],
+   "ataques_ids": [
+    21,
+    22,
+    14,
+    41,
+    40,
+    52
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 314,
+   "script_principal": [
+    1029094,
+    2
+   ],
+   "script_contra": [
+    1029096,
+    27
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 315,
+   "script_principal": [
+    1029123,
+    10
+   ],
+   "script_contra": [
+    1029133,
+    1
+   ],
+   "ataques_ids": [
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 316,
+   "script_principal": [
+    1029134,
+    86
+   ],
+   "script_contra": [
+    1029220,
+    23
+   ],
+   "ataques_ids": [
+    219,
+    200,
+    238,
+    8,
+    239,
+    176,
+    3
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 317,
+   "script_principal": [
+    1029243,
+    86
+   ],
+   "script_contra": [
+    1029329,
+    23
+   ],
+   "ataques_ids": [
+    219,
+    200,
+    238,
+    239,
+    176,
+    8,
+    3
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 318,
+   "script_principal": [
+    1029352,
+    86
+   ],
+   "script_contra": [
+    1029438,
+    23
+   ],
+   "ataques_ids": [
+    219,
+    200,
+    238,
+    8,
+    239,
+    176,
+    3
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 319,
+   "script_principal": [
+    1029461,
+    23
+   ],
+   "script_contra": [
+    1029484,
+    16
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 320,
+   "script_principal": [
+    1029500,
+    28
+   ],
+   "script_contra": [
+    1029528,
+    16
+   ],
+   "ataques_ids": [
+    238,
+    231,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 321,
+   "script_principal": [
+    1029544,
+    23
+   ],
+   "script_contra": [
+    1029567,
+    16
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 322,
+   "script_principal": [
+    1029583,
+    23
+   ],
+   "script_contra": [
+    1029606,
+    16
+   ],
+   "ataques_ids": [
+    238,
+    215
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 323,
+   "script_principal": [
+    1022414,
+    5
+   ],
+   "script_contra": [
+    1022419,
+    14
+   ],
+   "ataques_ids": [
+    9,
+    10,
+    11,
+    29,
+    26,
+    37
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 324,
+   "script_principal": [
+    1029622,
+    15
+   ],
+   "script_contra": [
+    1029637,
+    51
+   ],
+   "ataques_ids": [
+    26,
+    10,
+    207
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 325,
+   "script_principal": [
+    1029688,
+    23
+   ],
+   "script_contra": [
+    1029711,
+    17
+   ],
+   "ataques_ids": [
+    182,
+    181,
+    180
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 326,
+   "script_principal": [
+    1029728,
+    1
+   ],
+   "script_contra": [
+    1029729,
+    1
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 327,
+   "script_principal": [
+    1029730,
+    21
+   ],
+   "script_contra": [
+    1029751,
+    9
+   ],
+   "ataques_ids": [
+    221,
+    205
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 328,
+   "script_principal": [
+    1029760,
+    72
+   ],
+   "script_contra": [
+    1029832,
+    42
+   ],
+   "ataques_ids": [
+    238,
+    190,
+    11,
+    7
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 329,
+   "script_principal": [
+    1029874,
+    16
+   ],
+   "script_contra": [
+    1029890,
+    30
+   ],
+   "ataques_ids": [
+    238,
+    197,
+    187,
+    116
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 330,
+   "script_principal": [
+    1029920,
+    17
+   ],
+   "script_contra": [
+    1029937,
+    11
+   ],
+   "ataques_ids": [
+    238,
+    3,
+    6,
+    2,
+    30,
+    4,
+    1,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 331,
+   "script_principal": [
+    1029948,
+    28
+   ],
+   "script_contra": [
+    1029976,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    143,
+    239,
+    178,
+    101,
+    103
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 332,
+   "script_principal": [
+    1029994,
+    36
+   ],
+   "script_contra": [
+    1030030,
+    18
+   ],
+   "ataques_ids": [
+    195,
+    238,
+    21,
+    188,
+    237,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 333,
+   "script_principal": [
+    1030048,
+    5
+   ],
+   "script_contra": [
+    1030053,
+    8
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 334,
+   "script_principal": [
+    1030061,
+    5
+   ],
+   "script_contra": [
+    1030066,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 335,
+   "script_principal": [
+    1030075,
+    2
+   ],
+   "script_contra": [
+    1030077,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 336,
+   "script_principal": [
+    1030078,
+    139
+   ],
+   "script_contra": [
+    1030217,
+    49
+   ],
+   "ataques_ids": [
+    11,
+    36,
+    238,
+    7,
+    2,
+    185
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 337,
+   "script_principal": [
+    1030266,
+    25
+   ],
+   "script_contra": [
+    1030291,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    139,
+    107,
+    108,
+    214
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 338,
+   "script_principal": [
+    1030309,
+    163
+   ],
+   "script_contra": [
+    1030472,
+    27
+   ],
+   "ataques_ids": [
+    141,
+    25,
+    158,
+    238,
+    142,
+    190,
+    169
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 339,
+   "script_principal": [
+    1030499,
+    124
+   ],
+   "script_contra": [
+    1030623,
+    22
+   ],
+   "ataques_ids": [
+    204,
+    149,
+    198,
+    239,
+    15,
+    9,
+    5,
+    179,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 340,
+   "script_principal": [
+    1030645,
+    2
+   ],
+   "script_contra": [
+    1030647,
+    120
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 341,
+   "script_principal": [
+    1030767,
+    14
+   ],
+   "script_contra": [
+    1030781,
+    10
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    184,
+    1,
+    111
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 342,
+   "script_principal": [
+    1030791,
+    15
+   ],
+   "script_contra": [
+    1030806,
+    11
+   ],
+   "ataques_ids": [
+    1,
+    238,
+    189,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 343,
+   "script_principal": [
+    1030817,
+    16
+   ],
+   "script_contra": [
+    1030833,
+    9
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 344,
+   "script_principal": [
+    1030842,
+    29
+   ],
+   "script_contra": [
+    1030871,
+    19
+   ],
+   "ataques_ids": [
+    238,
+    227
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 345,
+   "script_principal": [
+    1030890,
+    72
+   ],
+   "script_contra": [
+    1030962,
+    12
+   ],
+   "ataques_ids": [
+    239,
+    226,
+    188,
+    201,
+    28,
+    31,
+    21
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 346,
+   "script_principal": [
+    1030974,
+    35
+   ],
+   "script_contra": [
+    1031009,
+    1
+   ],
+   "ataques_ids": [
+    204,
+    197,
+    198,
+    239,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 347,
+   "script_principal": [
+    1031010,
+    40
+   ],
+   "script_contra": [
+    1031050,
+    1
+   ],
+   "ataques_ids": [
+    182,
+    212,
+    181,
+    221,
+    187,
+    175,
+    180
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 348,
+   "script_principal": [
+    1031051,
+    77
+   ],
+   "script_contra": [
+    1031128,
+    40
+   ],
+   "ataques_ids": [
+    11,
+    27,
+    14,
+    15,
+    26,
+    9,
+    6,
+    36,
+    32,
+    53,
+    10,
+    29,
+    40,
+    39,
+    31,
+    35,
+    30,
+    3,
+    4,
+    8,
+    44,
+    17
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 349,
+   "script_principal": [
+    1031168,
+    2
+   ],
+   "script_contra": [
+    1031170,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 350,
+   "script_principal": [
+    1031187,
+    33
+   ],
+   "script_contra": [
+    1031220,
+    1
+   ],
+   "ataques_ids": [
+    49,
+    147,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 351,
+   "script_principal": [
+    1031221,
+    18
+   ],
+   "script_contra": [
+    1031239,
+    27
+   ],
+   "ataques_ids": [
+    223,
+    22,
+    23,
+    238,
+    139,
+    239,
+    210
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 352,
+   "script_principal": [
+    1031266,
+    20
+   ],
+   "script_contra": [
+    1031286,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 353,
+   "script_principal": [
+    1031303,
+    20
+   ],
+   "script_contra": [
+    1031323,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 354,
+   "script_principal": [
+    1031340,
+    20
+   ],
+   "script_contra": [
+    1031360,
+    17
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 355,
+   "script_principal": [
+    1022433,
+    23
+   ],
+   "script_contra": [
+    1022456,
+    31
+   ],
+   "ataques_ids": [
+    46,
+    51,
+    31,
+    9,
+    10,
+    11,
+    8,
+    3,
+    47,
+    45,
+    53,
+    32,
+    44,
+    14
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 356,
+   "script_principal": [
+    1022487,
+    31
+   ],
+   "script_contra": [
+    1022518,
+    14
+   ],
+   "ataques_ids": [
+    19,
+    23,
+    15,
+    44,
+    32,
+    11,
+    53
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 357,
+   "script_principal": [
+    1019085,
+    14
+   ],
+   "script_contra": [
+    1019099,
+    14
+   ],
+   "ataques_ids": [
+    205,
+    167,
+    181,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 358,
+   "script_principal": [
+    1022532,
+    51
+   ],
+   "script_contra": [
+    1022583,
+    16
+   ],
+   "ataques_ids": [
+    9,
+    10,
+    11,
+    5,
+    6,
+    7,
+    13,
+    27,
+    8,
+    20,
+    193
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 359,
+   "script_principal": [
+    1031377,
+    58
+   ],
+   "script_contra": [
+    1031435,
+    43
+   ],
+   "ataques_ids": [
+    36,
+    239,
+    10,
+    11,
+    9,
+    45,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 360,
+   "script_principal": [
+    1031478,
+    99
+   ],
+   "script_contra": [
+    1031577,
+    28
+   ],
+   "ataques_ids": [
+    238,
+    208,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 361,
+   "script_principal": [
+    1031605,
+    24
+   ],
+   "script_contra": [
+    1031629,
+    11
+   ],
+   "ataques_ids": [
+    35,
+    194,
+    238,
+    207,
+    239,
+    6,
+    186,
+    172
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 362,
+   "script_principal": [
+    1031640,
+    27
+   ],
+   "script_contra": [
+    1031667,
+    10
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    7,
+    11,
+    144
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 363,
+   "script_principal": [
+    1031677,
+    15
+   ],
+   "script_contra": [
+    1031692,
+    22
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    7,
+    11,
+    144,
+    194
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 364,
+   "script_principal": [
+    1031714,
+    15
+   ],
+   "script_contra": [
+    1031729,
+    31
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    7,
+    11,
+    144,
+    234
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 365,
+   "script_principal": [
+    1031760,
+    15
+   ],
+   "script_contra": [
+    1031775,
+    18
+   ],
+   "ataques_ids": [
+    238,
+    239,
+    7,
+    11,
+    144
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 366,
+   "script_principal": [
+    1031793,
+    7
+   ],
+   "script_contra": [
+    1031800,
+    1
+   ],
+   "ataques_ids": [
+    131
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 367,
+   "script_principal": [
+    1031801,
+    2
+   ],
+   "script_contra": [
+    1031803,
+    10
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 368,
+   "script_principal": [
+    1031813,
+    5
+   ],
+   "script_contra": [
+    1031818,
+    9
+   ],
+   "ataques_ids": [
+    85,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 369,
+   "script_principal": [
+    1031827,
+    10
+   ],
+   "script_contra": [
+    1031837,
+    19
+   ],
+   "ataques_ids": [
+    16,
+    213,
+    207
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 370,
+   "script_principal": [
+    1031856,
+    18
+   ],
+   "script_contra": [
+    1031874,
+    31
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 371,
+   "script_principal": [
+    1031905,
+    15
+   ],
+   "script_contra": [
+    1031920,
+    14
+   ],
+   "ataques_ids": [
+    238,
+    3,
+    9,
+    2,
+    8,
+    4
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 372,
+   "script_principal": [
+    1031934,
+    29
+   ],
+   "script_contra": [
+    1031963,
+    23
+   ],
+   "ataques_ids": [
+    3,
+    5,
+    155,
+    238,
+    239,
+    26,
+    25
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 373,
+   "script_principal": [
+    1031986,
+    5
+   ],
+   "script_contra": [
+    1031991,
+    27
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 374,
+   "script_principal": [
+    1032018,
+    10
+   ],
+   "script_contra": [
+    1032028,
+    1
+   ],
+   "ataques_ids": [
+    238,
+    239
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 375,
+   "script_principal": [
+    1032029,
+    2
+   ],
+   "script_contra": [
+    1032031,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 376,
+   "script_principal": [
+    1032032,
+    2
+   ],
+   "script_contra": [
+    1032034,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 377,
+   "script_principal": [
+    1032035,
+    1
+   ],
+   "script_contra": [
+    1032036,
+    1
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 378,
+   "script_principal": [
+    1032037,
+    11
+   ],
+   "script_contra": [
+    1032048,
+    1
+   ],
+   "ataques_ids": [
+    0,
+    5,
+    9
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 379,
+   "script_principal": [
+    1032049,
+    65
+   ],
+   "script_contra": [
+    1032114,
+    1
+   ],
+   "ataques_ids": [],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 380,
+   "script_principal": [
+    1032115,
+    2
+   ],
+   "script_contra": [
+    1032117,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 381,
+   "script_principal": [
+    1032118,
+    105
+   ],
+   "script_contra": [
+    1032223,
+    36
+   ],
+   "ataques_ids": [
+    20,
+    9,
+    141,
+    21,
+    19,
+    198,
+    10,
+    204,
+    11,
+    197,
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 382,
+   "script_principal": [
+    1032259,
+    2
+   ],
+   "script_contra": [
+    1032261,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  },
+  {
+   "id": 383,
+   "script_principal": [
+    1032262,
+    2
+   ],
+   "script_contra": [
+    1032264,
+    1
+   ],
+   "ataques_ids": [
+    238
+   ],
+   "script_lido_em_batalha": 0,
+   "ataque_executado_confirmado": null
+  }
+ ],
+ "resumo": {
+  "inimigos": 384,
+  "com_leitura_em_batalha": 11,
+  "ataques_ids_distintos": 168
+ }
+}
