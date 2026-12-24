@@ -152,6 +152,7 @@ class Srv:
         L = self.E.l; L.bench_state_dump.restype = C.c_void_p
         n = L.bench_state_size(); b = C.string_at(L.bench_state_dump(), n)
         d = RUN + "/pontos"; os.makedirs(d, exist_ok=True); f = "%s/%s.zip" % (d, nome)
+        if os.path.exists(f): return "JA EXISTE, nao gravei: " + nome
         z = zipfile.ZipFile(f + ".tmp", "w", zipfile.ZIP_DEFLATED)
         z.writestr("estado.state", b); z.writestr("inicio.srm", self.E.srm0); z.writestr("log.json", json.dumps(self.E.log)); z.close()
         os.replace(f + ".tmp", f)

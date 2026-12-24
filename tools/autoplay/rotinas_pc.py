@@ -822,7 +822,7 @@ def corre_(t,lim=200):
             if mode(4)=='batalha': bfight(maxf=30000)
             else: E.press('A',3,6)
             continue
-        g={(a,b) for i_,a,b in npcs() if i_>15 and (a,b)!=pos()}-{t}
+        g=({(a,b) for i_,a,b in npcs() if i_>15 and (a,b)!=pos()}|S.G.get('evita',set()))-{t}
         S.G['avoid']=g; blocked.clear(); blocked.update(nao)
         try: p=bfs(*pos(),lambda a,b:(a,b)==t)
         finally: S.G['avoid']=set()
@@ -1242,3 +1242,186 @@ def troca(ids,i=None):
         segue(3000); refresh(); return ORDER
     return 'nao deu'
 S.G['troca']=troca
+
+# ---- gravacao em trechos (24/12): cada pacote comeca num estado conferido, entao a conferencia custa so o trecho novo
+def _txt_log(log,ini,titulo):
+    o=['# '+titulo]; f=0
+    for m,n in log:
+        a=max(f,ini); b=f+n; f=b
+        if b>a and m: o.append('%d %d %s'%(a-ini,b-ini,' '.join(k for i,k in enumerate(['B','Y','SELECT','START','UP','DOWN','LEFT','RIGHT','A','X','L','R']) if m>>i&1)))
+    o.append('# fim quadros=%d'%(f-ini)); return '\n'.join(o)+'\n'
+def pacote(caminho,base):
+    """pacote da Bancada com 2 trechos: 001 = 3000 quadros desde o console ligado (liga o FastROM); 002 = do ponto 'base' ate agora"""
+    if _os.path.exists(caminho): return 'JA EXISTE'
+    b=zipfile.ZipFile(RUN+'/pontos/%s.zip'%base); lb=json.loads(b.read('log.json')); ini=sum(n for _,n in lb); k=len(lb)
+    assert E.log[:k-1]==lb[:-1] and E.log[k-1][0]==lb[-1][0] and E.log[k-1][1]>=lb[-1][1], 'o ponto base nao esta no caminho desta gravacao'
+    c=[]; f=0
+    for m,n in E.log:
+        if f>=3000: break
+        n=min(n,3000-f); c.append([m,n]); f+=n
+    z=zipfile.ZipFile(caminho,'w',zipfile.ZIP_DEFLATED)
+    z.writestr('trecho-001-inicio.srm',E.srm0); z.writestr('trecho-001.txt',_txt_log(c,0,'trecho 1: console ligado do zero, so para ligar o FastROM'))
+    z.writestr('trecho-002-inicio.state',b.read('estado.state')); z.writestr('trecho-002.txt',_txt_log(E.log,ini,'trecho 2: do ponto %s (quadro %d da campanha)'%(base,ini)))
+    z.writestr('save-atual.srm',E.sram()); z.writestr('LEIA-ME.txt','Pacote da Bancada FF6 (jogador automatico). Trecho 2 comeca no estado do ponto %s. Nao contem a ROM.\n'%base); z.close()
+    return E.frames-ini
+def pack(caminho): return 'use pacote(caminho, ponto_base)'
+_estado0=estado
+def estado(nome):
+    if _os.path.exists(_os.environ['AP_ESTADOS']+'/ff6-estado-%s.zip'%nome): return 'JA EXISTE'
+    return _estado0(nome)
+S.G.update(pacote=pacote,pack=pack,estado=estado)
+
+def mnome(m):
+    """nome do mapa m, pela ROM"""
+    i=R[0x2D8F00+33*m]; p=R[0x268400+2*i]|R[0x268401+2*i]<<8; o=''
+    for v in R[0x0EF100+p:0x0EF100+p+30]:
+        if v==0: break
+        o+=chr(65+v-0x20) if 0x20<=v<=0x39 else chr(97+v-0x3a) if 0x3a<=v<=0x53 else ' '
+    return o
+def sai_mundo(lim=6):
+    """do mapa atual para o mapa-mundi pela saida 511 mais perto"""
+    ruim=set()
+    for k in range(lim):
+        if mapid() in (0,1) and mode()=='mundo': return True
+        c=[(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i) for e in exits() if e[4]==511 for i in range(e[2])]
+        p=pos(); b=None
+        for q in sorted(c,key=lambda q:abs(q[0]-p[0])+abs(q[1]-p[1])):
+            if q in ruim: continue
+            blocked.clear(); s=bfs(*p,lambda a,b:(a,b)==q)
+            if s is not None: b=q; break
+        if not b: return 'sem saida'
+        ruim|={q for q in c if abs(q[0]-b[0])+abs(q[1]-b[1])<12}; m=mapid(); corre_(b)
+        for d in ('DOWN','UP','LEFT','RIGHT'):
+            if mapid()!=m or mode()=='mundo': break
+            E.press(d,16,60)
+        E.run(0,60)
+        if mode()!='mundo' and not idle(): segue(5000)
+    return mode()=='mundo'
+def novo_grupo(ids):
+    """da aeronave voando (ou a pe no mapa-mundi): entra, troca o grupo na sala e volta ao conves"""
+    if mapid() in (0,1):
+        E.press('X',4,200); segue(3000)
+        if mapid()!=11: return 'nao estou na aeronave',mapid(),mode()
+    if mapid()==11: corre_((24,8)); E.run(0,100)
+    r=troca(ids); return r,mapid(),pos()
+S.G.update(mnome=mnome,sai_mundo=sai_mundo,novo_grupo=novo_grupo)
+_porta0=porta
+def porta(p,lim=150):
+    """como antes, mas desvia das outras saidas do mapa"""
+    ev=S.G.get('evita',set()); m=mapid()
+    S.G['evita']=ev|{(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i) for e in exits() for i in range(e[2])}-{tuple(p)}
+    try:
+        blocked.clear(); S.G['avoid']=S.G['evita']; ok=bfs(*pos(),lambda a,b:(a,b)==tuple(p)); S.G['avoid']=set()
+        if ok is None: S.G['evita']=ev
+        return _porta0(p,lim)
+    finally: S.G['evita']=ev
+S.G['porta']=porta
+
+def grupos(*gs):
+    """tela Lineup com 2 ou 3 grupos: gs = listas de personagens; disp pela ordem de $1EDE. Nao aperta START"""
+    P=lambda b: E.press(b,4,16)
+    disp=[c for c in range(14) if E.r16(0x1EDE)>>c&1]
+    for g,ids in enumerate(gs):
+        for i,c in enumerate(ids):
+            for k in range(3): P('UP')
+            for k in range(9): P('LEFT')
+            j=disp.index(c)
+            for k in range(j%8): P('RIGHT')
+            if j>7: P('DOWN')
+            P('A')
+            for k in range(1 if j>7 else 2): P('DOWN')
+            for k in range(8): P('LEFT')
+            for k in range(2*g+i%2): P('RIGHT')
+            if i//2: P('DOWN')
+            P('A')
+    foto('grupo'); return disp
+S.G.update(grupos=grupos)
+def gr(n):
+    """troca (botao Y) ate o grupo n"""
+    for k in range(4):
+        if E.r8(0x1A6D)==n: break
+        E.press('Y',4,90); segue(2000)
+    refresh(); return E.r8(0x1A6D)==n,mapid(),pos(),list(ORDER)
+S.G['gr']=gr
+def planta(x0=0,y0=0,x1=63,y1=63):
+    """mapa da sala: @ grupo, E saida, T gatilho, B bau, # parede, o alcancavel agora, . resto"""
+    t=regiao(); ex={(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i) for e in exits() for i in range(e[2])}; tr={a[:2] for a in triggers()}; bs={b[:2] for b in chests()}
+    print('    '+''.join(str(x//10) if x%10==0 else ' ' for x in range(x0,x1+1))); print('    '+''.join(str(x%10) for x in range(x0,x1+1)))
+    for y in range(y0,y1+1):
+        l=''
+        for x in range(x0,x1+1):
+            c=(x,y); a=props(x,y)[0]; ok=c in t
+            l+='@' if c==pos() else ('E' if ok else 'e') if c in ex else ('T' if ok else 't') if c in tr else 'B' if c in bs else '#' if a&7==7 else '/' if a&0x40 and ok else '\\' if a&0x80 and ok else 'o' if ok else '.'
+        print('%3d '%y+l)
+    print([(n[0],n[1],n[2]) for n in npcs() if n[0]>15])
+S.G['planta']=planta
+
+PERIGO={}   # mapa -> eventos (offset) de gatilhos que nao se deve pisar (espinhos, pedras que caem)
+PERIGO[315]={0x227b3,0x228e7,0x22963,0x2280e,0x2284b,0x22a1f,0x22aac,0x22af0,0x29aeb}
+ESPINHO={0x227b3:0x2a4,0x228e7:0x2a9,0x22963:0x2d1}   # espinhos recolhidos quando a marca esta acesa
+def ate(x,y,tudo=False):
+    """corre ate (x,y) sem pisar em saidas nem nos gatilhos perigosos (tudo=True: em nenhum gatilho)"""
+    P=PERIGO.get(mapid(),set())-{ev for ev,f in ESPINHO.items() if flag(f)}
+    S.G['evita']={a[:2] for a in triggers() if tudo or a[2] in P}|{(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i) for e in exits() for i in range(e[2])}-{(x,y)}
+    try:
+        m=mapid()
+        for k in range(4):
+            r=corre_((x,y)); E.run(0,100 if r=='mapa' or mapid()!=m else 12)
+            if not idle() or mode()!='campo': r=segue(9000)
+            if r!='chegou' or pos()==(x,y) or mapid()!=m: break
+        if mapid()!=m: E.run(0,120)
+        if not idle() or mode()!='campo': r=r,segue(9000)
+        E.run(0,30)
+    finally: S.G['evita']=set()
+    return r,mapid(),pos(),[hp(c)[0] for c in ORDER]
+S.G.update(ate=ate,PERIGO=PERIGO,ESPINHO=ESPINHO)
+PERIGO[313]={0x2286a}
+
+def pl_eco(c,s):
+    """economico: cura so quem esta mal; magia so com PM de sobra (mais de 55%); o resto com golpes que nao gastam"""
+    a=cura_acao(c,s,.4)
+    if a: return a
+    if c==5: return ('blitz','Fire Dance' if vivos()>1 else 'AuraBolt')
+    if c==4: return ('tools',)
+    if bpm(s)>.55*max(1,E.r16(0x160F+37*c)&0x3FFF): return ataque(c,s,sum(h for h in mhp() if 0<h<65535)>2500)
+    return ('ataque',)
+S.G['pl_eco']=pl_eco
+def pm(alvo=.5,meu=.35):
+    """repoe PM com Tincture/Ether em quem cura e esta abaixo de 'meu'"""
+    for c in ORDER:
+        mx=E.r16(0x160F+37*c)&0x3FFF
+        for n in ('Tincture','Ether'):
+            k=0
+            while c in (0,6,8,7,1) and mp(c)<meu*mx and islot(n) is not None and k<4: usa(n,c); k+=1
+    return [mp(c) for c in ORDER]
+S.G['pm']=pm
+def salta(x,y,d):
+    """vai ao gatilho de salto (x,y), vira para d e salta; devolve onde caiu"""
+    r=ate(x,y)
+    if pos()==(x,y): E.press({'U':'UP','D':'DOWN','L':'LEFT','R':'RIGHT'}[d],5,30); segue(4000)
+    E.run(0,40); return r[0],mapid(),pos()
+S.G['salta']=salta
+def saidas():
+    """saidas do mapa que da para alcancar agora: [(x,y,destino,dx,dy,passos)]"""
+    o=[]; todas={(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i) for e in exits() for i in range(e[2])}
+    for e in exits():
+        b=None
+        for i in range(e[2]):
+            t=(e[0]+i,e[1]) if e[3] in ('p','h') else (e[0],e[1]+i)
+            blocked.clear(); S.G['avoid']=todas-{t}; s=bfs(*pos(),lambda a,c:(a,c)==t); S.G['avoid']=set()
+            if s is not None and (b is None or len(s)<b[5]): b=(t[0],t[1],e[4],e[5],e[6],len(s))
+        if b: o.append(b)
+    return o
+def vai_mapa(alvo,seg=100):
+    """anda por portas ainda nao usadas ate chegar ao mapa alvo (busca em profundidade a pe)"""
+    t0=_time.time(); vis=S.G.setdefault('vm_vis',set())
+    while _time.time()-t0<seg:
+        if mapid()==alvo: vis.clear(); return 'chegou',mapid(),pos()
+        s=[e for e in saidas() if e[5]>0]; n=[e for e in s if (mapid(),e[0],e[1]) not in vis]
+        n.sort(key=lambda e:(e[2]!=alvo,e[5]))
+        if not n: return 'sem saida nova',mapid(),pos(),s
+        e=n[0]; m=mapid(); vis.add((m,e[0],e[1])); r=ate(e[0],e[1]); E.run(0,60); print('  ',m,e,r[0],mapid(),pos())
+        for x in exits():   # a porta de volta fica por ultimo
+            if abs(x[0]-pos()[0])+abs(x[1]-pos()[1])<=2: vis.add((mapid(),x[0],x[1]))
+    return 'tempo',mapid(),pos()
+S.G.update(saidas=saidas,vai_mapa=vai_mapa)
