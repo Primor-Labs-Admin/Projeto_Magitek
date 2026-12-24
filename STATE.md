@@ -82,3 +82,8 @@ See `docs/FIRST-PLAYABLE-R01.md` and `demo/README.md`. SDL2 host, real map/terra
 
 ## First Playable R02 — experimental
 See [R02 scope and evidence](docs/FIRST-PLAYABLE-R02.md) and [demo instructions](demo/README.md). One native ROM-derived ordinary lab battle reaches victory and returns to the field. 7 focused tests, 501 local asset-free tests, CTest 1/1; full private regression and live differential not repeated. Main and INT-06 remain independent.
+
+
+## Descompilação por rotina (24/12/2026)
+Unidos em uma árvore o motor do First Playable R02 (inclui INT-06I) e IA/gráficos do GD210. Novo módulo `native/src/magitek_c2.c`: rotinas de batalha do banco C2 comparadas com a rotina original executada no 65816 do LakeSnes (`tools/descomp/conferidor.py`). A situação de cada uma das 3.646 rotinas fica em `docs/descompilacao/estado.tsv` e `resumo.md`. O módulo ainda não substitui as projeções de `magitek_battle*.c`; não há batalha contínua nem jogo integrado.
+Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor, rodar com `--grava` e depois `tools/descomp/estado.py`.
