@@ -1,5 +1,5 @@
 import os, pickle, gc, signal
-def dfs_tudo(logf, maxd=900):
+def dfs_tudo(logf, maxd=900, mapas=(221,225,226,179)):
     gc.collect(); gc.freeze()
     seen={(mapid(),pos(),E.r8(0xB2))}
     def log(s):
@@ -50,9 +50,10 @@ def dfs_tudo(logf, maxd=900):
                         k=(mapid(),pos(),E.r8(0xB2))   # B2 = andar (por cima ou por baixo da escada)
                         if k not in seen and idle() and pos()!=(0,0):
                             seen.add(k)
+                            log('P %d %d %d %s'%(k[0],k[1][0],k[1][1],''.join(path+[d])))
                             if k[0]!=m or abs(k[1][0]-p[0])+abs(k[1][1]-p[1])>2:
                                 log('%d %s %s -> %d %s prof %d cam %s'%(m,p,d,k[0],k[1],len(path)+1,''.join(path+[d])))
-                            if k[0] in (221,225,226,179): rec(path+[d])
+                            if k[0] in mapas: rec(path+[d])
                     with os.fdopen(w,'wb') as f: pickle.dump(seen,f)
                 except BaseException as ex:
                     log('ERRO %r'%ex)

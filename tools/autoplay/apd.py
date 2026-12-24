@@ -20,11 +20,16 @@ class Emu:
         self.rom = rom
         L = self.l = C.CDLL(LIB)
         L.bench_alloc.restype = C.c_void_p; L.bench_alloc.argtypes = [C.c_uint32]
-        for f in ("bench_load_rom", "bench_load_sram"): getattr(L, f).argtypes = [C.c_void_p, C.c_uint32]
+        for f in ("bench_load_rom", "bench_load_sram", "bench_state_load"): getattr(L, f).argtypes = [C.c_void_p, C.c_uint32]
         L.bench_run_n.argtypes = [C.c_uint32, C.c_int]
         for f in ("bench_wram", "bench_pixels", "bench_sram_dump"): getattr(L, f).restype = C.c_void_p
         assert self._give(L.bench_load_rom, rom) == 1
-        if srm: assert self._give(L.bench_load_sram, srm) == 1
+        self.state0 = None
+        if srm and len(srm) > 100000:      # .state (ou zip com estado.state): retoma de um ponto salvo
+            if srm[:2] == b"PK": srm = zipfile.ZipFile(io.BytesIO(srm)).read("estado.state")
+            assert self._give(L.bench_state_load, srm) == 1
+            self.state0, srm = srm, None
+        elif srm: assert self._give(L.bench_load_sram, srm) == 1
         self.srm0 = srm
         self.log = []          # RLE [mask, n]
         self.frames = 0
@@ -74,7 +79,7 @@ class Emu:
         n = self.l.bench_sram_size(); return C.string_at(self.l.bench_sram_dump(), n)
 
     def trecho_txt(self):
-        out = ["# trecho 1: começa com o console ligado do zero e o save de trecho-001-inicio.srm"]
+        out = ["# trecho 1: começa %s" % ("no estado trecho-001-inicio.state" if self.state0 else "com o console ligado do zero e o save de trecho-001-inicio.srm")]
         f = 0
         for mask, n in self.log:
             if mask: out.append("%d %d %s" % (f, f + n, " ".join(b for i, b in enumerate(BTN) if mask >> i & 1)))
@@ -149,7 +154,7 @@ class Srv:
                         exec(compile(buf.decode(), "<cmd>", "exec"), self.G)
                 except Restored: raise
                 except SystemExit: raise
-                except Exception:
+                except (Exception, KeyboardInterrupt):
                     out.write(traceback.format_exc())
                 if self.conn: self.reply(out.getvalue())
             except Restored:
@@ -163,4 +168,11 @@ if __name__ == "__main__":
     e=Emu(srm)
     if len(sys.argv)>2:
         for m,n in json.load(open(sys.argv[2])): e.run(m,n)
+    def olha(*a):      # kill -USR1: mostra onde o jogo esta sem parar o comando
+        e.shot("/tmp/ap/olho.png")
+        print("olho q", e.frames, "mapa", e.r16(0x1F64) & 0x1FF, "pos", e.r8(0xAF), e.r8(0xB0), "pv", [e.r16(0x3BF4 + 2 * i) for i in range(4)],
+              "inimigos", [e.r16(0x3BFC + 2 * i) for i in range(6)], file=sys.__stdout__, flush=True)
+    def para(*a):      # kill -USR2: interrompe o comando em curso (o jogo continua de onde estava)
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGUSR1, olha); signal.signal(signal.SIGUSR2, para)
     Srv(e).serve()

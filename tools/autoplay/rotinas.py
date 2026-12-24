@@ -449,7 +449,7 @@ S.G.update(fight=fight)
 import zipfile, json
 def pack(path):
     z=zipfile.ZipFile(path,'w',zipfile.ZIP_STORED)
-    z.writestr('trecho-001-inicio.srm',E.srm0)
+    z.writestr('trecho-001-inicio.state',E.state0) if E.state0 else z.writestr('trecho-001-inicio.srm',E.srm0)
     z.writestr('trecho-001.txt',E.trecho_txt())
     z.writestr('save-atual.srm',E.sram())
     z.writestr('LEIA-ME.txt',"Pacote de gravação da Bancada FF6 (Projeto Magitek), feito pelo jogador automático.\n\ntrecho-001.txt: o que foi apertado, quadro a quadro.\ntrecho-001-inicio.srm: save de onde o trecho começou (console ligado do zero).\nsave-atual.srm: o save do cartucho no fim.\n\nNão contém a ROM.\n")
