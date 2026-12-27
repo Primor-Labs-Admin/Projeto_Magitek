@@ -25,7 +25,8 @@ static uint8_t rd(void *m, uint32_t a){
         if(b->reg && o >= 0x2134 && o <= 0x2136) return (uint8_t)((uint32_t)b->m7 >> (8 * (o - 0x2134)));
         if(b->reg && o == 0x2180){ uint8_t v = b->w[b->wm]; b->wm = (b->wm + 1) & 0x1ffff; return v; }
         if(b->reg && o >= 0x2140 && o < 0x2144) return b->porta[o & 3];          /* respostas do som */
-        if(b->reg && o == 0x4210) return 0x80;
+        if(b->reg && (o == 0x4210 || o == 0x4211)) return 0x80;
+        if(b->reg && (o == 0x2137 || o == 0x213c || o == 0x213d)) return 0;     /* linha da tela em desenho: sempre a primeira */
         if(b->reg && o >= 0x4218 && o <= 0x421b) return (uint8_t)(b->pad[(o - 0x4218) >> 1] >> (8 * (o & 1)));
         if(b->reg && o == 0x4212) return 0x40;                             /* sempre no apagar da linha */
         if(o == 0x4214) return (uint8_t)b->quot;
@@ -43,6 +44,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
         if(o < 0x2000){ b->w[o] = v; return; }
         if(b->sram && k >= 0x30 && k < 0x40 && o >= 0x6000 && o < 0x8000){ b->sram[o & 0x1fff] = v; return; }
         switch(o){
+            case 0x217f: if(b->reg) return; break;                        /* sem uso: o par de 217F leva so a parte alta a 2180 */
             case 0x2180: b->w[b->wm] = v; b->wm = (b->wm + 1) & 0x1ffff; return;
             case 0x2181: b->wm = (b->wm & 0x1ff00) | v; return;
             case 0x2182: b->wm = (b->wm & 0x100ff) | (uint32_t)v << 8; return;
@@ -56,7 +58,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
                 b->prod = v ? b->dividend % v : b->dividend;
                 return;
         }
-        if(b->reg && ((o >= 0x2100 && o < 0x2144) || o == 0x4200 || o == 0x420b || o == 0x420c || (o >= 0x4300 && o < 0x4380))){
+        if(b->reg && ((o >= 0x2100 && o < 0x2144) || o == 0x4200 || o == 0x4201 || (o >= 0x4207 && o <= 0x420c) || (o >= 0x4300 && o < 0x4380))){
             if((o == 0x211b || o == 0x211c) && (b->pc < 0xc3d263 || b->pc >= 0xc3d2a0)){   /* o multiplicador do video usado para contas */
                 if(o == 0x211b) b->m7a = (uint16_t)(v << 8 | b->m7ant);
                 else b->m7 = (int16_t)b->m7a * (int8_t)v;
@@ -70,7 +72,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
 static void idle(void *m, bool w){ (void)m; (void)w; }
 
 static bool de_fora(uint32_t pc){
-    static const uint32_t lista[] = {0xc26800, 0xc26803, 0xc26806, 0xc26809, 0xc30012, 0xee0012, 0xee0015, 0xe5f400};
+    static const uint32_t lista[] = {0xc26800, 0xc26803, 0xc26806, 0xc26809, 0xc30012, 0xee0012, 0xee0015, 0xe5f400, 0xc20000, 0xee0000};
     unsigned i;
     for(i = 0; i < sizeof lista / sizeof *lista; i++) if(lista[i] == pc) return true;
     return false;
@@ -90,9 +92,10 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16; c->pc = (uint16_t)pc;
     c->sp = 0x01ef;
     w[0x1f0] = 0xfe; w[0x1f1] = 0xff; w[0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
+    if(pc == 0xc00182 || pc == 0xc00262){ w[0x1f0] = 0x24; w[0x1f1] = w[0x1f2] = 0xff; w[0x1f3] = 0xc0; }   /* interrupcoes: voltam por RTI */
     r->ngfx = 0;
     for(n = 0; n < limit; n++){
-        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2 || c->sp == 0x1f5)) break;
+        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2 || c->sp == 0x1f3 || c->sp == 0x1f5)) break;
         if(r->clock && c->k == 0xc2 && c->pc == 0x6411 && (uint8_t)c->a == 1){   /* espera a tela: passa um quadro e roda C2:111B */
             uint8_t lo = w[c->sp + 1], hi = w[c->sp + 2];
             w[0x0e]++;
@@ -124,8 +127,15 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             c->i = true; c->pc = 0x1387;
             if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
         }
+        if(r->tela && c->k == 0xc0 && c->pc == 0x0566 && !w[0x55]){         /* o mesmo no campo: a da linha 215 e a de video, uma dentro da outra */
+            uint8_t p = (uint8_t)(c->n << 7 | c->v << 6 | c->mf << 5 | c->xf << 4 | c->d << 3 | c->i << 2 | c->z << 1 | c->c);
+            w[c->sp--] = 0xc0; w[c->sp--] = 0x05; w[c->sp--] = 0x66; w[c->sp--] = p;
+            w[c->sp--] = 0xc0; w[c->sp--] = 0x01; w[c->sp--] = 0x82; w[c->sp--] = p;
+            c->i = true; c->pc = 0x0262;
+        }
         b.pc = (uint32_t)c->k << 16 | c->pc;
         if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081 || (c->pc == 0x0016 && (uint16_t)pc > 0x16))) break;   /* recomeco do laco, teste de fim da luta e nova formacao */
+        if(r->tela && n && c->k == 0xc0 && (c->pc == 0x007f || c->pc == 0x0085 || (c->pc == 0x0179 && pc == 0xc0c62b) || c->pc == 0xff00)) break;   /* recomeco do laco do campo e religar o console */
         if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = (uint8_t)(1 | c->mf << 1 | c->xf << 2);   /* e a largura de A e X */
         cpu_runOpcode(c);
         if(b.bad) break;

@@ -18,7 +18,7 @@ static void wr16(uint8_t *p, unsigned v){ p[0] = (uint8_t)v; p[1] = (uint8_t)(v 
 static struct { MgC0Module call; void *user; } outside;
 /* Modulos que ainda nao existem em C (mapa-mundi, finais...): `entry` e o endereco original. */
 void mg_c0_set_module_hook(MgC0Module call, void *user){ outside.call = call; outside.user = user; }
-static void module(uint8_t *w, uint32_t entry){
+void mg_c0_module(uint8_t *w, uint32_t entry){
     mg_hw_out((uint16_t)entry, (uint8_t)(entry >> 16));
     if(outside.call) outside.call(outside.user, w, entry);
 }
@@ -429,7 +429,7 @@ static unsigned who_leads(uint8_t *w, const uint8_t *rom){
 static void leave_field(uint8_t *w, uint32_t entry){
     mg_c0_page_keep(w);
     mg_c0_screen_off();
-    module(w, entry);
+    mg_c0_module(w, entry);
     mg_c0_page_restore(w);
     mg_c0_screen_off();
     mg_c0_vectors(w);
@@ -743,7 +743,7 @@ unsigned mg_c0_event_command(uint8_t *w, const uint8_t *rom){
     case 0xae: leave_field(w, 0xee0012); mg_c0_screen_on(); return next(w, 1);
     case 0xbf: leave_field(w, 0xee0015); mg_c0_screen_on(); return next(w, 1);
     case 0xba: w[0x201] = w[0xeb]; leave_field(w, 0xc30012); mg_c0_screen_on(); return next(w, 2);
-    case 0xbb: mg_c0_screen_off(); module(w, 0xe5f400); return 0;          /* final do jogo: nao volta */
+    case 0xbb: mg_c0_screen_off(); mg_c0_module(w, 0xe5f400); return 0;          /* final do jogo: nao volta */
     }
     return 0;                                                              /* comandos sem uso */
 }
