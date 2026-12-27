@@ -84,10 +84,11 @@ void mg_c3_window_rows(uint8_t *w){
     wr16(w + 0xf3, y);
     window_row(w, at + y, rd16(w + 0x9f4d), rd16(w + 0x9f4f), 1, 0x24);
 }
-/* Janela descrita em quatro bytes: posicao, largura e altura. */
-void mg_c3_window(uint8_t *w, const uint8_t *rom, uint16_t at){
-    const uint8_t *p = rom + C3(at);
-    w[0xe9] = 0xc3;
+/* Janela descrita em quatro bytes no banco $E9: posicao, largura e altura. */
+void mg_c3_window_pointed(uint8_t *w, const uint8_t *rom, uint16_t at){
+    uint8_t p[4];
+    unsigned i;
+    for(i = 0; i < 4; i++) p[i] = peek(w, rom, w[0xe9], at + i);
     wr16(w + 0xe7, at);
     memcpy(w + 0xeb, p, 2);
     memcpy(w + 0xe0, p + 2, 2);
@@ -97,6 +98,7 @@ void mg_c3_window(uint8_t *w, const uint8_t *rom, uint16_t at){
     wr16(w + 0xf1, p[3]);
     mg_c3_window_rows(w);
 }
+void mg_c3_window(uint8_t *w, const uint8_t *rom, uint16_t at){ w[0xe9] = 0xc3; mg_c3_window_pointed(w, rom, at); }
 /* Casas `first` a `last` - 1 do numero pronto em $F7. */
 void mg_c3_put_digits(uint8_t *w, uint16_t at, uint8_t first, uint8_t last){
     unsigned i;
@@ -568,6 +570,17 @@ unsigned mg_c3_task(uint8_t *w, const uint8_t *rom, uint16_t handler, uint8_t st
     case 0x35d4: return mg_c3_task_wipe_down(w, rom, step);
     case 0x361f: return mg_c3_task_wipe_up(w, rom, step);
     case 0x3980: return mg_c3_task_config_arrow(w, rom, step);
+    case 0x68a3: return mg_c3_task_letter_arrow(w, rom, step);
+    case 0x7a19: return mg_c3_task_detail_arrow(w, rom, step);
+    case 0x7a5f: return mg_c3_task_walker(w, rom, step);
+    case 0x7b42: return mg_c3_task_icon(w, rom, step);
+    case 0x8183: return mg_c3_task_list_slide(w, rom, step);
+    case 0x9ddd: return mg_c3_task_slot_finger(w, rom, step);
+    case 0xa80e: return mg_c3_task_describe(w, rom, step);
+    case 0xb2a5: return mg_c3_task_fighter(w, rom);
+    case 0xb2f3: return mg_c3_task_arena_sign(w, rom, step);
+    case 0xc141: return mg_c3_task_shop_walker(w, rom, step);
+    case 0xc253: return mg_c3_task_shop_arrow(w, rom, step);
     default: return 0;                                                     /* tela ainda nao descompilada */
     }
 }

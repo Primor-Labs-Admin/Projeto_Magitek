@@ -1,6 +1,6 @@
 /* Executa UMA rotina original da ROM no nucleo 65816 do LakeSnes, sobre uma
  * WRAM dada, e para quando ela retorna. Serve de gabarito para a versao em C.
- * Sem PPU, som, DMA ou interrupcoes: tocar outro registrador e erro, menos nos
+ * Sem PPU, som, DMA ou interrupcoes (menos a de video na espera de quadro do menu): tocar outro registrador e erro, menos nos
  * menus (Regs.tela): la as escritas entram num registro, na ordem, e a versao em
  * C grava o dela pelo gancho hw_anota. A chamada de som (C5:0004) tambem entra.
  * C2:6411 chama o modulo grafico (banco C1): aqui so se anota o pedido. */
@@ -8,11 +8,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include "cpu.h"
-typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[127]; uint16_t pc; uint8_t clock, tela; uint32_t wm; uint8_t *sram; struct Registro *reg; } Regs;
-#define ESCRITAS 0x20000
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[127]; uint16_t pc; uint8_t clock, tela; uint32_t wm; uint8_t *sram; struct Registro *reg; uint16_t pad[2]; const uint16_t *roteiro; uint32_t nrot; } Regs;   /* roteiro: controle de cada quadro, em ciclo no fim */
+#define ESCRITAS 0x100000
 typedef struct Registro { uint32_t n; uint32_t v[ESCRITAS]; } Registro;
 void hw_anota(void *user, uint16_t reg, uint8_t v){ Registro *r = user; if(r->n < ESCRITAS) r->v[r->n] = (uint32_t)reg << 8 | v; r->n++; }
-typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad, pc; uint8_t *sram; Registro *reg; uint16_t m7a; uint8_t m7ant; int32_t m7; } Bus;
+typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad, pc; uint8_t *sram; Registro *reg; uint16_t m7a; uint8_t m7ant; int32_t m7; uint16_t pad[2]; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
     Bus *b = m; uint32_t k = (a >> 16) & 255, o = a & 0xffff;
@@ -23,6 +23,9 @@ static uint8_t rd(void *m, uint32_t a){
         if(o >= 0x8000 && (k & 0x3f) < 0x30) return b->rom[((k & 0x3f) << 16) | o];
         if(b->sram && k >= 0x30 && k < 0x40 && o >= 0x6000 && o < 0x8000) return b->sram[o & 0x1fff];
         if(b->reg && o >= 0x2134 && o <= 0x2136) return (uint8_t)((uint32_t)b->m7 >> (8 * (o - 0x2134)));
+        if(b->reg && o == 0x2180){ uint8_t v = b->w[b->wm]; b->wm = (b->wm + 1) & 0x1ffff; return v; }
+        if(b->reg && o == 0x4210) return 0x80;
+        if(b->reg && o >= 0x4218 && o <= 0x421b) return (uint8_t)(b->pad[(o - 0x4218) >> 1] >> (8 * (o & 1)));
         if(b->reg && o == 0x4212) return 0x40;                             /* sempre no apagar da linha */
         if(o == 0x4214) return (uint8_t)b->quot;
         if(o == 0x4215) return b->quot >> 8;
@@ -67,9 +70,9 @@ static void idle(void *m, bool w){ (void)m; (void)w; }
 
 /* 0 = retornou; 1 = passou do limite; 2 = acesso fora do previsto. */
 int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *cover, uint32_t limit){
-    Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0; uint16_t x = 0, y = 0;
+    Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0, quadro = 0; uint16_t x = 0, y = 0;
     memset(&b, 0, sizeof b); b.rom = rom; b.w = w;
-    if(r->tela){ b.sram = r->sram; b.reg = r->reg; b.wm = r->wm; b.reg->n = 0; }
+    if(r->tela){ b.sram = r->sram; b.reg = r->reg; b.wm = r->wm; b.reg->n = 0; memcpy(b.pad, r->pad, sizeof b.pad); }
     c = cpu_init(&b, rd, wr, idle);
     cpu_reset(c, true);
     b.bad = 0;
@@ -100,6 +103,11 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
         if(r->tela && c->k == 0xc5 && c->pc == 4){
             hw_anota(b.reg, 0xc504, w[0x1300]);
             c->k = w[c->sp + 3]; c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1); c->sp += 3;
+        }
+        if(r->tela && c->k == 0xc3 && c->pc == 0x1370 && w[0x24]){          /* a espera do quadro: aqui entra a interrupcao de video */
+            w[c->sp--] = c->k; w[c->sp--] = c->pc >> 8; w[c->sp--] = (uint8_t)c->pc; w[c->sp--] = (uint8_t)(c->n << 7 | c->v << 6 | c->mf << 5 | c->xf << 4 | c->d << 3 | c->i << 2 | c->z << 1 | c->c);
+            c->i = true; c->pc = 0x1387;
+            if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
         }
         b.pc = (uint32_t)c->k << 16 | c->pc;
         if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081 || (c->pc == 0x0016 && (uint16_t)pc > 0x16))) break;   /* recomeco do laco, teste de fim da luta e nova formacao */

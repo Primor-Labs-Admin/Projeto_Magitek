@@ -97,6 +97,13 @@ Quarto grupo (27/12/2026), `magitek_c2h.c`: preparo da batalha (C2:0000 a 0018: 
 No C2 antes de 6800 sobram oito entradas sem o selo de conferida. Seis têm versão em C, mas instruções que o sorteio não alcançou ou não contou por inteiro (em `hit_check`, 29 delas ficam atrás de um desvio que o original nunca toma: 11A2 bit 0 com carry aceso em C2:2342). `6411` e `643E` dependem do módulo gráfico e do vídeo e não têm versão em C. O retorno ao mapa ainda é o código anterior (`magitek_battle_terminate`), sem comparação com o original.
 
 ### Menus, primeira parte (27/12/2026)
-`native/src/magitek_c3.c`, `magitek_c3b.c` e `magitek_d4.c`: base dos menus (texto, molduras, cursor, tarefas, paletas, DMA), saves, tela Config, desenho do menu principal, ordem do grupo, magia fora da batalha e carga de desenhos. Video, som e save saem por `magitek_hw.h`; o conferidor compara tambem a sequencia de escritas no console, a memoria do cartucho e a porta da WRAM. As rotinas de menu ficam em `tools/descomp/rotinas_menu.py`. Ainda faltam o laco do menu com a interrupcao de video, o controle e as telas Item, Skills, Equip, Relic, Status, Shop e nomes; nada disso esta ligado ao programa em `jogo/`.
+`native/src/magitek_c3.c`, `magitek_c3b.c` e `magitek_d4.c`: base dos menus (texto, molduras, cursor, tarefas, paletas, DMA), saves, tela Config, desenho do menu principal, ordem do grupo, magia fora da batalha e carga de desenhos. Video, som e save saem por `magitek_hw.h`; o conferidor compara tambem a sequencia de escritas no console, a memoria do cartucho e a porta da WRAM. As rotinas de menu ficam em `tools/descomp/rotinas_menu.py`.
+
+### Menus, segunda parte (27/12/2026)
+`magitek_c3c.c` (controle, listas, Item e Skills), `c3d.c` (Equip, Relic, Status), `c3e.c` (nomes, escolha de grupo, lojas), `c3f.c` (estados do menu principal, saves, ordem dos comandos, controles, laço e entrada) e `c3g.c` (ordem da batalha final, coliseu e o descompactador C2:FF6D). Com isso o menu inteiro existe em C.
+- Entrada: `mg_c3_menu(w, rom)` é a rotina C3:0000, com a tela pedida em `$0200` e a resposta em `$0205`. Ela só volta quando o menu fecha; a cada quadro chama `mg_hw_wait`, onde o programa deve desenhar e informar o controle com `mg_hw_set_pads`.
+- O teste `menu` compara visitas inteiras: abre uma tela, aperta 100 botões ao acaso (o mesmo controle dos dois lados, quadro a quadro, por `Caso.roteiro`) e fecha. Compara WRAM, save e todas as escritas no console.
+- As telas ficam em `tools/descomp/rotinas_telas.py`. A tabela de estados do original (C3:01DB) tem posições sem uso (2F a 32, 3F a 41, 44 a 46, 4E, 4F, 60, 61, 78, 7B, 7C); `mg_c3_state` responde 0 nelas.
+- Limites: entradas impossíveis no jogo (magia, item ou endereço que não existe) não foram comparadas, e o menu ainda não está ligado ao programa em `jogo/`.
 
 Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor, rodar com `--grava` e depois `tools/descomp/estado.py`.
