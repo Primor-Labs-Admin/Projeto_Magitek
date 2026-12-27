@@ -5,14 +5,14 @@ Gerado por `tools/descomp/estado.py`; nao editar a mao. Cada celula: rotinas (by
 | Banco | Conferidas | Parciais | Faltam |
 |---|---|---|---|
 | C0 campo | 513 (42748) | 1 (4) | 29 (2860) |
-| C1 graficos de batalha | 469 (32856) | 3 (3944) | 313 (24396) |
-| C2 batalha | 481 (25824) | 2 (408) | 131 (10320) |
+| C1 graficos de batalha | 542 (35942) | 3 (3944) | 240 (21310) |
+| C2 batalha | 484 (25915) | 2 (408) | 128 (10229) |
 | C3 menus | 1067 (41293) | 0 (0) | 319 (11477) |
 | C5 som | 0 (0) | 1 (4) | 16 (1622) |
 | D4 | 12 (882) | 0 (0) | 0 (0) |
 | E5 | 0 (0) | 0 (0) | 15 (2512) |
 | EE mapa-mundi | 0 (0) | 0 (0) | 274 (32395) |
-| **Total** | 2542 (143603) | 7 (4360) | 1097 (85582) |
+| **Total** | 2618 (146780) | 7 (4360) | 1021 (82405) |
 
 conferida: ha versao em C igual a original em docs/descompilacao/conferidas.tsv, com
            todas as instrucoes exercitadas.

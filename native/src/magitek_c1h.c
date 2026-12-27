@@ -492,3 +492,34 @@ void mg_c1_order_sort(uint8_t *w){
     wr16(w + 0x10, 0);
     w[0x7b0c]++;
 }
+/* ---- troca de cenario no meio da luta ---- */
+static void ground_change(uint8_t *w, const uint8_t *rom, uint8_t ground){
+    unsigned x, n;
+    w[0xe9dc] = 1;
+    w[0xe9dd] = 0;
+    if(ground != NONE){
+        w[0x22] = ground;
+        w[0x24] = 6;
+        mg_c1_multiply(w);
+        x = rd16(w + 0x26);
+        mg_c1_ground_art(w, rom, x, 0x1000);
+        mg_c1_ground_art(w, rom, x + 1, 0x1800);
+        w[0xe9dd]++;
+        mg_c1_ground_art(w, rom, x + 2, 0x4800);
+        mg_c1_ground_map(w, rom, x + 3, 0x6000);
+        if(!w[0xe9df] && !w[0xe9de]) mg_c1_ground_map(w, rom, x + 4, 0x6400);
+        n = rom[E7(x + 5)];
+        w[0x6283] = n & 0x80;
+        n = (n & 0x7f) << 5;
+        wr16(w + 0x22, n);
+        n = E7(0x0150) + 3 * n;
+        if(w[0xe9de]){ memcpy(w + 0x7e60, rom + n, 0x40); memcpy(w + 0x7c60, rom + n, 0x40); }
+        else{ memcpy(w + 0x7ea0, rom + n, 0x60); memcpy(w + 0x7ca0, rom + n, 0x60); }
+    }
+    mg_c1_lines_terrain(w);
+}
+/* O cenario novo nas pecas livres, por baixo do que se ve. */
+void mg_c1_ground_change_under(uint8_t *w, const uint8_t *rom, uint8_t ground){ w[0xe9df] = 0; w[0xe9de] = 1; ground_change(w, rom, ground); }
+void mg_c1_ground_change(uint8_t *w, const uint8_t *rom, uint8_t ground){ w[0xe9df] = 0; w[0xe9de] = 0; ground_change(w, rom, ground); }
+/* O mesmo, sem o segundo mapa quando $E9DF pede. */
+void mg_c1_ground_change_half(uint8_t *w, const uint8_t *rom, uint8_t ground){ w[0xe9de] = 0; ground_change(w, rom, ground); }

@@ -309,6 +309,52 @@ def do_cenario(k): formacao(k); k.x = 2 * k.r.randrange(6); par(k.w, 0x2001 + k.
 def volta(k): k.y = k.r.randrange(16); k.w[0] = k.w[1] = 0
 
 
+def fichas(rom, x):
+    """A ficha de 14 bytes de um golpe em D0:7FB2 so vale se os desenhos existem."""
+    return all(n == 0xFFFF or ((n & 0x7FFF) < 650 and rom[0x14D000 + 6 * (n & 0x7FFF)] & 63) for n in (rom[x + i] | rom[x + i + 1] << 8 for i in (0, 2, 4, 12)))
+
+
+def golpe(k):
+    """Uma acao da luta: $76 aponta para ela, $78 para quem faz e quem recebe."""
+    fala(k); r, w = k.r, k.w; vez = lambda *v: r.choice(v); uns = lambda n: vez(0, 1 << r.randrange(n), r.randrange(1 << n))
+    par(w, 0x76, 0x2D6E + 4 * r.randrange(8)); par(w, 0x78, 0x2C6E + 16 * r.randrange(8)); a, p = w[0x76] | w[0x77] << 8, w[0x78] | w[0x79] << 8
+    w[a + 1] = r.randrange(256); w[a + 2] = vez(0, 0, 1); w[a + 3] = r.randrange(256); w[0x1D4D] = r.randrange(256); w[0x1D55], w[0x1D56] = r.randrange(256), r.randrange(128)
+    if k.t["end"] == 0xC197A7: w[a + 1] = r.randrange(6); w[a + 2] = r.randrange((256, 256, 27, 256, 8, 32)[w[a + 1]])
+    for q in (0x2C6E, p):
+        inimigo = r.random() < .5; w[q] = r.randrange(128) | 128 * inimigo; w[q + 1] = r.randrange(4, 10) if inimigo else r.randrange(4); w[q + 2], w[q + 3] = vez((1 << r.randrange(4), 0), (0, 1 << r.randrange(6)), (0, 0))
+        for i in range(10, 14): w[q + i] = vez(0, 0, r.randrange(256))
+        w[q + 14], w[q + 15] = vez((1 << r.randrange(4), 0), (0, 1 << r.randrange(6)))
+    w[0x613D], w[0x613E] = vez((1 << r.randrange(4), 0), (0, 1 << r.randrange(6)), (0, 0)); w[0x62D0] = vez(0, 1); w[0x62C0] = vez(0, 0, 1); w[0x629E] = vez(0, 1); w[0x60AE] = vez(0, 0, 1); w[0x628A] = vez(0, 1); w[0xE9F5] = vez(0, 0, 1)
+    for i in range(6): w[0x80F3 + 2 * i] = r.randrange(256); w[0x617E + 2 * i] = r.randrange(2)
+    for i in range(4): w[0x7B10 + i] = vez(0, 1)
+    for i in range(160): w[0x2BCE + i] = vez(0xFF, r.randrange(256), r.randrange(256))
+    for i in range(80): par(w, 0x2BCE + 2 * i, vez(0xFFFF, r.randrange(10), r.randrange(100), r.randrange(1000), r.randrange(10000)) | vez(0, 0, 0x8000, 0x4000))
+    w[0x7B3D] = r.randrange(8); w[0x631A:0x631E] = bytes(4)
+    if k.t["end"] == 0xC19609:
+        w[0x7B3F:0x7B67] = bytes(40)
+        for i in range(4): w[0x2EAE + 32 * i] = r.randrange(14); w[0x2EC0 + 32 * i] &= 0xDF
+    for i in range(10): w[0x7A49 + 4 * i] = w[0x7A21 + 4 * i] = i
+    if k.t["end"] == 0xC19835: w[a + 2] = 0
+    if k.t["end"] == 0xC19728: w[a + 1] %= 128
+    if k.t["end"] in (0xC19855, 0xC19719, 0xC19835): w[0x2F38] = r.randrange(4)
+    while 1:
+        k.v = r.randrange(256); base = vez(0, 0, 0xF50, 0x1022)
+        if fichas(k.rom, 0x107FB2 + 14 * k.v + base): break
+    par(w, 0x1E, base); k.y = k.x = 0
+
+
+def ficha(k):
+    """Uma ficha de desenho ja escolhida, com poucos quadros."""
+    golpe(k); r, w = k.r, k.w; w[0x28], w[0x29] = r.choice(((0, 0), (0x10, 0x40)))
+    while 1:
+        k.x = r.randrange(650); s = k.rom[0x14D000 + 6 * k.x:0x14D006 + 6 * k.x]
+        if s[0] & 63: break
+    w[0x7AEA:0x7AF0] = s; w[0x12] = 0xD1; par(w, 0x14, 0xCE3F); par(w, 0x1C, 0xD8BF); k.v = r.randrange(256)
+
+
+def pecas(k): ficha(k); k.x = k.w[0x7AEA] | k.w[0x7AEB] << 8
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -402,3 +448,18 @@ def registra(K):
     R(0x4906, "reel_send", "wrou", com(textos, x=lambda k: 32 * k.r.randrange(3), y=0x6C09), ret=K.U, saida=lambda q: q.x); R(0x496B, "menu_maps_setup", "wr", textos, vezes=600); R(0x4A01, "texts_setup", "wr", textos, vezes=600)
     R(0x6D0C, "sums_build", "wr", vezes=100); R(0x6B47, "turns_clear", prep=volta); R(0x6B5F, "turn_angle", "wuv", volta); R(0x6B70, "turn_size", "wuv", volta); R(0x6B99, "turn_sine", "wrv", volta, ret=K.B, saida=K.A8); R(0x6B81, "turn_x", "wru", volta, ret=K.B, saida=K.A8); R(0x6B8D, "turn_y", "wru", volta, ret=K.B, saida=K.A8)
     R(0x957C, "order_sort", prep=com(aliados, w=lambda k: (k.w.__setitem__(0x7B0C, k.r.choice((0, 0, 1))), [par(k.w, 0x8043 + 2 * i, k.r.choice((k.r.randrange(256), 40, k.r.randrange(65536)))) for i in range(10)], k.w)[2]))
+    # magitek_c1i.c
+    X = lambda e, f, args="wr", prep=golpe, vezes=200, **o: R(e, f, args, prep, vezes=vezes, passos=60000000, **o)
+    X(0x1BD1, "ground_change_under", "wrv", com(golpe, v=lambda k: k.r.choice((0xFF, *range(56))))); X(0x1BDC, "ground_change", "wrv", com(golpe, v=lambda k: k.r.choice((0xFF, *range(56))))); X(0x1BDF, "ground_change_half", "wrv", com(golpe, v=lambda k: k.r.choice((0xFF, *range(56)))))
+    K.rotina(0xC1FC6E, "dark_setup", "w", larg="00"); K.rotina(0xC1FC99, "dark_color", "wa", ret=K.U, saida=K.A16, larg="00", prep=lambda k: [par(k.w, 0x22 + 2 * i, k.r.randrange(32) << 5 * i) for i in range(3)])
+    R(0xEB53, "colors_dark", prep=lambda k: (par(k.w, 0x10, 2 * k.r.randrange(0xC0)), par(k.w, 0x12, k.r.randrange(1, 65)))); R(0x94E5, "colors_save"); R(0x94C0, "foes_dark_step"); R(0x94F4, "foes_colors_keep"); R(0x9503, "foes_colors_back"); R(0x925E, "allies_priority", "wv")
+    R(0xC23C, "lines_shift_all", "wv"); R(0x926B, "lines_shift_two"); X(0x91DC, "figures_fade_out", vezes=20); X(0x920C, "figures_fade_in", vezes=20)
+    X(0x9BD7, "blow_colors", "wrv"); X(0x9C6B, "blow_colors_menu", "wrv"); X(0x9C26, "blow_colors_ground", "wrv"); X(0x9C10, "blow_colors_own", "wrv")
+    X(0x1F26, "foe_map_send"); X(0x1E59, "foe_map_empty"); X(0xB0F9, "foe_map_send_other"); R(0x9629, "banner_shade"); R(0x9673, "figures_behind"); R(0xC38A, "figures_front"); R(0x965F, "banner_shade_off"); X(0x98C4, "banner_open", "wrv", com(golpe, v=lambda k: k.r.randrange(11, 13)))
+    X(0x999C, "banner_map_send"); X(0x9961, "banner_map_name"); X(0x9980, "banner_map_line"); X(0x9917, "banner_close"); X(0x980F, "banner_open_line"); R(0x9887, "banner_center"); X(0x98A7, "banner_wait"); X(0x98FE, "battle_text_find")
+    D(0xBB46, "name_esper_blow", "wr", golpe, vezes=1000); D(0xBB1C, "name_dance", "wr", golpe, vezes=1000)
+    X(0x97A7, "act_name", vezes=100); X(0x9855, "act_notice", vezes=100); R(0x9695, "balloon_start"); X(0x9719, "act_speech", vezes=60); X(0x9835, "act_notice_slow", vezes=60); X(0x9728, "act_foe_name", vezes=100)
+    R(0xA487, "damage_clear"); X(0xA5FA, "damage_load"); X(0x9609, "act_damage", vezes=60)
+    X(0xAB67, "targets_take", "w"); X(0xAAAD, "part_owner", "w", ret=K.B, saida=K.A8, vezes=1000); X(0xBC89, "actor_find", "w", vezes=1000); X(0xBCA6, "target_find", "w", vezes=1000); X(0x9F1C, "mirror_actor", "w", vezes=1000); X(0x9F12, "mirror_target", "w", vezes=1000); X(0xA771, "allies_marked", "w", vezes=1000)
+    X(0xA18B, "sheet_find", "wro", ficha); X(0xA1B1, "sheet_tiles_sprites", "wro", pecas); X(0xA1E0, "sheet_tiles_back", "wro", pecas); X(0xA1CF, "sheet_tiles_front", "wro", pecas); X(0xA0C6, "sheet_sprites", prep=ficha); X(0xA0B5, "blow_sprites", prep=ficha); X(0xA080, "common_sprites", "wrv", com(golpe, v=lambda k: k.r.randrange(6))); X(0xA0AC, "common_sprites_both")
+    R(0x9ECA, "map_back_clear"); R(0x9EEE, "map_front_clear"); X(0x9F61, "blow_maps_back", "wrv", ficha); X(0x9F4A, "blow_maps_front", prep=ficha); X(0x9E3A, "blow_middle_back", "w", ficha); X(0x9E80, "blow_middle_front", "w", ficha); R(0x9C9E, "objects_clear"); X(0x9CB3, "blow_load", "wrv", vezes=300)
