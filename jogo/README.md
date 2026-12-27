@@ -1,6 +1,6 @@
-# Final Fantasy VI com menu moderno
+# Final Fantasy VI com interface moderna
 
-Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo por um menu translúcido sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
+Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo e as janelas da batalha por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
 
 ## Rodar
 
@@ -25,7 +25,7 @@ Opções: `--save X.srm` traz um save de outro lugar (o anterior é guardado ao 
 | Enter, Shift | Start, Select |
 | Tab | acelerar |
 | F5, F9 | guardar um ponto, voltar a ele |
-| F10 | alternar entre menu moderno e original |
+| F10 | alternar entre a interface moderna e a original |
 | F11 ou Esc | tela cheia |
 | Ctrl+R, Ctrl+Q | reiniciar, sair |
 
@@ -41,12 +41,19 @@ O menu original continua rodando, escondido, e aplica todas as regras. O program
 
 - Redesenhados: barra lateral, dock da equipe, formação, itens, magia, espers, equipamento e relíquias.
 - Tela original dentro da moldura nova: técnicas, status, ajustes e salvar.
-- Sem mudança: batalha, lojas e título.
+- Sem mudança: lojas e título.
+
+## Como a batalha funciona
+
+Na batalha os botões vão direto para o jogo; só o desenho muda. `nucleo_ppu.c` refaz, a cada quadro, a imagem da arena sem as janelas. `batalha_leitura.c` lê o texto das janelas escondidas, e `batalha.c` desenha por cima: cartões com PV, PM e ATB, comandos e listas ao lado de quem escolhe, nome do alvo junto da mão, nome do golpe perto de quem ataca, estados sobre cada um. A contagem do condenado e os números de dano são os do próprio jogo. Os rolos do caça-níqueis são um recorte da tela original. Aviso de cima com letras que a leitura não reconhece aparece como recorte também.
+
+F10 volta às janelas originais na hora.
 
 | Arquivo | Conteúdo |
 |---|---|
 | `principal.c` | janela, som, controles, saves |
 | `menu.c` | fases do menu, fila de botões, gavetas |
+| `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
 | `tela.c` | texto, painéis de vidro, ícones, desfoque |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
@@ -56,4 +63,4 @@ Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à mem
 
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`.
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes).

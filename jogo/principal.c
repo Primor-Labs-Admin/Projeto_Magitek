@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "batalha.h"
 #include "dados.h"
 #include "gravador.h"
 #include "menu.h"
@@ -188,18 +189,12 @@ static void um_quadro(uint32_t jogador) {
   uint32_t b = menu_botoes(jogador);
   if (gravar) gravador_quadro(b);
   menu_depois(nucleo_quadro(jogo, b));
+  batalha_depois(jogo);
   static int conta;
   if (++conta % 30 == 0) confere_save();
 }
 
-static void desenha(void) {
-  nucleo_imagem(jogo, imagem);
-  const uint32_t* fundo = menu_cenario();
-  tela_comeca();
-  mundo_atualiza(fundo ? fundo : imagem);
-  /* nas telas proprias do jogo (loja, menu original) a mao do cursor usa a borda dos lados */
-  mundo_desenha(menu_abertura(), !menu_cenario() && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
-  menu_desenha(imagem);
+static void desenha_recado(void) {
   if (recado_t > 0) {
     recado_t--;
     float l = texto_largura(CORPO, 19, recado) + 36, op = recado_t < 20 ? recado_t / 20.0f : 1;
@@ -207,6 +202,24 @@ static void desenha(void) {
     caixa(tela_l / 2 - l / 2, 57, l, 1, alfa(LATAO, op));
     escreve(CORPO, 19, tela_l / 2, 30, CENTRO, alfa(CREME, op), recado);
   }
+}
+
+static void desenha(void) {
+  nucleo_imagem(jogo, imagem);
+  const uint32_t* fundo = menu_cenario();
+  tela_comeca();
+  if (batalha_ativa()) {
+    arena_atualiza();
+    arena_desenha();
+    batalha_desenha(imagem);
+    desenha_recado();
+    return;
+  }
+  mundo_atualiza(fundo ? fundo : imagem);
+  /* nas telas proprias do jogo (loja, menu original) a mao do cursor usa a borda dos lados */
+  mundo_desenha(menu_abertura(), !menu_cenario() && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
+  menu_desenha(imagem);
+  desenha_recado();
 }
 
 static bool foto(SDL_Renderer* r, const char* c) {
@@ -228,7 +241,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
   while (fgets(linha, sizeof linha, f)) {
     linha[strcspn(linha, "\n")] = 0;
     if (!linha[0] || linha[0] == '#') continue;
-    if (!strncmp(linha, "foto ", 5)) { desenha(); if (!foto(r, linha + 5)) { fprintf(stderr, "foto: %s\n", SDL_GetError()); erros++; } continue; }
+    if (!strncmp(linha, "foto ", 5)) { for (int i = 0; i < 24; i++) desenha(); /* assenta as animacoes */ if (!foto(r, linha + 5)) { fprintf(stderr, "foto: %s\n", SDL_GetError()); erros++; } continue; }
     if (!strcmp(linha, "mede")) {
       Uint64 t = SDL_GetPerformanceCounter();
       for (int i = 0; i < 120; i++) um_quadro(0);
@@ -237,6 +250,13 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       Uint64 z = SDL_GetPerformanceCounter();
       double q = (double)SDL_GetPerformanceFrequency() / 1000;
       printf("emulacao %.2f ms por quadro, desenho %.2f ms\n", (double)(m - t) / q / 120, (double)(z - m) / q / 30);
+      continue;
+    }
+    if (!strcmp(linha, "texto")) { bat_mostra(); continue; }
+    if (!strncmp(linha, "poe ", 4)) { /* so nos testes: escreve na memoria do jogo, "poe ENDERECO BYTES" em hexadecimal */
+      char* q = linha + 4;
+      unsigned long e = strtoul(q, &q, 16);
+      while (*q) { char* f0 = q; unsigned long v = strtoul(q, &q, 16); if (q == f0) break; jogo->ram[e++ & 0x1ffff] = (uint8_t)v; }
       continue;
     }
     if (!strncmp(linha, "wram ", 5)) { if (!grava_arquivo(linha + 5, ram, 0x20000)) erros++; continue; }
@@ -357,7 +377,7 @@ int main(int argc, char** argv) {
           else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) roda = false; }
           else if (k == SDLK_F5) salva_estado();
           else if (k == SDLK_F9) diz(carrega_estado(arq_estado) ? "De volta ao ponto guardado" : "Nenhum ponto guardado ainda (F5 guarda)");
-          else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Menu moderno" : "Menu original, a partir da próxima abertura"); }
+          else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
         }
       }
       if (!roda) break;

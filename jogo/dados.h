@@ -8,10 +8,13 @@ extern const uint8_t* rom; /* 3 MiB, sem cabecalho */
 extern const uint8_t* ram; /* WRAM do jogo de verdade */
 extern const uint8_t* ficha; /* de onde ler a equipe: a WRAM ou uma copia dela */
 
+const char* letra_do_jogo(int c);         /* um codigo da fonte do jogo em UTF-8; "" se for simbolo */
 /* As funcoes de texto devolvem um buffer rotativo: vale por algumas chamadas. */
 const char* nome_item(int i);
 const char* nome_magia(int i);
 const char* nome_esper(int i);
+const char* nome_monstro(int i);
+const char* nome_lore(int i);
 const char* desc_item(int i);
 const char* desc_magia(int i);
 const char* desc_esper(int i);
