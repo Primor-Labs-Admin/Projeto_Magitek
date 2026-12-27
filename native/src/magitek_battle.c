@@ -2,6 +2,7 @@
 #include "magitek.h"
 #include "magitek_assets.h"
 #include "magitek_battle_init.h"
+#include "magitek_c2.h"
 
 /* One bounded section view: raw ROM remains caller-verified, MGAS is
  * structurally/hash validated by asset_get. No synthetic ROM or fallback. */
@@ -192,8 +193,9 @@ int magitek_battle_ring_push(MagitekState *s,unsigned kind,unsigned actor){
  if(!s||s->mode!=MG_MODE_BATTLE||kind>2||actor>18||(actor&1))return -1;
  uint8_t *w=s->wram;unsigned p=0x3a64+2*kind;uint8_t tail=w[p+1],next=(uint8_t)(tail+1);
  if(next==w[p])return -2;
- w[0x3720+256*kind+tail]=(uint8_t)actor;w[p+1]=next;
- if(!kind)w[0x3aa1+actor]&=0xfe;
+ if(kind==0)mg_c2_queue_prepare(w,(uint8_t)actor);
+ else if(kind==1)mg_c2_queue_execute(w,(uint8_t)actor);
+ else mg_c2_queue_retaliate(w,(uint8_t)actor);
  return 0;
 }
 /* C2:0092/00AB and counterattack equivalent: skip invalidated entries.

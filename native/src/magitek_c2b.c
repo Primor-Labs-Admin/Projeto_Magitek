@@ -42,9 +42,11 @@ void mg_c2_show_numbers_single(uint8_t *w, unsigned many){
     }
 }
 void mg_c2_show_numbers_block(uint8_t *w, unsigned many){
+    unsigned i, to;
     if(!many) return;
     mg_c2_gfx_command(w, 3);
-    memmove(w + 0x2bce + 20u * w[0x3a34]++, w + 0x33d0, 20);
+    to = 0x2bceu + 20u * w[0x3a34]++;
+    for(i = 0; i < 20; i++) w[to + i] = w[0x33d0 + i];            /* byte a byte, como o MVN */
 }
 
 /* ---- aplicacao do dano em todos os alvos ---- */
@@ -578,11 +580,14 @@ void mg_c2_attacker_weapon(uint8_t *w, uint8_t x, unsigned left){
     if(w[0x11a6] && x >= 8 && (w[0x3ee4 + x] & 0x20) && !(w[0x3c95 + x] & 0x40)) w[0x11a6] = 1;
 }
 
+/* Aqui o original chama o sorteio com X em 16 bits: $BF entra no indice. */
+static uint8_t rand_wide(uint8_t *w, const uint8_t *rom){ w[0xbe]++; return rom[0xfd00u + rd16(w + 0xbe)]; }
+
 static void tool_effect(uint8_t *w, const uint8_t *rom, unsigned tool){
     switch(tool){
         case 0: w[0x11ab] = 0x20; break;
         case 3:
-            if(!(mg_c2_rand(w, rom) & 3)){                            /* serra: golpe fatal, 1 em 4 */
+            if(!(rand_wide(w, rom) & 3)){                            /* serra: golpe fatal, 1 em 4 */
                 w[0xb6] = 8; w[0x11a6] = 0; w[0x11aa] |= 0x80; w[0x11a4] = 0x10; w[0x11a2] |= 2;
             }
             w[0x11a2] |= 0x20; break;

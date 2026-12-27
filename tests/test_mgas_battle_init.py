@@ -19,6 +19,8 @@ def init_rom():
     r=bytearray(0x300000)
     for i,m in enumerate(MASKS):put(r,0x22602+2*i,m)
     for i,p in enumerate((0x208e,0x21ca,0x2306,0x2442)):put(r,0x22616+2*i,p)
+    # evasion bonuses read by the equipment routine (C2:1105)
+    for i,v in enumerate((0,10,20,30,40,50,-10,-20,-30,-40,-50)):put(r,0x21105+2*i,v&0xffff)
     # fixed formation 7, first two monsters present, one reserve, rest empty
     p=0xf6200+7*15;r[p+1]=3;r[p+2:p+8]=bytes([4,5,6,255,255,255]);r[p+14]=0x38
     for i in (4,5,6):

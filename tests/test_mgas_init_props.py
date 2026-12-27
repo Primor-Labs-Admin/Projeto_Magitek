@@ -35,6 +35,14 @@ def test_party_scalar_projection():
     assert (get(w,0x3bf4),get(w,0x3c1c),get(w,0x3c08),get(w,0x3c30),get(w,0x160b))==(100,180,10,20,0x8078)
     before=bytes(n.state);assert call(n,'init_party_props',r)==-2 and bytes(n.state)==before
 
+def test_party_relics_and_saved_status():
+    # Relic flags, immunities and the saved status now reach the battle state.
+    n,w=battle();r=init_rom();init_party(n,w,r);q=0x185000+60
+    r[q+12]=2;r[q+6]=1;r[q+10]=4;w[0x1614]=4
+    assert call(n,'init_party_props',r)==1
+    assert w[0x3c58]==2 and w[0x331c]==0xfe and w[0x3c45]==0 and w[0x3c44]==8
+    assert (w[0x3dd4],w[0x3ee4])==(4,0)      # pending, not applied by this step
+
 @pytest.mark.parametrize('case',['duplicate_slot','invalid_actor','invalid_level','scripted','bad_evasion','no_party','duplicate_actor'])
 def test_party_atomic(case):
     n,w=battle();r=init_rom();init_party(n,w,r)
