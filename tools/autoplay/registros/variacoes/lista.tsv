@@ -151,7 +151,7 @@ Rage	Brawler	var_g4	var_rage_brawler	ff6-var-rage_brawler.zip	sim	rage 11 golpes
 Rage	Apokryphos	var_gr3	var_rage_apokryphos	ff6-var-rage_apokryphos.zip	sim	rage 12 golpes [] comandos [0, 34, 16] itens []
 Rage	Dark Force	var_gr3	var_rage_dark_force	ff6-var-rage_dark_force.zip	sim	rage 13 golpes [141] comandos [0, 16, 34, 18] itens []
 Rage	Whisper	var_g4	var_rage_whisper	ff6-var-rage_whisper.zip	sim	rage 14 golpes [16] comandos [34, 16, 0] itens []
-Rage	Over-Mind	-	-	-	-	
+Rage	Over-Mind	var_gro	var_rage_over_mind	ff6-var-rage_over_mind.zip	sim	rage 15 golpes [238, 107] comandos [0, 16, 31] itens []
 Rage	Osteosaur	var_gr1	var_rage_osteosaur	ff6-var-rage_osteosaur.zip	sim	rage 16 golpes [18] comandos [0, 16, 34, 18] itens []
 Rage	Commander	var_gr1	var_rage_commander	ff6-var-rage_commander.zip	sim	rage 17 golpes [12] comandos [0, 16, 34, 18] itens []
 Rage	Rhodox	var_grq	var_rage_rhodox	ff6-var-rage_rhodox.zip	sim	rage 18 golpes [113, 0, 113] comandos [0, 18, 34, 16, 2] itens []

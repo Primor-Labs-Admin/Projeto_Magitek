@@ -1,5 +1,5 @@
-Marco atual: partes 1, 2 e 3 cumpridas; quarta parte quase no fim: 960 de 976 variações feitas e 13 impossíveis
-Último ponto da partida: `itens_salvo3` (espaço 3 do save); variações em `var_*`
-Tabelas: `ff6/variacoes/lista.tsv`, `feitas.tsv`, `conferidas.tsv`, `escolhas.tsv`
-Em andamento: Final com 3 (auxiliar 2), rage Over-Mind (auxiliar 7), rage Telstar (principal)
+Marco atual: TERMINADO. As quatro partes da tarefa estão cumpridas (resumo no fim do DIARIO.md)
+Último ponto da partida: `itens_salvo3` (espaço 3 do save); variações 963 de 976 conferidas, 13 impossíveis com motivo
+Última gravação: `ff6-gravacao-20261227-volta-telstar-overmind.zip` (conferida); a da partida é `...-itens-completa-ate-the-end.zip`
+Tabelas: `ff6/variacoes/lista.tsv`, `ff6/itens/voltas.tsv`, `ff6/inimigos/voltas.tsv`, `ff6/conferencia/albrook-relm0-limpo.tsv`
 Problemas: nenhum

@@ -311,3 +311,14 @@ Telas: título, carregar, salvar, barraca, leilão (3), Warp Stone. Megalixir, M
 - Linha `var_te*`: Ghost Train (`var_te33`), Baren Falls e Rizopas (`var_te39`), Gau (`var_te44`: Dried Meat nele com `item_monstro`, que mira à esquerda), Leap no Telstar (`var_telstar`), luta-base `var_grt`.
 - Over-Mind: `te_over.py` roda no auxiliar 7 a partir de `var_telstar` (75 lutas até a formação 78), salva `var_over_15`, `_30`... e `var_over` quando o Gau aprender; log em `ff6/variacoes/te_over.log`. Depois: `te_rage.py` trocando para `'var_over','var_gro'` e `[15]`, e `confere.py`.
 - `veldt_calc.py` acerta a formação de cada luta do Veldt antes de ela acontecer.
+
+## 27/12 19:16 — QUARTA PARTE CUMPRIDA; AS QUATRO PARTES TERMINADAS
+- Over-Mind aprendido em `var_overd` e gravado (`var_rage_over_mind`). A 1ª busca travou porque acabaram as curas; resolveu dormir em Mobliz (100 gil) entre as lutas (`mobliz_repoe.py`).
+- Linha contínua Telstar -> Over-Mind: `ff6-gravacao-20261227-volta-telstar-overmind.zip` (base `volta_ini_telstar`, 766.337 quadros), conferida em 7 pontos (`conferencia/volta-telstar-overmind.log`).
+- Fecho conferido no disco por `ff6/conferencia/fecho.py`.
+
+### Resumo final
+1. Itens: 255 de 255 obtidos e 215 de 215 equipáveis vestidos, somando a partida e 5 voltas no tempo (17 só saíram nas voltas: `itens/voltas.tsv`). Espers: 27 de 27. Jogo salvo no espaço 3 (`itens_salvo3`); a gravação vai até o THE END.
+2. Voltas: 27 dos 31 inimigos que faltavam; 4 não aparecem ou não podem ser vencidos (`inimigos/impossiveis.txt`).
+3. Albrook a Relm: 221 trechos; 216 se repetem no núcleo ANTIGO `ff6/nucleo` e 5 foram regravados no atual (`hist_*`). É um conjunto de trechos, não uma gravação única: os 5 regravados chegam ao mesmo marco, mas não emendam quadro a quadro no trecho seguinte.
+4. Variações: 963 de 976 gravadas e conferidas (memória e save iguais); 13 impossíveis, com o motivo em `variacoes/impossiveis.tsv`.
