@@ -25,6 +25,9 @@ void mg_hw_wram_put(uint8_t *w, uint8_t value);
 /* Controles: o valor de $4218 e de $421A (botoes apertados agora). */
 void mg_hw_set_pads(uint16_t first, uint16_t second);
 uint16_t mg_hw_pad(unsigned which);
+/* Portas de resposta do som ($2140 a $2143): o que o programa de som devolve. */
+void mg_hw_set_sound_ports(const uint8_t *four);
+uint8_t mg_hw_sound_port(unsigned which);
 /* Espera pelo proximo quadro: quem roda o jogo mostra a tela aqui. */
 typedef void (*MgHwWait)(void *user);
 void mg_hw_set_wait(MgHwWait wait, void *user);

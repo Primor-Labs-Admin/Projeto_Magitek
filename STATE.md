@@ -106,4 +106,13 @@ No C2 antes de 6800 sobram oito entradas sem o selo de conferida. Seis têm vers
 - As telas ficam em `tools/descomp/rotinas_telas.py`. A tabela de estados do original (C3:01DB) tem posições sem uso (2F a 32, 3F a 41, 44 a 46, 4E, 4F, 60, 61, 78, 7B, 7C); `mg_c3_state` responde 0 nelas.
 - Limites: entradas impossíveis no jogo (magia, item ou endereço que não existe) não foram comparadas, e o menu ainda não está ligado ao programa em `jogo/`.
 
+### Campo, primeira parte (27/12/2026)
+`native/src/magitek_c0.c` (objetos, grupo, fichas, cores, portas, camera e baus) e `magitek_c0b.c` (o motor das cenas, C0:9A5A: todos os comandos de roteiro, das conversas as trocas de mapa). Testes em `tools/descomp/rotinas_campo.py`.
+- Entrada: `mg_c0_event_frame(w, rom)` uma vez por quadro; o roteiro e lido da ROM pelo ponteiro `$E5`. As cenas que abrem menu chamam `mg_c3_menu` direto.
+- O teste `event_run` com `cena` pega cenas de verdade (pisos, pessoas e entradas dos mapas), anda ate 60 comandos e compara dali ate a proxima espera.
+- Mapa-mundi, finais e outros programas ainda sem versao em C saem por `mg_c0_set_module_hook`; as respostas do som chegam por `mg_hw_set_sound_ports`.
+- Defeitos do original mantidos: as saidas "volta por onde entrou" leem uma opcao de outra saida, e o bonus de 1/8 de MP desloca a tabela do comando 8C.
+- Faltam no campo: movimento dos objetos, texto das conversas, desenho e carga do mapa, encontros.
+`conferidor.py --so EXPRESSAO --grava` confere so as funcoes escolhidas e atualiza as linhas delas.
+
 Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor, rodar com `--grava` e depois `tools/descomp/estado.py`.

@@ -323,6 +323,27 @@ def comprimido(k):
     tela(k); e = k.r.choice((0x27168C, 0x271692, 0x27187A)); k.w[0xF3:0xF6] = k.rom[e:e + 2] + (b"\xe7" if e == 0x27187A else k.rom[e + 2:e + 3]); x = k.r.choice((0xB68D, 0x10000)); par(k.w, 0xF6, x); k.w[0xF8] = 0x7E + (x >> 16)
 
 
+def visita(tipos, passeio):
+    """O campo pede uma tela em $200, o jogador aperta `passeio` botoes ao acaso e depois insiste no que fecha a tela."""
+    def f(k):
+        coliseu(k); w, r = k.w, k.r; t = w[0x200] = r.choice(tipos); w[0x201] = r.choice((0, 1, 2)); w[0x202] = w[0x203] = 0; w[0x22B:0x236] = bytes(11)
+        w[0x1D50:0x1D54] = b"\x12\x34\x56\x06"; w[0x1D4D] = r.randrange(6) | r.randrange(6) << 4; w[0x1D54] = r.randrange(6)   # botoes e Config como o jogo grava
+        w[0x1850:0x1860] = bytes(16); w[0x1A6D] = 1
+        for i, q in enumerate(r.sample(range(14), r.randrange(1, 5))): w[0x1850 + q] = 0x41 | i << 3 | r.choice((0, 0x20))
+        if t == 4: w[0x201] = 1
+        if t == 3: w[0x201] = r.randrange(86); w[0x202] = r.choice((0, 4, 6))
+        if t == 1: par(w, 0x201, FICHA + TAM * r.randrange(14))
+        for i in range(16): w[FICHA + TAM * i + 2:FICHA + TAM * i + 8] = bytes(r.randrange(0x80, 0xC0) for _ in range(6))
+        if t == 7: w[0x1869:0x1969] = bytes(r.randrange(255) for _ in range(256))
+        fim = {1: 0x1000, 2: 0x80, 4: 0x1000, 5: 0x1000, 6: 0x1000, 8: 0x1000}.get(t, 0x8000); l = []
+        if r.random() < .5: k.sram = bytearray(0x2000)
+        else: guarda = bytes(w); salvo(k); w[:] = guarda; k.sram[0x1FF0] = r.randrange(4); par(k.sram, 0x1FF8, 0xE41B); [par(k.sram, 0xA00 * i + 0x9FE, sum(k.sram[0xA00 * i:0xA00 * i + 0x9FE])) for i in range(3)]
+        for i in r.sample(range(256), 40): w[0x1869 + i] = 0xE7
+        for _ in range(passeio): l += [r.choice((0x40, 0x100, 0x200, 0x400, 0x800, 0x20) if t == 4 else (0x80, 0x80, 0x8000, 0x100, 0x200, 0x400, 0x400, 0x800, 0x40, 0x4000, 0x10, 0x20)), 0]
+        k.roteiro = l + ([0x80, 0, 0x100, 0] if t == 7 else [0x80, 0, 0x1000, 0] if t == 1 else [0x8000, 0, 0x1000, 0] if not t else [fim, 0, 0, 0])
+    return f
+
+
 def registra_menu(K, R, estado):
     """Os estados do menu principal, a ordem dos comandos, os controles, o laco e a entrada."""
     na = lambda prep, e: com(prep, w=lambda k: (grade_de(k, e), k.w)[1])
@@ -366,25 +387,6 @@ def registra_menu(K, R, estado):
     def fechando(k):
         ficha(k); k.w[0x26], k.w[0x27] = k.r.choice(((2, 255), (2, 255), (255, 0), (0, 255))); par(k.w, 0x20, k.r.randrange(1, 5)); k.pad = [k.r.choice((0, 0x8000, 0x80)), 0]
     R(0xC301BA, "menu_run", "wr", prep=fechando, vezes=60)
-    def visita(tipos, passeio):
-        """O campo pede uma tela em $200, o jogador aperta `passeio` botoes ao acaso e depois insiste no que fecha a tela."""
-        def f(k):
-            coliseu(k); w, r = k.w, k.r; t = w[0x200] = r.choice(tipos); w[0x201] = r.choice((0, 1, 2)); w[0x202] = w[0x203] = 0; w[0x22B:0x236] = bytes(11)
-            w[0x1D50:0x1D54] = b"\x12\x34\x56\x06"; w[0x1D4D] = r.randrange(6) | r.randrange(6) << 4; w[0x1D54] = r.randrange(6)   # botoes e Config como o jogo grava
-            w[0x1850:0x1860] = bytes(16); w[0x1A6D] = 1
-            for i, q in enumerate(r.sample(range(14), r.randrange(1, 5))): w[0x1850 + q] = 0x41 | i << 3 | r.choice((0, 0x20))
-            if t == 4: w[0x201] = 1
-            if t == 3: w[0x201] = r.randrange(86); w[0x202] = r.choice((0, 4, 6))
-            if t == 1: par(w, 0x201, FICHA + TAM * r.randrange(14))
-            for i in range(16): w[FICHA + TAM * i + 2:FICHA + TAM * i + 8] = bytes(r.randrange(0x80, 0xC0) for _ in range(6))
-            if t == 7: w[0x1869:0x1969] = bytes(r.randrange(255) for _ in range(256))
-            fim = {1: 0x1000, 2: 0x80, 4: 0x1000, 5: 0x1000, 6: 0x1000, 8: 0x1000}.get(t, 0x8000); l = []
-            if r.random() < .5: k.sram = bytearray(0x2000)
-            else: guarda = bytes(w); salvo(k); w[:] = guarda; k.sram[0x1FF0] = r.randrange(4); par(k.sram, 0x1FF8, 0xE41B); [par(k.sram, 0xA00 * i + 0x9FE, sum(k.sram[0xA00 * i:0xA00 * i + 0x9FE])) for i in range(3)]
-            for i in r.sample(range(256), 40): w[0x1869 + i] = 0xE7
-            for _ in range(passeio): l += [r.choice((0x40, 0x100, 0x200, 0x400, 0x800, 0x20) if t == 4 else (0x80, 0x80, 0x8000, 0x100, 0x200, 0x400, 0x400, 0x800, 0x40, 0x4000, 0x10, 0x20)), 0]
-            k.roteiro = l + ([0x80, 0, 0x100, 0] if t == 7 else [0x80, 0, 0x1000, 0] if t == 1 else [0x8000, 0, 0x1000, 0] if not t else [fim, 0, 0, 0])
-        return f
     R(0xC300F8, "menu_setup", "wr", prep=visita((0, 1, 2, 3, 4, 5, 6, 7, 8), 0), vezes=60)
     R(0xC3001B, "menu", "wr", prep=visita((0, 0, 0, 1, 2, 3, 4, 7, 8), 100), vezes=400, passos=60000000,
       cobre={0xC300DD: [(0xC300DD, "80")], 0xC3011A: [(e, "80") for e in (0xC3011A, 0xC30121, 0xC3012B, 0xC30152, 0xC30166, 0xC3016F, 0xC301B3)], 0xC30138: [(0xC30138, "80")], 0xC3019F: [(0xC3019F, "80")]})

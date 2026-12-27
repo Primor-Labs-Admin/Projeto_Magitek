@@ -2,79 +2,79 @@ endereco	tamanho_bytes	estado	onde
 C00000	4	parcial	magitek_gfx.h
 C00008	3	falta	
 C0000B	3	falta	
-C00015	4	falta	
+C00015	4	conferida	mg_c0_event_test
 C00019	338	falta	
 C0007F	6	falta	
 C00179	9	falta	
 C00182	221	falta	
 C00262	55	falta	
 C00299	58	falta	
-C002D3	18	falta	
+C002D3	18	conferida	mg_c0_sound_effect
 C002E5	71	falta	
 C0034E	38	falta	
-C00374	18	falta	
-C00386	17	falta	
+C00374	18	conferida	mg_c0_screen_off
+C00386	17	conferida	mg_c0_screen_on
 C00397	202	falta	
 C0046C	137	falta	
 C004F8	13	falta	
-C00505	16	falta	
-C00515	16	falta	
+C00505	16	conferida	mg_c0_page_keep
+C00515	16	conferida	mg_c0_page_restore
 C00525	63	falta	
 C00564	9	falta	
 C0056D	6	falta	
-C00573	31	falta	
+C00573	31	conferida	mg_c0_vectors
 C00592	156	falta	
-C0062E	14	falta	
+C0062E	14	conferida	mg_c0_rand
 C0063C	63	falta	
-C0068D	34	falta	
+C0068D	34	conferida	mg_c0_lines_reset
 C006AF	300	falta	
 C007E2	28	falta	
 C00801	31	falta	
 C00823	843	falta	
-C00B6E	17	falta	
+C00B6E	17	conferida	mg_c0_lines_reset
 C00B7F	51	falta	
 C00BBD	461	falta	
 C00D95	98	falta	
 C00E37	71	falta	
 C00EA0	160	falta	
 C00F4D	9	falta	
-C00F56	9	falta	
+C00F56	9	conferida	mg_c0_fade_out
 C00F5F	50	falta	
 C00F95	42	falta	
 C00FBF	42	falta	
 C00FE9	20	falta	
 C01001	42	falta	
-C0102B	18	falta	
-C0103D	22	falta	
-C01053	202	falta	
-C01123	27	falta	
-C01147	66	falta	
-C0118B	88	falta	
-C011E5	72	falta	
-C0122F	88	falta	
-C01289	90	falta	
-C012E5	93	falta	
-C01344	75	falta	
-C0138F	66	falta	
-C013D3	88	falta	
-C0142D	72	falta	
-C01477	88	falta	
-C014D1	90	falta	
-C0152D	93	falta	
-C0158C	75	falta	
-C015D7	94	falta	
-C01638	53	falta	
-C0166D	153	falta	
-C01729	81	falta	
-C0177F	104	falta	
-C017E7	95	falta	
+C0102B	18	conferida	mg_c0_flash_add
+C0103D	22	conferida	mg_c0_flash_sub
+C01053	202	conferida	mg_c0_flash_step
+C01123	27	conferida	mg_c0_flash_set
+C01147	66	conferida	mg_c0_tint[01]
+C0118B	88	conferida	mg_c0_tint[03]
+C011E5	72	conferida	mg_c0_tint[04]
+C0122F	88	conferida	mg_c0_tint[06]
+C01289	90	conferida	mg_c0_tint[02]
+C012E5	93	conferida	mg_c0_tint[05]
+C01344	75	conferida	mg_c0_tint[07]
+C0138F	66	conferida	mg_c0_tint[01]
+C013D3	88	conferida	mg_c0_tint[03]
+C0142D	72	conferida	mg_c0_tint[04]
+C01477	88	conferida	mg_c0_tint[06]
+C014D1	90	conferida	mg_c0_tint[02]
+C0152D	93	conferida	mg_c0_tint[05]
+C0158C	75	conferida	mg_c0_tint[07]
+C015D7	94	conferida	mg_c0_chests_draw
+C01638	53	conferida	mg_c0_map_blend
+C0166D	153	conferida	mg_c0_map_scroll
+C01729	81	conferida	mg_c0_map_scroll_reset
+C0177F	104	conferida	mg_c0_map_camera
+C017E7	95	conferida	mg_c0_map_sizes
 C0185C	71	falta	
-C018A3	65	falta	
+C018A3	65	conferida	mg_c0_doors_check
 C018E4	322	falta	
-C01A2A	28	falta	
-C01A46	41	falta	
+C01A2A	28	conferida	mg_c0_return_keep
+C01A46	41	conferida	mg_c0_return_step
 C01A77	256	falta	
-C01B7B	250	falta	
+C01B7B	250	conferida	mg_c0_map_place
 C01CAD	28	falta	
 C01CCE	37	falta	
 C01CF3	49	falta	
@@ -84,7 +84,7 @@ C01D90	59	falta
 C01DCB	49	falta	
 C01DFC	59	falta	
 C01E37	141	falta	
-C01EC4	68	falta	
+C01EC4	68	conferida	mg_c0_event_test
 C01F08	184	falta	
 C01FC2	189	falta	
 C02081	127	falta	
@@ -163,14 +163,14 @@ C04FE6	94	falta
 C05044	159	falta	
 C050EB	21	falta	
 C05104	172	falta	
-C0520C	28	falta	
-C05228	16	falta	
+C0520C	28	conferida	mg_c0_party_layer_reset
+C05228	16	conferida	mg_c0_flags_initial
 C05238	112	falta	
 C052A8	391	falta	
 C05454	42	falta	
 C0547E	270	falta	
-C05592	29	falta	
-C055B1	16	falta	
+C05592	29	conferida	mg_c0_sprite_take
+C055B1	16	conferida	mg_c0_sprite_free
 C055C1	44	falta	
 C055EF	25	falta	
 C0560A	13	falta	
@@ -201,21 +201,21 @@ C06879	185	falta
 C06974	138	falta	
 C06A04	177	falta	
 C06ADB	536	falta	
-C06CF3	51	falta	
-C06D26	81	falta	
-C06D77	262	falta	
-C06E88	45	falta	
-C06EBF	25	falta	
-C06EDA	61	falta	
-C06F21	28	falta	
-C06F3D	42	falta	
-C06F67	266	falta	
-C07077	26	falta	
-C07091	37	falta	
-C070B6	29	falta	
-C070D8	69	falta	
-C0711D	45	falta	
-C0714A	442	falta	
+C06CF3	51	conferida	mg_c0_party_equip
+C06D26	81	conferida	mg_c0_party_next_button
+C06D77	262	conferida	mg_c0_party_next
+C06E88	45	conferida	mg_c0_party_places_keep
+C06EBF	25	conferida	mg_c0_party_maps_restore
+C06EDA	61	conferida	mg_c0_party_places_restore
+C06F21	28	conferida	mg_c0_party_palettes_keep
+C06F3D	42	conferida	mg_c0_party_palettes_restore
+C06F67	266	conferida	mg_c0_party_leader
+C07077	26	conferida	mg_c0_party_order_restore
+C07091	37	conferida	mg_c0_party_order_keep
+C070B6	29	conferida	mg_c0_object_table
+C070D8	69	conferida	mg_c0_party_line_cut
+C0711D	45	conferida	mg_c0_party_map_set
+C0714A	442	conferida	mg_c0_object_order
 C0730E	158	falta	
 C073AC	435	falta	
 C07578	15	falta	
@@ -266,7 +266,7 @@ C07D2A	190	falta
 C07E08	111	falta	
 C07E77	77	falta	
 C07F64	91	falta	
-C07FBF	38	falta	
+C07FBF	38	conferida	mg_c0_dialog_find
 C07FE5	120	falta	
 C08067	227	falta	
 C0814C	798	falta	
@@ -298,213 +298,213 @@ C08FB1	137	falta
 C0903F	308	falta	
 C09178	93	falta	
 C0989D	39	falta	
-C09A5A	237	falta	
-C09A6D	13	falta	
-C09B5C	20	falta	
-C09B70	18	falta	
-C09B82	32	falta	
-C09BA5	89	falta	
-C09C0B	49	falta	
-C09C44	36	falta	
-C09C6F	16	falta	
-C09C7F	16	falta	
-C09C8F	26	falta	
-C09CA9	33	falta	
-C09CCA	24	falta	
-C09CE2	8	falta	
-C09CEA	25	falta	
-C09D03	11	falta	
-C09D0E	8	falta	
-C09D16	8	falta	
-C09D1E	16	falta	
-C09D2E	13	falta	
-C09D3B	50	falta	
-C09D6D	64	falta	
-C09DAD	56	falta	
-C09DF0	65	falta	
-C09E3C	43	falta	
-C09E67	59	falta	
-C09EA2	144	falta	
-C09F32	70	falta	
-C09F78	79	falta	
-C09FCE	106	falta	
-C0A03A	63	falta	
-C0A07C	254	falta	
-C0A17F	165	falta	
-C0A235	71	falta	
-C0A27E	62	falta	
-C0A2BC	62	falta	
-C0A2FA	60	falta	
-C0A336	52	falta	
-C0A36A	48	falta	
-C0A39A	136	falta	
-C0A42A	23	falta	
-C0A441	20	falta	
-C0A455	16	falta	
-C0A465	16	falta	
-C0A475	43	falta	
-C0A4A6	10	falta	
-C0A4B0	12	falta	
-C0A4BC	55	falta	
-C0A4F9	10	falta	
-C0A503	75	falta	
-C0A54E	34	falta	
-C0A570	8	falta	
-C0A578	25	falta	
-C0A591	22	falta	
-C0A5A7	72	falta	
-C0A5F3	10	falta	
-C0A5FD	67	falta	
-C0A640	70	falta	
-C0A686	63	falta	
-C0A6C5	70	falta	
-C0A70B	92	falta	
-C0A784	17	falta	
-C0A795	37	falta	
-C0A7BA	22	falta	
-C0A7D0	22	falta	
-C0A7E6	10	falta	
-C0A7F0	13	falta	
-C0A7FD	13	falta	
-C0A80A	13	falta	
-C0A817	15	falta	
-C0A826	7	falta	
-C0A82D	11	falta	
-C0A838	57	falta	
-C0A881	61	falta	
-C0A8CE	57	falta	
-C0A917	61	falta	
-C0A964	57	falta	
-C0A9AD	61	falta	
-C0A9FA	53	falta	
-C0AA3D	31	falta	
-C0AA5C	78	falta	
-C0AACB	16	falta	
-C0AADB	14	falta	
-C0AAE9	29	falta	
-C0AB09	55	falta	
-C0AB47	14	falta	
-C0AB55	5	falta	
-C0AB5A	173	falta	
-C0AC0B	20	falta	
-C0AC1F	38	falta	
-C0AC45	29	falta	
-C0AC62	140	falta	
-C0ACF0	12	falta	
-C0ACFC	49	falta	
-C0AD2D	35	falta	
-C0AD50	47	falta	
-C0AD7F	57	falta	
-C0ADB8	28	falta	
-C0ADD7	54	falta	
-C0AE0D	32	falta	
-C0AE2D	26	falta	
-C0AE47	26	falta	
-C0AE61	26	falta	
-C0AE7B	93	falta	
-C0AEE8	86	falta	
-C0AF3E	87	falta	
-C0AFA3	85	falta	
-C0AFF8	10	falta	
-C0B002	13	falta	
-C0B00F	38	falta	
-C0B035	56	falta	
-C0B06D	31	falta	
-C0B08C	16	falta	
-C0B09C	22	falta	
-C0B0B2	46	falta	
-C0B0E0	46	falta	
-C0B10E	34	falta	
-C0B130	8	falta	
-C0B138	13	falta	
-C0B145	39	falta	
-C0B16F	47	falta	
-C0B1A1	2	falta	
-C0B1A3	57	falta	
-C0B1DF	59	falta	
-C0B21D	10	falta	
-C0B227	20	falta	
-C0B23F	10	falta	
-C0B249	10	falta	
-C0B253	10	falta	
-C0B25D	10	falta	
-C0B267	10	falta	
-C0B271	40	falta	
-C0B299	47	falta	
-C0B2C8	94	falta	
-C0B32D	96	falta	
-C0B394	10	falta	
-C0B39E	25	falta	
-C0B3B7	84	falta	
-C0B40B	90	falta	
-C0B465	84	falta	
-C0B4B9	58	falta	
-C0B513	11	falta	
-C0B51E	11	falta	
-C0B529	19	falta	
-C0B53C	26	falta	
-C0B556	27	falta	
-C0B571	34	falta	
-C0B593	20	falta	
-C0B5A7	20	falta	
-C0B5BB	20	falta	
-C0B5CF	20	falta	
-C0B5E3	20	falta	
-C0B5F7	20	falta	
-C0B60B	20	falta	
-C0B61F	20	falta	
-C0B633	20	falta	
-C0B647	20	falta	
-C0B65B	20	falta	
-C0B66F	20	falta	
-C0B683	20	falta	
-C0B697	20	falta	
-C0B6AB	20	falta	
-C0B6BF	20	falta	
-C0B6D3	36	falta	
-C0B6F7	130	falta	
-C0B780	42	falta	
-C0B7AA	42	falta	
-C0B7D4	61	falta	
-C0B811	22	falta	
-C0B827	45	falta	
-C0B854	10	falta	
-C0B85E	43	falta	
-C0B889	24	falta	
-C0B8A1	14	falta	
-C0B8AF	11	falta	
-C0B8BA	13	falta	
-C0B8C7	11	falta	
-C0B8D2	5	falta	
-C0B8D7	64	falta	
-C0B91A	1	falta	
-C0B91B	67	falta	
-C0B95E	8	falta	
-C0B966	44	falta	
-C0B992	44	falta	
-C0B9BE	7	falta	
-C0B9C5	34	falta	
-C0B9E7	34	falta	
-C0BA09	11	falta	
-C0BA14	26	falta	
-C0BA31	32	falta	
-C0BA51	24	falta	
-C0BA69	24	falta	
-C0BA81	42	falta	
-C0BAAB	11	falta	
-C0BAB6	11	falta	
-C0BAC1	11	falta	
-C0BACC	11	falta	
-C0BAD7	11	falta	
-C0BAE2	11	falta	
-C0BAED	12	falta	
-C0BB0C	12	falta	
-C0BB18	12	falta	
+C09A5A	237	conferida	mg_c0_event_frame
+C09A6D	13	conferida	mg_c0_event_run
+C09B5C	20	conferida	mg_c0_event_test
+C09B70	18	conferida	mg_c0_event_test
+C09B82	32	conferida	mg_c0_event_test
+C09BA5	89	conferida	mg_c0_event_run
+C09C0B	49	conferida	mg_c0_event_test[34]
+C09C44	36	conferida	mg_c0_event_test[35]
+C09C6F	16	conferida	mg_c0_event_test[36]
+C09C7F	16	conferida	mg_c0_event_test[78]
+C09C8F	26	conferida	mg_c0_event_test[37]
+C09CA9	33	conferida	mg_c0_event_test[43]
+C09CCA	24	conferida	mg_c0_event_test[44]
+C09CE2	8	conferida	mg_c0_event_test[45]
+C09CEA	25	conferida	mg_c0_event_test[46]
+C09D03	11	conferida	mg_c0_event_test[47]
+C09D0E	8	conferida	mg_c0_event_test[38]
+C09D16	8	conferida	mg_c0_event_test[39]
+C09D1E	16	conferida	mg_c0_event_test[3A]
+C09D2E	13	conferida	mg_c0_event_test[3B]
+C09D3B	50	conferida	mg_c0_event_test[3F]
+C09D6D	64	conferida	mg_c0_event_test[3C]
+C09DAD	56	conferida	mg_c0_event_sheet
+C09DF0	65	conferida	mg_c0_event_object
+C09E3C	43	conferida	mg_c0_event_test[3D]
+C09E67	59	conferida	mg_c0_event_test[3E]
+C09EA2	144	conferida	mg_c0_party_slot
+C09F32	70	conferida	mg_c0_event_test[77]
+C09F78	79	conferida	mg_c0_level_mean
+C09FCE	106	conferida	mg_c0_event_test[8D]
+C0A03A	63	conferida	mg_c0_event_test[7F]
+C0A07C	254	conferida	mg_c0_event_test
+C0A17F	165	conferida	mg_c0_skills_natural
+C0A235	71	conferida	mg_c0_exp_from_level
+C0A27E	62	conferida	mg_c0_hp_from_level
+C0A2BC	62	conferida	mg_c0_mp_from_level
+C0A2FA	60	conferida	mg_c0_event_test[41]
+C0A336	52	conferida	mg_c0_event_test[42]
+C0A36A	48	conferida	mg_c0_event_test[79]
+C0A39A	136	conferida	mg_c0_event_test[7E]
+C0A42A	23	conferida	mg_c0_event_test[7A]
+C0A441	20	conferida	mg_c0_event_test[7B]
+C0A455	16	conferida	mg_c0_event_test[7C]
+C0A465	16	conferida	mg_c0_event_test[7D]
+C0A475	43	conferida	mg_c0_event_test[48]
+C0A4A6	10	conferida	mg_c0_event_test[49]
+C0A4B0	12	conferida	mg_c0_event_test[4A]
+C0A4BC	55	conferida	mg_c0_event_test[4B]
+C0A4F9	10	conferida	mg_c0_event_test[4E]
+C0A503	75	conferida	mg_c0_event_test[AF]
+C0A54E	34	conferida	mg_c0_event_test[8E]
+C0A570	8	conferida	mg_c0_event_test[82]
+C0A578	25	conferida	mg_c0_event_test[4D]
+C0A591	22	conferida	mg_c0_event_test[4C]
+C0A5A7	72	conferida	mg_c0_event_battle
+C0A5F3	10	conferida	mg_c0_event_test[4F]
+C0A5FD	67	conferida	mg_c0_event_test[50]
+C0A640	70	conferida	mg_c0_event_test[51]
+C0A686	63	conferida	mg_c0_event_test[52]
+C0A6C5	70	conferida	mg_c0_event_test[53]
+C0A70B	92	conferida	mg_c0_tint_color
+C0A784	17	conferida	mg_c0_event_test[54]
+C0A795	37	conferida	mg_c0_event_test[55]
+C0A7BA	22	conferida	mg_c0_event_test[56]
+C0A7D0	22	conferida	mg_c0_event_test[57]
+C0A7E6	10	conferida	mg_c0_event_test[58]
+C0A7F0	13	conferida	mg_c0_event_test[96]
+C0A7FD	13	conferida	mg_c0_event_test[97]
+C0A80A	13	conferida	mg_c0_event_test[59]
+C0A817	15	conferida	mg_c0_event_test[5A]
+C0A826	7	conferida	mg_c0_event_test[5B]
+C0A82D	11	conferida	mg_c0_event_test[5C]
+C0A838	57	conferida	mg_c0_event_test[5D]
+C0A881	61	conferida	mg_c0_event_test[70]
+C0A8CE	57	conferida	mg_c0_event_test[5E]
+C0A917	61	conferida	mg_c0_event_test[71]
+C0A964	57	conferida	mg_c0_event_test[5F]
+C0A9AD	61	conferida	mg_c0_event_test[72]
+C0A9FA	53	conferida	mg_c0_event_test[60]
+C0AA3D	31	conferida	mg_c0_event_test[61]
+C0AA5C	78	conferida	mg_c0_event_test
+C0AACB	16	conferida	mg_c0_event_test[62]
+C0AADB	14	conferida	mg_c0_event_test[63]
+C0AAE9	29	conferida	mg_c0_event_test[64]
+C0AB09	55	conferida	mg_c0_event_test[65]
+C0AB47	14	conferida	mg_c0_event_test[6A]
+C0AB55	5	conferida	mg_c0_event_test[6B]
+C0AB5A	173	conferida	mg_c0_event_test
+C0AC0B	20	conferida	mg_c0_event_test[6C]
+C0AC1F	38	conferida	mg_c0_event_test[75]
+C0AC45	29	conferida	mg_c0_event_test[73]
+C0AC62	140	conferida	mg_c0_event_test[74]
+C0ACF0	12	conferida	mg_c0_event_test[80]
+C0ACFC	49	conferida	mg_c0_item_add
+C0AD2D	35	conferida	mg_c0_event_test[81]
+C0AD50	47	conferida	mg_c0_event_test[84]
+C0AD7F	57	conferida	mg_c0_event_test[85]
+C0ADB8	28	conferida	mg_c0_event_test[86]
+C0ADD7	54	conferida	mg_c0_event_test[87]
+C0AE0D	32	conferida	mg_c0_event_test[EE]
+C0AE2D	26	conferida	mg_c0_event_test[88]
+C0AE47	26	conferida	mg_c0_event_test[89]
+C0AE61	26	conferida	mg_c0_event_test[8A]
+C0AE7B	93	conferida	mg_c0_event_test[8B]
+C0AEE8	86	conferida	mg_c0_hp_max
+C0AF3E	87	conferida	mg_c0_event_test[8C]
+C0AFA3	85	conferida	mg_c0_mp_max
+C0AFF8	10	conferida	mg_c0_event_test[8F]
+C0B002	13	conferida	mg_c0_event_test[90]
+C0B00F	38	conferida	mg_c0_event_test[98]
+C0B035	56	conferida	mg_c0_event_test[99]
+C0B06D	31	conferida	mg_c0_event_test[9B]
+C0B08C	16	conferida	mg_c0_event_test[9C]
+C0B09C	22	conferida	mg_c0_event_test[9D]
+C0B0B2	46	conferida	mg_c0_event_test[9A]
+C0B0E0	46	conferida	mg_c0_event_test[A0]
+C0B10E	34	conferida	mg_c0_event_test[A1]
+C0B130	8	conferida	mg_c0_event_test[A2]
+C0B138	13	conferida	mg_c0_event_test[B0]
+C0B145	39	conferida	mg_c0_event_test[B1]
+C0B16F	47	conferida	mg_c0_event_test[BC]
+C0B1A1	2	conferida	mg_c0_event_test[B2]
+C0B1A3	57	conferida	mg_c0_event_test
+C0B1DF	59	conferida	mg_c0_event_test[B3]
+C0B21D	10	conferida	mg_c0_event_test[B4]
+C0B227	20	conferida	mg_c0_event_test[B5]
+C0B23F	10	conferida	mg_c0_event_test[91]
+C0B249	10	conferida	mg_c0_event_test[92]
+C0B253	10	conferida	mg_c0_event_test[93]
+C0B25D	10	conferida	mg_c0_event_test[94]
+C0B267	10	conferida	mg_c0_event_test[95]
+C0B271	40	conferida	mg_c0_event_test[BD]
+C0B299	47	conferida	mg_c0_event_test[B7]
+C0B2C8	94	conferida	mg_c0_event_test[C7]
+C0B32D	96	conferida	mg_c0_event_test[CF]
+C0B394	10	conferida	mg_c0_event_test[E7]
+C0B39E	25	conferida	mg_c0_event_test[E4]
+C0B3B7	84	conferida	mg_c0_event_test[E3]
+C0B40B	90	conferida	mg_c0_event_test[DE]
+C0B465	84	conferida	mg_c0_event_test[DF]
+C0B4B9	58	conferida	mg_c0_event_test[E2]
+C0B513	11	conferida	mg_c0_event_test[E0]
+C0B51E	11	conferida	mg_c0_event_test[E1]
+C0B529	19	conferida	mg_c0_event_test[E8]
+C0B53C	26	conferida	mg_c0_event_test[E9]
+C0B556	27	conferida	mg_c0_event_test[EA]
+C0B571	34	conferida	mg_c0_event_test[EB]
+C0B593	20	conferida	mg_c0_event_test[D0]
+C0B5A7	20	conferida	mg_c0_event_test[D2]
+C0B5BB	20	conferida	mg_c0_event_test[D4]
+C0B5CF	20	conferida	mg_c0_event_test[D1]
+C0B5E3	20	conferida	mg_c0_event_test[D3]
+C0B5F7	20	conferida	mg_c0_event_test[D5]
+C0B60B	20	conferida	mg_c0_event_test[D6]
+C0B61F	20	conferida	mg_c0_event_test[D8]
+C0B633	20	conferida	mg_c0_event_test[DA]
+C0B647	20	conferida	mg_c0_event_test[DC]
+C0B65B	20	conferida	mg_c0_event_test[D7]
+C0B66F	20	conferida	mg_c0_event_test[D9]
+C0B683	20	conferida	mg_c0_event_test[DB]
+C0B697	20	conferida	mg_c0_event_test[DD]
+C0B6AB	20	conferida	mg_c0_event_test[B8]
+C0B6BF	20	conferida	mg_c0_event_test[B9]
+C0B6D3	36	conferida	mg_c0_event_test[B6]
+C0B6F7	130	conferida	mg_c0_event_test[BE]
+C0B780	42	conferida	mg_c0_event_test[F0]
+C0B7AA	42	conferida	mg_c0_event_test[EF]
+C0B7D4	61	conferida	mg_c0_event_test[F1]
+C0B811	22	conferida	mg_c0_event_test[F2]
+C0B827	45	conferida	mg_c0_event_test[F3]
+C0B854	10	conferida	mg_c0_event_test[F4]
+C0B85E	43	conferida	mg_c0_event_test[F5]
+C0B889	24	conferida	mg_c0_event_test[F6]
+C0B8A1	14	conferida	mg_c0_event_test[F7]
+C0B8AF	11	conferida	mg_c0_event_test[F8]
+C0B8BA	13	conferida	mg_c0_event_test[F9]
+C0B8C7	11	conferida	mg_c0_event_test[FA]
+C0B8D2	5	conferida	mg_c0_event_test[FD]
+C0B8D7	64	conferida	mg_c0_event_test[FE]
+C0B91A	1	conferida	mg_c0_event_test[FF]
+C0B91B	67	conferida	mg_c0_event_test[AB]
+C0B95E	8	conferida	mg_c0_event_test[AC]
+C0B966	44	conferida	mg_c0_event_test[A9]
+C0B992	44	conferida	mg_c0_event_test[AA]
+C0B9BE	7	conferida	mg_c0_event_test[BB]
+C0B9C5	34	conferida	mg_c0_event_test[AE]
+C0B9E7	34	conferida	mg_c0_event_test[BF]
+C0BA09	11	conferida	mg_c0_event_test[A6]
+C0BA14	26	conferida	mg_c0_event_test[A7]
+C0BA31	32	conferida	mg_c0_event_test[BA]
+C0BA51	24	conferida	mg_c0_event_test[A8]
+C0BA69	24	conferida	mg_c0_event_test[AD]
+C0BA81	42	conferida	mg_c0_facing_flags
+C0BAAB	11	conferida	mg_c0_flag
+C0BAB6	11	conferida	mg_c0_flag_1ea0
+C0BAC1	11	conferida	mg_c0_flag_1ee0
+C0BACC	11	conferida	mg_c0_flag_1f00
+C0BAD7	11	conferida	mg_c0_flag_1f20
+C0BAE2	11	conferida	mg_c0_flag_1f40
+C0BAED	12	conferida	mg_c0_flag_1f40
+C0BB0C	12	conferida	mg_c0_flags_clear
+C0BB18	12	conferida	mg_c0_chests_clear
 C0BB24	168	falta	
 C0BBCC	37	falta	
 C0BBF1	120	falta	
 C0BC6F	177	falta	
-C0BD20	109	falta	
+C0BD20	109	conferida	mg_c0_party_load
 C0BD8D	303	falta	
 C0BEBC	557	falta	
 C0C0EF	75	falta	
@@ -512,21 +512,21 @@ C0C13E	56	falta
 C0C176	244	falta	
 C0C2DF	75	falta	
 C0C32D	317	falta	
-C0C479	29	falta	
-C0C496	29	falta	
+C0C479	29	conferida	mg_c0_rand_battle
+C0C496	29	conferida	mg_c0_rand_formation
 C0C4B3	175	falta	
-C0C562	57	falta	
-C0C59B	57	falta	
+C0C562	57	conferida	mg_c0_hp_grow
+C0C59B	57	conferida	mg_c0_mp_grow
 C0C5D4	87	falta	
 C0C62B	136	falta	
-C0C6B3	23	falta	
-C0C6CA	89	falta	
+C0C6B3	23	conferida	mg_c0_event_test
+C0C6CA	89	conferida	mg_c0_event_test
 C0C723	7	falta	
 C0C72A	209	falta	
 C0C880	37	falta	
 C0C8A5	926	falta	
 C0CC95	143	falta	
-C0CD2C	14	falta	
+C0CD2C	14	conferida	mg_c0_timers_clear
 C0D397	71	falta	
 C0D3DE	112	falta	
 C0D44E	1	falta	
@@ -1948,7 +1948,7 @@ C30009	3	falta
 C3000C	3	falta	
 C3000F	3	falta	
 C30012	3	falta	
-C30015	3	falta	
+C30015	3	conferida	mg_c0_event_test
 C30018	3	falta	
 C3001B	165	falta	
 C300C0	29	conferida	mg_c3_vectors
@@ -2129,7 +2129,7 @@ C31903	124	conferida	mg_c3_file_faces_add
 C319C7	10	conferida	mg_c3_task[19C7]
 C319D1	26	conferida	mg_c3_file_sum
 C319EB	16	conferida	mg_c3_file_valid
-C319FB	5906	falta	
+C319FB	5906	conferida	mg_c3_state[53]
 C31AE2	28	conferida	mg_c3_state
 C31AFE	16	conferida	mg_c3_state
 C31B0E	32	conferida	mg_c3_state
