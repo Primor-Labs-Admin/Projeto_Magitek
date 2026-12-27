@@ -1,18 +1,80 @@
+def fala2(n):
+    x,y=next(((q[1],q[2]) for q in npcs() if q[0]==n),(0,0)); m=mapid()
+    for dx,dy,d in ((0,1,'UP'),(0,2,'UP'),(2,0,'LEFT'),(-2,0,'RIGHT'),(0,-2,'DOWN'),(0,3,'UP'),(1,0,'LEFT'),(-1,0,'RIGHT')):
+        a=(x+dx,y+dy); blocked.clear()
+        if pos()!=a and not bfs(*pos(),lambda u,v:(u,v)==a): continue
+        q_(andar,a,80)
+        if pos()!=a or mapid()!=m: continue
+        E.press(d,3,12); E.press('A',5,40)
+        if not idle(): return True
+    return False
+def fora_casa():
+    e=next(((e[0],e[1]) for e in saidas() if e[2]==157),None)
+    if e: q_(entra,*e); E.run(0,40); refresh()
+    return mapid()
+def dorme():
+    """estalagem de Mobliz (157 -> 160)"""
+    q_(entra,22,36); E.run(0,40); refresh()
+    for n in [q[0] for q in npcs() if q[0]>15]:
+        fala2(n)
+        for i in range(40):
+            if E.r8(0x56F)>=2 and E.r8(0xBA): break
+            if idle(): break
+            E.run(0,15)
+            if i%4==3 and E.r8(0x56F)<2: E.press('A',4,10)
+        if E.r8(0x56F)>=2:
+            esc(0); segue(6000); break
+        if not idle(): segue(3000)
+    E.run(0,60); refresh(); r=[hp(c) for c in ORDER]; return r,gil(),fora_casa()
+def compra_mob(l):
+    q_(entra,26,21); E.run(0,40); refresh(); fala2(16); E.run(0,60)
+    for i in range(10):
+        if mode()=='menu': break
+        E.press('A',4,40)
+    r=compra(l) if mode()=='menu' else 'sem loja'; fecha(); E.run(0,60)
+    for i in range(8):
+        if mode()=='campo' and idle(): break
+        E.press('B',4,60)
+    refresh(); return r,fora_casa()
+def mobliz(l=()):
+    """do Veldt: entra em Mobliz, dorme, compra e volta"""
+    for k in range(5):
+        if mapid()==157: break
+        q_(wgoto,220,115); E.run(0,60); refresh()
+        if mode()=='campo' and not idle(): segue(3000)
+    r=[dorme()]
+    if l: r.append(compra_mob(l))
+    for k in range(3):
+        if mapid()!=157: break
+        q_(andar,(18,41),100); E.run('DOWN',40); E.run(0,120); refresh()
+        if mode()!='mundo' and not idle(): segue(3000)
+    refresh(); return r,mode(),wpos()
+S.G.update(mobliz=mobliz,dorme=dorme)
 def print2(*a,**k): pass
 def pl_gau(c,s):
     a=cura_acao(c,s,.45)
     if a: return a
+    if c==11: return ('defende',)
     if c==5: return ('blitz','Suplex' if max([h for h in mhp()[:6] if h<65535]+[0])>200 else 'AuraBolt')
     return ('ataque',)
 S.G['pl_gau']=pl_gau
+def temt(n):
+    return next((E.r8(0x1969+j) for j in range(256) if E.r8(0x1869+j)==ITEMS.index(n)),0)
 def foge_(lim=5000):
-    f0=E.frames
-    while inbattle() and E.frames-f0<lim: E.run('L+R',30)
-    if inbattle(): q_(S.G['bfight'],30000)
+    """formacao fraca: vence; forte: foge. Depois cura com pocoes e, se nao bastar, Tent"""
+    f0=E.frames; h=sum(x for x in mhp()[:6] if x<60000); forte=h>1100 or 'Intangir' in mons()
+    while forte and inbattle() and E.frames-f0<lim: E.run('L+R',30)
+    if inbattle(): q_(S.G['bfight'],20000)
     E.run(0,60)
     if not idle() and mode(4)!='mundo': q_(segue,3000)
     refresh()
-    if any(hp(c)[0]<.5*hp(c)[1] for c in ORDER): q_(cuida,.8)
+    v=lambda: min(hp(c)[0]/hp(c)[1] for c in ORDER)
+    if v()<.6:
+        l=[('Fenix Down',4)] if temt('Fenix Down')<2 and gil()>2500 else []
+        l+=[('Potion',8)] if temt('Potion')<4 and gil()>5000 else []
+        q_(mobliz,l); refresh()
+    S.G['nn']=S.G.get('nn',0)+1
+    if S.G['nn']%6==0: print('   ',S.G['nn'],E.r8(0x1FA5),ORDER,[hp(c)[0] for c in ORDER],[E.r8(0x1608+37*c) for c in ORDER],{n:temt(n) for n in ('Potion','Fenix Down','Tent','Tonic')},gil(),flush=True)
 def volta_gau(a,b,seg=300):
     """vence lutas no Veldt ate o Gau voltar"""
     t0=_time.time()
@@ -62,5 +124,5 @@ def veldt_alvo(base,k,ab,fora_,nome,seg=500):
 
 S.G['bfight']=lambda *a,**k: S.G['BF_ORIG'](*a,**k); S.G['tentativas']=3; S.G['plano']=pl_gau; S.G['fugir']=0
 
-S.G['nlv']=0
-print(com_ramos(veldt_alvo)('var_telstar',15,((219,115),(219,114)),None,'var_over',3400))
+S.G['nlv']=0; S.G['nn']=0
+print(com_ramos(veldt_alvo)('var_overc',15,((219,115),(219,114)),None,'var_overd',3400))
