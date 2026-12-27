@@ -6,13 +6,13 @@ Gerado por `tools/descomp/estado.py`; nao editar a mao. Cada celula: rotinas (by
 |---|---|---|---|
 | C0 campo | 0 (0) | 1 (4) | 542 (45608) |
 | C1 graficos de batalha | 0 (0) | 5 (4257) | 780 (56939) |
-| C2 batalha | 173 (7228) | 31 (4399) | 410 (24925) |
+| C2 batalha | 328 (18290) | 18 (2229) | 268 (16033) |
 | C3 menus | 0 (0) | 1 (65) | 1385 (52705) |
 | C5 som | 0 (0) | 0 (0) | 17 (1626) |
 | D4 | 0 (0) | 0 (0) | 12 (882) |
 | E5 | 0 (0) | 0 (0) | 15 (2512) |
 | EE mapa-mundi | 0 (0) | 0 (0) | 274 (32395) |
-| **Total** | 173 (7228) | 38 (8725) | 3435 (217592) |
+| **Total** | 328 (18290) | 25 (6555) | 3293 (208700) |
 
 conferida: ha versao em C igual a original em docs/descompilacao/conferidas.tsv, com
            todas as instrucoes exercitadas.

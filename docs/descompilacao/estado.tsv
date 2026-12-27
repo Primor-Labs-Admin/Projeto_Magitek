@@ -1333,40 +1333,40 @@ C20006	3	falta
 C20009	3	falta	
 C2000C	10	falta	
 C20016	3	falta	
-C20019	172	parcial	magitek_battle.c
+C20019	172	parcial	magitek.h, magitek_battle.c
 C200C5	7	falta	
-C200CC	22	falta	
-C200E4	21	falta	
-C200F9	221	falta	
-C201D8	1	falta	
-C201D9	69	falta	
+C200CC	22	conferida	mg_c2_loop_before_end
+C200E4	21	conferida	mg_c2_turn_run
+C200F9	221	conferida	mg_c2_turn_run
+C201D8	1	conferida	mg_c2_turn_run
+C201D9	69	conferida	mg_c2_turn_run
 C2021E	73	conferida	mg_c2_mimic_save
-C20267	15	falta	
-C20276	102	falta	
-C202DC	37	falta	
+C20267	15	conferida	mg_c2_turn_run
+C20276	102	conferida	mg_c2_action_load
+C202DC	37	conferida	mg_c2_ai_turn
 C20301	27	conferida	mg_c2_action_remove
-C2031C	155	falta	
+C2031C	155	conferida	mg_c2_action_choose
 C203B9	13	conferida	mg_c2_roulette_fix
-C203C6	8	falta	
-C203CE	9	falta	
-C203D7	7	falta	
-C203DE	6	falta	
+C203C6	8	conferida	mg_c2_action_choose
+C203CE	9	conferida	mg_c2_action_choose
+C203D7	7	conferida	mg_c2_action_choose
+C203DE	6	conferida	mg_c2_action_choose
 C203E4	60	conferida	mg_c2_command_delay
 C20420	168	falta	
-C204F6	36	falta	
-C2051A	26	falta	
+C204F6	36	conferida	mg_c2_confused_choice
+C2051A	26	conferida	mg_c2_confused_choice
 C20534	23	conferida	mg_c2_rand_known
-C2054F	8	falta	
-C20557	9	falta	
-C20560	21	falta	
+C2054F	8	conferida	mg_c2_confused_choice
+C20557	9	conferida	mg_c2_confused_choice
+C20560	21	conferida	mg_c2_confused_choice
 C20575	15	conferida	mg_c2_rand_blitz
 C20584	9	conferida	mg_c2_rand_magitek
 C2058D	15	conferida	mg_c2_rand_tool
 C2059C	48	conferida	mg_c2_rand_dance
 C205D1	63	falta	
 C20610	36	conferida	mg_c2_rage_set
-C20634	69	falta	
-C2069B	109	falta	
+C20634	69	conferida	mg_c2_control_attack
+C2069B	109	conferida	mg_c2_after_action
 C20710	24	conferida	mg_c2_jump_landed
 C20728	17	conferida	mg_c2_revive_status
 C20739	34	conferida	mg_c2_control_release_all
@@ -1378,8 +1378,8 @@ C207AD	21	conferida	mg_c2_control_check
 C207C8	101	conferida	mg_c2_links_release
 C2082D	9	conferida	mg_c2_love_release
 C20836	9	conferida	mg_c2_charm_release
-C2083F	132	parcial	magitek_battle.c
-C208C5	1	falta	
+C2083F	132	conferida	mg_c2_pending_updates
+C208C5	1	conferida	mg_c2_pending_updates
 C208C6	87	conferida	mg_c2_turn_release
 C2091F	82	conferida	mg_c2_turn_check
 C20977	15	conferida	mg_c2_turn_reset
@@ -1394,7 +1394,7 @@ C20A43	6	conferida	mg_c2_flag1_clear
 C20A49	1	falta	
 C20A4A	71	conferida	mg_c2_near_fatal
 C20A91	21	conferida	mg_c2_veldt_reset
-C20AA8	130	falta	
+C20AA8	130	conferida	mg_c2_morph_change
 C20B36	20	conferida	mg_c2_morph_save
 C20B4A	57	conferida	mg_c2_extra_turn
 C20B83	168	conferida	mg_c2_damage_target
@@ -1421,10 +1421,10 @@ C20F6F	5	falta
 C20F74	9	falta	
 C20F7D	27	conferida	mg_c2_hp_boost_bits
 C20F9A	352	conferida	mg_c2_equip_item
-C2111B	118	parcial	magitek_battle.c
-C21193	33	parcial	magitek_battle.c
+C2111B	118	conferida	mg_c2_clock
+C21193	33	conferida	mg_c2_wait_tick
 C211B4	6	conferida	mg_c2_flag0_set
-C211BA	1	falta	
+C211BA	1	conferida	mg_c2_wait_tick
 C211BB	52	conferida	mg_c2_gauge_tick
 C211EF	31	conferida	mg_c2_turn_menu
 C2120E	3	falta	
@@ -1440,45 +1440,45 @@ C2133D	19	parcial	magitek_battle.c
 C21350	64	conferida	mg_c2_damage_apply_mp
 C21390	23	conferida	mg_c2_hp_empty
 C213A7	44	conferida	mg_c2_damage_net
-C213D3	86	falta	
-C21429	36	parcial	magitek_battle_init.c
-C2144F	41	falta	
-C2147A	47	falta	
-C214AD	97	falta	
-C21512	12	falta	
-C2151E	1	falta	
-C2151F	1485	falta	
-C21554	12	falta	
-C21610	11	falta	
-C2161B	32	falta	
-C2163B	57	falta	
-C2167E	144	falta	
-C21714	6	falta	
-C21720	6	falta	
-C2175F	4	falta	
-C21765	24	falta	
-C217C7	30	falta	
-C2189E	103	falta	
-C2192E	8	falta	
-C21937	21	falta	
-C219C1	6	falta	
-C21A2F	19	falta	
-C21A42	1	falta	
-C21A43	28	falta	
+C213D3	86	conferida	mg_c2_action_run
+C21429	36	conferida	mg_c2_keep_dead
+C2144F	41	conferida	mg_c2_actors_leave
+C2147A	47	conferida	mg_c2_actors_enter
+C214AD	97	conferida	mg_c2_side_attack
+C21512	12	conferida	mg_c2_jump_weapon
+C2151E	1	conferida	mg_c2_jump_weapon
+C2151F	1485	conferida	mg_c2_command
+C21554	12	conferida	mg_c2_command
+C21610	11	conferida	mg_c2_command
+C2161B	32	conferida	mg_c2_fight
+C2163B	57	conferida	mg_c2_umaro_fight
+C2167E	144	conferida	mg_c2_umaro_fight
+C21714	6	conferida	mg_c2_umaro_fight
+C21720	6	conferida	mg_c2_command
+C2175F	4	conferida	mg_c2_umaro_fight
+C21765	24	conferida	mg_c2_command
+C217C7	30	conferida	mg_c2_both_weapons
+C2189E	103	conferida	mg_c2_command
+C2192E	8	conferida	mg_c2_command
+C21937	21	conferida	mg_c2_command
+C219C1	6	conferida	mg_c2_command
+C21A2F	19	conferida	mg_c2_ai_run
+C21A42	1	conferida	mg_c2_ai_skip
+C21A43	28	conferida	mg_c2_ai_skip
 C21A5F	21	conferida	mg_c2_ai_fetch
-C21A74	144	falta	
-C21A80	17	falta	
-C21A9B	20	falta	
-C21AAF	5	falta	
-C21AB4	81	parcial	magitek_ai.h
-C21B25	3	falta	
-C21B28	31	falta	
-C21B78	22	falta	
-C21BB7	374	falta	
-C21C55	9	falta	
-C21C8B	5	falta	
-C21CEF	11	falta	
-C21D26	6	falta	
+C21A74	144	conferida	mg_c2_ai_run
+C21A80	17	conferida	mg_c2_ai_run
+C21A9B	20	conferida	mg_c2_ai_run
+C21AAF	5	conferida	mg_c2_ai_run
+C21AB4	81	conferida	mg_c2_ai_run
+C21B25	3	conferida	mg_c2_ai_run
+C21B28	31	conferida	mg_c2_ai_run
+C21B78	22	conferida	mg_c2_ai_run
+C21BB7	374	conferida	mg_c2_ai_condition
+C21C55	9	conferida	mg_c2_ai_condition
+C21C8B	5	conferida	mg_c2_ai_condition
+C21CEF	11	conferida	mg_c2_ai_condition
+C21D26	6	conferida	mg_c2_ai_condition
 C21D2D	7	conferida	mg_c2_bit_from_index
 C21DBF	25	conferida	mg_c2_attack_command
 C21DEE	12	conferida	mg_c2_ai_default_target
@@ -1487,37 +1487,37 @@ C21E45	18	conferida	mg_c2_ai_var_get
 C21E57	7	conferida	mg_c2_bit_from_index
 C21E67	135	falta	
 C21E75	4	falta	
-C21EEB	21	falta	
-C21F25	93	falta	
-C21F88	2	falta	
-C21F8A	9	falta	
-C21F93	12	falta	
-C21F9F	2	falta	
-C21FA1	4	falta	
-C21FA5	3	falta	
-C21FA8	4	falta	
-C21FAC	3	falta	
-C21FAF	4	falta	
-C21FB3	5	falta	
-C21FB8	5	falta	
-C21FBD	5	falta	
-C21FC2	5	falta	
-C21FC7	3	falta	
-C21FCA	2	falta	
-C21FCC	5	falta	
-C21FD1	5	falta	
-C21FD6	5	falta	
-C21FDB	10	falta	
-C21FE5	22	falta	
-C21FFB	22	falta	
-C22011	18	falta	
-C22023	10	falta	
+C21EEB	21	parcial	magitek_c2e.c
+C21F25	93	conferida	mg_c2_ai_targets
+C21F88	2	conferida	mg_c2_ai_targets
+C21F8A	9	conferida	mg_c2_ai_targets
+C21F93	12	conferida	mg_c2_ai_targets
+C21F9F	2	conferida	mg_c2_ai_targets
+C21FA1	4	conferida	mg_c2_ai_targets
+C21FA5	3	conferida	mg_c2_ai_targets
+C21FA8	4	conferida	mg_c2_ai_targets
+C21FAC	3	conferida	mg_c2_ai_targets
+C21FAF	4	conferida	mg_c2_ai_targets
+C21FB3	5	conferida	mg_c2_ai_targets
+C21FB8	5	conferida	mg_c2_ai_targets
+C21FBD	5	conferida	mg_c2_ai_targets
+C21FC2	5	conferida	mg_c2_ai_targets
+C21FC7	3	conferida	mg_c2_ai_targets
+C21FCA	2	conferida	mg_c2_ai_targets
+C21FCC	5	conferida	mg_c2_ai_targets
+C21FD1	5	conferida	mg_c2_ai_targets
+C21FD6	5	conferida	mg_c2_ai_targets
+C21FDB	10	conferida	mg_c2_ai_targets
+C21FE5	22	conferida	mg_c2_ai_targets
+C21FFB	22	conferida	mg_c2_ai_targets
+C22011	18	conferida	mg_c2_ai_targets
+C22023	10	conferida	mg_c2_ai_targets
 C2202D	10	conferida	mg_c2_targets_remove_self
 C22037	21	conferida	mg_c2_targets_dead
 C2204E	21	conferida	mg_c2_targets_reflect
-C22095	73	falta	
-C22163	37	falta	
-C22188	133	parcial	magitek_battle.c
+C22095	73	conferida	mg_c2_equip_changed
+C22163	37	conferida	mg_c2_loop_before_end
+C22188	133	conferida	mg_c2_turn_prepare
 C2220D	380	parcial	magitek_battle.c, magitek_c2b.c
 C2239C	22	conferida	mg_c2_stamina_check
 C223B2	12	falta	
@@ -1546,8 +1546,8 @@ C22861	12	conferida	mg_c2_evade_convert
 C2286D	221	conferida	mg_c2_equip_to_battle
 C22951	21	conferida	mg_c2_attacker_init
 C22966	36	conferida	mg_c2_attack_load
-C2298A	3	falta	
-C2298D	18	falta	
+C2298A	3	conferida	mg_c2_both_weapons
+C2298D	18	conferida	mg_c2_plain_command
 C2299F	147	conferida	mg_c2_attacker_weapon
 C22A37	227	conferida	mg_c2_item_effect
 C22B2A	53	falta	
@@ -1556,8 +1556,8 @@ C22B63	6	conferida	mg_c2_item_offset
 C22B69	50	conferida	mg_c2_damage_magic
 C22B9D	128	conferida	mg_c2_damage_base
 C22C21	15	conferida	mg_c2_attacker_level
-C22C30	302	parcial	magitek_battle.c
-C22D71	40	falta	
+C22C30	302	conferida	mg_c2_monster_load
+C22D71	40	conferida	mg_c2_monster_script
 C22D99	7	falta	
 C22DA0	33	conferida	mg_c2_first_strike
 C22DC1	118	falta	
@@ -1565,15 +1565,15 @@ C22E3A	44	conferida	mg_c2_formation_pick
 C22E68	37	conferida	mg_c2_formation_apply
 C22E9B	59	conferida	mg_c2_preemptive_roll
 C22EDC	5	conferida	mg_c2_no_escape_menu
-C22EE1	70	falta	
+C22EE1	70	conferida	mg_c2_monsters_load
 C22F2F	406	falta	
 C230DC	12	conferida	mg_c2_character_id
-C230E8	113	parcial	magitek_battle.c
-C23167	20	falta	
-C2317B	279	falta	
-C23292	493	parcial	magitek_battle.c
-C23483	166	falta	
-C2352B	120	falta	
+C230E8	113	conferida	mg_c2_formation_load
+C23167	20	conferida	mg_c2_attack_self
+C2317B	279	conferida	mg_c2_attack_run
+C23292	493	conferida	mg_c2_attack_once
+C23483	166	conferida	mg_c2_attack_bounce
+C2352B	120	conferida	mg_c2_dispel_marked
 C235AD	14	conferida	mg_c2_gfx_append
 C235BB	3	conferida	mg_c2_gfx_replace_params
 C235BE	22	conferida	mg_c2_gfx_replace
@@ -1581,9 +1581,9 @@ C235D4	15	conferida	mg_c2_gfx_params
 C235E3	56	conferida	mg_c2_record_attack
 C2361B	20	conferida	mg_c2_last_attacker_pick
 C2362F	15	conferida	mg_c2_last_attacker_set
-C2363E	39	falta	
+C2363E	39	conferida	mg_c2_weapon_spell
 C23665	1	falta	
-C23666	33	falta	
+C23666	33	conferida	mg_c2_show_attack_name
 C23687	3	falta	
 C2368A	4	falta	
 C2368E	6	falta	
@@ -1591,41 +1591,41 @@ C23694	3	falta
 C23697	15	falta	
 C236A6	21	falta	
 C236BB	9	falta	
-C236D6	47	falta	
+C236D6	47	conferida	mg_c2_learn_lore
 C2370B	33	conferida	mg_c2_damage_multiplier
-C2372F	97	falta	
-C23792	36	falta	
+C2372F	97	conferida	mg_c2_control_menu
+C23792	36	conferida	mg_c2_level_check
 C237B6	38	conferida	mg_c2_take_gil
 C237DC	13	conferida	mg_c2_rand_esper
-C237EB	77	falta	
+C237EB	77	conferida	mg_c2_follow_load
 C23838	18	conferida	mg_c2_air_anchor
 C2384A	8	conferida	mg_c2_kill_and_hide
 C23852	12	conferida	mg_c2_kill_actor
 C2385E	7	conferida	mg_c2_no_damage
 C23865	25	conferida	mg_c2_sync_targets
-C2387E	14	falta	
+C2387E	14	conferida	mg_c2_hit_effect_run
 C2388C	1	falta	
-C2388D	1123	falta	
-C23890	98	falta	
+C2388D	1123	conferida	mg_c2_hit_effect
+C23890	98	conferida	mg_c2_instant_death
 C238FD	1	falta	
-C2396C	12	falta	
+C2396C	12	conferida	mg_c2_hit_effect[4E]
 C23A8A	3	falta	
-C23B1B	14	falta	
-C23BD0	52	falta	
+C23B1B	14	conferida	mg_c2_effect_miss
+C23BD0	52	conferida	mg_c2_random_status
 C23C5A	1	falta	
 C23C75	3	falta	
-C23CAF	9	falta	
-C23E7D	13	falta	
+C23CAF	9	conferida	mg_c2_mp_restore_max
+C23E7D	13	conferida	mg_c2_pre_effect_run
 C23E8A	1	falta	
-C23E8B	1011	falta	
-C23F24	44	falta	
-C23FB0	6	falta	
+C23E8B	1011	conferida	mg_c2_pre_effect
+C23F24	44	conferida	mg_c2_mp_critical
+C23FB0	6	conferida	mg_c2_follow_attack
 C23FB6	1	falta	
-C24039	11	falta	
-C2409C	5	falta	
+C24039	11	conferida	mg_c2_bounce_hits
+C2409C	5	conferida	mg_c2_no_targets
 C240BA	1	falta	
-C240D6	4	falta	
-C2424A	1	falta	
+C240D6	4	conferida	mg_c2_message
+C2424A	1	parcial	magitek_c2c.c
 C24391	107	conferida	mg_c2_status_update_all
 C24406	119	conferida	mg_c2_status_attack
 C2447F	17	conferida	mg_c2_status_merge
@@ -1673,14 +1673,14 @@ C24AB9	146	conferida	mg_c2_living_update
 C24B53	7	conferida	mg_c2_rand_bit0
 C24B5A	11	conferida	mg_c2_rand
 C24B65	22	conferida	mg_c2_rand_below
-C24B7B	121	falta	
-C24BF4	90	falta	
-C24C54	7	falta	
-C24C5B	188	parcial	magitek_battle_init.c
-C24D1F	75	parcial	magitek_battle.c
-C24D6D	10	falta	
-C24D77	15	falta	
-C24D89	179	parcial	magitek_battle.c
+C24B7B	121	conferida	mg_c2_counter_run
+C24BF4	90	conferida	mg_c2_counter_run
+C24C54	7	conferida	mg_c2_counter_run
+C24C5B	188	conferida	mg_c2_party_counter
+C24D1F	75	conferida	mg_c2_menu_orders
+C24D6D	10	conferida	mg_c2_menu_orders
+C24D77	15	conferida	mg_c2_menu_orders
+C24D89	179	conferida	mg_c2_command_fix
 C24E54	18	conferida	mg_c2_node_alloc
 C24E66	17	conferida	mg_c2_queue_prepare
 C24E77	13	conferida	mg_c2_queue_execute
@@ -1691,17 +1691,17 @@ C24EB2	25	conferida	mg_c2_action_retaliate
 C24ECB	20	conferida	mg_c2_action_normal
 C24EDF	41	falta	
 C24F08	77	conferida	mg_c2_action_mp_cost
-C24FC2	70	falta	
+C24FC2	70	conferida	mg_c2_command
 C24FDF	1	parcial	magitek_ai.c
-C250D3	10	falta	
+C250D3	10	conferida	mg_c2_command
 C251F0	9	conferida	mg_c2_bit_index
 C251F9	19	conferida	mg_c2_mask_to_actor
 C2520E	9	conferida	mg_c2_count_bits
 C25217	17	conferida	mg_c2_bit_position
 C2522A	29	conferida	mg_c2_rand_target
 C25247	34	conferida	mg_c2_rand_weighted
-C2527D	103	parcial	magitek_battle_init.c
-C25301	39	falta	
+C2527D	103	conferida	mg_c2_menu_commands
+C25301	39	conferida	mg_c2_menu_commands
 C2532C	223	parcial	magitek_battle_init.c
 C2540B	56	falta	
 C25432	2	falta	
@@ -1709,7 +1709,7 @@ C25434	4	falta
 C25438	1	falta	
 C2546E	91	parcial	magitek_battle_init.c
 C254CD	15	falta	
-C254DC	105	parcial	magitek_battle_init.c
+C254DC	105	conferida	mg_c2_item_entry
 C25551	306	parcial	magitek_battle_init.c
 C2568D	85	falta	
 C256E9	13	falta	
@@ -1719,35 +1719,35 @@ C25723	19	conferida	mg_c2_magic_target_cost
 C25736	21	conferida	mg_c2_mp_cost_relics
 C25763	65	conferida	mg_c2_magic_enable
 C257AA	24	conferida	mg_c2_magic_blocked
-C257C2	74	falta	
+C257C2	74	conferida	mg_c2_gfx_actors
 C2580C	88	falta	
-C25864	26	parcial	magitek_c2b.c
+C25864	26	parcial	magitek_c2b.c, magitek_c2c.c
 C2587E	122	conferida	mg_c2_targets_choose
 C258FA	29	conferida	mg_c2_targets_filter
 C25917	32	conferida	mg_c2_targets_allowed
 C25937	112	conferida	mg_c2_targets_default
 C259AC	161	conferida	mg_c2_targets_split
 C25A4D	49	conferida	mg_c2_targets_present
-C25A83	101	parcial	magitek_battle.c
-C25AE8	1	falta	
-C25AE9	1	falta	
-C25B06	53	falta	
-C25B3B	10	falta	
-C25B45	9	falta	
-C25B4E	1	falta	
-C25B4F	92	falta	
+C25A83	101	conferida	mg_c2_counters_tick
+C25AE8	1	conferida	mg_c2_counters_tick
+C25AE9	1	conferida	mg_c2_counters_tick
+C25B06	53	conferida	mg_c2_counters_tick
+C25B3B	10	conferida	mg_c2_counters_tick
+C25B45	9	conferida	mg_c2_counters_tick
+C25B4E	1	conferida	mg_c2_counters_tick
+C25B4F	92	conferida	mg_c2_counters_tick
 C25BAB	7	conferida	mg_c2_flag1_set
-C25BB2	21	falta	
-C25BC7	9	falta	
-C25BD0	18	falta	
+C25BB2	21	conferida	mg_c2_counters_tick
+C25BC7	9	conferida	mg_c2_counters_tick
+C25BD0	18	conferida	mg_c2_counters_tick
 C25BE2	15	conferida	mg_c2_escape_queue
-C25BF1	11	falta	
-C25BFC	25	falta	
-C25C1A	1	falta	
-C25C1B	57	falta	
-C25C54	29	falta	
-C25C73	171	falta	
-C25D26	47	falta	
+C25BF1	11	conferida	mg_c2_counters_tick
+C25BFC	25	conferida	mg_c2_counters_tick
+C25C1A	1	conferida	mg_c2_counters_tick
+C25C1B	57	conferida	mg_c2_counters_tick
+C25C54	29	conferida	mg_c2_gauges_copy
+C25C73	171	conferida	mg_c2_enemy_list
+C25D26	47	conferida	mg_c2_panel_copy
 C25D57	609	parcial	magitek_battle.c, magitek_victory.c
 C25FCA	10	falta	
 C25FD4	27	falta	
@@ -1770,13 +1770,13 @@ C26293	8	falta
 C2629B	3	conferida	mg_c2_gfx_command
 C2629E	29	conferida	mg_c2_gfx_push
 C262BF	8	conferida	mg_c2_gfx_command16
-C262C7	38	falta	
+C262C7	38	conferida	mg_c2_items_return
 C262EF	163	conferida	mg_c2_damage_apply_all
 C26398	26	conferida	mg_c2_show_numbers_single
 C263B4	39	conferida	mg_c2_show_numbers_block
 C263DB	37	conferida	mg_c2_gfx_store_targets
 C26400	15	conferida	mg_c2_gfx_clear
-C26411	28	parcial	magitek_ai.c, magitek_c2b.c
+C26411	28	parcial	magitek.h, magitek_ai.c, magitek_c2b.c
 C2643E	43	falta	
 C26800	3	falta	
 C26803	3	falta	

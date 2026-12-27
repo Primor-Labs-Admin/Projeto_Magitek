@@ -21,7 +21,7 @@ BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 class Regs(C.Structure):
     _fields_ = [("a", W), ("x", W), ("y", W), ("c", B), ("m8", B), ("x8", B), ("db", B),
-                ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 31)]
+                ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 31), ("pc", W), ("clock", B)]
 
 
 def le_rom():
@@ -57,10 +57,12 @@ class Caso:
 ROTINAS = []
 
 
-def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None):
-    """args: letras w r x y v(8 bits em A) h(parte alta de A) a(16 bits em A) o(X de 16 bits) c(carry); ret: tipo de retorno em C;
-    saida: (registradores) -> valor equivalente ao retorno."""
-    ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep))
+def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=()):
+    """args: letras w r x y v(8 bits em A) h(parte alta de A) a(16 bits em A) o(X de 16 bits) c(carry) k(constante); ret: tipo de retorno em C;
+    saida: (registradores) -> valor equivalente ao retorno; k: constante passada ao C;
+    bloco: trecho da lista original que reune varias entradas de tabela (somadas em blocos());
+    cobre: outros enderecos de entrada que este mesmo teste percorre, como {rotina da lista: entradas}."""
+    ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre)))
 
 
 A8, A16 = (lambda q: q.a & 255), (lambda q: q.a)
@@ -571,7 +573,583 @@ rotina(0xC22E68, "formation_apply", "wr", prep=tipo_batalha)
 rotina(0xC257AA, "magic_blocked", "wo", U, CY, "80", prep=grimorio)
 rotina(0xC25763, "magic_enable", "wx", prep=grimorio)
 
-TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, a=W, o=W, c=U)
+# ---- terceiro grupo (magitek_c2c.c): execucao do ataque ----
+def efeito(k):
+    """Efeito em um alvo: x = atacante, que o original le da pilha (05,s)."""
+    lista_valida(k); alvos(k); r, w, x, y = k.r, k.w, k.x, k.y
+    if r.random() < .3: k.x = x = r.randrange(4) * 2
+    if r.random() < .3: k.y = y = r.randrange(4, 10) * 2
+    if r.random() < .05: k.y = y = x
+    w[0x1F4] = x
+    if r.random() < .5: par(w, 0x3EE4 + y, 0); par(w, 0x3EF8 + y, 0x8000 * r.randrange(2))
+    for b in (0x3358, 0x3394, 0x32B9):
+        w[b + x] = r.choice((255, w[b + x])); w[b + y] = r.choice((255, w[b + y]))
+    if r.random() < .5: w[0xB5] = r.choice((0, 0x16))
+    if r.random() < .3: w[0x3A70] = 0
+    if r.random() < .5: w[0x3AA1 + y] &= 0xFB
+    if r.random() < .3: w[0x3C80 + y] = 0
+    if r.random() < .2: par(w, 0x3308 + y, 0xFFFF)
+    if r.random() < .3: w[0x3308 + y + r.randrange(2)] = 255
+    if r.random() < .6: w[0x3B18 + x], w[0x3B18 + y] = r.randrange(1, 100), r.randrange(1, 100)
+    if r.random() < .2: w[0x3B18 + y] = w[0x3B18 + x]
+    if r.random() < .1: w[0x3BE0 + y] = 255
+    if r.random() < .3: w[0x3A76] = r.randrange(5)
+    if r.random() < .5: par(w, 0x3D98 + x, r.choice((0, r.randrange(30))))
+    if r.random() < .2: w[0x1861] = w[0x1862] = 0; w[0x1860] = r.choice((0, r.randrange(256)))
+    par(w, 0x1FF9 + y, r.randrange(384))
+    for i in range(0, 20, 2): par(w, 0x1FF9 + i, r.randrange(384))
+    if r.random() < .2: w[0x3BCC + r.randrange(20)] = 0
+    for i in range(0x11AA, 0x11AE): w[i] = r.choice((0, 1 << r.randrange(8), w[i]))
+    if r.random() < .5: w[0xEF] = 0
+
+
+def antes(k):
+    """Efeito antes do golpe: em C2:42E1 o atacante chega em Y."""
+    efeito(k); r, w = k.r, k.w; y = k.y
+    k.c = r.randrange(2)
+    if r.random() < .5: w[0xB2] &= 0xFD
+    w[0x3EC9] = r.choice((0, 1, 2, 5, 10))
+    if r.random() < .5: par(w, 0x3C08 + y, r.randrange(40))
+    if r.random() < .5: par(w, 0x3BF4 + y, r.choice((r.randrange(100), 1000 * r.randrange(10))))
+    if r.random() < .6: w[0xB1] &= 0xFE; w[0x3AA0 + y] &= 0xFB
+    if r.random() < .5:
+        for i in range(0x2B86, 0x2BAE, 5): w[i] = 0x17
+    if r.random() < .5: w[0x1868] = 0; w[0x1867] = r.randrange(256)
+    if r.random() < .2: w[0x3EC8] = 255
+    if r.random() < .3: w[0x3A76] = r.randrange(3)
+    w[0x11A8] = r.choice((2, 3))
+    if r.random() < .5: w[0x021E] = r.randrange(60)
+    if r.random() < .3: par(w, 0xA2, 1 << r.randrange(14))
+    if r.random() < .4: w[0x3402] = 255
+    for i in range(0, 20, 2):
+        if r.random() < .5: par(w, 0x3EE4 + i, 0); par(w, 0x3EF8 + i, 0)
+    if r.random() < .2:
+        for i in range(0, 8, 2): w[0x3AA0 + i] &= 0xFE
+    if r.random() < .5: par(w, 0x3D98 + y, r.choice((0, r.randrange(300))))
+
+
+def animacao(k):
+    if k.r.random() < .3: k.w[0x3A70] = 0
+    if k.r.random() < .3: k.w[0xB8] = 0
+
+
+def morte(k):
+    efeito(k); k.v = k.r.choice((0xEE, 0x7E))
+    if k.r.random() < .5: k.y |= 8
+
+
+def dados_do_golpe(k):
+    r, w = k.r, k.w
+    w[0x11A9] = r.randrange(88) * 2
+
+
+def efeito_qualquer(k): efeito(k); dados_do_golpe(k)
+def antes_qualquer(k): antes(k); dados_do_golpe(k); k.x = k.y
+
+
+def pinca(k):
+    alvos(k); k.w[0x201F] = k.r.randrange(4); k.w[0x11A2] |= k.r.random() < .9
+    for e in (0x2F50, 0x2F51): k.w[e] = k.r.choice((0, 255, k.w[e]))
+
+
+def nome_golpe(k):
+    k.w[0x3412] = k.r.choice((*range(9), 255)); k.w[0xB2] |= k.r.random() < .9
+
+
+def lore(k):
+    r, w = k.r, k.w; w[0x3007] = r.choice((255, *[r.randrange(4) * 2] * 9)); w[0x11A3] |= 4 * (r.random() < .9)
+    for i in range(0, 8, 2): par(w, 0x3EE4 + i, r.choice((0, 0, 1 << r.randrange(16)))); par(w, 0x3EF8 + i, r.choice((0, 0, 1 << r.randrange(16))))
+    if r.random() < .8: w[0xB6] = r.randrange(0x8B, 0xA3)
+
+
+def marcados(k):
+    efeito(k); w = k.w; w[0x11A3] |= 8 * (k.r.random() < .9)
+    if k.r.random() < .2:
+        for i in range(0, 20, 2): w[0x3E4C + i] &= 0xF9
+
+
+def golpe(k):
+    """Batalha plausivel para a execucao inteira do ataque."""
+    antes(k); mira(k); r, w, x = k.r, k.w, k.x
+    dados_do_golpe(k)
+    if r.random() < .5: w[0x11A9] = 0
+    for i in range(0, 20, 2):
+        w[0x3AA0 + i] |= r.random() < .9
+        if r.random() < .8: par(w, 0x3EE4 + i, r.choice((0, 0, 0, 1 << r.randrange(16)))); par(w, 0x3EF8 + i, r.choice((0, 0, 0, 1 << r.randrange(16))))
+        for b in (0x32B8, 0x32B9, 0x3358, 0x3359, 0x3394, 0x3395): w[b + i] = r.choice((255, 255, 255, r.randrange(10) * 2))
+        for b in (0x336C, 0x336D): w[b + i] = r.choice((255, r.randrange(10) * 2))
+        for b in (0x3DD4, 0x3DE8, 0x3DFC, 0x3E10): par(w, b + i, r.choice((0, 0, 1 << r.randrange(16))))
+        par(w, 0x33D0 + i, 0xFFFF); par(w, 0x33E4 + i, 0xFFFF)
+        par(w, 0x1FF9 + i, r.randrange(384))
+        w[0x3C1D + i] &= 0x27
+    w[0x3A82], w[0x3A83] = 255, 255
+    w[0x33F8], w[0x33F9] = r.choice((255, r.randrange(10) * 2)), r.choice((255, r.randrange(10) * 2))
+    par(w, 0x3A4C, r.choice((0, 0, r.randrange(60)))); par(w, 0x3C08 + x, r.randrange(1000))
+    w[0x3405] = r.choice((255, 255, 255, 255, r.randrange(8))); w[0x3412] = r.choice((255, 6, r.randrange(9)))
+    if r.random() < .7: w[0x322D + x] = r.randrange(256)
+    w[0x3414] = r.choice((255, 0)); w[0x341C] = r.choice((255, 0)); w[0x341D] = r.choice((255, 0)); w[0x3415] = r.choice((255, 0))
+    w[0xBC] = r.choice((0, 0, 1, 3)); w[0xBD] = r.choice((0, 0, 2)); w[0x201F] = r.randrange(4)
+    w[0xBB] = r.choice((2, 0x40, 0x41, 0x43, 0x04, 0x61, 0x6A, 0x01))
+    w[0x3007] = r.choice((255, r.randrange(4) * 2)); w[0x3A3C] = w[0x3A3D] = 0
+    w[0x3AA1 + x] = r.randrange(256); w[0x3A70] = r.choice((0, 0, 1, 2, 3))
+    modo_estado(k)
+    for e in (0xB8, 0x3A4E, 0x3A30, 0xA6, 0x3A78, 0x3408): w[e] &= 0x0F; w[e + 1] &= 0x3F      # so existem 4 + 6 atores
+    if r.random() < .4: par(w, 0xA6, 0)
+    if w[0x3412] == 6: w[0x11A4] &= 0xF3
+    k.a = r.choice((0x3F0F, 1 << r.choice((0, 1, 2, 3, 8, 9, 10, 11, 12, 13)), r.randrange(65536) & 0x3F0F))
+
+
+def devolve(k): golpe(k); k.w[0x3405] = k.r.choice((255, 255, k.r.randrange(8)))
+
+
+def ataque(k):
+    golpe(k); r, w, x = k.r, k.w, k.x
+    w[0x3400] = r.choice((255, 255, r.randrange(255))); w[0x3413] = r.choice((255, 0, 0, 6)); w[0x3405] = 255; w[0x3417] = 255
+    if r.random() < .1: w[0x3417] = r.randrange(10) * 2
+    w[0x3410] = r.choice((255, 0x23, r.randrange(256))); w[0x3401] = r.choice((255, 255, 3)); w[0x3A7C] = r.choice((0, 0x1E, r.randrange(30)))
+    if r.random() < .5: w[0x3B68 + x] = w[0x3B69 + x] = r.randrange(256)
+    if r.random() < .3: w[0x3B68 + x + r.randrange(2)] = 0
+    w[0x3A89] = r.choice((0, 0x40 | r.randrange(256)))
+    if w[0x3412] == 6: w[0x3400] = 255; w[0x322D + x] &= 0xCF   # golpe especial: so estados comuns
+
+
+rotina(0xC23B1B, "effect_miss", "wy", prep=alvos)
+rotina(0xC2396C, "mark_hidden", "wy")
+rotina(0xC23CAF, "mp_restore_max", "wy")
+rotina(0xC2409C, "no_targets", "w")
+rotina(0xC240D6, "message", "wv")
+rotina(0xC23FB0, "follow_attack", "wv")
+rotina(0xC24039, "bounce_hits", "wyv")
+rotina(0xC23F24, "mp_critical", "wryv", prep=antes)
+rotina(0xC257C2, "gfx_actors", "wx", prep=animacao)
+rotina(0xC23890, "instant_death", "wryvc", prep=morte)
+rotina(0xC23792, "level_check", "wrxyc", U, CY, prep=efeito)
+rotina(0xC2372F, "control_menu", "wrxy", prep=efeito)
+rotina(0xC23BD0, "random_status", "wry", larg="08", prep=efeito)
+EFEITOS = {end: i * 2 for i, end in reversed(list(enumerate((
+    0x388C, 0x388C, 0x388C, 0x3D43, 0x38F2, 0x388C, 0x388C, 0x388C, 0x38FE, 0x388C, 0x388C,
+    0x388C, 0x388C, 0x388D, 0x388C, 0x388C, 0x3C5B, 0x388C, 0x3A3C, 0x3934, 0x388C, 0x388C,
+    0x388C, 0x3CA2, 0x388C, 0x3C4C, 0x388C, 0x388C, 0x3C90, 0x388C, 0x388C, 0x3978, 0x3CB8,
+    0x3C04, 0x3922, 0x3C8C, 0x388C, 0x3B6B, 0x3989, 0x396C, 0x3BB0, 0x388C, 0x388C, 0x3980,
+    0x388C, 0x3D37, 0x3CCE, 0x3DA8, 0x3C6E, 0x388C, 0x388C, 0x3966, 0x3C91, 0x3D49, 0x388C,
+    0x3D1E, 0x396C, 0x395E, 0x3D27, 0x3BCB, 0x388C, 0x388C, 0x3D7C, 0x3D85, 0x3DB0, 0x388C,
+    0x388C, 0x388C, 0x3CFD, 0x388C, 0x388C, 0x388C, 0x388C, 0x388C, 0x3DB8, 0x396C, 0x3D17,
+    0x388C, 0x388C, 0x388C, 0x3B98, 0x388C, 0x399E, 0x3AC5, 0x3B71, 0x3B29, 0x3A8D, 0x3C78))))}
+ANTES = {end: i * 2 for i, end in reversed(list(enumerate((
+    0x3E8A, 0x3E8B, 0x4044, 0x3E8A, 0x3E8A, 0x3F73, 0x3F6E, 0x3F22, 0x3E8A, 0x4158, 0x3F89,
+    0x3F9F, 0x3F7E, 0x3E8A, 0x3ECA, 0x3F50, 0x3E8A, 0x3F65, 0x3E8A, 0x41F6, 0x3E8A, 0x4263,
+    0x4234, 0x3E8A, 0x404E, 0x3FFC, 0x40FE, 0x3F54, 0x42B7, 0x40A1, 0x3EA0, 0x3E8A, 0x3E8A,
+    0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x40BB, 0x413C, 0x414D, 0x410F, 0x3E8A,
+    0x4037, 0x3E8A, 0x3E8A, 0x3E8A, 0x428B, 0x40DA, 0x40F1, 0x4061, 0x3E8A, 0x3E8A, 0x421B,
+    0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x41E6, 0x3E8A, 0x3E8A, 0x3E8A, 0x4285,
+    0x4280, 0x42CA, 0x424B, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3FAD, 0x402C, 0x40C8, 0x4136,
+    0x404E, 0x3E8A, 0x3E8A, 0x4095, 0x3FB7, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A, 0x3E8A))))}
+NADA = (0x388C, 0x3C90, 0x3E8A)
+for end, i in EFEITOS.items():
+    if end not in NADA: rotina(0xC20000 | end, "hit_effect", "wrkxyc", k=i, prep=efeito, bloco=0xC2388D)
+for end, i in ANTES.items():
+    if end not in NADA: rotina(0xC20000 | end, "pre_effect", "wrkyc", k=i, prep=antes, bloco=0xC23E8B)
+rotina(0xC2387E, "hit_effect_run", "wrxyc", prep=efeito_qualquer)
+rotina(0xC23E7D, "pre_effect_run", "wrxc", prep=antes_qualquer)
+rotina(0xC214AD, "side_attack", "wx", U, CY, prep=pinca)
+rotina(0xC237EB, "follow_load", "wrx", prep=raro(0x3400))
+rotina(0xC2363E, "weapon_spell", "wr", prep=efeito)
+rotina(0xC23666, "show_attack_name", "wx", prep=nome_golpe)
+rotina(0xC236D6, "learn_lore", "w", prep=lore)
+rotina(0xC2352B, "dispel_marked", "w", prep=marcados)
+rotina(0xC23292, "attack_once", "wrx", larg="08", prep=golpe)
+rotina(0xC23483, "attack_bounce", "wrxa", larg="08", prep=devolve)
+rotina(0xC2317B, "attack_run", "wrx", prep=ataque)
+rotina(0xC23167, "attack_self", "wrx", prep=ataque)
+
+
+# ---- grupos 4 a 6 (magitek_c2d/e/f.c): roteiros dos inimigos, comandos e a acao inteira ----
+ROTEIRO, FORMACAO = 0xF8700, 0xF5900
+
+
+def comandos_do_roteiro(rom):
+    """Enderecos onde comeca cada comando dos roteiros, e os que seguem FE (inicio de bloco)."""
+    todos, blocos = [], []
+    for m in range(384):
+        p, fins, novo = rom[0xF8400 + 2 * m] | rom[0xF8401 + 2 * m] << 8, 0, True
+        while fins < 2:
+            op = rom[ROTEIRO + p]; todos.append(p)
+            if novo: blocos.append(p)
+            novo = op >= 0xFE; fins += op == 0xFF
+            p += rom[0x21DAF + op - 0xF0] if op >= 0xF0 else 1
+    return todos, blocos
+
+
+def elenco(k):
+    """Batalha plausivel com nomes, formacao e filas validas; x = quem age."""
+    ataque(k); lista_valida(k); r, w = k.r, k.w
+    for i in range(0, 8, 2):
+        w[0x3ED8 + i] = r.choice((255, r.randrange(16))); w[0x3ED9 + i] = r.randrange(16); par(w, 0x302C + i, 0x208E + 0x9E * i)
+    for i in range(0, 12, 2):
+        w[0x2001 + i], w[0x2002 + i] = r.randrange(256), r.choice((0, 0, 1, 255))
+        w[0x3F01 + i] = r.choice((0, w[0x3F01 + i])); w[0x3E54 + i] &= 0x7F | r.randrange(256); w[0x32D5 + i] = r.choice((255, 3))
+    for i in range(0, 20, 2):
+        w[0x32E0 + i] = r.choice((255, r.randrange(128), 0x80 | r.randrange(10), r.randrange(10)))
+        w[0x32F4 + i], w[0x32F5 + i] = r.choice((255, r.randrange(256))), r.choice((255, r.randrange(10) * 2))
+        w[0x327C + i] = r.choice((255, r.randrange(10) * 2))
+        for b in range(0x3290, 0x32B8, 0x14): w[b + i], w[b + 1 + i] = r.choice((255, r.randrange(10) * 2)), r.choice((255, r.randrange(10) * 2))
+        w[0x3D48 + i] = r.randrange(8); w[0x3AA1 + i] = r.choice((w[0x3AA1 + i], w[0x3AA1 + i] & 0xBF))
+        w[0x3204 + i] = r.choice((0, 0, 1 << r.randrange(8), r.randrange(256))); w[0x3219 + i] = r.choice((0, 255, r.randrange(256)))
+        w[0x3269 + i] = r.choice((255, 0)); w[0x3C58 + i] = r.randrange(256)
+    par(w, 0x3010, 0); par(w, 0x3012, 37); par(w, 0x3014, 74); par(w, 0x3016, 111)
+    for e in (0x2F4C, 0x2F4E, 0x2F50, 0x3A56, 0x33FE, 0x3A3C, 0x3A42):
+        par(w, e, r.choice((0, 0, r.randrange(65536) & 0x3F0F)))
+    par(w, 0x3A74, r.randrange(65536) & 0x3F0F); w[0x3A73] &= 0x3F; w[0x3A76], w[0x3A77] = r.randrange(5), r.randrange(7)
+    par(w, 0x11E0, r.choice((0x1CF, r.randrange(576)))); w[0x3EE2] = r.choice((255, r.randrange(4) * 2))
+    w[0x340A] = r.choice((255, r.randrange(128))); w[0x3417] = 255; w[0x3416] = r.choice((255, k.x)); w[0x3419] = r.choice((0, 255, 1))
+    w[0x3A46] &= 0x7F; w[0x3A47] = r.randrange(256); w[0x3A97] = r.choice((0, 0, 255)); w[0x3A3F] = r.randrange(8)
+    for i in range(16): w[0x3F44 + i] = k.rom[0xF6200 + 15 * r.randrange(576) + i]
+    if r.random() < .4: w[0xB1] &= 0xFE
+    if r.random() < .5: w[0xB1] &= 0xBF
+    w[0x201F] = r.randrange(4); w[0x2F48] = r.choice((0xF0, 0x80, 0x90, 0xF1))
+    k.y = k.x
+
+
+def acao(k, c=None):
+    """$B5/$B6 e a copia em $3A7C, como a fila de acoes deixa."""
+    elenco(k); r, w, x = k.r, k.w, k.x
+    if c is None: c = k.t["k"]
+    if c is None: c = r.choice([n for n in range(0x31) if n != 0x20])
+    b = r.randrange(256)
+    if c == 7: b = r.randrange(0x55, 0x5D)
+    if c == 9: b = r.randrange(0xA3, 0xAB)
+    if c == 0x0A: b = r.choice((255, r.randrange(0x5D, 0x65)))
+    if c == 0x0F: b = r.choice((0x94, 0xFE, r.randrange(0x51), r.randrange(0x51, 256)))
+    if c in (0x26, 0x27): b = r.randrange(10) * 2
+    if c == 0x30: b = r.choice((*range(10), 11, 12, 13))
+    if c in (0x2E, 0x2F): b = r.choice((0, 1, 2, r.randrange(0x40)))
+    if c == 0x2E: w[0xB8] = r.randrange(256)
+    w[0xB5], w[0xB6] = c, b; w[0x3A7C], w[0x3A7D] = c, b; k.a = r.randrange(256) << 8 | c * 2; k.c = 0
+    w[0xB2] = w[0xB3] = 255; w[0xBD] = 0; w[0x3400] = w[0x3401] = w[0x3412] = w[0x3413] = w[0x3414] = w[0x3415] = 255
+    w[0x341A] = w[0x341B] = w[0x341C] = w[0x341D] = 255; w[0x3410] = w[0x3411] = 255
+    w[0x3A70] = 0; w[0x3A8E] = 0; w[0x3A89] = 0; w[0x3A93] = r.choice((0, 2, 0x20, 0xFF))
+    if r.random() < .5: w[0x33A8 + x] = 255
+    for i in range(0, 20, 2):
+        if w[0x33A9 + i] > 1: w[0x33A9 + i] = r.randrange(2)
+    if c == 0:
+        w[0x3EE5 + x] = w[0x3EE5 + x] & 0xDB | 2; w[0x3EE4 + x] &= 0xED
+        w[0x3A3F] = r.choice((2, 3, 9)); w[0x3F2F] = r.choice((0, 0, 0, 255)); w[0xBE] = r.choice((w[0xBE], *(i - 1 & 255 for i in range(256) if not k.rom[0xFD00 + i] & 15)))
+        if r.random() < .7: w[0x3ED8 + x] = r.choice((0x0A, 0x0B, 0x0C, r.randrange(16)))
+        if r.random() < .8: k.x = k.y = x & 6; w[0x3EE5 + k.y] = w[0x3EE5 + k.y] & 0xDB | 2; w[0x3EE4 + k.y] &= 0xED; w[0x3ED8 + k.y] = r.choice((0x0B, 0x0C, r.randrange(16)))
+    if c == 6 and r.random() < .5: k.x = k.y = x = r.randrange(4) * 2; w[0x3ED8 + x] = 0x0D
+    if c in (2, 0x17, 0x0F, 0x13) and r.random() < .5: k.x = k.y = x = r.randrange(4) * 2; w[0x3ED8 + x] = 0
+    if c == 3 or c == 4: w[0x3EF9 + x] ^= 8 * r.randrange(2)
+    if c == 0x0E: w[0x3EF9 + x] = w[0x3EF9 + x] & 0xEF | 0x10 * r.randrange(2); w[0x32B8 + x] = r.randrange(4, 10) * 2
+    if c == 0x13: w[0x32E1 + x] = r.choice((255, r.randrange(8))); w[0x3A6F] = r.randrange(8); w[0x11E2] = r.randrange(0x38)
+    if c == 0x16: w[0x3CA8 + x], w[0x3CA9 + x] = r.choice((0x1C, 0x1D, 0x24, 0x25)), r.choice((0x1D, 0))
+    if c == 0x24: w[0xB8], w[0xB9] = r.randrange(6), r.randrange(64); w[0x3A73] = r.randrange(64)
+    if c == 0x26: w[0xB8] = r.choice((0x0D, r.randrange(256))); w[0x3A77] = r.randrange(2)
+    if c == 0x29: w[0x3A7D] = r.randrange(10) * 2
+    if c == 0x2A:
+        w[0x2F45] = r.random() < .9; w[0xB1] &= 0xFD if r.random() < .8 else 255; w[0x3A38] = r.choice((0, 15, r.randrange(16)))
+        for i in range(0, 8, 2):
+            if r.random() < .6: w[0x3219 + i] = 0; w[0x3AA0 + i] = 1; w[0x3EE4 + i] &= 0xFD; w[0x3EF9 + i] &= 0xDF
+    if c == 0x2F: w[0xB8], w[0xB9] = r.randrange(0x40), r.randrange(8)
+    if c == 0x30: w[0xB8] = r.choice((0x36, r.randrange(0x4E))) if b not in (11, 12) else r.randrange(32)
+    if c == 0x22 and r.random() < .5: w[0x3E24 + x] = r.choice((0, 0x0C, 0x0D, 0x0E, 255))
+    if c == 0x27 and r.random() < .3: par(w, 0x3C30 + b, 0)
+
+
+def umaro(k):
+    elenco(k); r, w = k.r, k.w; k.x = k.y = y = r.randrange(4) * 2
+    w[0x3CD0 + y], w[0x3CD1 + y] = r.choice((0xC5, 0xC6, 255)), r.choice((0xC5, 0xC6, 255)); w[0x3A74] = r.choice((15, w[0x3018 + y], 0, 9))
+    w[0xB5] = 0; w[0x3A7C] = 0; w[0x3412] = w[0x3413] = w[0x3400] = 255; w[0x3414] = 255
+    for i in range(0, 8, 2): w[0x3EF9 + i] &= 0xDF if r.random() < .7 else 255; w[0x3EE5 + i] = r.choice((0, 0x80, 0x20, w[0x3EE5 + i]))
+
+
+def alvo_roteiro(k):
+    elenco(k); k.v = k.r.randrange(0x4E)
+    if k.r.random() < .3: k.v = k.r.choice((0x4C, 0x4D, 0x45, 0x48))
+
+
+def condicao(k):
+    elenco(k); r, w, n = k.r, k.w, k.t["k"]; k.c = 0
+    a, b = r.randrange(0x4E), r.randrange(256)
+    if n in (1, 2, 3): a, b = r.randrange(8), r.randrange(8)
+    if n == 4: a = 1 << r.randrange(8)
+    if n in (8, 9): b = r.randrange(32); a = r.choice((0x43, 0x38, 0x46, a))
+    if n in (0x0B, 0x16): b = r.choice((0, 1, b))
+    if n in (0x0C, 0x0D, 0x14, 0x15): a = r.randrange(0x30); b = b if n < 0x14 else r.randrange(8)
+    if n in (0x11, 0x12, 0x19): a = r.choice((0, 1, 2, 3))
+    if n == 0x13: a, b = r.randrange(2), r.randrange(7)
+    if n == 0x1B: a, b = (w[0x11E0], w[0x11E1]) if r.random() < .5 else (r.randrange(256), 0)
+    if n == 0x10: w[0x3ECA] = r.randrange(4)
+    if n in (6, 7): par(w, 0x3BF4 + k.y, r.randrange(3000)); a = r.choice((0x36, a))
+    w[0x3A2D], w[0x3A2E], w[0x3A2F] = n, a, b
+
+
+def leitura(k):
+    if not hasattr(Caso, "pontos"): Caso.pontos = comandos_do_roteiro(k.rom)
+    k.x = k.r.choice(Caso.pontos[0])
+
+
+def roteiro(k):
+    if not hasattr(Caso, "pontos"): Caso.pontos = comandos_do_roteiro(k.rom)
+    elenco(k); r, w = k.r, k.w
+    todos, blocos = Caso.pontos
+    par(w, 0xF0, r.choice(blocos)); par(w, 0xF2, r.choice(blocos if r.random() < .7 else todos)); w[0xF4], w[0xF5] = r.choice((255, 0, 1, 2)), 0
+    w[0x3A98] = r.choice((0, 0, 1))
+    if r.random() < .5: w[0x3EE5 + k.x] &= 0xDF
+    par(w, 0x3254 + k.x, r.choice(blocos)); par(w, 0x3D0C + k.x, r.choice(blocos)); w[0x3240 + k.x], w[0x3241 + k.x] = r.choice((255, 0, 1)), 0
+
+
+def controlado(k):
+    elenco(k); par(k.w, 0x1FF9 + k.x, k.r.randrange(384)); k.x |= 8 if k.r.random() < .5 else 0
+
+
+def menu(k):
+    elenco(k); r, w = k.r, k.w; k.x = k.y = x = r.randrange(4) * 2
+    e = k.rom[0x2544A + x] | k.rom[0x2544B + x] << 8
+    for i in range(4): w[e + 3 * i] = r.choice((3, 0x0B, 7, 0x0C, 0x17, 2, 6, 0, 0x1D, r.randrange(0x1E), 255))
+    w[0x1CF6] = r.choice((1, 2, 0x0F, 0x10, r.randrange(256))); w[0x3BA4 + x], w[0x3BA5 + x] = r.randrange(256), r.choice((0, r.randrange(256)))
+    w[0x3EE4 + x] = w[0x3EE4 + x] & 0xDF | r.choice((0, 0, 0, 0x20))
+
+
+def forma(k):
+    menu(k); r, w = k.r, k.w
+    if r.random() < .3: k.x = k.y = r.randrange(10) * 2
+    w[0x3EF9 + k.x] ^= 8 * r.randrange(2); w[0x3EBB] = r.randrange(16)
+    for i in range(0, 48, 3): w[0x202E + i] = r.choice((3, 4, 0, 255))
+
+
+def pendentes(k):
+    turno(k); r, w = k.r, k.w
+    for i in range(0, 20, 2):
+        w[0x3AA0 + i] |= r.random() < .8; w[0x3204 + i] = r.choice((0, 1 << r.randrange(8), r.randrange(256))); w[0x32E0 + i] = r.randrange(256)
+        w[0x3AA1 + i] = r.randrange(256); par(w, 0x3EE4 + i, r.choice((0, 0x80, 0x200, r.randrange(65536)))); w[0x3C1D + i] &= 7
+        w[0x32CC + i] = r.choice((255, 255, r.randrange(128)))
+        e = r.randrange(0x2000, 0x2A00); par(w, 0x302C + i, e)
+    w[0x3EE2] = r.choice((255, 0, 2)); par(w, 0x3010, 0); par(w, 0x3012, 37); par(w, 0x3014, 74); par(w, 0x3016, 111)
+
+
+def pos_acao(k):
+    lacos(k); r, w = k.r, k.w
+    for i in range(0, 20, 2):
+        w[0x3AA0 + i] |= r.random() < .8; w[0x3EE4 + i] = r.choice((0, 0x80, 0x82, 2, 0x40, r.randrange(256))); w[0x3EF9 + i] = r.randrange(256)
+        for b in (0x32B8, 0x32B9, 0x3358, 0x3359, 0x3394, 0x3395): w[b + i] = r.choice((255, 255, r.randrange(10) * 2))
+        w[0x3C1D + i] &= 7
+    for i in range(0, 8, 2): w[0x3ED8 + i] = r.choice((0x0E, r.randrange(16)))
+    par(w, 0x2F4E, r.choice((0, r.randrange(65536) & 0x3F0F)))
+
+
+def ficha_item(k): k.v = k.r.choice((255, *range(256)))
+
+
+def devolucao(k):
+    alvos(k); k.w[0x3A8C] = k.r.randrange(256)
+    for i in range(0, 8, 2): k.w[0x32F4 + i] = k.r.choice((255, k.r.randrange(256)))
+
+
+def ordens(k, nos):
+    """Ordens possiveis no jogo nos nos dados da fila; os demais ficam como estao."""
+    r, w = k.r, k.w
+    for v in nos:
+        n = v * 2; c = r.choice([i for i in range(0x31) if i not in (0x1F, 0x20)]); par(w, 0x3520 + n, r.randrange(65536) & 0x3F0F)
+        b = r.randrange(256)
+        if c in (0x26, 0x27, 0x29): b = r.randrange(10) * 2
+        if c == 0x30: b = r.choice((*range(10), 11, 12, 13))
+        if c in (0x2E, 0x2F): b = r.randrange(0x40)
+        if c == 0x24: w[0x3520 + n] = r.randrange(6)
+        if c == 7: b = r.randrange(0x55, 0x5D)
+        if c == 0x0A: b = r.randrange(0x5D, 0x65)
+        w[0x3420 + n], w[0x3421 + n] = c, b; w[0x3620 + n] = r.choice((0, 5)); w[0x3621 + n] = 0
+    w[0x3A6F] = r.randrange(8); w[0x11E2] = r.randrange(0x38); w[0x3A93] = 0; w[0x3A4A] = r.choice((0, 0, 15))
+    for i in range(0, 20, 2):
+        if w[0x33A9 + i] > 1: w[0x33A9 + i] = r.randrange(2)
+        w[0x32E1 + i] = r.choice((255, r.randrange(8)))
+        w[0x3EE4 + i] = w[0x3EE4 + i] & 0xDF | r.choice((0, 0, 0x20)); w[0x32B8 + i] = r.choice((255, r.randrange(4, 10) * 2))
+
+
+def no_da_fila(k):
+    elenco(k); r, w = k.r, k.w; k.v = r.randrange(128); k.y = k.v * 2; k.a = k.a & 0xFF00 | k.v; ordens(k, (k.v,))
+    w[0x340A] = r.choice((k.v, 255, w[0x3184 + k.v])); k.c = r.randrange(2)
+
+
+def filas(k):
+    """As quatro filas, os menus e os roteiros prontos para uma volta do laco."""
+    if not hasattr(Caso, "pontos"): Caso.pontos = comandos_do_roteiro(k.rom)
+    elenco(k); r, w = k.r, k.w; ordens(k, range(128)); blocos = Caso.pontos[1]
+    for n in range(128): w[0x3184 + n] = 255 if n >= 64 else n if n % 32 == 31 or r.random() < .5 else r.randrange(n + 1, n // 32 * 32 + 32)
+    for n in range(128):
+        q = r.random()
+        if q < .15: w[0x3420 + 2 * n] = 0x12
+        elif q < .25: w[0x3420 + 2 * n] = 0x16
+        elif q < .35 and n > 31: w[0x3420 + 2 * n] = 0x1F    # roteiro: so nas listas dos inimigos
+    for i in range(0, 20, 2):
+        for b in (0x3254, 0x3268, 0x3D0C, 0x3D20): par(w, b + i, r.choice(blocos) | 0x8000 * (b == 0x3254 and i < 8 and r.random() < .6))
+        for b in (0x3240, 0x3241): w[b + i] = r.choice((255, 0, 1))
+        for b in (0x32CC, 0x32CD): n = 32 * (i > 7); w[b + i] = r.choice((255, n + r.randrange(32), n + r.randrange(32)))
+        par(w, 0x1FF9 + i, r.randrange(384)); w[0x3205 + i] = r.randrange(256); w[0x322C + i] = r.choice((255, 0, r.randrange(256)))
+        w[0x3395 + i] = r.choice((255, 255, 0)); w[0x3AA0 + i] = w[0x3AA0 + i] & 0xAF | r.choice((0, 0, 0, 0x10, 0x40))
+        if r.random() < .6: par(w, 0x3E60 + i, 0); par(w, 0x3E74 + i, 0)
+        if r.random() < .6: w[0x3EE5 + i] &= 0xCF
+        w[0x3219 + i] = r.choice((254, 255, r.randrange(256)))
+    for i in range(0, 8, 2):
+        if r.random() < .5: w[0x3EF9 + i] &= 0xFE; w[0x3EE4 + i] &= 0xF7
+        w[0x3CF8 + i] = r.choice((0, 1, 5, 54)); w[0x33A8 + i] = r.choice((255, r.randrange(255)))
+        for j in range(4): w[0x202E + 6 * i + 3 * j] = r.choice((0, 1, 2, 3, 5, 6, 7, 9, 0x0A, 0x0B, 0x0C, 0x10, 0x13, 0x17, 0x1D, 255))
+        for j in range(0, 0x13C, 4): w[0x208E + 0x9E * i + j] = r.choice((255, r.randrange(0x36)))
+    w[0x3A9A] = r.choice((3, 40, 255)); w[0x2020] = r.randrange(8); w[0x1CF6] = r.choice((0x0F, 0x10, r.randrange(256))); w[0x3A87] = r.choice((0, 1, 5, 24))
+    w[0x1D28] |= 1; w[0x1D4C] |= 2; w[0x3A9B] = r.randrange(1, 256)
+    for i in range(256): w[0x257E + i] = r.randrange(255) if i < 40 else 255
+    par(w, 0x33FC, r.choice((0xFFFF, r.randrange(65536)))); par(w, 0x33FE, r.randrange(65536)); par(w, 0x3F2C, r.choice((0, 0xFFFF, r.randrange(65536))))
+    w[0x3404], w[0x3402] = r.choice((255, k.x)), r.choice((1, 0, r.randrange(256)))
+    w[0x3406], w[0x3407], w[0x340A] = (r.choice((255, r.randrange(10) * 2)) for _ in range(3))   # atores nas duas primeiras, no na ultima
+    w[0x3F28] = r.choice((0x12, 0x16)); w[0x3F24] = r.choice((0x12, 0)); w[0x3F25] = r.randrange(256)
+    w[0x3F20], w[0x3F21] = r.choice((0, 2, 5, 0x0B, 0x15)), r.randrange(0x36); par(w, 0x3F22, r.randrange(65536) & 0x3F0F); par(w, 0x3F26, r.randrange(65536) & 0x3F0F)
+    par(w, 0x3F2A, r.randrange(65536) & 0x3F0F)
+    for b in (0x3720, 0x3820, 0x3920):
+        for i in range(256): w[b + i] = r.choice((255, r.randrange(10) * 2))
+    for p in (0x3A64, 0x3A66, 0x3A68): w[p] = r.randrange(256); w[p + 1] = w[p] + r.choice((0, 0, 1, 5)) & 255
+    v = 80; w[0x340A] = r.choice((255, v)); w[0x3420 + 2 * v] = r.choice((0x22, 0x23, 0x29, 0x2C)); w[0x3421 + 2 * v] = r.randrange(10) * 2; w[0x3184 + v] = r.choice((v, 81))
+    w[0x3A46] = r.choice((0, 0, 0x10, 4, 0x14)); w[0x3A58] = r.choice((0, r.randrange(16)))
+    if r.random() < .5: w[0x3A39] = 0; w[0x3A40] = 0
+    w[0x201F] = r.randrange(4)
+
+
+def confuso(k): filas(k); k.x = k.r.randrange(4) * 2
+
+
+def menu_dado(k):
+    """Ordens esperando nos quatro lugares do menu ($2BAE)."""
+    filas(k); r, w = k.r, k.w; w[0x3A6A] = 8 * r.randrange(4); k.x = k.y = r.randrange(4) * 2
+    for i in range(4):
+        e = 0x2BAE + 8 * i; w[e] = r.choice((255, r.randrange(4))); w[e + 1] = r.choice((0x17, 0x0F, 0x13, 0x10, 0x0A, 0x19, 1, 8, r.randrange(0x1E)))
+        w[e + 2] = r.randrange(8); w[e + 5] = r.randrange(0x36); par(w, e + 3, r.randrange(65536) & 0x3F0F); par(w, e + 6, r.randrange(65536) & 0x3F0F)
+        if w[e + 1] in (0x19, 0x0A, 1) or r.random() < .1 and w[e + 1] not in (0x0F, 0x10, 0x13): w[e + 2] = r.choice((255, w[e + 2], r.randrange(256)))
+    if r.random() < .3: w[0x2BAE + w[0x3A6A]] = 255
+    k.a = w[0x2BB0 + w[0x3A6A]] << 8 | w[0x2BAF + w[0x3A6A]]
+
+
+def relogio(k):
+    menu_dado(k); r, w = k.r, k.w
+    if r.random() < .6: w[0x2BAE + w[0x3A6A]] = 255
+    if r.random() < .8: w[0x2F41] = 0
+    w[0x3A6C] = w[0x0E] - r.choice((0, 1, 2, 2, 2, 3)) & 255; w[0x3A3E] = r.choice((255, 7)); w[0x2F45] = r.choice((0, 1))
+    w[0x33F8] = r.choice((255, 255, r.randrange(10) * 2)); par(w, 0x2F42, r.choice((0xFFFF, 1 << r.randrange(4))))
+    for i in range(0, 20, 2):
+        w[0x3AA0 + i] = r.choice((1, 1, 9, 9, 0x8B, r.randrange(256))); w[0x3ADD + i] |= 0x80 * (r.random() < .7)
+        w[0x3AF1 + i] = r.choice((0, 0, 0, 1, 9)); w[0x3B05 + i] = r.choice((0, 1, 2, 9))
+        for b in (0x3F0C, 0x3F0D, 0x3CF9): w[b + i] = r.choice((0, 1, 9))
+        w[0x3E4C + i] = r.choice((0, 8, 0x10)); w[0x3358 + i] = r.choice((255, r.randrange(10) * 2)); w[0x3EE5 + i] = r.choice((0, 0x40)); w[0x3E4D + i] = r.choice((0, 0, 0x40))
+    if r.random() < .5: w[0x3A3B] = 0
+    if r.random() < .5: w[0xB0] &= 0xFB
+    if r.random() < .5: w[0xB1] &= 0xFD
+    if r.random() < .5: w[0x3A91] = r.choice((0x0F, 0x8F, 0x0A, 0x0B))
+
+
+def volta(k):
+    filas(k); r, w = k.r, k.w
+    for i in range(4):
+        w[0x2F30 + i] = r.random() < .3; w[0x3ED9 + 2 * i] = r.randrange(16)
+        for e in (0x2B86, 0x2B9A): w[e + 5 * i] = r.choice((255, r.randrange(256)))
+    if r.random() < .3: w[0x3A3A] = 0
+    if r.random() < .6: w[0x340A] = 255; w[0x3407] = 255
+    for i in range(0, 12, 2): par(w, 0x3388 + i, r.choice((1, 2, 3, 0xFFFF, r.randrange(384))))
+
+
+def acao_inteira(k):
+    acao(k); pende = k.w[0x3EE2]; k.x = k.y; k.w[0x3EE2] = pende
+
+
+def monta(k):
+    elenco(k); r, w = k.r, k.w; par(w, 0x11E0, r.choice((r.randrange(576), 0x8000 | r.randrange(560))))
+    par(w, 0x3ED4, r.choice((0xFFFF, 0x1CF, r.randrange(576)))); par(w, 0x3EB9, r.randrange(65536)); par(w, 0x3EBE, r.choice((0, 500)))
+    w[0x3A47] = r.randrange(256); w[0x3A97] = r.choice((0, 0, 255)); w[0x0206] = r.randrange(256)
+    if r.random() < .5: i = r.randrange(8); par(w, 0x11E0, k.rom[0xF3780 + 4 * i] | k.rom[0xF3781 + 4 * i] << 8)
+    k.a = r.randrange(384); k.y = r.randrange(4, 10) * 2
+    if r.random() < .3: k.a = r.choice([m for m in range(384) if k.rom[0xF0010 + 32 * m] > 60])
+    for i in range(0, 20, 2): par(w, 0x1FF9 + i, r.choice((0xFFFF, k.a, r.randrange(384))))
+
+
+def troca(k):
+    # sem nenhum tipo de formacao permitido, C2:5247 sortearia pela pilha
+    monta(k); w = k.w; w[0xB5] = 0x20; k.x = k.y
+    par(w, 0xB8, k.r.choice([f for f in range(576) if k.rom[FORMACAO + 4 * f] & 0xF0 != 0xF0]) | 0x8000 * k.r.randrange(2))
+
+
+rotina(0xC21F25, "ai_targets", "wrvyc", U, CY, prep=alvo_roteiro, cobre={
+    **{0xC20000 | e: [e | 0xC20000] for e in (0x1F88, 0x1F8A, 0x1F93, 0x1F9F, 0x1FA1, 0x1FA5, 0x1FA8, 0x1FAC, 0x1FAF, 0x1FB3, 0x1FB8, 0x1FBD, 0x1FC2,
+                                             0x1FC7, 0x1FCA, 0x1FCC, 0x1FD1, 0x1FD6, 0x1FDB, 0x1FE5, 0x1FFB, 0x2011, 0x2023)}})
+CONDICOES = (
+    0x1D2C, 0x1C40, 0x1C3F, 0x1C3B, 0x1C5E, 0x1C70, 0x1BB7, 0x1BC8, 0x1BD7, 0x1C26, 0x1D2C,
+    0x1C86, 0x1C9C, 0x1C90, 0x1CC6, 0x1CBA, 0x1CCC, 0x1CDC, 0x1CE4, 0x1CFA, 0x1CA2, 0x1CB4,
+    0x1C7F, 0x1D34, 0x1D0D, 0x1CD2, 0x1C2C, 0x1D16, 0x1D22)
+for i, end in enumerate(CONDICOES):
+    if CONDICOES.index(end) == i: rotina(0xC20000 | end, "ai_condition", "wrky", U, CY, prep=condicao, k=i, bloco=0xC21BB7,
+                                         cobre={e: [e] for e in (0xC21C55, 0xC21C8B, 0xC21CEF, 0xC21D26) if i in (1, 0x0B, 0x11, 9)})
+rotina(0xC21A43, "ai_skip", "roH", B, lambda q: (q.a & 255, q.x), "80", prep=leitura, cobre={0xC21A42: [(0xC21A42, "80")]})
+rotina(0xC21A2F, "ai_run", "wrx", larg="08", prep=roteiro, cobre={
+    0xC21A74: [0xC20000 | e for e in (
+    0x1B22, 0x1B47, 0x1B6E, 0x1B66, 0x1B1C, 0x1B57, 0x1B05, 0x1B8E, 0x1B72, 0x1B76, 0x1BA0,
+    0x1B6A, 0x1A91, 0x1A74, 0x1A7B, 0x1A7B)],
+    **{e: [e] for e in (0xC21A80, 0xC21AAF, 0xC21B25, 0xC21B28, 0xC21B78, 0xC21A9B)}, 0xC21AB4: [0xC21AB4]})
+rotina(0xC202DC, "ai_turn", "wrx", prep=roteiro)
+rotina(0xC20634, "control_attack", "wrx", prep=controlado)
+rotina(0xC2298D, "plain_command", "wrv", prep=lambda k: setattr(k, "v", k.r.choice((0, 3, 5, 0x0B, 0x15, 0x20, 0x29))), cobre={})
+rotina(0xC217C7, "both_weapons", "wrx", prep=lambda k: k.w.__setitem__(0x3A7C, 0), cobre={0xC2298A: [0xC2298A]})
+rotina(0xC21512, "jump_weapon", "wv", prep=lambda k: setattr(k, "v", k.r.choice((0x1C, 0x1D, 0x24, 0x25, k.v))), cobre={0xC2151E: [0xC2151E]})
+rotina(0xC2161B, "fight", "wrx", prep=lambda k: acao(k, k.r.choice((0, 6))))
+rotina(0xC2163B, "umaro_fight", "wry", prep=umaro, cobre={0xC2167E: [0xC21692, 0xC2170D, 0xC2167E], 0xC21714: [0xC21714], 0xC2175F: [0xC2175F]})
+COMANDOS = (
+    0x15C8, 0x1897, 0x1741, 0x1936, 0x1927, 0x1591, 0x1610, 0x1847, 0x188D, 0x1885, 0x159D,
+    0x195B, 0x175F, 0x151F, 0x1976, 0x1726, 0x1560, 0x199D, 0x151E, 0x177D, 0x194C, 0x196A,
+    0x17F6, 0x1741, 0x1907, 0x1763, 0x171E, 0x171A, 0x17E5, 0x175F, 0x19B2, 0x151E, 0x5072,
+    0x50D1, 0x500B, 0x4F57, 0x4F97, 0x50CD, 0x4F5F, 0x50DD, 0x151E, 0x5161, 0x20DE, 0x642D,
+    0x51A8, 0x51B2, 0x1DFA, 0x1E1A, 0x1E5E)
+for i, end in enumerate(COMANDOS):
+    if COMANDOS.index(end) == i and end not in (0x151E, 0x5072):
+        rotina(0xC20000 | end, "command", "wrky", prep=acao, k=i, bloco=0xC2151F, cobre={
+            **({0xC24FC2: [0xC20000 | e for e in (0x4FE0, 0x4FCB, 0x4FEC, 0x4FCE, 0x4FC2, 0x4FFF)]} if i == 0x24 else {}),
+            **{e: [e] for e in {0: (0xC21610,), 0x0F: (0xC21765,), 0x1A: (0xC21720,), 3: (0xC21937,), 4: (0xC2192E,), 1: (0xC2189E,), 0x24: (), 0x21: (0xC250D3,),
+                             0x13: (0xC21554,), 0x10: (0xC21554,), 0x0A: (0xC219C1,)}.get(i, ())}})
+rotina(0xC25D26, "panel_copy", "w")
+rotina(0xC2069B, "after_action", "wr", prep=pos_acao)
+rotina(0xC2527D, "menu_commands", "wrx", prep=menu, cobre={0xC25301: [0xC20000 | e for e in (0x5326, 0x5322, 0x531D, 0x5314, 0x5301)]})
+rotina(0xC20AA8, "morph_change", "wrx", prep=forma)
+rotina(0xC2083F, "pending_updates", "wr", prep=pendentes, cobre={0xC208C5: [0xC208C5]})
+rotina(0xC2147A, "actors_enter", "w", prep=elenco)
+rotina(0xC2144F, "actors_leave", "wr", prep=elenco)
+rotina(0xC21429, "keep_dead", "w", prep=elenco)
+rotina(0xC254DC, "item_entry", "wrv", prep=ficha_item)
+rotina(0xC262C7, "items_return", "wr", prep=devolucao)
+rotina(0xC24CC3, "party_counter", "wrx", prep=elenco, bloco=0xC24C5B)
+rotina(0xC24C5B, "counters", "wr", prep=elenco, bloco=0xC24C5B)
+rotina(0xC20276, "action_load", "wrxnc", B, A8, prep=no_da_fila)
+rotina(0xC213D3, "action_run", "wrx", prep=acao_inteira)
+rotina(0xC22166, "immediate_run", "wrxv", prep=no_da_fila, bloco=0xC22163)
+rotina(0xC230E8, "formation_load", "wr", prep=monta)
+rotina(0xC22D71, "monster_script", "wray", larg="00", prep=monta)
+rotina(0xC22C30, "monster_load", "wray", larg="80", prep=monta)
+rotina(0xC22EE1, "monsters_load", "wr", prep=monta)
+rotina(0xC25072, "formation_change", "wrx", prep=troca, bloco=0xC2151F)
+
+
+rotina(0xC20420, "confused_choice", "wrx", W, A16, prep=confuso, cobre={
+    0xC204F6: [0xC204F6], 0xC2051A: [0xC2051A], 0xC2054F: [0xC2054F], 0xC20557: [0xC20557], 0xC20560: [0xC20560]})
+rotina(0xC2031C, "action_choose", "wrx", prep=filas, cobre={e: [e] for e in (0xC203C6, 0xC203CE, 0xC203D7, 0xC203DE)})
+rotina(0xC22188, "turn_prepare", "wrx", prep=filas)
+rotina(0xC200F9, "turn_run", "wrx", prep=filas, cobre={e: [e] for e in (0xC200E4, 0xC201D9, 0xC201D8, 0xC20267)})
+rotina(0xC24B7B, "counter_run", "wrx", prep=filas, cobre={e: [e] for e in (0xC24BF4, 0xC24C54)})
+rotina(0xC22095, "equip_changed", "wr", prep=volta)
+rotina(0xC25C73, "enemy_list", "w", prep=volta)
+rotina(0xC20019, "loop_before_end", "wr", U, lambda q: int(q.pc == 0x19), prep=volta, bloco=0xC20019, cobre={0xC200CC: [0xC200CC], 0xC22163: [0xC22163]})
+rotina(0xC20084, "loop_after_end", "wr", prep=volta, bloco=0xC20019)
+
+rotina(0xC24D89, "command_fix", "wrxlh", W, A16, prep=menu_dado)
+rotina(0xC24D1F, "menu_orders", "wr", prep=menu_dado, cobre={e: [e] for e in (0xC24D6D, 0xC24D77)})
+rotina(0xC21193, "wait_tick", "wx", cobre={0xC211BA: [0xC211BA]})
+rotina(0xC25A83, "counters_tick", "wr", prep=relogio, cobre={e: [e] for e in (
+    0xC25AE8, 0xC25AE9, 0xC25B06, 0xC25B3B, 0xC25B45, 0xC25B4E, 0xC25B4F, 0xC25BB2, 0xC25BC7, 0xC25BD0, 0xC25BF1, 0xC25BFC, 0xC25C1A, 0xC25C1B)})
+rotina(0xC25C54, "gauges_copy", "w")
+rotina(0xC2111B, "clock", "wr", prep=relogio)
+
+TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, c=U, k=B)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
 
 
@@ -585,6 +1163,7 @@ class Conferidor:
         self.r = random.Random(semente)
         self.uso = {int(l["endereco"], 16): int(l["tamanho_bytes"]) for l in
                     csv.DictReader(open(RAIZ / "docs/descompilacao/rotinas.tsv"), delimiter="\t")}
+        self.blocos, self.donos = {}, {}
         self.fundo = self.r.randbytes(WRAM * 4)
         self.borda = bytes(self.r.choice(BORDA) for _ in range(0x10000))
 
@@ -600,7 +1179,8 @@ class Conferidor:
         """Devolve dict com casos iguais e a primeira diferenca, se houver."""
         f = getattr(self.c, "mg_c2_" + t["func"]); f.restype = t["ret"]
         cover = (C.c_uint8 * len(self.rom))()
-        res = dict(end=t["end"], func="mg_c2_" + t["func"], casos=0, iguais=0, erro=None)
+        nome = "mg_c2_" + t["func"] + ("" if t["k"] is None else f"[{t['k']:02X}]")
+        res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
         for i in range(n):
             k = Caso(self.r, self.wram(), self.rom)
             k.t = t
@@ -608,7 +1188,7 @@ class Conferidor:
             a = k.v | (k.a & 0xFF00) if "v" in t["args"] else k.a
             q = Regs(a, k.x, k.y, k.c, int(t["larg"][0] == "8"), int(t["larg"][1] == "8"), 0x7E)
             wo = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w)); wc = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w))
-            st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, 20000)
+            st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, 2000000)
             if st:
                 res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x})"; break
             args, tipos, extra = [], [], []
@@ -617,7 +1197,7 @@ class Conferidor:
                     e = {"R": B, "I": B, "H": U, "X": B, "Y": B}[l](k.x if l == "X" else k.y if l == "Y" else 0)
                     extra.append(e); args.append(C.byref(e)); tipos.append(C.c_void_p)
                 else:
-                    args.append({"w": wc, "r": self.rom, "x": k.x, "y": k.y, "v": k.v, "n": k.v, "h": k.a >> 8, "a": k.a, "o": k.x, "c": k.c}[l])
+                    args.append({"w": wc, "r": self.rom, "x": k.x, "y": k.y, "v": k.v, "n": k.v, "h": k.a >> 8, "l": k.a & 255, "a": k.a, "o": k.x, "c": k.c, "k": t["k"]}[l])
                     tipos.append(TIPO[l])
             f.argtypes = tipos
             self.gfx.clear()
@@ -634,23 +1214,36 @@ class Conferidor:
             res["iguais"] += 1
         ini = t["end"] - 0xC00000
         prox = min((e for e in self.uso if e > t["end"]), default=t["end"] + 1) - 0xC00000
-        res["instr"], res["vistas"] = instrucoes(self.rom, ini, prox, t["larg"], cover)
+        mapa = self.trecho(ini, t["bloco"], t["larg"], cover) if t["bloco"] else instrucoes(self.rom, ini, prox, t["larg"], cover)
+        res["instr"], res["vistas"] = len(mapa), sum(v for _n, v in mapa.values())
+        for bloco, entradas in t["cobre"].items():
+            for e in entradas: self.trecho((e if isinstance(e, int) else e[0]) & 0x3FFFFF, bloco, "88" if isinstance(e, int) else e[1], cover, t["func"])
         return res
 
 
-def instrucoes(rom, ini, fim, larg, cover):
-    """Segue os desvios da rotina (sem sair dela) e conta instrucoes: (total, exercitadas)."""
+    def trecho(self, ini, bloco, larg, cover, func=None):
+        """Entrada de um bloco: segue ate a proxima rotina da lista e soma as instrucoes ao bloco."""
+        mapa = instrucoes(self.rom, ini, 0x26800, larg, cover, {e - 0xC00000 for e in self.uso if e != bloco})
+        soma = self.blocos.setdefault(bloco, {})
+        if func: self.donos[bloco] = func
+        for o, (tam, viu) in mapa.items(): soma[o] = (tam, viu or soma.get(o, (0, False))[1])
+        return mapa
+
+
+def instrucoes(rom, ini, fim, larg, cover, paradas=()):
+    """Segue os desvios da rotina (sem sair dela) e devolve {endereco: (bytes, exercitada)}."""
     fila, visto = [(ini, larg[0] == "8", larg[1] == "8", ())], {}
     while fila:
         o, m, x, pilha = fila.pop()
-        while ini <= o < fim and o not in visto:
-            op = rom[o]; lo = op & 15; visto[o] = bool(cover[o])
+        while ini <= o < fim and o not in visto and (o == ini or o not in paradas):
+            op = rom[o]; lo = op & 15; viu = bool(cover[o])
             if lo == 9 and not op & 0x10: n = 2 if m else 3
             elif op in (0xA0, 0xA2, 0xC0, 0xE0): n = 2 if x else 3
             elif op in (0x22, 0x5C) or lo == 15: n = 4
             elif op in (0x20, 0x44, 0x54, 0x62, 0x82, 0xF4) or lo in (12, 13, 14) or lo == 9: n = 3
             elif op in (0x40, 0x60) or lo in (8, 10, 11): n = 1
             else: n = 2
+            visto[o] = (n, viu)
             if op == 0x08: pilha += ((m, x),)
             if op == 0x28 and pilha: (m, x), pilha = pilha[-1], pilha[:-1]
             if op == 0xC2: m, x = m and not rom[o + 1] & 0x20, x and not rom[o + 1] & 0x10
@@ -661,7 +1254,7 @@ def instrucoes(rom, ini, fim, larg, cover):
             if op == 0x4C: fila.append((ini & 0xFF0000 | rom[o + 1] | rom[o + 2] << 8, m, x, pilha))
             if op in (0x60, 0x6B, 0x40, 0x4C, 0x5C, 0x6C, 0x7C, 0xDC, 0x80, 0x82): break
             o += n
-    return len(visto), sum(visto.values())
+    return visto
 
 
 def main():
@@ -674,6 +1267,13 @@ def main():
         linhas.append(s)
         print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{o.n} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ''}")
     print(f"{len(linhas)} rotinas, {falhas} com diferenca")
+    for ini, mapa in c.blocos.items():               # trechos feitos de varias entradas de tabela
+        tam, viu = sum(n for n, _v in mapa.values()), sum(v for _n, v in mapa.values())
+        print(f"bloco {ini:06X}: {tam} de {c.uso[ini]} bytes, instrucoes {viu}/{len(mapa)}")
+        if tam >= c.uso[ini]:
+            func = c.donos.get(ini) or next(t["func"] for t in ROTINAS if t["bloco"] == ini)
+            linhas = [s for s in linhas if s["end"] != ini]
+            linhas.append(dict(end=ini, func="mg_c2_" + func, iguais=o.n, instr=len(mapa), vistas=viu))
     if o.grava and not falhas and not o.so:
         with open(RAIZ / "docs/descompilacao/conferidas.tsv", "w") as f:
             f.write("endereco\tfuncao_c\tcasos_iguais\tinstrucoes\tinstrucoes_exercitadas\n")

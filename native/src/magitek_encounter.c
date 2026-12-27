@@ -33,7 +33,7 @@ static int random_end(MagitekState *s,const uint8_t *rom,size_t n){
 }
 int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *rom,size_t n,
  uint16_t joypad,unsigned signal,MagitekPhysicalHit *hit,int *detail){
- if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>12||!hit||!detail||e->phase>6)return MG_ENC_INVALID;
+ if(!s||!e||!rom||n!=0x300000u||!s->initialized||joypad>4095||signal>13||!hit||!detail||e->phase>6)return MG_ENC_INVALID;
  MagitekState stage=*s;MagitekEncounter next=*e;MagitekPhysicalHit h={0};int d=0,rc;
  if(next.phase==0){
   if(stage.mode!=MG_MODE_FIELD||signal)return MG_ENC_INVALID;
@@ -82,6 +82,16 @@ int magitek_encounter_frame(MagitekState *s,MagitekEncounter *e,const uint8_t *r
   next.phase=2;d=magitek_battle_check_end(&stage);rc=d==MG_END_CONTINUE?MG_ENC_COMBAT:MG_ENC_GRAPHICS;
  }else if(next.phase==2){
   if(signal==MG_ENC_PLAYER_FINISH||signal==MG_ENC_INIT_ORDINARY)return MG_ENC_INVALID;
+  if(signal==MG_ENC_RUN){
+   int end=MG_END_CONTINUE;
+   if(stage.mode!=MG_MODE_BATTLE)return MG_ENC_INVALID;
+   stage.prev_joypad=stage.joypad;stage.joypad=joypad;
+   d=magitek_battle_frame(&stage,rom,n,NULL,&end);
+   if(d==MG_FRAME_INVALID)return MG_ENC_INVALID;
+   rc=MG_ENC_COMBAT;
+   if(d==MG_FRAME_END){d=end;rc=MG_ENC_GRAPHICS;}
+   *s=stage;*e=next;*hit=h;*detail=d;return rc;
+  }
   if(signal==MG_ENC_PLAYER_AFTER){
    d=magitek_battle_player_aftermath_begin(&stage);if(d!=1)return d;
    next.phase=6;*s=stage;*e=next;*hit=h;*detail=d;return MG_ENC_GRAPHICS;

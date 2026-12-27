@@ -21,7 +21,8 @@ static unsigned bit_index16(unsigned v){ unsigned n = 0; while(v >>= 1) n++; ret
 static MgC2Gfx gfx_hook;
 static void *gfx_user;
 void mg_c2_gfx_set_hook(MgC2Gfx hook, void *user){ gfx_hook = hook; gfx_user = user; }
-static void gfx_exec(uint8_t *w, uint8_t command){ if(gfx_hook) gfx_hook(gfx_user, w, command); }
+void mg_c2_gfx_call(uint8_t *w, uint8_t command){ if(gfx_hook) gfx_hook(gfx_user, w, command); }
+#define gfx_exec mg_c2_gfx_call
 
 void mg_c2_gfx_command(uint8_t *w, uint8_t c){ w[0x3a28] = c; mg_c2_gfx_push(w); }
 void mg_c2_gfx_command16(uint8_t *w, uint16_t c){ wr16(w + 0x3a28, c); mg_c2_gfx_push(w); }
@@ -529,7 +530,7 @@ void mg_c2_equip_item(uint8_t *w, const uint8_t *rom, uint8_t item, uint8_t slot
 }
 
 void mg_c2_equip_update(uint8_t *w, const uint8_t *rom, uint8_t character){
-    uint8_t *c = w + 0x1600 + 37u * (character & 15);
+    uint8_t *c = w + 0x15db + 37u * (uint8_t)(character + 1);   /* 255 cai antes da tabela */
     const uint8_t *t = rom + 0x2d7caau + 22u * c[0];
     int i;
     memset(w + 0x11a0, 0, 0x3f);

@@ -1104,3 +1104,44 @@ static int battle_win_rewards(MagitekState *s,MagitekWinRewards *receipt,int res
 
 int magitek_battle_win_rewards(MagitekState *s,MagitekWinRewards *r){return battle_win_rewards(s,r,0);}
 int magitek_battle_win_rewards_resolved(MagitekState *s,MagitekWinRewards *r){return battle_win_rewards(s,r,1);}
+
+/* ---- batalha completa com as rotinas conferidas do banco C2 ----
+ * Substitui as projecoes limitadas acima (GD100 a GD210): qualquer comando,
+ * golpe, estado, revide ou roteiro de inimigo. Exige a ROM inteira. */
+static int full_rom(const uint8_t *rom,size_t size){
+ return rom&&size==0x300000u&&!(rom[0]=='M'&&rom[1]=='G'&&rom[2]=='A'&&rom[3]=='S');
+}
+/* Os quadros correm enquanto o jogo espera a tela (pedido grafico 1). */
+typedef struct { const MagitekBattleFront *front;const uint8_t *rom; } LoopContext;
+static void loop_graphics(void *user,uint8_t *w,uint8_t command){
+ const LoopContext *c=user;
+ unsigned frames=c->front&&c->front->frames?c->front->frames:1u;
+ if(c->front&&c->front->graphics)c->front->graphics(c->front->user,w,command);
+ if(command==1)while(frames--){w[0x0e]++;mg_c2_clock(w,c->rom);}
+}
+int magitek_battle_frame(MagitekState *s,const uint8_t *rom,size_t size,const MagitekBattleFront *front,int *end){
+ if(!s||!end||s->mode!=MG_MODE_BATTLE||!full_rom(rom,size))return MG_FRAME_INVALID;
+ LoopContext c={front,rom};int rc=MG_FRAME_ACTED;
+ *end=MG_END_CONTINUE;
+ mg_c2_gfx_set_hook(loop_graphics,&c);
+ if(!mg_c2_loop_before_end(s->wram,rom)){
+  *end=magitek_battle_check_end(s);
+  if(*end!=MG_END_CONTINUE)rc=MG_FRAME_END;
+  else if(!mg_c2_loop_after_end(s->wram,rom))rc=MG_FRAME_IDLE;
+ }
+ mg_c2_gfx_set_hook(NULL,NULL);
+ s->frame_count++;
+ return rc;
+}
+/* Entrega uma ordem do menu; o laco a recolhe no proximo quadro. */
+int magitek_battle_player_order(MagitekState *s,unsigned actor,uint8_t cmd,uint8_t attack,uint16_t targets){
+ if(!s||s->mode!=MG_MODE_BATTLE||actor>=4||cmd>=0x1e||(targets&~0x3f0fu))return -1;
+ uint8_t *w=s->wram;unsigned x=actor*2,off=(w[0x7b80]&3u)*8u;
+ if((w[0x3aa0+x]&0x85)!=0x85)return 0;                          /* o menu dele nao esta aberto */
+ for(unsigned p=0;p<32;p+=8)if(w[0x2bae + p]==actor)return 0;
+ if(!(w[0x2bae + off]&0x80))return -2;
+ uint8_t *p=w+(0x2bae + off);
+ p[1]=cmd;p[2]=attack;battle_wr16(p,3,targets);p[5]=255;p[6]=p[7]=0;p[0]=(uint8_t)actor;
+ w[0x7b80]++;
+ return 1;
+}
