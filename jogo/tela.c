@@ -1,0 +1,404 @@
+#include "tela.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include "dados.h"
+#include "nucleo.h"
+#define STBTT_STATIC
+#define STB_TRUETYPE_IMPLEMENTATION
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#endif
+#include "externo/stb_truetype.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
+/* fontes dentro do programa, para ele ser um arquivo so */
+#define EMBUTE(nome, arquivo) __asm__(".section .rodata\n.global " #nome "\n.balign 16\n" #nome ":\n.incbin \"" arquivo "\"\n.byte 0\n.previous\n"); \
+  extern const uint8_t nome[];
+EMBUTE(fonte_cinzel, "fontes/Cinzel.ttf")
+EMBUTE(fonte_media, "fontes/BarlowSemiCondensed-Medium.ttf")
+EMBUTE(fonte_forte, "fontes/BarlowSemiCondensed-SemiBold.ttf")
+
+#define PEQ_L 428 /* imagem pequena do mundo, para os desfoques; largura maxima (21:9) */
+#define PEQ_A 180
+#define ATLAS 1024
+
+float tela_l = 1280;
+static SDL_Renderer* R;
+static float esc = 1;
+static stbtt_fontinfo fonte[3];
+static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta;
+static int peq_l = 320;
+
+/* o jogo deixa uma borda preta de 8 pixels em volta, feita para sobrar fora das TVs de tubo: a imagem comeca depois dela */
+#define BORDA 8
+#define VIS_L (TELA_L - 2 * BORDA)
+#define VIS_A (TELA_A - 2 * BORDA)
+
+typedef struct { uint32_t chave; short x, y, l, a, dx, dy; float avanco; } Letra;
+#define N_LETRAS 4096
+static Letra letras[N_LETRAS];
+static int at_x, at_y, at_linha;
+
+static SDL_Texture* textura(int l, int a, int acesso, bool suave) {
+  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, suave ? "1" : "0");
+  SDL_Texture* t = SDL_CreateTexture(R, SDL_PIXELFORMAT_ARGB8888, acesso, l, a);
+  if (t) SDL_SetTextureBlendMode(t, SDL_BLENDMODE_BLEND);
+  return t;
+}
+
+static void atlas_limpa(void) {
+  static uint32_t zero[ATLAS * ATLAS];
+  SDL_UpdateTexture(t_atlas, NULL, zero, ATLAS * 4);
+  memset(letras, 0, sizeof letras);
+  at_x = at_y = at_linha = 0;
+}
+
+bool tela_inicia(SDL_Renderer* r) {
+  R = r;
+  SDL_SetRenderDrawBlendMode(R, SDL_BLENDMODE_BLEND);
+  const uint8_t* f[3] = { fonte_cinzel, fonte_media, fonte_forte };
+  for (int i = 0; i < 3; i++) if (!stbtt_InitFont(&fonte[i], f[i], stbtt_GetFontOffsetForIndex(f[i], 0))) return false;
+  t_jogo = textura(TELA_L, TELA_A, SDL_TEXTUREACCESS_STREAMING, false);
+  t_nitido = textura(TELA_L * 4, VIS_A * 4, SDL_TEXTUREACCESS_TARGET, true);
+  t_leve = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_STREAMING, true);
+  t_forte = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_STREAMING, true);
+  t_original = textura(TELA_L * 2, TELA_A * 2, SDL_TEXTUREACCESS_STREAMING, true);
+  t_atlas = textura(ATLAS, ATLAS, SDL_TEXTUREACCESS_STATIC, true);
+  t_vinheta = textura(64, 64, SDL_TEXTUREACCESS_STATIC, true);
+  if (!t_jogo || !t_nitido || !t_leve || !t_forte || !t_original || !t_atlas || !t_vinheta) return false;
+  uint32_t v[64 * 64];
+  for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+    float a = (x - 31.5f) / 31.5f, b = (y - 31.5f) / 31.5f, d = (a * a + b * b - 0.45f) * 0.62f;
+    v[y * 64 + x] = (uint32_t)(255 * (d < 0 ? 0 : d > 0.75f ? 0.75f : d)) << 24 | 0x05060f;
+  }
+  SDL_UpdateTexture(t_vinheta, NULL, v, 64 * 4);
+  atlas_limpa();
+  return true;
+}
+
+void tela_comeca(void) {
+  int l, a;
+  SDL_GetRendererOutputSize(R, &l, &a);
+  float e = (float)a / 720;
+  if (e < 0.25f) e = 0.25f;
+  if (l / e < 960) e = l / 960.0f; /* janela mais estreita que 4:3: sobra faixa embaixo */
+  if (fabsf(e - esc) > 0.0001f) { esc = e; atlas_limpa(); }
+  tela_l = l / e;
+  peq_l = (int)(tela_l / 4);
+  if (peq_l > PEQ_L) peq_l = PEQ_L;
+  SDL_SetRenderDrawColor(R, 0, 0, 0, 255);
+  SDL_RenderClear(R);
+}
+
+Cor alfa(Cor c, float a) { return (c & 0xffffff) | (uint32_t)((c >> 24) * (a < 0 ? 0 : a > 1 ? 1 : a)) << 24; }
+
+static SDL_FRect ret(float x, float y, float l, float a) {
+  /* bordas em pixels inteiros: linhas finas ficam finas */
+  float x0 = roundf(x * esc), y0 = roundf(y * esc), x1 = roundf((x + l) * esc), y1 = roundf((y + a) * esc);
+  return (SDL_FRect){ x0, y0, x1 - x0 < 1 ? 1 : x1 - x0, y1 - y0 < 1 ? 1 : y1 - y0 };
+}
+
+void caixa(float x, float y, float l, float a, Cor c) {
+  if (l <= 0 || a <= 0) return;
+  SDL_FRect f = ret(x, y, l, a);
+  SDL_SetRenderDrawColor(R, c >> 16 & 255, c >> 8 & 255, c & 255, c >> 24);
+  SDL_RenderFillRectF(R, &f);
+}
+
+void degrade(float x, float y, float l, float a, Cor de, Cor ate, bool horizontal) {
+  SDL_FRect f = ret(x, y, l, a);
+  SDL_Color c0 = { de >> 16 & 255, de >> 8 & 255, de & 255, de >> 24 }, c1 = { ate >> 16 & 255, ate >> 8 & 255, ate & 255, ate >> 24 };
+  SDL_Vertex v[4] = {
+    { { f.x, f.y }, c0, { 0, 0 } }, { { f.x + f.w, f.y }, horizontal ? c1 : c0, { 0, 0 } },
+    { { f.x + f.w, f.y + f.h }, c1, { 0, 0 } }, { { f.x, f.y + f.h }, horizontal ? c0 : c1, { 0, 0 } } };
+  static const int ordem[6] = { 0, 1, 2, 0, 2, 3 };
+  SDL_RenderGeometry(R, NULL, v, 4, ordem, 6);
+}
+
+static const Letra* letra_de(int f, int corpo, int cp) {
+  uint32_t chave = (uint32_t)cp | (uint32_t)corpo << 16 | (uint32_t)(f + 1) << 28;
+  uint32_t h = chave * 2654435761u >> 20;
+  while (letras[h].chave && letras[h].chave != chave) h = (h + 1) & (N_LETRAS - 1);
+  Letra* g = &letras[h];
+  if (g->chave) return g;
+  float s = stbtt_ScaleForPixelHeight(&fonte[f], (float)corpo);
+  int l = 0, a = 0, dx = 0, dy = 0, av, lsb;
+  uint8_t* m = stbtt_GetCodepointBitmap(&fonte[f], s, s, cp, &l, &a, &dx, &dy);
+  stbtt_GetCodepointHMetrics(&fonte[f], cp, &av, &lsb);
+  if (at_x + l + 1 > ATLAS) { at_x = 0; at_y += at_linha + 1; at_linha = 0; }
+  if (at_y + a > ATLAS) { stbtt_FreeBitmap(m, NULL); atlas_limpa(); return letra_de(f, corpo, cp); }
+  *g = (Letra){ chave, (short)at_x, (short)at_y, (short)l, (short)a, (short)dx, (short)dy, av * s };
+  if (m && l && a) {
+    uint32_t* p = malloc((size_t)(l * a) * 4);
+    if (p) {
+      for (int i = 0; i < l * a; i++) p[i] = (uint32_t)m[i] << 24 | 0xffffff;
+      SDL_Rect q = { at_x, at_y, l, a };
+      SDL_UpdateTexture(t_atlas, &q, p, l * 4);
+      free(p);
+    }
+    at_x += l + 1;
+    if (a > at_linha) at_linha = a;
+  }
+  stbtt_FreeBitmap(m, NULL);
+  return g;
+}
+
+static int proximo(const char** s) {
+  const uint8_t* p = (const uint8_t*)*s;
+  int c = *p++;
+  if (c >= 0xe0 && p[0] && p[1]) { c = (c & 15) << 12 | (p[0] & 63) << 6 | (p[1] & 63); p += 2; }
+  else if (c >= 0xc0 && p[0]) { c = (c & 31) << 6 | (p[0] & 63); p++; }
+  *s = (const char*)p;
+  return c;
+}
+
+float texto_largura(int f, float corpo, const char* s) {
+  int c = (int)roundf(corpo * esc);
+  float l = 0;
+  while (*s) l += letra_de(f, c, proximo(&s))->avanco;
+  return l / esc;
+}
+
+float escreve(int f, float corpo, float x, float y, int alinha, Cor cor, const char* s) {
+  float larg = texto_largura(f, corpo, s);
+  if (alinha == CENTRO) x -= larg / 2;
+  if (alinha == DIREITA) x -= larg;
+  int c = (int)roundf(corpo * esc), sobe, desce, entre;
+  stbtt_GetFontVMetrics(&fonte[f], &sobe, &desce, &entre);
+  float base = roundf(y * esc + sobe * stbtt_ScaleForPixelHeight(&fonte[f], (float)c));
+  float px = x * esc;
+  for (int passo = 0; passo < 2; passo++) { /* sombra e depois a letra */
+    const char* t = s;
+    float qx = px + (passo ? 0 : esc), qy = base + (passo ? 0 : esc);
+    if (passo) SDL_SetTextureColorMod(t_atlas, cor >> 16 & 255, cor >> 8 & 255, cor & 255);
+    else SDL_SetTextureColorMod(t_atlas, 4, 5, 18);
+    SDL_SetTextureAlphaMod(t_atlas, (uint8_t)(passo ? cor >> 24 : (cor >> 24) * 3 / 5));
+    while (*t) {
+      const Letra* g = letra_de(f, c, proximo(&t));
+      if (g->l) {
+        SDL_Rect o = { g->x, g->y, g->l, g->a };
+        SDL_FRect d = { roundf(qx) + g->dx, roundf(qy) + g->dy, g->l, g->a };
+        SDL_RenderCopyF(R, t_atlas, &o, &d);
+      }
+      qx += g->avanco;
+    }
+  }
+  return larg;
+}
+
+void escreve_quebrado(int f, float corpo, float x, float y, float larg, Cor c, const char* s) {
+  char linha[200] = "", palavra[80];
+  size_t n = 0;
+  while (*s) {
+    size_t k = 0;
+    while (*s == ' ') s++;
+    while (*s && *s != ' ' && k < 79) palavra[k++] = *s++;
+    palavra[k] = 0;
+    if (!k) break;
+    char tenta[300];
+    SDL_snprintf(tenta, sizeof tenta, "%s%s%s", linha, n ? " " : "", palavra);
+    if (n && texto_largura(f, corpo, tenta) > larg) {
+      escreve(f, corpo, x, y, ESQUERDA, c, linha);
+      y += corpo * 1.15f;
+      SDL_strlcpy(linha, palavra, sizeof linha);
+    } else SDL_strlcpy(linha, tenta, sizeof linha);
+    n = strlen(linha);
+  }
+  if (n) escreve(f, corpo, x, y, ESQUERDA, c, linha);
+}
+
+void barra(float x, float y, float l, float a, float parte, Cor c) {
+  parte = parte < 0 ? 0 : parte > 1 ? 1 : parte;
+  caixa(x, y, l, a, alfa(0xff05060fu, (c >> 24) / 255.0f * 0.65f));
+  caixa(x, y, l * parte, a, c);
+}
+
+/* tira de triangulos entre dois raios, com borda suave */
+static void arco(float cx, float cy, float raio, float grosso, float a0, float a1, Cor c) {
+  int n = (int)(fabsf(a1 - a0) * 8) + 2;
+  if (n > 60) n = 60;
+  SDL_Vertex v[61 * 4];
+  int idx[60 * 18], k = 0;
+  SDL_Color cheia = { c >> 16 & 255, c >> 8 & 255, c & 255, c >> 24 }, nada = cheia;
+  nada.a = 0;
+  float r[4] = { raio * esc - grosso * esc / 2 - 0.6f, raio * esc - grosso * esc / 2 + 0.6f, raio * esc + grosso * esc / 2 - 0.6f, raio * esc + grosso * esc / 2 + 0.6f };
+  if (r[0] < 0) r[0] = r[1] = 0;
+  for (int i = 0; i <= n; i++) {
+    float t = a0 + (a1 - a0) * i / n;
+    for (int j = 0; j < 4; j++)
+      v[i * 4 + j] = (SDL_Vertex){ { cx * esc + cosf(t) * r[j], cy * esc + sinf(t) * r[j] }, (j == 0 && r[0] > 0) || j == 3 ? nada : cheia, { 0, 0 } };
+    if (i < n) for (int j = 0; j < 3; j++) {
+      int p = i * 4 + j;
+      int q[6] = { p, p + 1, p + 5, p, p + 5, p + 4 };
+      memcpy(idx + k, q, sizeof q); k += 6;
+    }
+  }
+  SDL_RenderGeometry(R, NULL, v, (n + 1) * 4, idx, k);
+}
+
+void anel(float cx, float cy, float raio, float parte, Cor c) {
+  const float volta = 6.2831853f;
+  arco(cx, cy, raio, 2.6f, 0, volta, alfa(0xff05060fu, (c >> 24) / 255.0f * 0.6f));
+  if (parte > 0) arco(cx, cy, raio, 2.6f, -volta / 4, -volta / 4 + volta * (parte > 1 ? 1 : parte), c);
+}
+
+static void traco(float x0, float y0, float x1, float y1, float grosso, Cor c) {
+  float dx = x1 - x0, dy = y1 - y0, d = sqrtf(dx * dx + dy * dy);
+  if (d < 0.001f) return;
+  float nx = -dy / d, ny = dx / d, w[4] = { -grosso * esc / 2 - 0.5f, -grosso * esc / 2 + 0.5f, grosso * esc / 2 - 0.5f, grosso * esc / 2 + 0.5f };
+  SDL_Color cheia = { c >> 16 & 255, c >> 8 & 255, c & 255, c >> 24 }, nada = cheia;
+  nada.a = 0;
+  SDL_Vertex v[8];
+  for (int j = 0; j < 4; j++) {
+    SDL_Color q = j == 0 || j == 3 ? nada : cheia;
+    v[j] = (SDL_Vertex){ { x0 * esc + nx * w[j], y0 * esc + ny * w[j] }, q, { 0, 0 } };
+    v[j + 4] = (SDL_Vertex){ { x1 * esc + nx * w[j], y1 * esc + ny * w[j] }, q, { 0, 0 } };
+  }
+  static const int idx[18] = { 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6 };
+  SDL_RenderGeometry(R, NULL, v, 8, idx, 18);
+}
+
+/* Icone em tracos, numa grade de 24x24. "M x y" comeca, "L x y" liga, "C x y r" faz um circulo. */
+void icone(const char* d, float x, float y, float lado, Cor c) {
+  float e = lado / 24, px = 0, py = 0;
+  while (*d) {
+    char op = *d++;
+    if (op == ' ') continue;
+    char* fim;
+    float a = strtof(d, &fim); d = fim;
+    float b = strtof(d, &fim); d = fim;
+    if (op == 'C') { float r = strtof(d, &fim); d = fim; arco(x + a * e, y + b * e, r * e, 1.7f, 0, 6.2831853f, c); }
+    if (op == 'L') traco(x + px * e, y + py * e, x + a * e, y + b * e, 1.7f, c);
+    px = a; py = b;
+  }
+}
+
+void moldura(float x, float y, float l, float a, float op) {
+  float f = 1.4f;
+  Cor b = alfa(LATAO, 0.85f * op), k = alfa(COBRE, 0.55f * op);
+  caixa(x, y, l, f, b); caixa(x, y + a - f, l, f, b); caixa(x, y + f, f, a - 2 * f, b); caixa(x + l - f, y + f, f, a - 2 * f, b);
+  /* fio interno de cobre, interrompido nos cantos por um pequeno losango */
+  float d = 5, c = 15;
+  if (l < 60 || a < 60) return;
+  caixa(x + c, y + d, l - 2 * c, 1, k); caixa(x + c, y + a - d - 1, l - 2 * c, 1, k);
+  caixa(x + d, y + c, 1, a - 2 * c, k); caixa(x + l - d - 1, y + c, 1, a - 2 * c, k);
+  for (int i = 0; i < 4; i++) {
+    float cx = i & 1 ? x + l - 10 : x + 10, cy = i & 2 ? y + a - 10 : y + 10, s = i & 1 ? -1 : 1, t = i & 2 ? -1 : 1;
+    traco(cx - 4 * s, cy + 5 * t, cx - 4 * s, cy - 4 * t, 1.1f, b); traco(cx - 4 * s, cy - 4 * t, cx + 5 * s, cy - 4 * t, 1.1f, b);
+    traco(cx - 4 * s, cy + 5 * t, cx + 5 * s, cy - 4 * t, 1.1f, b);
+  }
+}
+
+void painel(float x, float y, float l, float a, float op) {
+  if (op <= 0) return;
+  SDL_FRect d = ret(x, y, l, a);
+  float q = peq_l / tela_l;
+  SDL_Rect o = { (int)(x * q), (int)(y * q), (int)(l * q) + 1, (int)(a * q) + 1 };
+  SDL_Rect lim = { 0, 0, peq_l, PEQ_A };
+  /* parte fora da tela (gaveta entrando) nao tem mundo atras */
+  if (SDL_IntersectRect(&o, &lim, &o)) {
+    SDL_FRect p = { o.x / q * esc, o.y / q * esc, o.w / q * esc, o.h / q * esc };
+    SDL_Rect corte = { (int)d.x, (int)d.y, (int)d.w, (int)d.h };
+    SDL_RenderSetClipRect(R, &corte);
+    SDL_SetTextureAlphaMod(t_forte, (uint8_t)(255 * op));
+    SDL_RenderCopyF(R, t_forte, &o, &p);
+    SDL_RenderSetClipRect(R, NULL);
+  }
+  degrade(x, y, l, a, alfa(0xc6232a66u, op), alfa(0xcc12152fu, op), false);
+  moldura(x, y, l, a, op);
+}
+
+/* ---- mundo ---- */
+
+static void desfoca(uint32_t* p, int l, int a, int raio) {
+  static uint32_t tmp[PEQ_L * PEQ_A];
+  for (int passe = 0; passe < 2; passe++) for (int eixo = 0; eixo < 2; eixo++) {
+    int n = eixo ? a : l, m = eixo ? l : a, passo = eixo ? l : 1, salto = eixo ? 1 : l, d = 2 * raio + 1;
+    for (int j = 0; j < m; j++) {
+      const uint32_t* o = p + j * salto;
+      uint32_t* s = tmp + j * salto;
+      int r = 0, g = 0, b = 0;
+      for (int i = -raio; i <= raio; i++) {
+        uint32_t c = o[(i < 0 ? 0 : i >= n ? n - 1 : i) * passo];
+        r += c >> 16 & 255; g += c >> 8 & 255; b += c & 255;
+      }
+      for (int i = 0; i < n; i++) {
+        s[i * passo] = 0xff000000u | (uint32_t)(r / d) << 16 | (uint32_t)(g / d) << 8 | (uint32_t)(b / d);
+        uint32_t e = o[(i + raio + 1 >= n ? n - 1 : i + raio + 1) * passo], f = o[(i - raio < 0 ? 0 : i - raio) * passo];
+        r += (int)(e >> 16 & 255) - (int)(f >> 16 & 255); g += (int)(e >> 8 & 255) - (int)(f >> 8 & 255); b += (int)(e & 255) - (int)(f & 255);
+      }
+    }
+    memcpy(p, tmp, (size_t)(l * a) * 4);
+  }
+}
+
+void mundo_atualiza(const uint32_t* argb) {
+  static uint32_t p[PEQ_L * PEQ_A];
+  SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
+  float margem = (peq_l - 240) / 2.0f; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
+  for (int x = 0; x < peq_l; x++) {
+    int gx = (int)floorf((x + 0.5f - margem) * VIS_L / 240);
+    if (gx < 0) gx = -1 - gx; /* os lados espelham o cenario */
+    if (gx >= VIS_L) gx = 2 * VIS_L - 1 - gx;
+    gx = gx < 0 ? 0 : gx >= VIS_L ? VIS_L - 1 : gx;
+    for (int y = 0; y < PEQ_A; y++) p[y * peq_l + x] = argb[(BORDA + (y * 2 + 1) * VIS_A / (2 * PEQ_A)) * TELA_L + BORDA + gx];
+  }
+  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
+  desfoca(p, peq_l, PEQ_A, 1);
+  SDL_UpdateTexture(t_leve, &q, p, peq_l * 4);
+  desfoca(p, peq_l, PEQ_A, 4);
+  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
+}
+
+void mundo_desenha(float d, bool inteiro) {
+  int vis = inteiro ? TELA_L : VIS_L;
+  float larg = 960.0f * vis / VIS_L, lado;
+  if (larg > tela_l) larg = tela_l;
+  lado = (tela_l - larg) / 2;
+  SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 };
+  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
+  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf(lado * esc), 0, roundf(larg * esc), roundf(720 * esc) };
+  /* ampliacao inteira sem filtro e depois reducao suave: pixels nitidos e do mesmo tamanho */
+  SDL_SetRenderTarget(R, t_nitido);
+  SDL_RenderCopy(R, t_jogo, &visivel, &ampla);
+  SDL_SetRenderTarget(R, NULL);
+  SDL_SetTextureAlphaMod(t_forte, 255);
+  SDL_RenderCopyF(R, t_forte, &q, &tudo);
+  caixa(0, 0, lado, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  caixa(tela_l - lado, 0, lado, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  SDL_RenderCopyF(R, t_nitido, &ampla, &meio);
+  if (d <= 0) return;
+  SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
+  SDL_RenderCopyF(R, t_leve, &q, &tudo);
+  caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
+  SDL_SetTextureAlphaMod(t_vinheta, (uint8_t)(255 * d));
+  SDL_RenderCopyF(R, t_vinheta, NULL, &tudo);
+}
+
+void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float op) {
+  static uint32_t dobro[TELA_L * TELA_A * 4];
+  for (int j = 0; j < TELA_A * 2; j++) for (int i = 0; i < TELA_L * 2; i++) dobro[j * TELA_L * 2 + i] = argb[j / 2 * TELA_L + i / 2];
+  SDL_UpdateTexture(t_original, NULL, dobro, TELA_L * 8);
+  SDL_FRect d = ret(x, y, l, a);
+  SDL_SetTextureAlphaMod(t_original, (uint8_t)(255 * op));
+  static const SDL_Rect miolo = { 0, 2 * BORDA, 2 * TELA_L, 2 * VIS_A }; /* a mao do cursor usa a borda dos lados */
+  SDL_RenderCopyF(R, t_original, &miolo, &d);
+}
+
+void retrato_desenha(int n, float x, float y, float lado, float op) {
+  if (n < 0 || n > 18) return;
+  if (!t_retrato[n]) {
+    uint32_t p[1600];
+    retrato(n, p);
+    t_retrato[n] = textura(40, 40, SDL_TEXTUREACCESS_STATIC, false);
+    if (!t_retrato[n]) return;
+    SDL_UpdateTexture(t_retrato[n], NULL, p, 160);
+  }
+  SDL_FRect d = ret(x, y, lado, lado);
+  SDL_SetTextureAlphaMod(t_retrato[n], (uint8_t)(255 * op));
+  SDL_RenderCopyF(R, t_retrato[n], NULL, &d);
+}

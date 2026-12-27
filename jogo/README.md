@@ -1,0 +1,59 @@
+# Final Fantasy VI com menu moderno
+
+Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo por um menu translúcido sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
+
+## Rodar
+
+    ./jogar.sh
+
+A ROM é procurada (pelo CRC32 `A27F1C7A`) na pasta do programa e na pasta pessoal, até quatro pastas de profundidade. Também dá para informar o caminho: `./jogar.sh caminho/da/rom.sfc`.
+
+Para compilar: `make -C jogo`, que gera `jogo/build/magitek`. Precisa de compilador C, `pkg-config` e SDL2.
+
+Opções: `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
+
+## Teclas
+
+| Tecla | Função |
+|---|---|
+| Setas | andar e escolher |
+| X | A, confirmar |
+| Z | B, voltar |
+| S | X, abrir e fechar o menu |
+| A | Y |
+| Q, W | L, R |
+| Enter, Shift | Start, Select |
+| Tab | acelerar |
+| F5, F9 | guardar um ponto, voltar a ele |
+| F10 | alternar entre menu moderno e original |
+| F11 ou Esc | tela cheia |
+| Ctrl+R, Ctrl+Q | reiniciar, sair |
+
+Controles são reconhecidos pela posição dos botões, como no Super Nintendo.
+
+## Onde ficam os dados
+
+Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state` (F5) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
+
+## Como o menu funciona
+
+O menu original continua rodando, escondido, e aplica todas as regras. O programa lê a memória do jogo para desenhar a tela nova e só aperta os botões que uma pessoa apertaria. Nada é escrito na memória, por isso as gravações se repetem em qualquer núcleo igual. O cenário atrás do menu é uma segunda cópia do jogo, sem botões apertados.
+
+- Redesenhados: barra lateral, dock da equipe, formação, itens, magia, espers, equipamento e relíquias.
+- Tela original dentro da moldura nova: técnicas, status, ajustes e salvar.
+- Sem mudança: batalha, lojas e título.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `principal.c` | janela, som, controles, saves |
+| `menu.c` | fases do menu, fila de botões, gavetas |
+| `tela.c` | texto, painéis de vidro, ícones, desfoque |
+| `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
+| `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
+| `gravador.c` | gravação da partida |
+
+Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à memória; `nucleo_carrega_estado` a refaz. Sem isso, uma gravação iniciada de um estado diverge um pouco num núcleo recém-aberto.
+
+## Teste por roteiro
+
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`.

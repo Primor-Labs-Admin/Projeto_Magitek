@@ -1,0 +1,12 @@
+/* Gravador de partidas: guarda so os botoes de cada quadro e o ponto de partida, no formato dos pacotes da Bancada FF6
+ * (tools/bancada_replay.py le o .zip). Tudo fica no computador do jogador; nada e enviado. */
+#ifndef JOGO_GRAVADOR_H
+#define JOGO_GRAVADOR_H
+#include <stdbool.h>
+#include <stdint.h>
+/* Comeca um trecho. tipo: "srm" (ligou o jogo com save), "state" (carregou um estado) ou NULL (ligou sem save). */
+void gravador_trecho(const char* pasta, const char* tipo, const uint8_t* inicio, int n);
+void gravador_quadro(uint32_t botoes);
+/* Fecha o pacote .zip com os trechos desta sessao. */
+void gravador_fecha(const uint8_t* save, int n);
+#endif

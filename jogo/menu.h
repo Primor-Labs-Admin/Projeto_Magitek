@@ -1,0 +1,23 @@
+/* Menu de campo moderno.
+ *
+ * O menu original continua rodando, escondido, e e ele que aplica as regras: esta parte so aperta os botoes dele e
+ * desenha a interface nova a partir da memoria do jogo. Assim nada e escrito na memoria do jogo, e uma gravacao feita
+ * com o menu novo se reproduz em qualquer nucleo igual, sem conhecer este programa. */
+#ifndef JOGO_MENU_H
+#define JOGO_MENU_H
+#include <stdbool.h>
+#include <stdint.h>
+#include "nucleo.h"
+
+void menu_inicia(Snes* jogo, Snes* cenario);
+/* Chamado antes de cada quadro emulado: recebe os botoes do jogador, devolve os que o jogo deve receber. */
+uint32_t menu_botoes(uint32_t jogador);
+/* Chamado depois de cada quadro emulado do jogo. */
+void menu_depois(int brilho);
+/* Imagem que deve ficar atras da interface (NULL = a do proprio jogo) */
+const uint32_t* menu_cenario(void);
+float menu_abertura(void); /* 0 fechado, 1 aberto */
+void menu_desenha(const uint32_t* original);
+void menu_esquece(void);   /* depois de carregar um estado ou religar */
+extern bool menu_moderno;  /* false = menu de 1994 */
+#endif

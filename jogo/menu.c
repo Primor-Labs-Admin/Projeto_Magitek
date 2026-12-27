@@ -1,0 +1,733 @@
+#include "menu.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "dados.h"
+#include "tela.h"
+
+bool menu_moderno = true;
+
+/* memoria do menu original (USA 1.0) */
+#define ESTADO ram[0x26]
+#define ROLAGEM ram[0x4a]
+#define CURSOR ram[0x4b]
+#define ESCOLHIDO ram[0x28]
+#define LISTA (ram + 0x9d89)
+#define VAGA(i) ram[0x69 + (i)]
+
+enum { E_MENU = 0x05, E_PESSOA = 0x06, E_ITENS = 0x08, E_TECNICAS = 0x0a, E_STATUS = 0x0c, E_AJUSTES = 0x0e, E_ORDEM = 0x0f,
+       E_ORDEM2 = 0x10, E_ITEM_OPCAO = 0x17, E_ITEM_PEGO = 0x19, E_MAGIAS = 0x1a, E_ESPERS = 0x1e, E_EQUIP = 0x36,
+       E_ALVO = 0x3b, E_ALVO_TODOS = 0x3d, E_ESPER = 0x4d, E_RECUSA = 0x34, E_EQUIP_VAGA = 0x55, E_EQUIP_LISTA = 0x57, E_RELIQ = 0x59,
+       E_RELIQ_VAGA = 0x5a, E_RELIQ_LISTA = 0x5b, E_ITEM_ALVO = 0x70 };
+
+enum { O_ITENS, O_MAGIA, O_ESPERS, O_TECNICAS, O_EQUIPAR, O_RELIQUIAS, O_FORMACAO, O_STATUS, O_AJUSTES, O_SALVAR, N_OPCOES };
+static const struct { const char *nome, *icone; int original; } opcao[N_OPCOES] = {
+  { "Itens", "M8 8 L7 4 L17 4 L16 8 M8 8 L4 14 L5 20 L19 20 L20 14 L16 8 L8 8 M9 14 L15 14", 0 },
+  { "Magia", "M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 L12 2 M19 3 L19 7 M17 5 L21 5", 1 },
+  { "Espers", "M12 2 L18 9 L12 22 L6 9 L12 2 M6 9 L18 9 M12 2 L10 9 L12 22 L14 9 L12 2", 1 },
+  { "Técnicas", "M4 20 L16 8 M14 6 L18 10 M16 8 L21 3 M4 14 L4 20 L10 20 M5 4 L9 8 M3 8 L7 10 M9 2 L11 6", 1 },
+  { "Equipar", "M12 2 L20 5 L20 12 L17 18 L12 22 L7 18 L4 12 L4 5 L12 2 M12 6 L12 18 M8 10 L16 10", 2 },
+  { "Relíquias", "C12 15 6 M9 9 L7 4 L12 2 L17 4 L15 9 M7 4 L17 4", 3 },
+  { "Formação", "C8 7 3 C16 7 3 M3 20 L4 14 L8 12 L12 14 L12 20 M12 14 L16 12 L20 14 L21 20", -1 },
+  { "Status", "M4 20 L4 12 L8 12 L8 20 M10 20 L10 4 L14 4 L14 20 M16 20 L16 9 L20 9 L20 20 M2 20 L22 20", 4 },
+  { "Ajustes", "C12 12 4 C12 12 8 M12 1 L12 4 M12 20 L12 23 M1 12 L4 12 M20 12 L23 12 M4 4 L6 6 M18 18 L20 20 M20 4 L18 6 M4 20 L6 18", 5 },
+  { "Salvar", "M4 3 L17 3 L21 7 L21 21 L4 21 L4 3 M8 3 L8 9 L15 9 L15 3 M7 21 L7 14 L18 14 L18 21", 6 } };
+
+enum { P_NADA, P_ITENS, P_MAGIAS, P_ESPERS, P_ESPER, P_EQUIP, P_RELIQ, P_ORIGINAL };
+enum { FECHADO, ABRINDO, ABERTO, FECHANDO };
+
+static Snes *jogo, *cenario;
+static uint32_t img_cenario[TELA_L * TELA_A];
+static bool tem_cenario, cenario_vivo;
+static int brilho;             /* do ultimo quadro do jogo, 0 a 15 */
+static int fase, relogio;
+static float abre;              /* 0 a 1: menu entrando */
+static int sel;                 /* opcao da barra lateral */
+static int painel_atual;
+static float gaveta;            /* 0 a 1: gaveta entrando */
+static uint32_t antes;          /* botoes do quadro anterior */
+static int segura;
+static bool segue;              /* o cursor original ainda nao alcancou a barra lateral */
+static int segue_t;
+static int quadros_estranhos;   /* ha quanto tempo a tela original esta num estado que nao redesenhamos */
+static char aviso[80];
+static int aviso_t;
+static int equipe[4] = { -1, -1, -1, -1 };
+
+/* O que se viu por ultimo em cada tela original. A gaveta desenha daqui, porque ela continua aberta enquanto o menu
+ * original ja esta em outra tela (escolhendo em quem usar, por exemplo). */
+static struct {
+  int item, item_topo, magia, magia_topo, esper, esper_topo, detalhe, detalhe_cursor, vaga, peca, peca_topo;
+  int itens_cinza, magias_cinza, pecas_cinza; /* um bit por linha visivel */
+  bool escolhendo_peca;
+  uint8_t magias[54], espers[28];
+} visto;
+static uint8_t copia[0x2000]; /* fichas da equipe antes de a tela de salvar trocar pela previa do save antigo */
+
+/* ---- quem aperta os botoes do menu original ---- */
+
+enum { PA_CURSOR, PA_ATE, PA_TOQUE, PA_ESPERA };
+typedef struct { int tipo; uint32_t botao; int alvo; } Passo;
+static Passo fila[16];
+static int fila_n, fila_t, fila_origem;
+
+static void passo(int tipo, uint32_t botao, int alvo) {
+  if (fila_n < 16) fila[fila_n++] = (Passo){ tipo, botao, alvo };
+}
+static void passo_feito(void) {
+  memmove(fila, fila + 1, (size_t)--fila_n * sizeof fila[0]);
+  fila_t = 0;
+}
+static void avisa(const char* s) { snprintf(aviso, sizeof aviso, "%s", s); aviso_t = 150; }
+
+static uint32_t fila_quadro(void) {
+  Passo* p = &fila[0];
+  int t = fila_t++;
+  if (t == 0) { fila_origem = ESTADO; if (p->tipo != PA_ESPERA) return 0; }
+  bool falhou = false;
+  uint32_t b = 0;
+  switch (p->tipo) {
+    case PA_CURSOR: /* botao: o que avanca; o oposto volta */
+      if (CURSOR == p->alvo) { passo_feito(); break; }
+      if (t % 6 < 3) b = CURSOR < p->alvo ? p->botao : p->botao == B_BAIXO ? B_CIMA : B_ESQ;
+      falhou = t > 120;
+      break;
+    case PA_ATE:
+      if (ESTADO == p->alvo) { passo_feito(); break; }
+      if (ESTADO == fila_origem && t % 16 < 3) b = p->botao;
+      falhou = ESTADO == fila_origem ? t > 56 : t > 240;
+      break;
+    case PA_TOQUE:
+      if (t < 4) b = p->botao;
+      else if (t > p->alvo) passo_feito();
+      break;
+    case PA_ESPERA:
+      if (t > p->alvo) passo_feito();
+      break;
+  }
+  if (falhou) {
+    fila_n = fila_t = 0;
+    avisa(sel == O_SALVAR ? "Só dá para salvar no mapa-múndi e nos pontos de save" : "Não disponível agora");
+  }
+  return b;
+}
+
+/* ---- abrir e fechar ---- */
+
+static int modulo(void) { return ram[0x1500] == 0x5c ? ram[0x1503] : 0; } /* banco da rotina de video em uso */
+static bool no_menu(void) { return modulo() == 0xc3 && ram[0x200] == 0; }
+
+void menu_inicia(Snes* j, Snes* c) { jogo = j; cenario = c; menu_esquece(); }
+
+void menu_esquece(void) {
+  fase = FECHADO; relogio = 0; abre = gaveta = 0; fila_n = fila_t = 0; painel_atual = P_NADA; tem_cenario = false;
+  aviso_t = quadros_estranhos = 0; antes = ~0u;
+  for (int i = 0; i < 4; i++) equipe[i] = -1;
+  ficha = ram;
+}
+
+/* Guarda o instante anterior ao menu numa segunda copia do jogo, que segue sozinha e serve so de paisagem. */
+static void copia_cenario(void) {
+  int n;
+  uint8_t* d = nucleo_salva_estado(jogo, &n);
+  cenario_vivo = d && nucleo_carrega_estado(cenario, d, n);
+  tem_cenario = cenario_vivo;
+  free(d);
+  if (tem_cenario) nucleo_imagem(jogo, img_cenario);
+}
+
+static void roda_cenario(void) {
+  if (!cenario_vivo) return;
+  nucleo_quer_camada = false; /* as camadas que interessam sao as do jogo */
+  int luz = nucleo_quadro(cenario, 0);
+  int m = cenario->ram[0x1500] == 0x5c ? cenario->ram[0x1503] : 0;
+  /* se a cena mudar sozinha (cronometro, evento), a paisagem congela no ultimo quadro bom */
+  if ((m != 0xc0 && m != 0xee) || luz < 15) { cenario_vivo = false; return; }
+  nucleo_imagem(cenario, img_cenario);
+}
+
+const uint32_t* menu_cenario(void) { return tem_cenario && fase != FECHADO && (fase != ABRINDO || brilho < 15 || modulo() == 0xc3) ? img_cenario : NULL; }
+float menu_abertura(void) { return abre * abre * (3 - 2 * abre); }
+
+/* ---- comandos do jogador ---- */
+
+static int objetivo_estado(void) {
+  switch (sel) {
+    case O_MAGIA: return E_MAGIAS;
+    case O_ESPERS: return E_ESPERS;
+    case O_EQUIPAR: return E_EQUIP_VAGA;
+    case O_RELIQUIAS: return E_RELIQ_VAGA;
+  }
+  return -1;
+}
+
+static void da_tela_ate_lista(void) {
+  if (sel == O_MAGIA) { passo(PA_CURSOR, B_BAIXO, 1); passo(PA_ATE, B_A, E_MAGIAS); }
+  if (sel == O_ESPERS) { passo(PA_CURSOR, B_BAIXO, 0); passo(PA_ATE, B_A, E_ESPERS); }
+  if (sel == O_EQUIPAR) { passo(PA_CURSOR, B_DIR, 0); passo(PA_ATE, B_A, E_EQUIP_VAGA); }
+  if (sel == O_RELIQUIAS) { passo(PA_CURSOR, B_DIR, 0); passo(PA_ATE, B_A, E_RELIQ_VAGA); }
+}
+
+static int tela_da_pessoa(void) {
+  return sel == O_EQUIPAR ? E_EQUIP : sel == O_RELIQUIAS ? E_RELIQ : sel == O_STATUS ? E_STATUS : E_TECNICAS;
+}
+
+static uint32_t troca_eixo(uint32_t b) { /* a equipe fica deitada na tela nova e em pe na original */
+  uint32_t r = b & ~(uint32_t)(B_CIMA | B_BAIXO | B_ESQ | B_DIR);
+  if (b & (B_CIMA | B_ESQ)) r |= B_CIMA;
+  else if (b & (B_BAIXO | B_DIR)) r |= B_BAIXO;
+  return r;
+}
+
+static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
+  int e = ESTADO;
+  if (fila_n) return fila_quadro();
+  if (e != E_MENU) segue = false;
+  if (e == E_MENU) {
+    if (brilho < 15) return 0;
+    int d = b & B_BAIXO ? 1 : b & B_CIMA ? -1 : 0;
+    segura = d ? segura + 1 : 0;
+    if (d && (segura == 1 || (segura > 18 && segura % 6 == 0))) {
+      sel = (sel + d + N_OPCOES) % N_OPCOES;
+      segue = opcao[sel].original >= 0;
+      return 0;
+    }
+    if (novo & (B_B | B_X)) { passo(PA_ATE, B_B, -1); return 0; }
+    if (novo & (B_A | B_DIR)) {
+      if (sel == O_FORMACAO) { passo(PA_ATE, B_ESQ, E_ORDEM); return 0; }
+      if (novo & B_DIR) return 0;
+      passo(PA_CURSOR, B_BAIXO, opcao[sel].original);
+      if (sel == O_ITENS) passo(PA_ATE, B_A, E_ITENS);
+      else if (sel == O_AJUSTES) passo(PA_ATE, B_A, E_AJUSTES);
+      else if (sel == O_SALVAR) passo(PA_ATE, B_A, 0x13);
+      else passo(PA_ATE, B_A, E_PESSOA);
+    }
+    /* o cursor original vem atras, e e dele o som; sem fila, para nao atrasar o jogador */
+    if (fila_n || !segue) return 0;
+    int falta = opcao[sel].original - CURSOR;
+    if (!falta) { segue = false; segue_t = 0; return 0; }
+    if (abs(falta) > 3) falta = -falta; /* a lista original da a volta */
+    return segue_t++ % 6 < 3 ? (falta > 0 ? B_BAIXO : B_CIMA) : 0;
+  }
+  if (e == E_PESSOA) {
+    if (novo & B_A) { passo(PA_ATE, B_A, tela_da_pessoa()); da_tela_ate_lista(); return 0; }
+    return troca_eixo(b);
+  }
+  if (e == E_ORDEM || e == E_ORDEM2) return troca_eixo(b);
+  if (e == E_ITEM_ALVO || e == E_ALVO || e == E_ALVO_TODOS) {
+    /* deitado: lados escolhem a pessoa, para cima marca todos */
+    uint32_t r = b & ~(uint32_t)(B_CIMA | B_BAIXO | B_ESQ | B_DIR);
+    if (b & B_CIMA) r |= B_ESQ; else if (b & B_BAIXO) r |= B_DIR;
+    else if (e != E_ALVO_TODOS) { if (b & B_ESQ) r |= B_CIMA; else if (b & B_DIR) r |= B_BAIXO; }
+    return r;
+  }
+  /* telas intermediarias que a interface nova dispensa: so aparecem na volta */
+  if ((e == E_EQUIP && sel == O_EQUIPAR) || (e == E_RELIQ && sel == O_RELIQUIAS) || e == E_ITEM_OPCAO ||
+      (e == E_TECNICAS && (sel == O_MAGIA || sel == O_ESPERS))) {
+    if (brilho == 15) passo(PA_ATE, B_B, E_MENU);
+    return 0;
+  }
+  if (e == E_ITENS && (novo & B_Y)) { /* organizar */
+    passo(PA_ATE, B_B, E_ITEM_OPCAO); passo(PA_CURSOR, B_DIR, 1); passo(PA_ATE, B_A, E_ITENS);
+    avisa("Itens organizados");
+    return 0;
+  }
+  if (e == E_EQUIP_VAGA && (novo & (B_Y | B_SELECT))) { /* melhor conjunto / tirar tudo (longe do X, que abre e fecha o menu) */
+    passo(PA_ATE, B_B, E_EQUIP); passo(PA_CURSOR, B_DIR, novo & B_Y ? 1 : 3); passo(PA_TOQUE, B_A, 24);
+    passo(PA_CURSOR, B_DIR, 0); passo(PA_ATE, B_A, E_EQUIP_VAGA);
+    avisa(novo & B_Y ? "Melhor conjunto equipado" : "Equipamento retirado");
+    return 0;
+  }
+  if ((novo & (B_L | B_R)) && (e == E_EQUIP_VAGA || e == E_RELIQ_VAGA || e == E_ESPERS)) { /* outra pessoa, sem sair */
+    passo(PA_ATE, B_B, tela_da_pessoa()); passo(PA_TOQUE, novo & (B_L | B_R), 40);
+    da_tela_ate_lista();
+    return 0;
+  }
+  return b;
+}
+
+uint32_t menu_botoes(uint32_t b) {
+  uint32_t novo = b & ~antes;
+  antes = b;
+  if (fase == FECHADO) {
+    int m = modulo();
+    if (menu_moderno && (novo & B_X) && (m == 0xc0 || m == 0xee) && brilho == 15) {
+      copia_cenario();
+      fase = ABRINDO; relogio = 0; sel = 0; segue = false;
+    }
+    return b;
+  }
+  if (fase == ABRINDO) return relogio < 8 ? b : 0;
+  if (fase == FECHANDO) return 0;
+  return menu_aberto(b, novo);
+}
+
+static int painel_do_estado(int e) {
+  switch (e) {
+    case E_ITENS: case E_ITEM_OPCAO: case E_ITEM_PEGO: case E_ITEM_ALVO: return P_ITENS;
+    case E_MAGIAS: case E_ALVO: case E_ALVO_TODOS: return P_MAGIAS;
+    case E_ESPERS: return P_ESPERS;
+    case E_ESPER: case E_RECUSA: return P_ESPER;   /* o aviso "ja esta com alguem" ja aparece no nosso painel */
+    case E_EQUIP_VAGA: case E_EQUIP_LISTA: return P_EQUIP;
+    case E_RELIQ_VAGA: case E_RELIQ_LISTA: return P_RELIQ;
+    case E_MENU: case E_PESSOA: case E_ORDEM: case E_ORDEM2: return P_NADA;
+  }
+  return -1;
+}
+
+static void observa(void) {
+  int e = ESTADO;
+  if (brilho < 15) return;
+  switch (e) {
+    case E_ITENS: case E_ITEM_PEGO:
+      visto.item = CURSOR; visto.item_topo = ROLAGEM; visto.itens_cinza = 0;
+      for (int i = 0; i < 10 && visto.item_topo + i < 256; i++)
+        visto.itens_cinza |= nome_apagado(nome_item(ram[0x1869 + visto.item_topo + i]), 12) << i;
+      break;
+    case E_MAGIAS:
+      visto.magia = CURSOR; visto.magia_topo = ROLAGEM; visto.magias_cinza = 0;
+      memcpy(visto.magias, LISTA, sizeof visto.magias);
+      for (int i = 0; i < 16 && visto.magia_topo * 2 + i < 54; i++)
+        visto.magias_cinza |= nome_apagado(nome_magia(visto.magias[visto.magia_topo * 2 + i]), 6) << i;
+      break;
+    case E_ESPERS:
+      visto.esper = CURSOR; visto.esper_topo = ROLAGEM;
+      memcpy(visto.espers, LISTA, sizeof visto.espers);
+      break;
+    case E_ESPER: visto.detalhe = ram[0x99]; visto.detalhe_cursor = CURSOR; break;
+    case E_EQUIP_VAGA: case E_RELIQ_VAGA: visto.vaga = CURSOR; visto.escolhendo_peca = false; break;
+    case E_EQUIP_LISTA: case E_RELIQ_LISTA:
+      visto.peca = CURSOR; visto.peca_topo = ROLAGEM; visto.escolhendo_peca = true; visto.pecas_cinza = 0;
+      for (int i = 0; i < 9 && visto.peca_topo + i < LISTA[0]; i++)
+        visto.pecas_cinza |= nome_apagado(nome_item(ram[0x1869 + LISTA[1 + visto.peca_topo + i]]), 12) << i;
+      break;
+    case E_MENU: memcpy(copia, ram, sizeof copia); break;
+  }
+  ficha = sel == O_SALVAR && e != E_MENU ? copia : ram;
+}
+
+void menu_depois(int brilho_do_quadro) {
+  brilho = brilho_do_quadro;
+  if (aviso_t) aviso_t--;
+  if (fase == FECHADO) return;
+  relogio++;
+  roda_cenario();
+  bool claro = brilho == 15;
+  if (fase == ABRINDO) {
+    if (no_menu()) {
+      abre += 1 / 14.0f;
+      if (abre > 1) abre = 1;
+      if (ESTADO == E_MENU && claro) { abre = 1; fase = ABERTO; antes = ~0u; }
+    } else if (relogio > 70 || (relogio > 32 && claro)) menu_esquece(); /* o X serviu para outra coisa */
+  } else if (fase == ABERTO) {
+    if (!no_menu()) { fase = FECHANDO; relogio = 0; fila_n = fila_t = 0; }
+    else {
+      observa();
+      int e = ESTADO, p = painel_do_estado(e), quer = objetivo_estado();
+      if (e == E_MENU || e == E_PESSOA || e == E_ORDEM || e == E_ORDEM2 || e == E_ITEM_ALVO || e == E_ALVO)
+        for (int i = 0; i < 4; i++) equipe[i] = VAGA(i) < 16 ? VAGA(i) : -1;
+      /* enquanto a original troca de tela, a nova fica como estava */
+      quadros_estranhos = p < 0 && claro && !(fila_n && quer >= 0) ? quadros_estranhos + 1 : 0;
+      if (p < 0) p = quadros_estranhos > 3 ? P_ORIGINAL : painel_atual;
+      if (p != painel_atual) { if (p != P_NADA) { gaveta = painel_atual == P_NADA ? 0 : 0.7f; painel_atual = p; } }
+      float alvo = p == P_NADA ? 0 : 1;
+      gaveta += (alvo - gaveta) * 0.28f;
+      if (p == P_NADA && gaveta < 0.02f) { gaveta = 0; painel_atual = P_NADA; }
+    }
+  } else {
+    abre -= 1 / 12.0f;
+    gaveta *= 0.7f;
+    if (abre < 0) abre = 0;
+    if ((modulo() != 0xc3 && claro) || relogio > 200) menu_esquece();
+  }
+  nucleo_quer_camada = fase == ABERTO && painel_atual == P_ORIGINAL;
+}
+
+/* ---- desenho ---- */
+
+static float pisca(void) { return 0.5f + 0.5f * sinf(SDL_GetTicks() * 0.006f); }
+
+static void realce(float x, float y, float l, float a, float op, bool ativo) {
+  if (!ativo) { caixa(x, y, l, a, alfa(0x28c9a25eu, op)); return; }
+  degrade(x, y, l, a, alfa(0xa0c9a25eu, op * (0.75f + 0.25f * pisca())), alfa(0x18c9a25eu, op), true);
+  caixa(x, y, 3, a, alfa(CREME, op));
+}
+
+static void lateral(float op) {
+  float l = tela_l * 0.18f, x = (op - 1) * l;
+  if (l > 236) l = 236;
+  painel(x - 12, -12, l + 12, 744, op);
+  float y = 26;
+  float passo_y = 47;
+  for (int i = 0; i < N_OPCOES; i++, y += passo_y) {
+    bool aqui = i == sel;
+    if (aqui) realce(x + 10, y, l - 22, passo_y - 5, op, ESTADO == E_MENU);
+    Cor c = aqui ? CREME : SUAVE;
+    if (i == O_SALVAR && !(ram[0x201] & 0x80)) c = aqui ? SUAVE : APAGADO;
+    icone(opcao[i].icone, x + 22, y + 10, 22, alfa(aqui ? 0xffecc987u : LATAO, op * (c == APAGADO ? 0.45f : 1)));
+    escreve(TITULO, 21, x + 56, y + 9, ESQUERDA, alfa(c, op), opcao[i].nome);
+  }
+  char t[40];
+  y = 520;
+  degrade(x + 24, y - 8, l - 50, 1, alfa(LATAO, op * 0.8f), alfa(LATAO, 0), true);
+  const struct { const char* nome; } linha[3] = { { "Gil" }, { "Tempo" }, { "Passos" } };
+  for (int i = 0; i < 3; i++, y += 27) {
+    if (i == 0) snprintf(t, sizeof t, "%d", ficha[0x1860] | ficha[0x1861] << 8 | ficha[0x1862] << 16);
+    if (i == 1) snprintf(t, sizeof t, "%d:%02d", ficha[0x1863], ficha[0x1864]);
+    if (i == 2) snprintf(t, sizeof t, "%d", ficha[0x1866] | ficha[0x1867] << 8 | ficha[0x1868] << 16);
+    escreve(CORPO, 18, x + 24, y, ESQUERDA, alfa(SUAVE, op), linha[i].nome);
+    escreve(FORTE, 20, x + l - 24, y - 1, DIREITA, alfa(CREME, op), t);
+  }
+}
+
+static const char* nome_estado(int s) {
+  if (s & 0x80) return "Fora de combate";
+  if (s & 0x40) return "Pedra";
+  if (s & 0x20) return "Imp";
+  if (s & 0x10) return "Invisível";
+  if (s & 0x08) return "Magitek";
+  if (s & 0x04) return "Veneno";
+  if (s & 0x02) return "Zumbi";
+  if (s & 0x01) return "Cego";
+  return "";
+}
+
+/* que cartao esta marcado: -1 nenhum, 4 todos */
+static int marcado(int* segundo) {
+  int e = ESTADO;
+  *segundo = -1;
+  if (e == E_ORDEM2) { *segundo = ESCOLHIDO; return CURSOR; }
+  if (e == E_PESSOA || e == E_ORDEM || e == E_ALVO || e == E_ITEM_ALVO) return CURSOR;
+  if (e == E_ALVO_TODOS) return 4;
+  return -1;
+}
+
+static void doca(float op) {
+  float lat = SDL_min(tela_l * 0.18f, 236), x0 = lat + 16, larg = tela_l - x0 - 16, vao = 10, l = (larg - 3 * vao) / 4, a = 112;
+  float y = 720 - a - 14 + (1 - op) * 130;
+  int segundo, m = marcado(&segundo);
+  char t[40];
+  for (int i = 0; i < 4; i++) {
+    Pessoa p;
+    float x = x0 + i * (l + vao);
+    if (!pessoa(equipe[i], &p)) { caixa(x, y + a - 2, l, 1, alfa(COBRE, 0.35f * op)); continue; }
+    bool aqui = m == i || m == 4, dono = m < 0 && painel_atual != P_NADA && painel_atual != P_ITENS && ESCOLHIDO == i && sel != O_AJUSTES && sel != O_SALVAR;
+    float sobe = aqui ? 8 : 0;
+    painel(x, y - sobe, l, a, op);
+    if (aqui || dono || segundo == i) {
+      degrade(x + 2, y - sobe + 2, l - 4, a - 4, alfa(aqui ? 0x70c9a25eu : 0x38c9a25eu, op * (aqui ? 0.6f + 0.4f * pisca() : 1)), alfa(0x00c9a25eu, op), false);
+      caixa(x, y - sobe - 3, l, 3, alfa(segundo == i ? COR_PM : 0xffecc987u, op));
+    }
+    float ret_l = l < 200 ? 60 : 80, px = x + 12 + (p.atras ? 6 : 0);
+    retrato_desenha(p.retrato, px, y - sobe + a / 2 - ret_l / 2, ret_l, op * (p.estado & 0xc0 ? 0.45f : 1));
+    float bx = x + ret_l + 24, bl = l - ret_l - 38, by = y - sobe + 10;
+    escreve(TITULO, 18, bx, by, ESQUERDA, alfa(CREME, op), p.nome);
+    snprintf(t, sizeof t, "Nv %d", p.nivel);
+    escreve(FORTE, 16, bx + bl, by + 2, DIREITA, alfa(SUAVE, op), t);
+    for (int k = 0; k < 2; k++) {
+      int v = k ? p.pm : p.pv, mx = k ? p.pmmax : p.pvmax;
+      float q = mx ? (float)v / mx : 0, ly = by + 24 + k * 25;
+      Cor c = k ? COR_PM : q < 0.125f ? COR_RUIM : q < 0.35f ? COR_BAIXO : COR_PV;
+      escreve(CORPO, 14, bx, ly + 3, ESQUERDA, alfa(SUAVE, op), k ? "PM" : "PV");
+      snprintf(t, sizeof t, "/%d", mx);
+      float w = escreve(CORPO, 15, bx + bl, ly + 2, DIREITA, alfa(SUAVE, op), t);
+      snprintf(t, sizeof t, "%d", v);
+      escreve(FORTE, 19, bx + bl - w - 1, ly - 1, DIREITA, alfa(q < 0.35f && !k ? c : CREME, op), t);
+      barra(bx, ly + 19, bl, 3, q, alfa(c, op));
+    }
+    const char* st = nome_estado(p.estado);
+    if (*st) escreve(CORPO, 15, bx, by + 76, ESQUERDA, alfa(COR_RUIM, op), st);
+    else if (p.esper < 27) {
+      icone(opcao[O_ESPERS].icone, bx - 2, by + 77, 15, alfa(LATAO, op));
+      escreve(CORPO, 15, bx + 17, by + 76, ESQUERDA, alfa(0xffe3c68eu, op), nome_esper(p.esper));
+    }
+    if (p.atras) escreve(CORPO, 13, bx + bl, by + 77, DIREITA, alfa(APAGADO, op), "atrás");
+  }
+}
+
+/* ajuda dos botoes, uma linha acima da doca */
+static void ajuda(float op) {
+  const char* s = "";
+  switch (ESTADO) {
+    case E_PESSOA: s = "Escolha a pessoa"; break;
+    case E_ORDEM: s = "Escolha quem vai mudar de lugar"; break;
+    case E_ORDEM2: s = "Outra pessoa troca de lugar; a mesma muda entre frente e trás"; break;
+    case E_ITEM_ALVO: s = "Em quem usar?"; break;
+    case E_ALVO: s = "Em quem usar?   Para cima: todos"; break;
+    case E_ALVO_TODOS: s = "Em todos   Para baixo: um só"; break;
+    case E_ITENS: s = "A  Usar ou mover     Y  Organizar     L R  Página"; break;
+    case E_ITEM_PEGO: s = "A  no mesmo item: usar     A  em outro: trocar de lugar"; break;
+    case E_MAGIAS: s = "A  Lançar     L R  Página"; break;
+    case E_ESPERS: s = "A  Ver     L R  Outra pessoa"; break;
+    case E_ESPER: s = "A  no nome: equipar     B  Voltar"; break;
+    case E_EQUIP_VAGA: s = "A  Trocar     Y  Melhor conjunto     Select  Tirar tudo     L R  Outra pessoa"; break;
+    case E_RELIQ_VAGA: s = "A  Trocar     L R  Outra pessoa"; break;
+  }
+  float lat = SDL_min(tela_l * 0.18f, 236);
+  if (aviso_t) s = aviso;
+  if (*s) {
+    float l = texto_largura(CORPO, 17, s) + 28;
+    float x = lat + 16, y = 720 - 112 - 14 - 42;
+    caixa(x, y, l, 26, alfa(0xc0101230u, op));
+    caixa(x, y, 2, 26, alfa(LATAO, op));
+    escreve(CORPO, 17, x + 14, y + 3, ESQUERDA, alfa(aviso_t ? 0xffecc987u : CREME, op), s);
+  }
+}
+
+typedef struct { float x, y, l, a, op; } Area;
+
+static Area abre_gaveta(const char* titulo, const char* direita) {
+  float l = tela_l * 0.40f, g = gaveta;
+  if (l < 420) l = 420;
+  Area v = { tela_l - 16 - l + (1 - g) * (l * 0.35f), 16, l, 720 - 112 - 14 - 26 - 16 - 26, g * menu_abertura() };
+  painel(v.x, v.y, v.l, v.a, v.op);
+  escreve(TITULO, 26, v.x + 24, v.y + 16, ESQUERDA, alfa(CREME, v.op), titulo);
+  if (direita) escreve(CORPO, 18, v.x + v.l - 24, v.y + 22, DIREITA, alfa(0xffe3c68eu, v.op), direita);
+  degrade(v.x + 24, v.y + 52, v.l - 48, 1, alfa(LATAO, v.op), alfa(LATAO, 0.1f * v.op), true);
+  return v;
+}
+
+static void rolagem(Area v, float y, float a, int topo, int visiveis, int total) {
+  if (total <= visiveis) return;
+  float x = v.x + v.l - 14;
+  caixa(x, y, 2, a, alfa(COBRE, 0.4f * v.op));
+  caixa(x - 0.5f, y + a * topo / total, 3, a * visiveis / total, alfa(LATAO, v.op));
+}
+
+static void descricao(Area v, float y, const char* s) {
+  degrade(v.x + 24, y, v.l - 48, 1, alfa(LATAO, 0.6f * v.op), alfa(LATAO, 0), true);
+  escreve_quebrado(CORPO, 18, v.x + 24, y + 9, v.l - 48, alfa(SUAVE, v.op), s);
+}
+
+static void desenha_itens(void) {
+  Area v = abre_gaveta("Itens", NULL);
+  /* a lista rola 10 por vez; o cursor e absoluto */
+  int e = ESTADO, cur = visto.item, topo = visto.item_topo;
+  int pego = e == E_ITEM_PEGO || e == E_ITEM_ALVO ? ESCOLHIDO : -1, n = 10, ultimo = 0;
+  for (int i = 0; i < 256; i++) if (ram[0x1869 + i] != 0xff) ultimo = i + 1;
+  float y = v.y + 62, h = 37;
+  char t[16];
+  for (int i = 0; i < n && topo + i < 256; i++, y += h) {
+    int k = topo + i, id = ram[0x1869 + k];
+    if (k == pego) realce(v.x + 14, y, v.l - 34, h - 3, v.op, false);
+    if (k == cur) realce(v.x + 14, y, v.l - 34, h - 3, v.op, e != E_ITEM_ALVO);
+    if (id == 0xff) continue;
+    const char* nome = nome_item(id);
+    Cor c = visto.itens_cinza >> i & 1 ? APAGADO : CREME;
+    escreve(CORPO, 21, v.x + 30, y + 5, ESQUERDA, alfa(c, v.op), nome);
+    snprintf(t, sizeof t, "%d", ram[0x1969 + k]);
+    escreve(FORTE, 21, v.x + v.l - 34, y + 5, DIREITA, alfa(c, v.op), t);
+  }
+  rolagem(v, v.y + 62, 10 * h - 4, topo, n, ultimo > topo + n ? ultimo : topo + n);
+  descricao(v, v.y + 62 + 10 * h + 4, desc_item(ram[0x1869 + cur]));
+}
+
+static const char* nome_do_escolhido(void) {
+  Pessoa p;
+  static char n[8];
+  if (ESCOLHIDO < 4 && pessoa(equipe[ESCOLHIDO], &p)) snprintf(n, sizeof n, "%s", p.nome);
+  return n;
+}
+static int ator_do_escolhido(void) {
+  Pessoa p;
+  return ESCOLHIDO < 4 && pessoa(equipe[ESCOLHIDO], &p) ? p.ator : 99;
+}
+
+static void desenha_magias(void) {
+  int topo = visto.magia_topo, cur = visto.magia;
+  const uint8_t* lista = visto.magias;
+  Area v = abre_gaveta("Magia", nome_do_escolhido());
+  int ator = ator_do_escolhido();
+  float y = v.y + 62, h = 41, m = (v.l - 40) / 2;
+  char t[16];
+  for (int i = 0; i < 16; i++) {
+    int k = topo * 2 + i;
+    float x = v.x + 16 + (i & 1) * m, ly = y + i / 2 * h;
+    if (k >= 54) break;
+    if (k == cur) realce(x, ly, m - 6, h - 4, v.op, ESTADO == E_MAGIAS);
+    int id = lista[k], sabe = id < 54 ? aprendizado(ator, id) : 0;
+    if (id >= 54) continue;
+    const char* nome = nome_magia(id);
+    bool cinza = visto.magias_cinza >> i & 1;
+    escreve(CORPO, 21, x + 14, ly + 7, ESQUERDA, alfa(sabe < 100 && ator < 12 ? APAGADO : cinza ? SUAVE : CREME, v.op), nome);
+    if (sabe < 100 && ator < 12) {
+      snprintf(t, sizeof t, "%d%%", sabe);
+      anel(x + m - 28, ly + h / 2 - 2, 9, sabe / 100.0f, alfa(LATAO, v.op));
+      escreve(CORPO, 16, x + m - 44, ly + 10, DIREITA, alfa(SUAVE, v.op), t);
+    } else {
+      snprintf(t, sizeof t, "%d", custo_magia(id));
+      escreve(FORTE, 18, x + m - 20, ly + 9, DIREITA, alfa(COR_PM, v.op * (cinza ? 0.6f : 1)), t);
+    }
+  }
+  rolagem(v, y, 8 * h - 4, topo, 8, 27);
+  descricao(v, y + 8 * h + 6, desc_magia(cur < 54 ? lista[cur] : 99));
+}
+
+/* uma linha por magia que a esper ensina, com o anel de quanto a pessoa ja aprendeu */
+static void ensina(Area v, float y, int esper, int ator, int linha) {
+  char t[24];
+  int magia, vel;
+  for (int k = 0; k < 5; k++, y += 33) {
+    if (!esper_ensina(esper, k, &magia, &vel)) break;
+    if (linha == k + 1) realce(v.x + 14, y - 5, v.l - 34, 31, v.op, true);
+    int sabe = aprendizado(ator, magia);
+    anel(v.x + 38, y + 10, 9, sabe / 100.0f, alfa(sabe >= 100 ? COR_PV : LATAO, v.op));
+    escreve(CORPO, 20, v.x + 58, y - 1, ESQUERDA, alfa(CREME, v.op), nome_magia(magia));
+    snprintf(t, sizeof t, "x%d", vel);
+    escreve(CORPO, 17, v.x + v.l - 110, y + 1, DIREITA, alfa(SUAVE, v.op), t);
+    if (sabe >= 100) snprintf(t, sizeof t, "Aprendida"); else snprintf(t, sizeof t, "%d%%", sabe);
+    escreve(sabe >= 100 ? CORPO : FORTE, 18, v.x + v.l - 30, y, DIREITA, alfa(sabe >= 100 ? COR_PV : CREME, v.op), t);
+  }
+}
+
+/* vale tambem para quem esta fora da equipe: o jogo recusa a troca do mesmo jeito */
+static const char* com_quem(int esper) {
+  Pessoa p;
+  static char n[8];
+  for (int i = 0; i < 16; i++) if (pessoa(i, &p) && p.esper == esper) { snprintf(n, sizeof n, "%s", p.nome); return n; }
+  return "";
+}
+
+static void desenha_espers(void) {
+  int topo = visto.esper_topo, cur = visto.esper;
+  const uint8_t* lista = visto.espers;
+  Area v = abre_gaveta("Espers", nome_do_escolhido());
+  float y = v.y + 62, h = 34, m = (v.l - 40) / 2;
+  for (int i = 0; i < 16; i++) {
+    int k = topo * 2 + i;
+    if (k >= 28) break;
+    float x = v.x + 16 + (i & 1) * m, ly = y + i / 2 * h;
+    if (k == cur) realce(x, ly, m - 6, h - 3, v.op, true);
+    if (lista[k] >= 27) continue;
+    const char* dono = com_quem(lista[k]);
+    escreve(CORPO, 20, x + 14, ly + 4, ESQUERDA, alfa(*dono ? SUAVE : CREME, v.op), nome_esper(lista[k]));
+    escreve(CORPO, 15, x + m - 18, ly + 7, DIREITA, alfa(0xffe3c68eu, v.op), dono);
+  }
+  rolagem(v, y, 8 * h - 4, topo, 8, 14);
+  int id = cur < 28 ? lista[cur] : 99;
+  if (id >= 27) return;
+  y += 8 * h + 4;
+  degrade(v.x + 24, y, v.l - 48, 1, alfa(LATAO, 0.6f * v.op), alfa(LATAO, 0), true);
+  /* o que ela ensina, em linha: um anel por magia */
+  int magia, vel, ator = ator_do_escolhido();
+  float x = v.x + 24;
+  for (int k = 0; k < 5 && esper_ensina(id, k, &magia, &vel); k++) {
+    int sabe = aprendizado(ator, magia);
+    float cx = x + (k % 3) * ((v.l - 48) / 3), cy = y + 12 + k / 3 * 30;
+    anel(cx + 9, cy + 10, 8, sabe / 100.0f, alfa(sabe >= 100 ? COR_PV : LATAO, v.op));
+    escreve(CORPO, 18, cx + 25, cy, ESQUERDA, alfa(CREME, v.op), nome_magia(magia));
+  }
+  const char* b = bonus_esper(id);
+  char t[60];
+  snprintf(t, sizeof t, "Ao subir de nível: %s", b);
+  if (*b) escreve(CORPO, 18, v.x + 24, y + 74, ESQUERDA, alfa(0xffe3c68eu, v.op), t);
+}
+
+static void desenha_esper(void) {
+  int id = visto.detalhe, cur = visto.detalhe_cursor;
+  Area v = abre_gaveta(nome_esper(id), nome_do_escolhido());
+  const char* dono = com_quem(id);
+  char t[60];
+  float y = v.y + 66;
+  if (cur == 0) realce(v.x + 14, y - 4, v.l - 34, 34, v.op, true);
+  if (!*dono) snprintf(t, sizeof t, "Equipar em %s", nome_do_escolhido());
+  else if (!strcmp(dono, nome_do_escolhido())) snprintf(t, sizeof t, "Equipada em %s", dono);
+  else snprintf(t, sizeof t, "Em uso por %s", dono);
+  escreve(CORPO, 21, v.x + 30, y, ESQUERDA, alfa(*dono ? SUAVE : CREME, v.op), t);
+  y += 50;
+  escreve(TITULO, 17, v.x + 24, y, ESQUERDA, alfa(LATAO, v.op), "Ensina");
+  ensina(v, y + 34, id, ator_do_escolhido(), cur);
+  const char* b = bonus_esper(id);
+  if (*b) {
+    escreve(TITULO, 17, v.x + 24, y + 214, ESQUERDA, alfa(LATAO, v.op), "Ao subir de nível");
+    escreve(CORPO, 20, v.x + 24, y + 240, ESQUERDA, alfa(CREME, v.op), b);
+  }
+  descricao(v, v.y + 62 + 374, desc_esper(id));
+}
+
+static void desenha_equipamento(bool reliq) {
+  static const char* vaga_nome[6] = { "Direita", "Esquerda", "Cabeça", "Corpo", "Relíquia 1", "Relíquia 2" };
+  static const char* atributo[9] = { "Vigor", "Velocidade", "Resistência", "Poder mágico", "Ataque", "Defesa", "Evasão %", "Defesa mágica", "Evasão mágica %" };
+  int vagas = reliq ? 2 : 4, cur_vaga = visto.vaga, cur_lista = visto.peca, topo = visto.peca_topo;
+  bool na_lista = visto.escolhendo_peca;
+  Pessoa p;
+  Area v = abre_gaveta(reliq ? "Relíquias" : "Equipar", nome_do_escolhido());
+  if (ESCOLHIDO > 3 || !pessoa(equipe[ESCOLHIDO], &p)) return;
+  float y = v.y + 60, h = 34;
+  const uint8_t* peca = p.d + (reliq ? 0x23 : 0x1f);
+  for (int i = 0; i < vagas; i++, y += h) {
+    if (i == cur_vaga) realce(v.x + 14, y, v.l - 34, h - 3, v.op, !na_lista);
+    escreve(CORPO, 17, v.x + 30, y + 6, ESQUERDA, alfa(i == cur_vaga ? CREME : LATAO, v.op), vaga_nome[i + (reliq ? 4 : 0)]);
+    const char* n = nome_item(peca[i]);
+    escreve(CORPO, 21, v.x + 130, y + 4, ESQUERDA, alfa(*n ? CREME : APAGADO, v.op), *n ? n : "vazio");
+  }
+  y += 5;
+  float base = v.y + 62 + 374;
+  degrade(v.x + 24, y, v.l - 48, 1, alfa(LATAO, 0.6f * v.op), alfa(LATAO, 0), true);
+  y += 8;
+  float meio = v.x + v.l * 0.5f;
+  /* comparacao: os numeros sao os que o proprio menu original calculou */
+  float ya = y, ha = (base - y - 4) / 9;
+  if (ha > 27) ha = 27;
+  for (int i = 0; i < 9; i++, ya += ha) {
+    int l = 17 + 2 * i; /* linha do texto na tela original */
+    const char *de = tela_texto(TELA_FIXA, 23, l, 3), *para = tela_texto(TELA_FIXA, 27, l, 3);
+    int a = atoi(de), b = atoi(para);
+    escreve(CORPO, 16, meio + 10, ya, ESQUERDA, alfa(SUAVE, v.op), atributo[i]);
+    if (na_lista && *para) {
+      Cor c = b > a ? COR_PV : b < a ? COR_RUIM : CREME;
+      escreve(FORTE, 17, v.x + v.l - 26, ya - 1, DIREITA, alfa(c, v.op), para);
+      if (a != b) escreve(CORPO, 15, v.x + v.l - 60, ya + 1, DIREITA, alfa(APAGADO, v.op), de);
+    } else escreve(FORTE, 17, v.x + v.l - 26, ya - 1, DIREITA, alfa(CREME, v.op), de);
+  }
+  if (!na_lista) {
+    descricao(v, base, desc_item(peca[cur_vaga < vagas ? cur_vaga : 0]));
+    if (peca[cur_vaga < vagas ? cur_vaga : 0] == 0xff) escreve(CORPO, 17, v.x + 30, y + 4, ESQUERDA, alfa(APAGADO, v.op), "Nada nesta vaga");
+    return;
+  }
+  int total = LISTA[0], vis = 9;
+  float hl = (base - y - 2) / vis;
+  for (int i = 0; i < vis && topo + i < total; i++) {
+    int id = ram[0x1869 + LISTA[1 + topo + i]];
+    float ly = y + i * hl;
+    if (topo + i == cur_lista) realce(v.x + 14, ly, v.l * 0.5f - 22, hl - 2, v.op, true);
+    escreve(CORPO, 18, v.x + 28, ly + hl / 2 - 11, ESQUERDA, alfa(visto.pecas_cinza >> i & 1 ? APAGADO : CREME, v.op), nome_item(id));
+  }
+  if (!total) escreve(CORPO, 17, v.x + 30, y + 4, ESQUERDA, alfa(APAGADO, v.op), "Nada para esta vaga");
+  descricao(v, base, cur_lista < total ? desc_item(ram[0x1869 + LISTA[1 + cur_lista]]) : "");
+}
+
+/* Telas que ainda usam o desenho original: tiramos o fundo azul das janelas e o vidro aparece no lugar. */
+static void desenha_original(const uint32_t* original) {
+  static uint32_t px[TELA_L * TELA_A];
+  float a = 720 - 112 - 14 - 26 - 16 - 26, l = a * 4 / 3, x = tela_l - 16 - l, op = gaveta * menu_abertura();
+  if (l > tela_l * 0.6f) { l = tela_l * 0.6f; a = l * 3 / 4; x = tela_l - 16 - l; }
+  for (int i = 0; i < TELA_L * TELA_A; i++) {
+    uint32_t c = original[i];
+    int camada = nucleo_camada[i / TELA_L][i % TELA_L], r = c >> 16 & 255, azul = c & 255;
+    /* camada 1 = janelas: o miolo azul some, a borda cinza fica em latao */
+    if (camada == 5) c = 0;
+    else if (camada == 1) c = r > 48 && r * 10 > azul * 7 ? 0xb0c9a25eu : 0;
+    px[i] = c;
+  }
+  painel(x, 16, l, a, op);
+  imagem_original(px, x + 6, 22, l - 12, a - 12, op);
+}
+
+void menu_desenha(const uint32_t* original) {
+  if (fase == FECHADO || (fase == ABRINDO && abre <= 0)) return;
+  float op = menu_abertura();
+  switch (painel_atual) {
+    case P_ITENS: desenha_itens(); break;
+    case P_MAGIAS: desenha_magias(); break;
+    case P_ESPERS: desenha_espers(); break;
+    case P_ESPER: desenha_esper(); break;
+    case P_EQUIP: desenha_equipamento(false); break;
+    case P_RELIQ: desenha_equipamento(true); break;
+    case P_ORIGINAL: desenha_original(original); break;
+  }
+  lateral(op);
+  doca(op);
+  if (fase == ABERTO) ajuda(op);
+}

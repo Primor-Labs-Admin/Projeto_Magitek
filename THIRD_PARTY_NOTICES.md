@@ -18,3 +18,11 @@ Rainbow Shell commit 747b983c8b39c30310dab41d758bf27ef72ce1ad: `ct_hd_present.h`
 ## MGAS-INT-04 LakeSnes
 
 Adapted SPC700, S-DSP, APU and state handler from Rainbow Shell `motor/snes` (LakeSnes MIT). Original notice retained in `native/vendor/lakesnes/LICENSE.LakeSnes.txt`. No proprietary IPL or commercial sound driver included. See `docs/MGAS-INT-04.md` and `tools/mg04_dsp_reference.py`.
+
+## Jogo (`jogo/`)
+
+- LakeSnes (MIT), o mesmo código de `oracle/lakesnes/`, sem alteração, passa a fazer parte deste programa. Texto em `oracle/LICENSE-LakeSnes-MIT.txt`.
+- `jogo/externo/stb_truetype.h`: Sean Barrett, domínio público ou MIT (texto no fim do arquivo).
+- `jogo/fontes/Cinzel.ttf`: SIL Open Font License 1.1 (`OFL-Cinzel.txt`); instância de peso 620 gerada da fonte variável.
+- `jogo/fontes/BarlowSemiCondensed-*.ttf`: SIL Open Font License 1.1 (`OFL-Barlow.txt`).
+- SDL2 (zlib): usada a partir do sistema, não incluída.

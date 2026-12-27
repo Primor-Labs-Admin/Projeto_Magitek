@@ -1,0 +1,34 @@
+/* Leitura dos dados do Final Fantasy VI: textos e retratos vem da ROM do jogador; o resto, da memoria do jogo. */
+#ifndef JOGO_DADOS_H
+#define JOGO_DADOS_H
+#include <stdbool.h>
+#include <stdint.h>
+
+extern const uint8_t* rom; /* 3 MiB, sem cabecalho */
+extern const uint8_t* ram; /* WRAM do jogo de verdade */
+extern const uint8_t* ficha; /* de onde ler a equipe: a WRAM ou uma copia dela */
+
+/* As funcoes de texto devolvem um buffer rotativo: vale por algumas chamadas. */
+const char* nome_item(int i);
+const char* nome_magia(int i);
+const char* nome_esper(int i);
+const char* desc_item(int i);
+const char* desc_magia(int i);
+const char* desc_esper(int i);
+const char* bonus_esper(int i);
+int custo_magia(int i);
+/* k de 0 a 4: magia ensinada e velocidade; false se vazio */
+bool esper_ensina(int esper, int k, int* magia, int* velocidade);
+
+typedef struct { int ator, retrato, nivel, pv, pvmax, pm, pmmax, estado, esper; char nome[8]; const uint8_t* d; bool atras; } Pessoa;
+bool pessoa(int indice, Pessoa* p);         /* indice 0 a 15 na tabela $1600 */
+int aprendizado(int ator, int magia);       /* 0 a 100 */
+void retrato(int n, uint32_t* argb40x40);
+
+/* texto que o menu original escreveu na sua tela */
+const char* tela_texto(int base, int coluna, int linha, int n);
+int tela_paleta(int base, int coluna, int linha);
+bool nome_apagado(const char* nome, int largura); /* o menu original deixou este nome em cinza? */
+#define TELA_LISTA 0x3849
+#define TELA_FIXA 0x7849
+#endif
