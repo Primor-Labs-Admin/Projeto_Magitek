@@ -16,9 +16,6 @@
 #pragma GCC diagnostic pop
 #endif
 
-/* fontes e arte dentro do programa, para ele ser um arquivo so */
-#define EMBUTE(nome, arquivo) __asm__(".section .rodata\n.global " #nome "\n.balign 16\n" #nome ":\n.incbin \"" arquivo "\"\n.global " #nome "_fim\n" #nome "_fim:\n.byte 0\n.previous\n"); \
-  extern const uint8_t nome[], nome##_fim[];
 EMBUTE(fonte_cinzel, "fontes/Cinzel.ttf")
 EMBUTE(fonte_media, "fontes/BarlowSemiCondensed-Medium.ttf")
 EMBUTE(fonte_forte, "fontes/BarlowSemiCondensed-SemiBold.ttf")
@@ -26,6 +23,13 @@ EMBUTE(arte_cristal, "arte/cristal.png")
 EMBUTE(arte_moldura, "arte/moldura.png")
 EMBUTE(arte_emblema, "arte/emblema.png")
 EMBUTE(arte_icones, "arte/icones.png")
+EMBUTE(arte_pecas, "arte/pecas.png")
+EMBUTE(arte_fundo, "arte/fundo.png")
+EMBUTE(arte_texto, "arte/latao-texto.png")
+EMBUTE(arte_loja, "arte/latao-loja.png")
+EMBUTE(arte_comando, "arte/latao-comando.png")
+EMBUTE(arte_cartao, "arte/latao-cartao.png")
+EMBUTE(arte_medidor, "arte/latao-medidor.png")
 
 #define PEQ_L 428 /* imagem pequena do mundo, para os desfoques; largura maxima (21:9) */
 #define PEQ_A 180
@@ -89,6 +93,21 @@ typedef struct { uint32_t* px; int l, a; SDL_Texture* t; } Figura;
 static Figura f_cristal, f_moldura, f_emblema, f_icones;
 static SDL_Texture* t_brilho;
 
+/* Molduras finas de arte/latao-*.png, cortadas por tools/prepara_arte.py. col e lin: canto, centro e canto, com tiras de
+ * AM_TIRA entre eles; fora: da beira da figura ate a linha do vidro (esquerda e direita, em cima, embaixo). */
+typedef struct { const uint8_t *d, *fim; short col[3], lin[3], fora[3]; Figura f; } Latao;
+static Latao latoes[N_LATOES] = {
+  { arte_texto, arte_texto_fim, { 165, 208, 165 }, { 163, 192, 163 }, { 38, 38, 38 }, { 0 } },
+  { arte_loja, arte_loja_fim, { 115, 314, 115 }, { 179, 0, 138 }, { 22, 86, 42 }, { 0 } },
+  { arte_comando, arte_comando_fim, { 58, 83, 58 }, { 58, 83, 58 }, { 18, 19, 19 }, { 0 } },
+  { arte_cartao, arte_cartao_fim, { 59, 78, 59 }, { 59, 0, 59 }, { 20, 20, 19 }, { 0 } },
+  { arte_medidor, arte_medidor_fim, { 106, 87, 106 }, { 84, 0, 0 }, { 79, 22, 22 }, { 0 } } };
+
+/* as pecas soltas aparecem em varios tamanhos: cada um e reduzido uma vez, do original */
+#define N_TAMANHOS 8
+static Figura f_pecas, f_fundo;
+static struct { int lado; SDL_Texture* t; } peca_t[N_TAMANHOS];
+
 static void le_figura(Figura* f, const uint8_t* d, const uint8_t* fim) { f->px = png_le(d, (size_t)(fim - d), &f->l, &f->a); }
 
 static void figura_inteira(Figura* f) {
@@ -127,6 +146,7 @@ static void arte_escala(void) {
   int a = (int)roundf(CRISTAL_ALTO * esc), i = (int)roundf(ICONE_LADO * esc);
   if (f_cristal.px) figura_reduz(&f_cristal, f_cristal.l * a / f_cristal.a, a);
   figura_reduz(&f_icones, i * N_ICONES, i);
+  for (int k = 0; k < N_TAMANHOS; k++) { if (peca_t[k].t) SDL_DestroyTexture(peca_t[k].t); peca_t[k].t = NULL; peca_t[k].lado = 0; }
 }
 
 static void arte_inicia(void) {
@@ -136,6 +156,15 @@ static void arte_inicia(void) {
   figura_inteira(&f_emblema);
   le_figura(&f_cristal, arte_cristal, arte_cristal_fim);
   le_figura(&f_icones, arte_icones, arte_icones_fim);
+  le_figura(&f_pecas, arte_pecas, arte_pecas_fim);
+  le_figura(&f_fundo, arte_fundo, arte_fundo_fim);
+  if (f_fundo.px && (f_fundo.t = textura(f_fundo.l, f_fundo.a, SDL_TEXTUREACCESS_STATIC, true))) SDL_UpdateTexture(f_fundo.t, NULL, f_fundo.px, f_fundo.l * 4);
+  for (int k = 0; k < N_LATOES; k++) {
+    Latao* m = &latoes[k];
+    le_figura(&m->f, m->d, m->fim);
+    int l = m->col[0] + m->col[1] + m->col[2] + 2 * AM_TIRA, a = m->lin[0] + m->lin[1] + m->lin[2] + (!!m->lin[1] + !!m->lin[2]) * AM_TIRA;
+    if (m->f.l == l && m->f.a == a) figura_inteira(&m->f);
+  }
   if ((t_brilho = textura(64, 64, SDL_TEXTUREACCESS_STATIC, true))) {
     uint32_t v[64 * 64];
     for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
@@ -481,6 +510,66 @@ void painel_nobre(float x, float y, float l, float a, float op) {
   }
 }
 
+/* Divide um lado da moldura em ate cinco trechos: canto, tira, centro, tira, canto. Sem espaco para o centro, a tira
+ * cobre tudo. o: de onde sai na figura; d: onde fica na tela; devolve quantos. */
+static int trechos_latao(const short* p, float de, float ate, float centro, int* o, int* ol, float* d) {
+  const float e = AM_ESCALA;
+  int n = 0, fim = p[0] + AM_TIRA + (p[1] ? p[1] + AM_TIRA : 0);
+  d[0] = de; o[0] = 0; ol[0] = p[0]; d[++n] = de + p[0] * e;
+  if (!p[2]) return n;
+  float ultimo = ate - p[2] * e, c0 = (centro < 0 ? (de + ate) / 2 : centro) - p[1] * e / 2, c1 = c0 + p[1] * e;
+  o[n] = p[0] + 1; ol[n] = 2;
+  if (p[1] && c0 >= d[1] && c1 <= ultimo) {
+    d[++n] = c0; o[n] = p[0] + AM_TIRA; ol[n] = p[1];
+    d[++n] = c1; o[n] = p[0] + AM_TIRA + p[1] + 1; ol[n] = 2;
+  }
+  d[++n] = ultimo; o[n] = fim; ol[n] = p[2];
+  d[++n] = ate;
+  return n;
+}
+
+void latao(int qual, float x, float y, float l, float a, float centro, float op) {
+  const Latao* m = &latoes[qual];
+  const float e = AM_ESCALA;
+  float x0 = x - m->fora[0] * e, x1 = x + l + m->fora[0] * e, y0 = y - m->fora[1] * e, y1 = y + a + m->fora[2] * e;
+  if (!m->f.t || x1 - x0 < (m->col[0] + m->col[2]) * e || y1 - y0 < (m->lin[0] + m->lin[2]) * e - 0.5f) { painel(x, y, l, a, op); return; }
+  if (op <= 0) return;
+  int ox[5], ol[5], oy[5], oa[5];
+  float dx[6], dy[6];
+  int nx = trechos_latao(m->col, x0, x1, centro, ox, ol, dx), ny = trechos_latao(m->lin, y0, y1, -1, oy, oa, dy);
+  vidro(x, y, l, a, op);
+  SDL_SetTextureAlphaMod(m->f.t, (uint8_t)(255 * (op > 1 ? 1 : op)));
+  for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) {
+    if (dx[i + 1] - dx[i] < 0.01f || dy[j + 1] - dy[j] < 0.01f) continue;
+    SDL_Rect o = { ox[i], oy[j], ol[i], oa[j] };
+    SDL_FRect d = ret(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+    SDL_RenderCopyF(R, m->f.t, &o, &d);
+  }
+}
+
+void peca(int n, float x, float y, float lado, float op) {
+  int px = (int)roundf(lado * esc), k = 0;
+  if (px < 1 || op <= 0 || !f_pecas.px) return;
+  while (k < N_TAMANHOS - 1 && peca_t[k].t && peca_t[k].lado != px) k++;
+  if (peca_t[k].lado != px || !peca_t[k].t) {
+    if (peca_t[k].t) SDL_DestroyTexture(peca_t[k].t);
+    Figura f = { f_pecas.px, f_pecas.l, f_pecas.a, NULL };
+    figura_reduz(&f, px * N_PECAS, px);
+    peca_t[k].t = f.t; peca_t[k].lado = px;
+    if (!f.t) return;
+  }
+  int ta;
+  SDL_QueryTexture(peca_t[k].t, NULL, NULL, NULL, &ta);
+  SDL_Rect o = { n * ta, 0, ta, ta };
+  SDL_FRect d = { roundf(x * esc), roundf(y * esc), (float)px, (float)px };
+  SDL_SetTextureAlphaMod(peca_t[k].t, (uint8_t)(255 * (op > 1 ? 1 : op)));
+  SDL_RenderCopyF(R, peca_t[k].t, &o, &d);
+}
+
+void mao(float x, float y, float lado, float op) { /* x, y: ponta do dedo, que fica a 37% da altura da peca */
+  peca(P_MAO, x - lado * 0.97f + 2 * sinf(SDL_GetTicks() / 170.0f), y - lado * 0.37f, lado, op);
+}
+
 /* ---- mundo ---- */
 
 static void desfoca(uint32_t* p, int l, int a, int raio) {
@@ -549,6 +638,63 @@ void mundo_desenha(float d, bool inteiro) {
   caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
   SDL_SetTextureAlphaMod(t_vinheta, (uint8_t)(255 * d));
   SDL_RenderCopyF(R, t_vinheta, NULL, &tudo);
+}
+
+/* ---- a pintura do menu inicial ---- */
+
+static void luz(float x, float y, float raio, uint8_t r, uint8_t g, uint8_t b, float forca) {
+  if (!t_brilho || forca <= 0) return;
+  SDL_FRect d = { (x - raio) * esc, (y - raio) * esc, 2 * raio * esc, 2 * raio * esc };
+  SDL_SetTextureColorMod(t_brilho, r, g, b);
+  SDL_SetTextureAlphaMod(t_brilho, (uint8_t)(255 * (forca > 1 ? 1 : forca)));
+  SDL_RenderCopyF(R, t_brilho, NULL, &d);
+}
+
+static float sorte(int n) { uint32_t v = (uint32_t)n * 2654435761u; v = (v ^ v >> 15) * 2246822519u; return (float)((v ^ v >> 13) & 0xffff) / 65536; }
+
+/* tres distancias: os flocos de longe sao miudos e lentos */
+static void neve(float t) {
+  for (int i = 0; i < 260; i++) {
+    int longe = i % 13 < 7 ? 2 : i % 13 < 11 ? 1 : 0;
+    float raio = (longe == 2 ? 1.5f : longe == 1 ? 2.6f : 4.6f) * (0.8f + 0.5f * sorte(i * 4)), cai = (longe == 2 ? 26 : longe == 1 ? 46 : 84) * (0.8f + 0.4f * sorte(i * 4 + 1));
+    float larg = tela_l + 40, x = sorte(i * 4 + 2) * larg - t * cai * 0.45f + 9 * sinf(t * (0.5f + sorte(i * 4 + 1)) + i), y = fmodf(sorte(i * 4 + 3) * 740 + t * cai, 740) - 10;
+    x = fmodf(x, larg);
+    luz((x < 0 ? x + larg : x) - 20, y, raio, 214, 226, 255, longe == 2 ? 0.75f : longe == 1 ? 0.9f : 0.65f);
+  }
+}
+
+bool pintura_desenha(float d) {
+  static uint32_t p[PEQ_L * PEQ_A];
+  if (!f_fundo.t) return false;
+  /* cobre a tela com uma sobra, por onde a imagem passeia devagar; o que nao cabe sai do ceu e da esquerda */
+  float t = SDL_GetTicks() / 1000.0f, kx = tela_l / f_fundo.l, ky = 720.0f / f_fundo.a, k = (kx > ky ? kx : ky) * 1.035f;
+  float l = f_fundo.l * k, a = f_fundo.a * k, folga = (tela_l < l / 1.034f ? l / 1.035f : tela_l) * 0.035f;
+  float x = tela_l - l + folga * (0.5f - 0.5f * cosf(t * 0.07f)), y = (720 - a) * (0.7f + 0.3f * sinf(t * 0.05f));
+  for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
+    int u = (int)((i * tela_l / peq_l - x) / k), v = (int)((j * 4 + 2 - y) / k);
+    p[j * peq_l + i] = f_fundo.px[(v < 0 ? 0 : v >= f_fundo.a ? f_fundo.a - 1 : v) * f_fundo.l + (u < 0 ? 0 : u >= f_fundo.l ? f_fundo.l - 1 : u)];
+  }
+  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
+  desfoca(p, peq_l, PEQ_A, 1);
+  SDL_UpdateTexture(t_leve, &q, p, peq_l * 4);
+  desfoca(p, peq_l, PEQ_A, 4);
+  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
+  SDL_FRect onde = { x * esc, y * esc, l * esc, a * esc }, tudo = { 0, 0, tela_l * esc, 720 * esc };
+  SDL_RenderCopyF(R, f_fundo.t, NULL, &onde);
+  /* o cristal da mina respira; farois e fornalhas tremem. Lugares em pixels da pintura */
+  static const struct { short x, y, raio; uint8_t r, g, b; float ritmo; } foco[] = {
+    { 1040, 300, 150, 96, 70, 235, 0.7f }, { 1010, 385, 90, 60, 110, 235, 0.9f }, { 1064, 470, 34, 255, 190, 90, 5 }, { 1137, 527, 30, 255, 140, 50, 7 },
+    { 882, 480, 24, 255, 190, 90, 6 }, { 924, 514, 18, 255, 140, 50, 8 }, { 762, 492, 18, 255, 190, 90, 5.5f }, { 815, 378, 60, 255, 150, 60, 1.3f }, { 1130, 385, 60, 255, 150, 60, 1.1f } };
+  for (size_t i = 0; i < SDL_arraysize(foco); i++)
+    luz(x + foco[i].x * k, y + foco[i].y * k, foco[i].raio * k, foco[i].r, foco[i].g, foco[i].b, 0.3f + 0.13f * sinf(t * foco[i].ritmo + i) + 0.07f * sinf(t * foco[i].ritmo * 2.7f + 2 * i));
+  neve(t);
+  if (d <= 0) return true;
+  SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
+  SDL_RenderCopyF(R, t_leve, &q, &tudo);
+  caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
+  SDL_SetTextureAlphaMod(t_vinheta, (uint8_t)(255 * d));
+  SDL_RenderCopyF(R, t_vinheta, NULL, &tudo);
+  return true;
 }
 
 /* ---- arena ---- */

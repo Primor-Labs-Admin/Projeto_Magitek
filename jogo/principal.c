@@ -27,7 +27,7 @@ static uint8_t save_visto[8192];
 static char recado[120];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
-static bool cheia = true;
+static bool cheia = true, pintura = true, musica = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
 
@@ -128,8 +128,8 @@ static void guarda_mods(void) {
 }
 
 static void guarda_ajustes(void) {
-  char s[80];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\n", menu_moderno, cheia, gravar);
+  char s[120];
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\n", menu_moderno, cheia, gravar, pintura, musica);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -141,6 +141,8 @@ static void le_ajustes(void) {
     if (sscanf(l, "moderna=%d", &v) == 1) menu_moderno = v;
     else if (sscanf(l, "cheia=%d", &v) == 1) cheia = v;
     else if (sscanf(l, "gravar=%d", &v) == 1) gravar = v;
+    else if (sscanf(l, "pintura=%d", &v) == 1) pintura = v;
+    else if (sscanf(l, "musica=%d", &v) == 1) musica = v;
   }
   if (f) fclose(f);
 }
@@ -210,7 +212,7 @@ static SDL_Window* janela;
 
 static Situacao situacao(void) {
   struct stat e;
-  return (Situacao){ .partida = jogo != NULL, .ponto = !stat(arq_estado, &e), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar };
+  return (Situacao){ .partida = jogo != NULL, .ponto = !stat(arq_estado, &e), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica };
 }
 
 static void vai_ao_inicio(void) {
@@ -242,6 +244,8 @@ static void faz(Acao a) {
     case I_TELA_CHEIA: muda_tela(); guarda_ajustes(); return;
     case I_INTERFACE: menu_moderno = !menu_moderno; guarda_ajustes(); return;
     case I_GRAVAR: gravar = !gravar; guarda_ajustes(); return;
+    case I_FUNDO: pintura = !pintura; guarda_ajustes(); return;
+    case I_MUSICA: musica = !musica; guarda_ajustes(); return;
     case I_RELER: le_mods(); return;
     case I_MODS: confere_mods(); guarda_mods(); return;
     case I_PASTA:
@@ -361,7 +365,7 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
@@ -382,6 +386,14 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       Uint64 z = SDL_GetPerformanceCounter();
       double q = (double)SDL_GetPerformanceFrequency() / 1000;
       printf("emulacao %.2f ms por quadro, desenho %.2f ms\n", (double)(m - t) / q / 120, (double)(z - m) / q / 30);
+      continue;
+    }
+    if (!strncmp(linha, "som ", 4)) { /* 150 s do som do menu inicial, em amostras cruas */
+      FILE* o = fopen(linha + 4, "wb");
+      int16_t a[800 * 2];
+      Situacao s = situacao();
+      for (int i = 0; o && i < 150 * 60; i++) { bool toca = inicio_som(a, 800, TAXA, &s); if (!toca) memset(a, 0, sizeof a); fwrite(a, sizeof a, 1, o); }
+      if (o) fclose(o); else erros++;
       continue;
     }
     if (!strcmp(linha, "texto")) { bat_mostra(); continue; }
@@ -556,7 +568,8 @@ int main(int argc, char** argv) {
         /* o tamanho de cada bloco compensa a diferenca entre os relogios do som e do video */
         int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0, quer = (int)(TAXA / QUADROS_POR_SEGUNDO) + (fila < 1800 ? 4 : fila > 3200 ? -4 : 0);
         int16_t a[1024 * 2];
-        bool toca = no_inicio ? inicio_som(a, quer) : jogo != NULL;
+        Situacao s = situacao();
+        bool toca = no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
         if (toca && !no_inicio) snes_setSamples(jogo, a, quer);
         if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
@@ -564,7 +577,7 @@ int main(int argc, char** argv) {
       devido = depressa ? 0 : devido - n;
       desenha();
       SDL_RenderPresent(r);
-      if (no_inicio) inicio_adianta(10);
+      if (no_inicio && !pintura) inicio_adianta(10);
     }
     if (som) SDL_CloseAudioDevice(som);
   }
