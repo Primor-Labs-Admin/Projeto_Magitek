@@ -2168,7 +2168,9 @@ def reabre(nome):
     """S.abre + refresh, e tira de lutas.txt as lutas posteriores ao ponto (ramo descartado)"""
     r=S.abre(nome); refresh(); S.G['evita']=set(); PEND.clear(); p=_os.environ['MAGITEK']+'/ff6/inimigos/lutas.txt'
     l=open(p).read().splitlines(1); k=[x for x in l if int(x.split('\t')[0])<=E.frames]
-    if len(k)<len(l): open(p,'w').writelines(k)
+    if len(k)<len(l):     # nada se perde: o que sai da linha atual vai para lutas-cortadas.txt
+        with open(p.replace('lutas.txt','lutas-cortadas.txt'),'a') as g: g.write('# cortadas ao reabrir %s\n'%nome); g.writelines(l[len(k):] if l[:len(k)]==k else [x for x in l if x not in k])
+        open(p,'w').writelines(k)
     return r,len(l)-len(k)
 S.G['reabre']=reabre
 def andar_torre():
@@ -2754,3 +2756,76 @@ def compra_pos(x,y,lista):
     """na loja: acha o balconista que fica em (x,y) (ou o mais perto) e compra"""
     n=min((n for n in npcs() if n[0]>15),key=lambda n:abs(n[1]-x)+abs(n[2]-y)); return lojinha2(n[0],lista)
 S.G.update(decola_bj=decola_bj,compra_pos=compra_pos)
+def item_monstro(s,nome):
+    """em batalha: usa um item num inimigo (alvo passa dos aliados para a esquerda)"""
+    j=inv_index(nome)
+    if j is None or not sel(s,3): return False
+    p=lambda: E.r8(0x8947+s)+E.r8(0x894F+s); E.press('A',4,34)
+    for k in range(400):
+        if p()==j:
+            E.run(0,8)
+            if p()==j: break
+            continue
+        E.press('DOWN' if p()<j else 'UP',3,7)
+    E.press('A',4,16); E.press('A',4,24)
+    for k in range(6):
+        if E.r8(0x7B7E): break
+        E.press('LEFT',4,14)
+    ve('alvo'); r=E.r8(0x7B7D),E.r8(0x7B7E); E.press('A',4,20); return r
+S.G['item_monstro']=item_monstro
+def pl_intangir(c,s):
+    """Intangir so revida (Meteo) depois de apanhar: Dispel, Regen em todos, e so o Sabin bate (Suplex ignora defesa, ~1500), com todos de vida cheia; no resto do tempo espera o Regen"""
+    if 'Intangir' not in mons(): return pl_torre(c,s)
+    b=bhp(); mx=[E.r16(0x3C1C+2*i) for i in range(4)]; st3=[E.r8(0x3EF8+2*i) for i in range(4)]
+    for i in range(4):
+        if b[i]==0 and ORDER[i]!=255:
+            if c==0 and bpm(s)>=30: return ('magia','Life',i)
+            return ('item','Revivify' if False else 'Fenix Down',i)
+    if c==1:
+        if E.r8(0x3EE4+8)&0x10: return ('magia','Dispel')
+        for i in range(4):
+            if not st3[i]&2 and bpm(s)>=10: return ('magia','Regen',i)
+        return ('defende',)
+    if c==5 and not E.r8(0x3EE4+8)&0x10 and all(b[i]>=.97*mx[i] and st3[i]&2 for i in range(4)): return ('blitz','Suplex')
+    baixo=[i for i in range(4) if b[i]<.45*mx[i]]
+    if baixo and inv_index('Potion') is not None: return ('item','Potion',min(baixo,key=lambda i:b[i]/mx[i]))
+    return ('defende',)
+S.G['pl_intangir']=pl_intangir
+def pl_intstop(c,s):
+    """Intangir: Terra o mantem parado com Stop (invisivel, a magia nunca erra); parado ele nao revida. So se bate com ele parado"""
+    if 'Intangir' not in mons(): return pl_u(c,s)
+    b=bhp(); mx=[E.r16(0x3C1C+2*i) for i in range(4)]; par=E.r8(0x3EF8+8)&0x10; t=E.r8(0x3AF1+8)
+    LGI.append((E.frames,NM[c],mhp()[0],b,hex(E.r8(0x3EF8+8)),t))
+    if c==0:
+        if (not par or t<7) and bpm(s)>=10: return ('magia','Stop')
+        if bpm(s)<40 and inv_index('Tincture') is not None: return ('item','Tincture',s)
+    for i in range(4):
+        if b[i]==0 and ORDER[i]!=255: return ('item','Fenix Down',i)
+    m=min(range(4),key=lambda i:b[i]/max(1,mx[i]))
+    if b[m]<.5*mx[m]: return ('item','Potion',m)
+    if par and t>=4 and c!=0: return ('blitz','Suplex') if c==5 else ('ataque',)
+    return ('defende',)
+S.G['pl_intstop']=pl_intstop; S.G['LGI']=[]
+def chance(m,n):
+    """chance de cada luta sorteada no mapa m trazer o inimigo n"""
+    return round(sum(p for f,p in _grupo(R[0xF5600+m]) if n in _form(f)),2)
+def caca_aqui(alvos,seg=100,plano=None,**k):
+    """vai e volta entre duas casas livres perto de onde esta ate vencer os alvos"""
+    from collections import deque
+    ev={a[:2] for a in triggers()}|{e[:2] for e in exits()}; t=regiao()-ev; p=pos(); z=sorted(t,key=lambda q:abs(q[0]-p[0])+abs(q[1]-p[1]))
+    best=None
+    for a in z[:60]:
+        for dx,dy in ((6,0),(0,6),(4,0),(0,4),(2,0),(0,2)):
+            if all((a[0]+(i if dx else 0),a[1]+(i if dy else 0)) in t for i in range(max(dx,dy)+1)): best=(a,(a[0]+dx,a[1]+dy)); break
+        if best: break
+    if not best: return 'sem reta',len(t)
+    return best,cacada(alvos,*best,seg=seg,plano=plano,**k)
+S.G.update(chance=chance,caca_aqui=caca_aqui)
+def usa(nome,quem,vezes=1):
+    """no menu do campo, usa um item em alguem (a posicao vem de $1850, que pode ter buracos quando alguem saiu do grupo)"""
+    j=islot(nome)
+    if j is None: return 'sem '+nome
+    abre_menu(0); cur(j); E.press('A',4,20); E.press('A',4,40); cur(E.r8(0x1850+quem)>>3&3)
+    for k in range(vezes): E.press('A',4,60)
+    fecha(); return hp(quem)
+S.G['usa']=usa
