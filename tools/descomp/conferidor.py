@@ -21,7 +21,7 @@ BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 class Regs(C.Structure):
     _fields_ = [("a", W), ("x", W), ("y", W), ("c", B), ("m8", B), ("x8", B), ("db", B),
-                ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 31), ("pc", W)]
+                ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 31), ("pc", W), ("clock", B)]
 
 
 def le_rom():

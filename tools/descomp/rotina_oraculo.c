@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "cpu.h"
-typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; uint16_t pc; } Regs;
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; uint16_t pc; uint8_t clock; } Regs;
 typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
@@ -64,6 +64,13 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     r->ngfx = 0;
     for(n = 0; n < limit; n++){
         if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2)) break;
+        if(r->clock && c->k == 0xc2 && c->pc == 0x6411 && (uint8_t)c->a == 1){   /* espera a tela: passa um quadro e roda C2:111B */
+            uint8_t lo = w[c->sp + 1], hi = w[c->sp + 2];
+            w[0x0e]++;
+            w[c->sp + 2] = 0xc2; w[c->sp + 1] = hi; w[c->sp] = lo; c->sp--;
+            if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = 1;
+            c->pc = 0x111b;
+        }
         if(c->k == 0xc2 && c->pc == 0x6411){
             if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = (uint8_t)c->a;
             c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1);

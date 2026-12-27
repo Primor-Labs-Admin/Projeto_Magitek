@@ -530,7 +530,7 @@ void mg_c2_equip_item(uint8_t *w, const uint8_t *rom, uint8_t item, uint8_t slot
 }
 
 void mg_c2_equip_update(uint8_t *w, const uint8_t *rom, uint8_t character){
-    uint8_t *c = w + 0x1600 + 37u * (character & 15);
+    uint8_t *c = w + 0x15db + 37u * (uint8_t)(character + 1);   /* 255 cai antes da tabela */
     const uint8_t *t = rom + 0x2d7caau + 22u * c[0];
     int i;
     memset(w + 0x11a0, 0, 0x3f);

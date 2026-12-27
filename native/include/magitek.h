@@ -238,6 +238,23 @@ int magitek_battle_ordinary_frame_ex(MagitekState *,const uint8_t *,size_t,Magit
 int magitek_battle_finish_ordinary_hit(MagitekState *,unsigned actor);
 int magitek_battle_animation_clock_frame(MagitekState *,unsigned interval,int finish_actor);
 int magitek_battle_animation_clock_frame_ex(MagitekState *,unsigned interval,int finish_actor);
+
+/* Batalha completa, com as rotinas do banco C2 conferidas contra o original.
+ * Uma chamada = uma volta do laco principal (C2:0019): relogio, imediatas,
+ * revides, preparo e execucao, de personagens e inimigos. Precisa da ROM
+ * inteira. O frontend, opcional, recebe os pedidos graficos de C2:6411 (com a
+ * WRAM que o modulo C1 leria) e diz quantos quadros cada volta esperou.
+ * MG_FRAME_END: *end traz o MG_END_*; recompensas e saida nao sao feitas aqui.
+ * Nao e reentrante (o gancho grafico e unico no processo). */
+typedef struct {
+ void (*graphics)(void *user,uint8_t *wram,uint8_t command);
+ void *user;
+ unsigned frames; /* 0 vale 1 */
+} MagitekBattleFront;
+enum { MG_FRAME_INVALID=-1, MG_FRAME_IDLE=0, MG_FRAME_ACTED=1, MG_FRAME_END=2 };
+int magitek_battle_frame(MagitekState *,const uint8_t *rom,size_t,const MagitekBattleFront *,int *end);
+/* Qualquer comando de menu. 1 aceito, 0 menu fechado ou ordem repetida, -1 invalido, -2 cheio. */
+int magitek_battle_player_order(MagitekState *,unsigned actor,uint8_t command,uint8_t attack,uint16_t targets);
 int magitek_battle_resume_preparation(MagitekState *);
 int magitek_battle_animation_release(MagitekState *);
 
