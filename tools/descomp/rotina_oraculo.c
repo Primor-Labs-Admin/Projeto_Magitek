@@ -1,12 +1,13 @@
 /* Executa UMA rotina original da ROM no nucleo 65816 do LakeSnes, sobre uma
  * WRAM dada, e para quando ela retorna. Serve de gabarito para a versao em C.
- * Sem PPU, som, DMA ou interrupcoes: tocar outro registrador e erro. */
+ * Sem PPU, som, DMA ou interrupcoes: tocar outro registrador e erro.
+ * C2:6411 chama o modulo grafico (banco C1): aqui so se anota o pedido. */
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
 #include "cpu.h"
-typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; } Regs;
-typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t bad; } Bus;
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; } Regs;
+typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
     Bus *b = m; uint32_t k = (a >> 16) & 255, o = a & 0xffff;
@@ -29,6 +30,10 @@ static void wr(void *m, uint32_t a, uint8_t v){
     if((k & 0x7f) < 0x40){
         if(o < 0x2000){ b->w[o] = v; return; }
         switch(o){
+            case 0x2180: b->w[b->wm] = v; b->wm = (b->wm + 1) & 0x1ffff; return;
+            case 0x2181: b->wm = (b->wm & 0x1ff00) | v; return;
+            case 0x2182: b->wm = (b->wm & 0x100ff) | (uint32_t)v << 8; return;
+            case 0x2183: b->wm = (b->wm & 0xffff) | (uint32_t)(v & 1) << 16; return;
             case 0x4202: b->ma = v; return;
             case 0x4203: b->prod = (uint16_t)(b->ma * v); return;
             case 0x4204: b->dividend = (uint16_t)((b->dividend & 0xff00) | v); return;
@@ -55,9 +60,16 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     c->e = false; c->i = true; c->d = false; c->c = r->c; c->mf = r->m8; c->xf = r->x8;
     c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16; c->pc = (uint16_t)pc;
     c->sp = 0x01ef;
-    w[0x1f0] = 0xfe; w[0x1f1] = 0xff;   /* RTS volta a banco:FFFF */
+    w[0x1f0] = 0xfe; w[0x1f1] = 0xff; w[0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
+    r->ngfx = 0;
     for(n = 0; n < limit; n++){
-        if(c->pc == 0xffff && c->sp == 0x1f1) break;
+        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2)) break;
+        if(c->k == 0xc2 && c->pc == 0x6411){
+            if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = (uint8_t)c->a;
+            c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1);
+            c->sp += 2;
+            if(c->pc == 0xffff && c->sp == 0x1f1) break;
+        }
         if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = 1;
         cpu_runOpcode(c);
         if(b.bad) break;

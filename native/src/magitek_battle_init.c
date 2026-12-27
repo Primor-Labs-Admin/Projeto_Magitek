@@ -1,9 +1,9 @@
 #include <string.h>
 #include "magitek_battle_init.h"
+#include "magitek_c2.h"
 static unsigned rd(const uint8_t *p){return p[0]|((unsigned)p[1]<<8);}
 static void wr(uint8_t *p,unsigned v){p[0]=(uint8_t)v;p[1]=(uint8_t)(v>>8);}
 static unsigned mask(unsigned i){return 1u<<(i<4?i:i+4);}
-static unsigned bits(unsigned n){unsigned k=0;while(n){k+=n&1;n>>=1;}return k;}
 /* S3432:434-506. Targetable overrides intentionally bypass status/presence,
  * but never the untargetable override. The 3408 filter affects living,
  * not the targetable mask. Monsters flagged at 3a3a are not counted alive. */
@@ -11,23 +11,7 @@ int magitek_battle_update_dead(MagitekState *s){
  if(!s||s->mode!=MG_MODE_BATTLE)return -1;
  uint8_t *w=s->wram;
  for(unsigned i=0;i<10;i++)if(rd(w+0x3018+2*i)!=mask(i))return -1;
- unsigned blocked=rd(w+0x2f4c),forced=rd(w+0x2f4e)&~blocked;
- unsigned target=forced,alive=0,hostile=0,filter=rd(w+0x3408);
- for(unsigned i=0;i<10;i++){
-  unsigned m=mask(i),x=2*i;
-  if(blocked&m)continue;
-  if(!(forced&m)){
-   if(!(w[0x3aa0+x]&1))continue;
-   target|=m;
-   if(i>=4&&((unsigned)w[0x3a3a]<<8)&m)continue;
-   if(w[0x3ee4+x]&0xc2)continue;
-  }
-  alive|=m&filter;
- }
- hostile=alive&w[0x3a40];alive&=~hostile;
- wr(w+0x2f4e,forced);wr(w+0x3a78,target);wr(w+0x3a74,alive);
- w[0x3a42]=(uint8_t)hostile;w[0x3a76]=(uint8_t)bits(alive&255u);
- w[0x3a77]=(uint8_t)(bits(alive>>8)+bits(hostile));return 1;
+ mg_c2_living_update(w);return 1;
 }
 /* S3833:5-63, 273-310; S3961:648-712. USA offsets verified against
  * actual machine code. InitRAM and InitBattle prefixes only; no guessed
@@ -60,16 +44,9 @@ int magitek_battle_init_prefix(MagitekState *s,const uint8_t *rom,size_t n){
 
 /* INT-06E: ordinary party selection + scoped properties from the save
  * mirror. Source S3961:478-641; S3414:7-129, S3454:33-95,193-288.
- * This projection deliberately does not synthesize command lists or status
- * effects. Equipment stat bonuses and HP/MP boost flags are resolved from
- * the local ROM; no copied resource bytes. */
-static unsigned sat(int a){return a<0?0u:a>255?255u:(unsigned)a;}
-static unsigned evade(unsigned a){a=a>127?255:a*2;return a?256-a:255;}
-static unsigned max_vital(unsigned base,unsigned flags,unsigned cap){
- unsigned n=base&0x3fff,boost=flags==1?n/4:flags==2?n/2:flags==3?n/8:0;
- return n+boost>cap?cap:n+boost;
-}
-static unsigned boost_flag(unsigned f,unsigned b){return (f&b)?2:(f&(b>>1))?1:(f&(b<<1))?3:0;}
+ * Equipment, relic flags and immunities come from the verified C2 routines;
+ * saved statuses are left pending at $3DD4 and are not applied here.
+ * Command lists are not synthesized. */
 int magitek_battle_init_party_props(MagitekState *s,const uint8_t *rom,size_t n){
  if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE||!s->initialized)return -1;
  MagitekState st=*s;uint8_t *w=st.wram;unsigned party=w[0x1a6d],used=0;uint64_t actors=0;
@@ -83,35 +60,19 @@ int magitek_battle_init_party_props(MagitekState *s,const uint8_t *rom,size_t n)
   if(actors&(UINT64_C(1)<<id))return -2;
   actors|=UINT64_C(1)<<id;
   used|=1u<<i;
-  const uint8_t *p=rom+0x2d7ca0+22*id;
-  int stat[4]={c[26],c[27],c[28],c[29]},ev=p[13],me=p[14];
-  unsigned def=p[11],md=p[12],atk[2]={p[10],p[10]},hit[2]={0,0},rel=0,hyper=0,hands=0;
-  static const int evade_bonus[11]={0,10,20,30,40,50,-10,-20,-30,-40,-50};
   for(int k=5;k>=0;k--){
-   const uint8_t *item=rom+0x185000+30*c[31+k];unsigned type=item[0]&7;
-   unsigned eb=item[26]&15,mb=item[26]>>4;if(eb>10||mb>10)return -2;
-   ev+=evade_bonus[eb];me+=evade_bonus[mb];rel|=item[9];hyper|=item[11];
-   unsigned b=rd(item+16);for(unsigned l=0;l<4;l++){int v=(b>>(4*l))&15;stat[l]+=(v&8)?-(v&7):v;}
-   unsigned power=((!!(c[20]&0x20))!=(!!(item[2]&0x40)))?1:item[20];
-   if(type==1){if(k>1){if(c[31+k]!=255)return -2;continue;}hands|=c[31+k]==255?(k?4:8):(k?1:2);atk[k]=sat((int)atk[k]+power);hit[k]=item[21];}
-   else {def=sat((int)def+power);md=sat((int)md+item[21]);}
+   const uint8_t *item=rom+0x185000+30*c[31+k];
+   if((item[26]&15)>10||(item[26]>>4)>10)return -2;
+   if((item[0]&7)==1&&k>1&&c[31+k]!=255)return -2;
   }
-  /* Dual wield and special weapon effects are not projected as executable
-   * combat capabilities. Only the scalar fields below are produced. */
-  if(hands==1||hands==4||hands==9)atk[0]=0;
-  if(hands==2||hands==8||hands==12||hands==6)atk[1]=0;
-  unsigned vigor=sat(stat[0]);if(hyper&128)vigor+=vigor/2;
-  unsigned hp=rd(c+11)&0x3fff,mp=rd(c+15)&0x3fff,hf=boost_flag(rel,8),mf=boost_flag(rel,64);
-  wr(c+11,hp|(hf<<14));wr(c+15,mp|(mf<<14));
   w[0x3ed8+x]=(uint8_t)id;w[0x3ed9+x]=(uint8_t)j;wr(w+0x3010+x,37*j);
   w[0x3aa0+x]=1;w[0x3aa1+x]=(uint8_t)(f&32);w[0x3a8d]|=(uint8_t)(1u<<i);
   if(id<16)w[0x3000+id]=(uint8_t)x;
-  w[0x3b18+x]=c[8];w[0x3b19+x]=w[0x3b2d+x]=(uint8_t)sat(stat[1]);
-  w[0x3b2c+x]=(uint8_t)sat((int)(2*(vigor&255u)));w[0x3b40+x]=(uint8_t)sat(stat[2]);w[0x3b41+x]=(uint8_t)sat(stat[3]);
-  w[0x3b54+x]=(uint8_t)evade(sat(ev));w[0x3b55+x]=(uint8_t)evade(sat(me));
-  w[0x3b68+x]=(uint8_t)atk[0];w[0x3b69+x]=(uint8_t)atk[1];w[0x3b7c+x]=(uint8_t)hit[0];w[0x3b7d+x]=(uint8_t)hit[1];
-  w[0x3bb8+x]=(uint8_t)def;w[0x3bb9+x]=(uint8_t)md;w[0x3ca8+x]=c[31];w[0x3ca9+x]=c[32];
-  wr(w+0x3bf4+x,rd(c+9));wr(w+0x3c08+x,rd(c+13));wr(w+0x3c1c+x,max_vital(hp,hf,9999));wr(w+0x3c30+x,max_vital(mp,mf,999));
+  /* C2:0E77, 286D and 27A8, verified against the original routines. */
+  w[0xb8]=w[0xb9]=0;
+  mg_c2_equip_update(w,rom,(uint8_t)j);
+  mg_c2_equip_to_battle(w,(uint8_t)x);
+  mg_c2_character_load(w,(uint8_t)x);
  }
  if(!used)return -2;
  *s=st;return 1;
@@ -145,15 +106,7 @@ int magitek_battle_init_gauges_normal(MagitekState *s,const uint8_t *rom,size_t 
  if(!s||!rom||n!=0x300000u||s->mode!=MG_MODE_BATTLE)return -1;
  MagitekState st=*s;uint8_t *w=st.wram;
  if(w[0x201f]||w[0x3ee1]!=255||w[0xb0]||w[0x3a40])return -2;
- unsigned bonus=0,left=0x3ff;for(unsigned x=0;x<20;x+=2)if(!(w[0x3aa0+x]&1))bonus+=16;
- for(int i=9;i>=0;i--){uint16_t selected;unsigned x=2u*(unsigned)i;
-  if(magitek_battle_rand_target(&st,rom,n,(uint16_t)left,&selected)!=1)return -1;
-  left&=~selected;unsigned k=0;while((selected>>k)!=1u)k++;
-  if(w[0x3219+x]!=255)continue;
-  unsigned speed=w[0x3b19+x];int roll=magitek_battle_random(&st,rom,n,256);if(roll<0)return -1;
-  unsigned v=((unsigned)roll*speed>>8)+speed+8*k+bonus;
-  w[0x3219+x]=(uint8_t)(v>=254?255:v+1);
- }
+ mg_c2_gauges_init(w,rom);
  *s=st;return 1;
 }
 /* S3833:65-96 and S3825:1440-1472. Rate arithmetic only: the caller
@@ -165,8 +118,7 @@ int magitek_battle_init_atb_rates(MagitekState *s){
  w[0x3a90]=(uint8_t)factor;
  for(unsigned i=0;i<10;i++){
   unsigned x=2*i;if(!(w[0x3aa0+x]&1))continue;
-  uint8_t status=w[0x3ef8+x];w[0x3add+x]=(uint8_t)((status&4)?32:(status&8)?84:64);
-  wr(w+0x3ac8+x,magitek_atb_constant(w[0x3b19+x],status,(uint8_t)(i>=4),(uint8_t)factor));
+  mg_c2_speed_rates(w,(uint8_t)x);
  }
  return 1;
 }
@@ -410,14 +362,7 @@ int magitek_battle_update_enabled_magic(MagitekState *s,unsigned actor){
  if(actor>=4)return 1; /* original monster no-op */
  uint8_t *w=s->wram;unsigned x=2*actor,base=0x208e + 316*actor;
  if(rd(w+0x302c+x)!=base||rd(w+0x3018+x)!=mask(actor))return -2;
- unsigned mp=rd(w+0x3c08+x),limit=mp>=254?255:mp+1;
- unsigned imp=w[0x3ee4+x]&0x20,used=rd(w+0x3f2e)&mask(actor);
- w[0x3a4c]=(uint8_t)limit;
- for(unsigned i=0;i<79;i++){
-  unsigned p=base+4*i,id=w[p];
-  unsigned disabled=(i==0&&used)||(id&128)||(imp&&id!=0x23)||w[p+3]>=limit;
-  w[p+1]=(uint8_t)((w[p+1]>>1)|(disabled?128:0));
- }
+ mg_c2_magic_enable(w,(uint8_t)x);
  return 1;
 }
 
@@ -501,10 +446,7 @@ int magitek_battle_remove_monster_actions(MagitekState *s,unsigned actor){
  MagitekState st=*s;uint8_t *w=st.wram;unsigned x=2*actor;
  if(!(w[0x3aa0+x]&1)||(w[0x3aa0+x]&64)||w[0x3a64]>w[0x3a65]||w[0x340a]<128)return -2;
  if(!action_pool_valid(w))return -2;
- MagitekPendingAction action;uint16_t mp;int rc;
- while((rc=magitek_battle_action_read(&st,actor,&action,&mp,1))==1){}
- if(rc<0)return -2;
- for(unsigned i=w[0x3a64];i<w[0x3a65];i++)if(w[0x3720+i]==x)w[0x3720+i]=255;
- if(!w[0x3219+x]){w[0x3219+x]=255;w[0x3aa0+x]&=0xd3;}
+ /* The ROM is only read on the party path, refused above. */
+ mg_c2_action_remove_all(w,NULL,(uint8_t)x);
  *s=st;return 1;
 }

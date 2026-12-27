@@ -121,6 +121,82 @@ void mg_c2_hp_empty(uint8_t *w, uint8_t y);                         /* C2:1390 *
 unsigned mg_c2_damage_apply_hp(uint8_t *w, uint8_t y);              /* C2:1323 */
 unsigned mg_c2_damage_apply_mp(uint8_t *w, uint8_t y);              /* C2:1350 */
 void mg_c2_damage_apply(uint8_t *w, uint8_t x, uint8_t y);          /* C2:12F5 */
+/* ---- segundo grupo (magitek_c2b.c) ---- */
+/* Recebe os pedidos que o original faz ao modulo grafico em C2:6411. */
+typedef void (*MgC2Gfx)(void *user, uint8_t *w, uint8_t command);
+void mg_c2_gfx_set_hook(MgC2Gfx hook, void *user);
+void mg_c2_gfx_command(uint8_t *w, uint8_t c);                      /* C2:629B */
+void mg_c2_gfx_command16(uint8_t *w, uint16_t c);                   /* C2:62BF */
+void mg_c2_gfx_clear(uint8_t *w);                                   /* C2:6400 */
+void mg_c2_gfx_store_targets(uint8_t *w);                           /* C2:63DB */
+void mg_c2_show_numbers_single(uint8_t *w, unsigned many);          /* C2:6398 */
+void mg_c2_show_numbers_block(uint8_t *w, unsigned many);           /* C2:63B4 */
+void mg_c2_damage_apply_all(uint8_t *w, uint8_t x);                 /* C2:62EF */
+uint8_t mg_c2_dodge_pick(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:23BF */
+unsigned mg_c2_stamina_check(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:239C */
+unsigned mg_c2_hit_check(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:220D */
+void mg_c2_cover_candidate(uint8_t *w, uint8_t x);                  /* C2:12C0 */
+void mg_c2_cover_assign(uint8_t *w, uint8_t y);                     /* C2:12A8 */
+void mg_c2_cover_check(uint8_t *w, uint8_t x);                      /* C2:123B */
+void mg_c2_status_also_remove(uint8_t *w, uint16_t bits);           /* C2:4598 */
+void mg_c2_status_mark_changed(uint8_t *w, uint8_t y);              /* C2:45C1 */
+void mg_c2_status_load(uint8_t *w, uint8_t y);                      /* C2:450D */
+void mg_c2_status_store(uint8_t *w, uint8_t y);                     /* C2:4585 */
+void mg_c2_status_update_all(uint8_t *w);                           /* C2:4391 */
+void mg_c2_status_attack(uint8_t *w, uint8_t y);                    /* C2:4406 */
+void mg_c2_menu_magic(uint8_t *w, const uint8_t *rom, uint8_t attack);/* C2:474F */
+void mg_c2_actors_clear(uint8_t *w);                                /* C2:261E */
+void mg_c2_gfx_queue_clear(uint8_t *w);                             /* C2:2639 */
+void mg_c2_gauges_init(uint8_t *w, const uint8_t *rom);             /* C2:2575 */
+void mg_c2_immunity_fix(uint8_t *w, uint8_t x);                     /* C2:2650 */
+void mg_c2_immunity_update(uint8_t *w, uint8_t x);                  /* C2:2675 */
+void mg_c2_immunity_update_all(uint8_t *w);                         /* C2:26C9 */
+unsigned mg_c2_first_strike(uint8_t *w, uint8_t x);                 /* C2:2DA0 */
+void mg_c2_monster_traits(uint8_t *w, const uint8_t *rom, uint16_t offset, uint8_t y);/* C2:2DC1 */
+void mg_c2_rage_set(uint8_t *w, const uint8_t *rom, uint8_t y);     /* C2:0610 */
+void mg_c2_character_load(uint8_t *w, uint8_t x);                   /* C2:27A8 */
+void mg_c2_equip_to_battle(uint8_t *w, uint8_t x);                  /* C2:286D */
+uint8_t mg_c2_hp_boost_bits(const uint8_t *w, uint8_t bit);         /* C2:0F7D */
+void mg_c2_equip_item(uint8_t *w, const uint8_t *rom, uint8_t item, uint8_t slot);/* C2:0F9A */
+void mg_c2_equip_update(uint8_t *w, const uint8_t *rom, uint8_t character);/* C2:0E77 */
+void mg_c2_attacker_weapon(uint8_t *w, uint8_t x, unsigned left);   /* C2:299F */
+void mg_c2_item_effect(uint8_t *w, const uint8_t *rom, uint8_t item, uint8_t x, unsigned thrown);/* C2:2A37 */
+void mg_c2_target_rules(uint8_t *w, const uint8_t *rom, uint8_t command, uint8_t attack);/* C2:26D3 */
+void mg_c2_targets_allowed(uint8_t *w);                             /* C2:5917 */
+void mg_c2_targets_filter(uint8_t *w, uint8_t x);                   /* C2:58FA */
+void mg_c2_targets_default(uint8_t *w, uint8_t x);                  /* C2:5937 */
+void mg_c2_targets_split(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:59AC */
+void mg_c2_targets_choose(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:587E */
+void mg_c2_command_delay(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t command, uint8_t attack);/* C2:03E4 */
+uint16_t mg_c2_attack_command(const uint8_t *rom, uint8_t attack);  /* C2:1DBF */
+uint16_t mg_c2_roulette_fix(uint16_t a);                            /* C2:03B9 */
+uint8_t mg_c2_rand_known(uint8_t *w, const uint8_t *rom, uint8_t start, uint8_t known);/* C2:0534 */
+uint8_t mg_c2_rand_blitz(uint8_t *w, const uint8_t *rom);           /* C2:0575 */
+uint8_t mg_c2_rand_tool(uint8_t *w, const uint8_t *rom);            /* C2:058D */
+uint8_t mg_c2_rand_magitek(uint8_t *w, const uint8_t *rom);         /* C2:0584 */
+uint8_t mg_c2_rand_dance(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:059C */
+uint8_t mg_c2_rand_rage(uint8_t *w, const uint8_t *rom, uint8_t y); /* C2:05D1 */
+void mg_c2_mimic_save(uint8_t *w, const uint8_t *rom, uint8_t x);   /* C2:021E */
+void mg_c2_control_check(uint8_t *w, uint8_t x);                    /* C2:07AD */
+void mg_c2_jump_landed(uint8_t *w, uint8_t x);                      /* C2:0710 */
+void mg_c2_reraise(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t status4);/* C2:0799 */
+void mg_c2_links_release(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:07C8 */
+void mg_c2_turn_cancel(uint8_t *w, uint8_t x);                      /* C2:0986 */
+void mg_c2_turn_reset(uint8_t *w, uint8_t x);                       /* C2:0977 */
+void mg_c2_turn_menu(uint8_t *w, uint8_t x);                        /* C2:11EF */
+void mg_c2_turn_release(uint8_t *w, uint8_t x);                     /* C2:08C6 */
+void mg_c2_turn_check(uint8_t *w, uint8_t x);                       /* C2:091F */
+void mg_c2_escape_queue(uint8_t *w, const uint8_t *rom, uint8_t x); /* C2:5BE2 */
+void mg_c2_gauge_tick(uint8_t *w, const uint8_t *rom, uint8_t x);   /* C2:11BB */
+void mg_c2_morph_tick(uint8_t *w, const uint8_t *rom, uint8_t x);   /* C2:1211 */
+void mg_c2_extra_turn(uint8_t *w, uint8_t x);                       /* C2:0B4A */
+void mg_c2_living_update(uint8_t *w);                               /* C2:4AB9 */
+void mg_c2_formation_pick(uint8_t *w, const uint8_t *rom);          /* C2:2E3A */
+void mg_c2_no_escape_menu(uint8_t *w);                              /* C2:2EDC */
+void mg_c2_preemptive_roll(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:2E9B */
+void mg_c2_formation_apply(uint8_t *w, const uint8_t *rom);         /* C2:2E68 */
+unsigned mg_c2_magic_blocked(const uint8_t *w, uint16_t entry);     /* C2:57AA */
+void mg_c2_magic_enable(uint8_t *w, uint8_t x);                     /* C2:5763 */
 #ifdef __cplusplus
 }
 #endif
