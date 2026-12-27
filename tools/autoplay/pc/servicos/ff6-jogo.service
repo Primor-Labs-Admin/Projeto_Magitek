@@ -1,0 +1,8 @@
+[Unit]
+Description=FF6 autoplay: emulador
+[Service]
+ExecStart=%h/magitek/ff6/jogo.sh
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=default.target

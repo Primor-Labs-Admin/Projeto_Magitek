@@ -1,0 +1,5 @@
+# id nome - por que nem voltando no tempo da para vencer (lido na ROM; Guardian tambem testado em jogo)
+273 Guardian (Vector) - evento 75; so aparece entre a fuga dos guindastes e o portao selado (marca 0x6B acesa e 0x79 apagada). O roteiro dele, no primeiro turno (uns 880 quadros), executa FB 01 = fica intocavel, e depois so revida. 50000 PV, defesa 235, imune a morte, Stop, Slow e Sleep. O Joker Doom do Setzer (golpe 0x94) erra quem e imune a morte. A luta foi aberta e olhada em `narshe0` -> Vector (ponto descartado volta_ini_guard0), sem vitoria
+310 Colossus - so nos grupos dos mapas 157/167, com encontros desligados; nenhum evento chama
+311 CzarDragon - formacao 561: nenhum mapa, arca ou evento usa
+377 Soldier - formacoes 391, 485 e 496 (eventos 118, 115 e 48); nenhum script de evento chama esses numeros. O Soldier comum (id 1) foi vencido

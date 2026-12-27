@@ -1,0 +1,31 @@
+15 Over-Mind - so na floresta do trem fantasma (mapa 149); o mundo da Ruina nao tem entrada para ela
+18 Rhodox - so no mapa-mundi do Equilibrio, que ja nao existe
+35 FossilFang - so no mapa-mundi do Equilibrio (deserto)
+45 Trapper - so na fabrica Magitek (mapas 269/270), destruida com Vector
+46 Hornet - so na caverna de Figaro do comeco (mapas 72/73); na Ruina a caverna e outro mapa (90)
+51 Nightshade - quadro da casa do Owzer (209 gatilho (111,18)): so luta com a marca 0x253 apagada, e ela acende ao vencer o Chadarnook
+54 Trilobiter - so na caverna de Figaro do Equilibrio (mapas 69/70)
+61 ChickenLip - so no mapa-mundi do Equilibrio
+68 Telstar - arca 117 (17,18) do acampamento imperial em Doma, sem entrada na Ruina
+96 Dark Side - luzes do posto de seguranca de Narshe (mapa 49); so ligado a Narshe do Equilibrio (mapa 20)
+182 Spectre - idem, mapa 49
+207 Rinn - idem, mapa 49
+239 1st Class - minas de Narshe do Equilibrio (mapa 48), sem ligacao com a Narshe da Ruina (mapa 32)
+244 Wild Rat - idem, mapa 48
+136 Gobbler - so na fabrica Magitek (mapas 271 a 275), destruida
+144 Over Grunk - so no mapa-mundi do Equilibrio
+163 Intangir - so na ilha triangular do mundo do Equilibrio
+170 Grenade - so no mapa-mundi do Equilibrio
+174 Gigantos - arca 394 (48,15) do Continente Flutuante, que caiu
+216 Wirey Drgn - so no Continente Flutuante (mapa 394)
+179 Coelecite - so na caverna do portao selado (mapas 382 a 389), sem entrada na Ruina
+208 Insecare - so na montanha dos Espers (mapas 372 a 374), sem entrada na Ruina
+235 Abolisher - idem, mapas 372 a 374
+258 Mega Armor - lutas de evento do acampamento e da base imperial (eventos 26 e 40), ja passadas
+273 Guardian - versao invencivel de Vector (evento 75, mapas 242/243), cidade destruida
+276 Tritoch - luta de evento do Mundo do Equilibrio (evento 77), ja passada
+310 Colossus - so nos grupos dos mapas 157/167, que tem os encontros desligados; nenhum evento chama
+342 Specter - arca 153 (22,24) do trem fantasma, que ja partiu
+377 Soldier - so em cenas de evento (48, 115, 118), sem gatilho na Ruina
+311 CzarDragon - formacao 561, que nenhum mapa, arca ou evento usa
+305 Siegfried - so no trem fantasma (evento 109, gatilho 153 (5,25)), que ja partiu; no Coliseu o Siegfried e outro inimigo

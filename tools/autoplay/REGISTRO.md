@@ -1,4 +1,4 @@
-# Registro das gravações do jogador automático (27/12/2026, 10:45)
+# Registro das gravações do jogador automático (27/12/2026, 19:00)
 
 Só números e nomes de pontos. Gravações, saves e estados ficam no PC, em `~/magitek/ff6/`, e não entram no repositório.
 
@@ -17,6 +17,8 @@ Só números e nomes de pontos. Gravações, saves e estados ficam no PC, em `~/
 | `opcionais-ate-gogo` (primeira versão) | 251.471 | com defeito, não usar |
 
 "Igual": WRAM idêntica em todos os pontos comparados; no estado inteiro sobram até 6 bytes diferentes, não investigados.
+
+Variações (magias, golpes, comandos, escolhas, lojas, telas, histórias alternativas): 976 listadas, 962 gravadas e conferidas no núcleo rápido, 13 impossíveis, 1 em andamento (rage Over-Mind). Detalhes em `registros/variacoes/`.
 
 Save do jogo: espaço 2 com Gogo, Terra, Umaro e Celes no grupo e os 14 personagens disponíveis; espaço 1 é o save antigo.
 

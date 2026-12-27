@@ -9,7 +9,7 @@ par=lambda t:np.array(br.parse_trecho(z.read(t).decode()),dtype=np.uint16); m1,m
 def log(n):
     L=json.loads(zipfile.ZipFile(A+'/run/pontos/%s.zip'%n).read('log.json')); return np.repeat(np.array([x[0] for x in L],dtype=np.uint16),[x[1] for x in L])
 b=log(base); P={base:0}
-for f in glob.glob(A+'/run/pontos/*.zip'):
+for f in glob.glob(A+'/run/pontos/%s*.zip'%os.environ.get('PREFIXO','')):
     n=os.path.basename(f)[:-4]; a=log(n); k=len(a)-len(b)
     if 0<k<=len(m2) and np.array_equal(a[:len(b)],b) and np.array_equal(a[len(b):],m2[:k]): P[n]=k
 o=sorted(P,key=P.get)

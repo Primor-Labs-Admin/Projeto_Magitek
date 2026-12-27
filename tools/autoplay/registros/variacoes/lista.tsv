@@ -1,0 +1,977 @@
+tipo	item	ponto de partida	ponto	gravacao	conferida	nota
+Magia	Fire	var_g1	var_magia_fire	ff6-var-magia_fire.zip	sim	golpes [0]
+Magia	Ice	var_g1	var_magia_ice	ff6-var-magia_ice.zip	sim	golpes [1]
+Magia	Bolt	var_g1	var_magia_bolt	ff6-var-magia_bolt.zip	sim	golpes [2]
+Magia	Poison	var_g1	var_magia_poison	ff6-var-magia_poison.zip	sim	golpes [3]
+Magia	Drain	var_g1	var_magia_drain	ff6-var-magia_drain.zip	sim	golpes [4]
+Magia	Fire 2	var_g1	var_magia_fire_2	ff6-var-magia_fire_2.zip	sim	golpes [5]
+Magia	Ice 2	var_g1	var_magia_ice_2	ff6-var-magia_ice_2.zip	sim	golpes [14, 6]
+Magia	Bolt 2	var_g1	var_magia_bolt_2	ff6-var-magia_bolt_2.zip	sim	golpes [14, 7]
+Magia	Bio	var_g1	var_magia_bio	ff6-var-magia_bio.zip	sim	golpes [8]
+Magia	Fire 3	var_g1	var_magia_fire_3	ff6-var-magia_fire_3.zip	sim	golpes [9]
+Magia	Ice 3	var_g1	var_magia_ice_3	ff6-var-magia_ice_3.zip	sim	golpes [10]
+Magia	Bolt 3	var_g1	var_magia_bolt_3	ff6-var-magia_bolt_3.zip	sim	golpes [11]
+Magia	Break	var_g1	var_magia_break	ff6-var-magia_break.zip	sim	golpes [12]
+Magia	Doom	var_g1	var_magia_doom	ff6-var-magia_doom.zip	sim	golpes [13]
+Magia	Pearl	var_g1	var_magia_pearl	ff6-var-magia_pearl.zip	sim	golpes [14]
+Magia	Flare	var_g1	var_magia_flare	ff6-var-magia_flare.zip	sim	golpes [15]
+Magia	Demi	var_g1	var_magia_demi	ff6-var-magia_demi.zip	sim	golpes [16]
+Magia	Quartr	var_g7	var_magia_quartr	ff6-var-magia_quartr.zip	sim	 golpes [17] comandos [0, 2] itens []
+Magia	X-Zone	var_g1	var_magia_x_zone	ff6-var-magia_x_zone.zip	sim	golpes [18]
+Magia	Meteor	var_g7	var_magia_meteor	ff6-var-magia_meteor.zip	sim	 golpes [19] comandos [0, 2] itens []
+Magia	Ultima	var_g1	var_magia_ultima	ff6-var-magia_ultima.zip	sim	golpes [20]
+Magia	Quake	var_g7	var_magia_quake	ff6-var-magia_quake.zip	sim	 golpes [21] comandos [0, 2] itens []
+Magia	W Wind	var_g7	var_magia_w_wind	ff6-var-magia_w_wind.zip	sim	 golpes [22] comandos [0, 2] itens []
+Magia	Merton	var_g7	var_magia_merton	ff6-var-magia_merton.zip	sim	 golpes [23] comandos [0, 2] itens []
+Magia	Scan	var_g1	var_magia_scan	ff6-var-magia_scan.zip	sim	golpes [24]
+Magia	Slow	var_g1	var_magia_slow	ff6-var-magia_slow.zip	sim	golpes [25]
+Magia	Rasp	var_g1	var_magia_rasp	ff6-var-magia_rasp.zip	sim	golpes [26]
+Magia	Mute	var_g1	var_magia_mute	ff6-var-magia_mute.zip	sim	golpes [27]
+Magia	Safe	var_g1	var_magia_safe	ff6-var-magia_safe.zip	sim	golpes [28]
+Magia	Sleep	var_g1	var_magia_sleep	ff6-var-magia_sleep.zip	sim	golpes [29]
+Magia	Muddle	var_g1	var_magia_muddle	ff6-var-magia_muddle.zip	sim	golpes [30]
+Magia	Haste	var_g1	var_magia_haste	ff6-var-magia_haste.zip	sim	golpes [31]
+Magia	Stop	var_g1	var_magia_stop	ff6-var-magia_stop.zip	sim	golpes [32]
+Magia	Bserk	var_g1	var_magia_bserk	ff6-var-magia_bserk.zip	sim	golpes [33]
+Magia	Float	var_g1	var_magia_float	ff6-var-magia_float.zip	sim	golpes [14, 34]
+Magia	Imp	var_g1	var_magia_imp	ff6-var-magia_imp.zip	sim	golpes [14, 35]
+Magia	Rflect	var_g1	var_magia_rflect	ff6-var-magia_rflect.zip	sim	golpes [14, 36]
+Magia	Shell	var_g1	var_magia_shell	ff6-var-magia_shell.zip	sim	golpes [37]
+Magia	Vanish	var_g1	var_magia_vanish	ff6-var-magia_vanish.zip	sim	golpes [38]
+Magia	Haste2	var_g1	var_magia_haste2	ff6-var-magia_haste2.zip	sim	golpes [39]
+Magia	Slow 2	var_g7	var_magia_slow_2	ff6-var-magia_slow_2.zip	sim	 golpes [40] comandos [21, 18, 34, 2] itens []
+Magia	Osmose	var_g1	var_magia_osmose	ff6-var-magia_osmose.zip	sim	golpes [41]
+Magia	Warp	var_g1	var_magia_warp	ff6-var-magia_warp.zip	sim	golpes [42]
+Magia	Quick	var_g1	var_magia_quick	ff6-var-magia_quick.zip	sim	golpes [43]
+Magia	Dispel	var_g1	var_magia_dispel	ff6-var-magia_dispel.zip	sim	golpes [44]
+Magia	Cure	var_g1	var_magia_cure	ff6-var-magia_cure.zip	sim	golpes [45]
+Magia	Cure 2	var_g1	var_magia_cure_2	ff6-var-magia_cure_2.zip	sim	golpes [46]
+Magia	Cure 3	var_g1	var_magia_cure_3	ff6-var-magia_cure_3.zip	sim	golpes [47]
+Magia	Life	var_g1	var_magia_life	ff6-var-magia_life.zip	sim	golpes [48]
+Magia	Life 2	var_g1	var_magia_life_2	ff6-var-magia_life_2.zip	sim	golpes [49]
+Magia	Antdot	var_g1	var_magia_antdot	ff6-var-magia_antdot.zip	sim	golpes [50]
+Magia	Remedy	var_g1	var_magia_remedy	ff6-var-magia_remedy.zip	sim	golpes [51]
+Magia	Regen	var_g1	var_magia_regen	ff6-var-magia_regen.zip	sim	golpes [52]
+Magia	Life 3	var_g1	var_magia_life_3	ff6-var-magia_life_3.zip	sim	golpes [53]
+Esper	Ramuh	var_c1	var_esper_ramuh	ff6-var-esper_ramuh.zip	sim	golpes [54]
+Esper	Ifrit	var_c1	var_esper_ifrit	ff6-var-esper_ifrit.zip	sim	golpes [55]
+Esper	Shiva	var_c1	var_esper_shiva	ff6-var-esper_shiva.zip	sim	golpes [56]
+Esper	Siren	var_c1	var_esper_siren	ff6-var-esper_siren.zip	sim	golpes [57]
+Esper	Terrato	var_c1	var_esper_terrato	ff6-var-esper_terrato.zip	sim	golpes [58]
+Esper	Shoat	var_c1	var_esper_shoat	ff6-var-esper_shoat.zip	sim	golpes [59]
+Esper	Maduin	var_c1	var_esper_maduin	ff6-var-esper_maduin.zip	sim	golpes [60]
+Esper	Bismark	var_c1	var_esper_bismark	ff6-var-esper_bismark.zip	sim	golpes [61]
+Esper	Stray	var_c1	var_esper_stray	ff6-var-esper_stray.zip	sim	golpes [62]
+Esper	Palidor	var_c1	var_esper_palidor	ff6-var-esper_palidor.zip	sim	golpes [63]
+Esper	Tritoch	var_c1	var_esper_tritoch	ff6-var-esper_tritoch.zip	sim	golpes [64]
+Esper	Odin	var_godin0	var_esper_odin	ff6-var-esper_odin.zip	sim	 golpes [65] comandos [0] itens []
+Esper	Raiden	var_c1	var_esper_raiden	ff6-var-esper_raiden.zip	sim	golpes [66]
+Esper	Bahamut	var_c1	var_esper_bahamut	ff6-var-esper_bahamut.zip	sim	golpes [67]
+Esper	Alexandr	var_c1	var_esper_alexandr	ff6-var-esper_alexandr.zip	sim	golpes [68]
+Esper	Crusader	var_c1	var_esper_crusader	ff6-var-esper_crusader.zip	sim	golpes [69]
+Esper	Ragnarok	var_c1	var_esper_ragnarok	ff6-var-esper_ragnarok.zip	sim	golpes [70]
+Esper	Kirin	var_c1	var_esper_kirin	ff6-var-esper_kirin.zip	sim	golpes [71]
+Esper	ZoneSeek	var_c1	var_esper_zoneseek	ff6-var-esper_zoneseek.zip	sim	golpes [72]
+Esper	Carbunkl	var_c1	var_esper_carbunkl	ff6-var-esper_carbunkl.zip	sim	golpes [73]
+Esper	Phantom	var_c1	var_esper_phantom	ff6-var-esper_phantom.zip	sim	golpes [74]
+Esper	Sraphim	var_c1	var_esper_sraphim	ff6-var-esper_sraphim.zip	sim	golpes [75]
+Esper	Golem	var_c1	var_esper_golem	ff6-var-esper_golem.zip	sim	golpes [76]
+Esper	Unicorn	var_c1	var_esper_unicorn	ff6-var-esper_unicorn.zip	sim	golpes [77]
+Esper	Fenrir	var_c1	var_esper_fenrir	ff6-var-esper_fenrir.zip	sim	golpes [78]
+Esper	Starlet	var_c1	var_esper_starlet	ff6-var-esper_starlet.zip	sim	golpes [79]
+Esper	Phoenix	var_c1	var_esper_phoenix	ff6-var-esper_phoenix.zip	sim	golpes [80]
+Blitz	Pummel	var_g2	var_blitz_pummel	ff6-var-blitz_pummel.zip	sim	golpes [93]
+Blitz	AuraBolt	var_g2	var_blitz_aurabolt	ff6-var-blitz_aurabolt.zip	sim	golpes [94]
+Blitz	Suplex	var_g2	var_blitz_suplex	ff6-var-blitz_suplex.zip	sim	golpes [95]
+Blitz	Fire Dance	var_g2	var_blitz_fire_dance	ff6-var-blitz_fire_dance.zip	sim	golpes [96]
+Blitz	Mantra	var_g2	var_blitz_mantra	ff6-var-blitz_mantra.zip	sim	golpes [97]
+Blitz	Air Blade	var_g2	var_blitz_air_blade	ff6-var-blitz_air_blade.zip	sim	golpes [98]
+Blitz	Spiraler	var_g2	var_blitz_spiraler	ff6-var-blitz_spiraler.zip	sim	golpes [99]
+Blitz	Bum Rush	var_g2	var_blitz_bum_rush	ff6-var-blitz_bum_rush.zip	sim	golpes [100]
+SwdTech	Dispatch	var_g2	var_swdtech_dispatch	ff6-var-swdtech_dispatch.zip	sim	golpes [85]
+SwdTech	Retort	var_g2	var_swdtech_retort	ff6-var-swdtech_retort.zip	sim	golpes [86]
+SwdTech	Slash	var_g2	var_swdtech_slash	ff6-var-swdtech_slash.zip	sim	golpes [87]
+SwdTech	Quadra Slam	var_g2	var_swdtech_quadra_slam	ff6-var-swdtech_quadra_slam.zip	sim	golpes [88]
+SwdTech	Empowerer	var_g2	var_swdtech_empowerer	ff6-var-swdtech_empowerer.zip	sim	golpes [89]
+SwdTech	Stunner	var_g2	var_swdtech_stunner	ff6-var-swdtech_stunner.zip	sim	golpes [90]
+SwdTech	Quadra Slice	var_g2	var_swdtech_quadra_slice	ff6-var-swdtech_quadra_slice.zip	sim	golpes [91]
+SwdTech	Cleave	var_g2	var_swdtech_cleave	ff6-var-swdtech_cleave.zip	sim	golpes [92]
+Ferramenta	AutoCrossbow	var_g1	var_ferramenta_autocrossbow	ff6-var-ferramenta_autocrossbow.zip	sim	posicao 0
+Ferramenta	Bio Blaster	var_g1	var_ferramenta_bio_blaster	ff6-var-ferramenta_bio_blaster.zip	sim	posicao 1
+Ferramenta	Chain Saw	var_g1	var_ferramenta_chain_saw	ff6-var-ferramenta_chain_saw.zip	sim	posicao 2
+Ferramenta	NoiseBlaster	var_g1	var_ferramenta_noiseblaster	ff6-var-ferramenta_noiseblaster.zip	sim	posicao 3
+Ferramenta	Flash	var_g1	var_ferramenta_flash	ff6-var-ferramenta_flash.zip	sim	posicao 4
+Ferramenta	Debilitator	var_g1	var_ferramenta_debilitator	ff6-var-ferramenta_debilitator.zip	sim	posicao 5
+Ferramenta	Drill	var_g1	var_ferramenta_drill	ff6-var-ferramenta_drill.zip	sim	posicao 6
+Ferramenta	Air Anchor	var_g1	var_ferramenta_air_anchor	ff6-var-ferramenta_air_anchor.zip	sim	posicao 7
+Lore	Condemned	var_gl	var_lore_00	ff6-var-lore_00.zip	sim	 golpes [139, 142] comandos [21, 12, 18, 0] itens []
+Lore	Roulette	var_gl	var_lore_01	ff6-var-lore_01.zip	sim	 golpes [140, 142] comandos [21, 12, 18, 0] itens []
+Lore	CleanSweep	var_gl2	var_lore_02	ff6-var-lore_02.zip	sim	 golpes [141] comandos [21, 12] itens []
+Lore	Aqua Rake	var_g2	var_lore_03	ff6-var-lore_03.zip	sim	golpes [142]
+Lore	Aero	var_gl	var_lore_04	ff6-var-lore_04.zip	sim	 golpes [143, 139] comandos [21, 12, 0] itens []
+Lore	Blow Fish	var_g2	var_lore_05	ff6-var-lore_05.zip	sim	golpes [144]
+Lore	Big Guard	var_lo6	var_lore_06	ff6-var-lore_06.zip	sim	 golpes [145] comandos [0, 12] itens []
+Lore	Revenge	var_g2	var_lore_07	ff6-var-lore_07.zip	sim	golpes [146]
+Lore	Pearl Wind	var_gl	var_lore_08	ff6-var-lore_08.zip	sim	 golpes [147, 142] comandos [21, 12, 0] itens []
+Lore	L.5 Doom	var_g2	var_lore_09	ff6-var-lore_09.zip	sim	golpes [148]
+Lore	L.4 Flare	var_gl	var_lore_10	ff6-var-lore_10.zip	sim	 golpes [149, 140] comandos [21, 30, 0] itens []
+Lore	L.3 Muddle	var_gl	var_lore_11	ff6-var-lore_11.zip	sim	 golpes [150, 139] comandos [21, 12, 0] itens []
+Lore	Reflect???	var_gl	var_lore_12	ff6-var-lore_12.zip	sim	 golpes [151, 140, 151] comandos [21, 30, 0, 18, 12] itens []
+Lore	L? Pearl	var_gl	var_lore_13	ff6-var-lore_13.zip	sim	 golpes [152, 140] comandos [21, 30, 0] itens []
+Lore	Step Mine	var_gl	var_lore_14	ff6-var-lore_14.zip	sim	 golpes [153, 142] comandos [21, 12, 0] itens []
+Lore	ForceField	var_lo15b	var_lore_15	ff6-var-lore_15.zip	sim	 golpes [154] comandos [21, 0, 12] itens []
+Lore	Dischord	var_gl	var_lore_16	ff6-var-lore_16.zip	sim	 golpes [155, 142] comandos [21, 12, 0] itens []
+Lore	Sour Mouth	var_gl	var_lore_17	ff6-var-lore_17.zip	sim	 golpes [156, 139] comandos [21, 12, 0] itens []
+Lore	Pep Up	var_gl2	var_lore_18	ff6-var-lore_18.zip	sim	 golpes [157] comandos [21, 12] itens []
+Lore	Rippler	var_gl	var_lore_19	ff6-var-lore_19.zip	sim	 golpes [158, 140, 158] comandos [21, 30, 0, 12] itens []
+Lore	Stone	var_g2	var_lore_20	ff6-var-lore_20.zip	sim	golpes [159]
+Lore	Quasar	var_gl	var_lore_21	ff6-var-lore_21.zip	sim	 golpes [160, 139] comandos [21, 12, 0] itens []
+Lore	GrandTrain	var_gl22b	var_lore_22	ff6-var-lore_22.zip	sim	 golpes [161] comandos [0, 12] itens []
+Lore	Exploder	var_gl	var_lore_23	ff6-var-lore_23.zip	sim	 golpes [162, 142] comandos [21, 12, 0] itens []
+Danca	Wind Song	var_g3	var_danca_wind_song	ff6-var-danca_wind_song.zip	sim	 golpes [102] comandos [21, 19, 0] itens []
+Danca	Forest Suite	var_g3	var_danca_forest_suite	ff6-var-danca_forest_suite.zip	sim	 golpes [107] comandos [21, 19] itens []
+Danca	Desert Aria	var_g3	var_danca_desert_aria	ff6-var-danca_desert_aria.zip	sim	 golpes [101] comandos [21, 19] itens []
+Danca	Love Sonata	var_g3	var_danca_love_sonata	ff6-var-danca_love_sonata.zip	sim	 golpes [107] comandos [21, 19] itens []
+Danca	Earth Blues	var_gmog2	var_danca_earth_blues	ff6-var-danca_earth_blues.zip	sim	 golpes [110] comandos [21, 0, 19] itens []
+Danca	Water Rondo	var_gwr	var_danca_water_rondo	ff6-var-danca_water_rondo.zip	sim	aprendida no rio Lethe com o Mog do Mundo do Equilibrio golpes [111, 108, 112] comandos [21, 19, 0, 46] itens []
+Danca	Dusk Requiem	var_g3	var_danca_dusk_requiem	ff6-var-danca_dusk_requiem.zip	sim	 golpes [113] comandos [21, 19, 0] itens []
+Danca	Snowman Jazz	var_g3	var_danca_snowman_jazz	ff6-var-danca_snowman_jazz.zip	sim	 golpes [115] comandos [21, 19, 0, 18] itens []
+Rage	Guard	var_gr2	var_rage_guard	ff6-var-rage_guard.zip	sim	rage 0 golpes [239] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Soldier	var_gr1	var_rage_soldier	ff6-var-rage_soldier.zip	sim	rage 1 golpes [238] comandos [0, 34, 16, 18] itens []
+Rage	Templar	var_gr1	var_rage_templar	ff6-var-rage_templar.zip	sim	rage 2 golpes [238] comandos [0, 34, 16, 18] itens []
+Rage	Ninja	var_gr2	var_rage_ninja	ff6-var-rage_ninja.zip	sim	rage 3 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Samurai	var_gr1	var_rage_samurai	ff6-var-rage_samurai.zip	sim	rage 4 golpes [238] comandos [34, 0, 16, 18] itens []
+Rage	Orog	var_gr1	var_rage_orog	ff6-var-rage_orog.zip	sim	rage 5 golpes [238] comandos [34, 0, 16, 18] itens []
+Rage	Mag Roader	var_gr1	var_rage_mag_roader	ff6-var-rage_mag_roader.zip	sim	rage 6 golpes [238] comandos [34, 0, 18, 16] itens []
+Rage	Retainer	var_gr2	var_rage_retainer	ff6-var-rage_retainer.zip	sim	rage 7 golpes [238] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Hazer	var_gr1	var_rage_hazer	ff6-var-rage_hazer.zip	sim	rage 8 golpes [238] comandos [34, 0, 18, 16] itens []
+Rage	Dahling	var_gr2	var_rage_dahling	ff6-var-rage_dahling.zip	sim	rage 9 golpes [46, 238] comandos [0, 16, 36, 43, 34, 18] itens []
+Rage	Rain Man	var_gr2	var_rage_rain_man	ff6-var-rage_rain_man.zip	sim	rage 10 golpes [11] comandos [0, 16, 36, 43, 34, 18] itens []
+Rage	Brawler	var_g4	var_rage_brawler	ff6-var-rage_brawler.zip	sim	rage 11 golpes [159] comandos [34, 16, 0] itens []
+Rage	Apokryphos	var_gr3	var_rage_apokryphos	ff6-var-rage_apokryphos.zip	sim	rage 12 golpes [] comandos [0, 34, 16] itens []
+Rage	Dark Force	var_gr3	var_rage_dark_force	ff6-var-rage_dark_force.zip	sim	rage 13 golpes [141] comandos [0, 16, 34, 18] itens []
+Rage	Whisper	var_g4	var_rage_whisper	ff6-var-rage_whisper.zip	sim	rage 14 golpes [16] comandos [34, 16, 0] itens []
+Rage	Over-Mind	-	-	-	-	
+Rage	Osteosaur	var_gr1	var_rage_osteosaur	ff6-var-rage_osteosaur.zip	sim	rage 16 golpes [18] comandos [0, 16, 34, 18] itens []
+Rage	Commander	var_gr1	var_rage_commander	ff6-var-rage_commander.zip	sim	rage 17 golpes [12] comandos [0, 16, 34, 18] itens []
+Rage	Rhodox	var_grq	var_rage_rhodox	ff6-var-rage_rhodox.zip	sim	rage 18 golpes [113, 0, 113] comandos [0, 18, 34, 16, 2] itens []
+Rage	Were-Rat	var_g4	var_rage_were_rat	ff6-var-rage_were_rat.zip	sim	rage 19 golpes [3] comandos [34, 16, 0] itens []
+Rage	Ursus	var_gr1	var_rage_ursus	ff6-var-rage_ursus.zip	sim	rage 20 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Rhinotaur	var_g4	var_rage_rhinotaur	ff6-var-rage_rhinotaur.zip	sim	rage 21 golpes [] comandos [34, 16, 0, 18] itens []
+Rage	Steroidite	var_grs	var_rage_steroidite	ff6-var-rage_steroidite.zip	sim	rage 22 golpes [186] comandos [0, 16, 31] itens []
+Rage	Leafer	var_gr2	var_rage_leafer	ff6-var-rage_leafer.zip	sim	rage 23 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Stray Cat	var_gr2	var_rage_stray_cat	ff6-var-rage_stray_cat.zip	sim	rage 24 golpes [239] comandos [0, 16, 36, 43, 34] itens []
+Rage	Lobo	var_g4	var_rage_lobo	ff6-var-rage_lobo.zip	sim	rage 25 golpes [] comandos [34, 16, 0, 18] itens []
+Rage	Doberman	var_gr1	var_rage_doberman	ff6-var-rage_doberman.zip	sim	rage 26 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Vomammoth	var_gr5	var_rage_vomammoth	ff6-var-rage_vomammoth.zip	sim	rage 27 golpes [186, 238, 155] comandos [21, 0, 16, 34, 12] itens []
+Rage	Fidor	var_gr1	var_rage_fidor	ff6-var-rage_fidor.zip	sim	rage 28 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Baskervor	var_gr1	var_rage_baskervor	ff6-var-rage_baskervor.zip	sim	rage 29 golpes [178] comandos [0, 16, 18, 34] itens []
+Rage	Suriander	var_gr1	var_rage_suriander	ff6-var-rage_suriander.zip	sim	rage 30 golpes [142] comandos [0, 16, 18, 34] itens []
+Rage	Chimera	var_gr1	var_rage_chimera	ff6-var-rage_chimera.zip	sim	rage 31 golpes [142] comandos [0, 16, 34] itens []
+Rage	Behemoth	var_gr1	var_rage_behemoth	ff6-var-rage_behemoth.zip	sim	rage 32 golpes [19] comandos [0, 16, 34] itens []
+Rage	Mesosaur	var_gr1	var_rage_mesosaur	ff6-var-rage_mesosaur.zip	sim	rage 33 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Pterodon	var_g4	var_rage_pterodon	ff6-var-rage_pterodon.zip	sim	rage 34 golpes [179] comandos [34, 16] itens []
+Rage	FossilFang	var_grp	var_rage_fossilfang	ff6-var-rage_fossilfang.zip	sim	rage 35 golpes [238] comandos [0, 16, 31] itens []
+Rage	White Drgn	var_gr2	var_rage_white_drgn	ff6-var-rage_white_drgn.zip	sim	rage 36 golpes [14, 238] comandos [0, 16, 36, 43, 34] itens []
+Rage	Doom Drgn	var_gr2	var_rage_doom_drgn	ff6-var-rage_doom_drgn.zip	sim	rage 37 golpes [197] comandos [0, 16, 34, 36, 43, 18] itens []
+Rage	Brachosaur	var_gr5	var_rage_brachosaur	ff6-var-rage_brachosaur.zip	sim	rage 38 golpes [214, 238] comandos [21, 0, 16, 34] itens []
+Rage	Tyranosaur	var_gr2	var_rage_tyranosaur	ff6-var-rage_tyranosaur.zip	sim	rage 39 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Dark Wind	var_gr1	var_rage_dark_wind	ff6-var-rage_dark_wind.zip	sim	rage 40 golpes [12] comandos [0, 16, 34, 18] itens []
+Rage	Beakor	var_gr1	var_rage_beakor	ff6-var-rage_beakor.zip	sim	rage 41 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Vulture	var_gr1	var_rage_vulture	ff6-var-rage_vulture.zip	sim	rage 42 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Harpy	var_gr1	var_rage_harpy	ff6-var-rage_harpy.zip	sim	rage 43 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	HermitCrab	var_gr1	var_rage_hermitcrab	ff6-var-rage_hermitcrab.zip	sim	rage 44 golpes [173] comandos [0, 16, 34, 18] itens []
+Rage	Trapper	var_gr1	var_rage_trapper	ff6-var-rage_trapper.zip	sim	rage 45 golpes [150] comandos [0, 16, 34, 18] itens []
+Rage	Hornet	var_g4	var_rage_hornet	ff6-var-rage_hornet.zip	sim	rage 46 golpes [] comandos [34, 16, 0] itens []
+Rage	CrassHoppr	var_gr1	var_rage_crasshoppr	ff6-var-rage_crasshoppr.zip	sim	rage 47 golpes [33, 238] comandos [0, 16, 34, 18] itens []
+Rage	Delta Bug	var_gr2	var_rage_delta_bug	ff6-var-rage_delta_bug.zip	sim	rage 48 golpes [184] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Gilomantis	var_gr1	var_rage_gilomantis	ff6-var-rage_gilomantis.zip	sim	rage 49 golpes [215] comandos [0, 16, 18, 34] itens []
+Rage	Trilium	var_gr1	var_rage_trilium	ff6-var-rage_trilium.zip	sim	rage 50 golpes [8] comandos [0, 16, 18, 34] itens []
+Rage	Nightshade	var_grn	var_rage_nightshade	ff6-var-rage_nightshade.zip	sim	rage 51 golpes [238, 206] comandos [21, 16, 36, 31, 0, 22, 34] itens []
+Rage	TumbleWeed	var_gr3	var_rage_tumbleweed	ff6-var-rage_tumbleweed.zip	sim	rage 52 golpes [238, 235, 238] comandos [0, 16, 34] itens []
+Rage	Bloompire	var_gr1	var_rage_bloompire	ff6-var-rage_bloompire.zip	sim	rage 53 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Trilobiter	var_g4	var_rage_trilobiter	ff6-var-rage_trilobiter.zip	sim	rage 54 golpes [] comandos [34, 16, 0] itens []
+Rage	Siegfried	-	-	-	IMPOSSIVEL	o monstro 55 nao aparece em nenhuma das 576 formacoes da ROM; o Gau nunca o encontra no Veldt
+Rage	Nautiloid	var_gr1	var_rage_nautiloid	ff6-var-rage_nautiloid.zip	sim	rage 56 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Exocite	var_g4	var_rage_exocite	ff6-var-rage_exocite.zip	sim	rage 57 golpes [] comandos [34, 16, 0] itens []
+Rage	Anguiform	var_gr2	var_rage_anguiform	ff6-var-rage_anguiform.zip	sim	rage 58 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Reach Frog	var_gr1	var_rage_reach_frog	ff6-var-rage_reach_frog.zip	sim	rage 59 golpes [174] comandos [0, 16, 34] itens []
+Rage	Lizard	var_gr2	var_rage_lizard	ff6-var-rage_lizard.zip	sim	rage 60 golpes [238, 12, 149] comandos [0, 16, 31, 36, 43, 34, 18, 12] itens []
+Rage	ChickenLip	var_grq	var_rage_chickenlip	ff6-var-rage_chickenlip.zip	sim	rage 61 golpes [21] comandos [0, 18, 34, 16, 44] itens []
+Rage	Hoover	var_gr4	var_rage_hoover	ff6-var-rage_hoover.zip	sim	rage 62 golpes [238, 235, 105, 235] comandos [21, 16, 12, 34, 0, 31, 18] itens []
+Rage	Rider	var_gr5	var_rage_rider	ff6-var-rage_rider.zip	sim	rage 63 golpes [165, 189] comandos [21, 0, 34, 16, 12] itens []
+Rage	Chupon	-	-	-	IMPOSSIVEL	o monstro 64 nao aparece em nenhuma das 576 formacoes da ROM; o Gau nunca o encontra no Veldt
+Rage	Pipsqueak	var_gr1	var_rage_pipsqueak	ff6-var-rage_pipsqueak.zip	sim	rage 65 golpes [35] comandos [0, 16, 34] itens []
+Rage	M-TekArmor	var_g4	var_rage_m_tekarmor	ff6-var-rage_m_tekarmor.zip	sim	rage 66 golpes [181] comandos [34, 16] itens []
+Rage	Sky Armor	var_gr1	var_rage_sky_armor	ff6-var-rage_sky_armor.zip	sim	rage 67 golpes [181] comandos [0, 16, 34, 18] itens []
+Rage	Telstar	var_grt	var_rage_telstar	ff6-var-rage_telstar.zip	sim	rage 68 golpes [238] comandos [0, 21, 16, 18] itens []
+Rage	Lethal Wpn	var_gr2	var_rage_lethal_wpn	ff6-var-rage_lethal_wpn.zip	sim	rage 69 golpes [212, 238, 212] comandos [0, 16, 31, 34, 36, 43, 18] itens []
+Rage	Vaporite	var_gr1	var_rage_vaporite	ff6-var-rage_vaporite.zip	sim	rage 70 golpes [228] comandos [0, 16, 18, 34] itens []
+Rage	Flan	var_gr2	var_rage_flan	ff6-var-rage_flan.zip	sim	rage 71 golpes [174] comandos [0, 16, 34, 36, 43, 18] itens []
+Rage	Ing	var_gr1	var_rage_ing	ff6-var-rage_ing.zip	sim	rage 72 golpes [235] comandos [0, 16, 18, 34] itens []
+Rage	Humpty	var_gr1	var_rage_humpty	ff6-var-rage_humpty.zip	sim	rage 73 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Brainpan	var_gr5	var_rage_brainpan	ff6-var-rage_brainpan.zip	sim	rage 74 golpes [144, 238, 144, 155] comandos [21, 0, 16, 34, 18, 12] itens []
+Rage	Cruller	var_gr1	var_rage_cruller	ff6-var-rage_cruller.zip	sim	rage 75 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Cactrot	var_gr2	var_rage_cactrot	ff6-var-rage_cactrot.zip	sim	rage 76 golpes [238, 144, 148, 144] comandos [0, 16, 31, 36, 43, 34, 12, 18] itens []
+Rage	Repo Man	var_gr2	var_rage_repo_man	ff6-var-rage_repo_man.zip	sim	rage 77 golpes [238, 162] comandos [0, 16, 31, 36, 43, 34, 44] itens []
+Rage	Harvester	var_gr3	var_rage_harvester	ff6-var-rage_harvester.zip	sim	rage 78 golpes [31] comandos [0, 16, 34] itens []
+Rage	Bomb	var_gr1	var_rage_bomb	ff6-var-rage_bomb.zip	sim	rage 79 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Still Life	var_gr1	var_rage_still_life	ff6-var-rage_still_life.zip	sim	rage 80 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Boxed Set	var_gr4	var_rage_boxed_set	ff6-var-rage_boxed_set.zip	sim	rage 81 golpes [238, 235, 19] comandos [21, 16, 12, 34, 0, 31, 18] itens []
+Rage	SlamDancer	var_gr1	var_rage_slamdancer	ff6-var-rage_slamdancer.zip	sim	rage 82 golpes [6] comandos [0, 16, 34] itens []
+Rage	HadesGigas	var_gr1	var_rage_hadesgigas	ff6-var-rage_hadesgigas.zip	sim	rage 83 golpes [188] comandos [0, 16, 34] itens []
+Rage	Pug	var_gr2	var_rage_pug	ff6-var-rage_pug.zip	sim	rage 84 golpes [238, 148, 12] comandos [0, 16, 31, 36, 43, 34, 12, 18] itens []
+Rage	Magic Urn	var_gr1	var_rage_magic_urn	ff6-var-rage_magic_urn.zip	sim	rage 85 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Mover	var_gr5	var_rage_mover	ff6-var-rage_mover.zip	sim	rage 86 golpes [23] comandos [21, 0, 34, 16] itens []
+Rage	Figaliz	var_gr1	var_rage_figaliz	ff6-var-rage_figaliz.zip	sim	rage 87 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Buffalax	var_gr2	var_rage_buffalax	ff6-var-rage_buffalax.zip	sim	rage 88 golpes [238, 148, 40] comandos [0, 16, 31, 36, 43, 34, 18, 12] itens []
+Rage	Aspik	var_gr3	var_rage_aspik	ff6-var-rage_aspik.zip	sim	rage 89 golpes [238] comandos [0, 16, 34] itens []
+Rage	Ghost	var_gr1	var_rage_ghost	ff6-var-rage_ghost.zip	sim	rage 90 golpes [7] comandos [0, 16, 18, 34] itens []
+Rage	Crawler	var_gr1	var_rage_crawler	ff6-var-rage_crawler.zip	sim	rage 91 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Sand Ray	var_gr2	var_rage_sand_ray	ff6-var-rage_sand_ray.zip	sim	rage 92 golpes [239, 238] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Areneid	var_gr1	var_rage_areneid	ff6-var-rage_areneid.zip	sim	rage 93 golpes [238, 239] comandos [0, 16, 34, 18] itens []
+Rage	Actaneon	var_gr3	var_rage_actaneon	ff6-var-rage_actaneon.zip	sim	rage 94 golpes [239] comandos [0, 16, 34] itens []
+Rage	Sand Horse	var_gr1	var_rage_sand_horse	ff6-var-rage_sand_horse.zip	sim	rage 95 golpes [105] comandos [0, 16, 34] itens []
+Rage	Dark Side	var_grp	var_rage_dark_side	ff6-var-rage_dark_side.zip	sim	rage 96 golpes [6, 238] comandos [0, 16, 31, 34] itens []
+Rage	Mad Oscar	var_gr1	var_rage_mad_oscar	ff6-var-rage_mad_oscar.zip	sim	rage 97 golpes [156, 238] comandos [0, 16, 34, 18] itens []
+Rage	Crawly	var_gr1	var_rage_crawly	ff6-var-rage_crawly.zip	sim	rage 98 golpes [239, 238] comandos [0, 16, 18, 34] itens []
+Rage	Bleary	var_gr2	var_rage_bleary	ff6-var-rage_bleary.zip	sim	rage 99 golpes [238, 13] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Marshal	var_gr5	var_rage_marshal	ff6-var-rage_marshal.zip	sim	rage 100 golpes [238, 101] comandos [21, 0, 16, 34, 18] itens []
+Rage	Trooper	var_gr1	var_rage_trooper	ff6-var-rage_trooper.zip	sim	rage 101 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	General	var_gr1	var_rage_general	ff6-var-rage_general.zip	sim	rage 102 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Covert	var_gr2	var_rage_covert	ff6-var-rage_covert.zip	sim	rage 103 golpes [101, 238] comandos [0, 16, 36, 43, 34] itens []
+Rage	Ogor	var_gr1	var_rage_ogor	ff6-var-rage_ogor.zip	sim	rage 104 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Warlock	var_gr1	var_rage_warlock	ff6-var-rage_warlock.zip	sim	rage 105 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Madam	var_gr1	var_rage_madam	ff6-var-rage_madam.zip	sim	rage 106 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Joker	var_gr1	var_rage_joker	ff6-var-rage_joker.zip	sim	rage 107 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Iron Fist	var_gr2	var_rage_iron_fist	ff6-var-rage_iron_fist.zip	sim	rage 108 golpes [159] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Goblin	var_gr2	var_rage_goblin	ff6-var-rage_goblin.zip	sim	rage 109 golpes [11] comandos [0, 16, 36, 43, 34] itens []
+Rage	Apparite	var_gr3	var_rage_apparite	ff6-var-rage_apparite.zip	sim	rage 110 golpes [238] comandos [0, 16, 34] itens []
+Rage	PowerDemon	var_gr2	var_rage_powerdemon	ff6-var-rage_powerdemon.zip	sim	rage 111 golpes [15] comandos [0, 16, 36, 43, 34] itens []
+Rage	Displayer	var_gr2	var_rage_displayer	ff6-var-rage_displayer.zip	sim	rage 112 golpes [13] comandos [0, 16, 36, 43, 34] itens []
+Rage	Vector Pup	var_gr1	var_rage_vector_pup	ff6-var-rage_vector_pup.zip	sim	rage 113 golpes [238] comandos [0, 16, 34] itens []
+Rage	Peepers	var_gr1	var_rage_peepers	ff6-var-rage_peepers.zip	sim	rage 114 golpes [238] comandos [0, 16, 34] itens []
+Rage	Sewer Rat	var_gr1	var_rage_sewer_rat	ff6-var-rage_sewer_rat.zip	sim	rage 115 golpes [239] comandos [0, 16, 18, 34] itens []
+Rage	Slatter	var_gr1	var_rage_slatter	ff6-var-rage_slatter.zip	sim	rage 116 golpes [114] comandos [0, 16, 34, 18] itens []
+Rage	Rhinox	var_gr1	var_rage_rhinox	ff6-var-rage_rhinox.zip	sim	rage 117 golpes [53] comandos [0, 16, 34, 18] itens []
+Rage	Rhobite	var_gr1	var_rage_rhobite	ff6-var-rage_rhobite.zip	sim	rage 118 golpes [48, 238] comandos [0, 16, 34, 18] itens []
+Rage	Wild Cat	var_gr1	var_rage_wild_cat	ff6-var-rage_wild_cat.zip	sim	rage 119 golpes [177] comandos [0, 16, 18, 34] itens []
+Rage	Red Fang	var_gr5	var_rage_red_fang	ff6-var-rage_red_fang.zip	sim	rage 120 golpes [4, 238, 189] comandos [21, 0, 34, 16, 18, 12] itens []
+Rage	Bounty Man	var_gr2	var_rage_bounty_man	ff6-var-rage_bounty_man.zip	sim	rage 121 golpes [239] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Tusker	var_gr1	var_rage_tusker	ff6-var-rage_tusker.zip	sim	rage 122 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Ralph	var_gr1	var_rage_ralph	ff6-var-rage_ralph.zip	sim	rage 123 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Chitonid	var_gr1	var_rage_chitonid	ff6-var-rage_chitonid.zip	sim	rage 124 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Wart Puck	var_gr2	var_rage_wart_puck	ff6-var-rage_wart_puck.zip	sim	rage 125 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Rhyos	var_gr4	var_rage_rhyos	ff6-var-rage_rhyos.zip	sim	rage 126 golpes [238, 235, 116, 235] comandos [21, 16, 12, 34, 0, 31, 18] itens []
+Rage	SrBehemoth	var_gr1	var_rage_srbehemoth	ff6-var-rage_srbehemoth.zip	sim	rage 127 golpes [9] comandos [0, 16, 34, 18] itens []
+Rage	Vectaur	var_gr1	var_rage_vectaur	ff6-var-rage_vectaur.zip	sim	rage 128 golpes [147] comandos [0, 16, 34] itens []
+Rage	Wyvern	var_gr5	var_rage_wyvern	ff6-var-rage_wyvern.zip	sim	rage 129 golpes [178, 238] comandos [21, 0, 16, 34, 18] itens []
+Rage	Zombone	var_gr1	var_rage_zombone	ff6-var-rage_zombone.zip	sim	rage 130 golpes [139, 238] comandos [0, 16, 34] itens []
+Rage	Dragon	var_gr1	var_rage_dragon	ff6-var-rage_dragon.zip	sim	rage 131 golpes [146] comandos [0, 16, 34, 18] itens []
+Rage	Brontaur	var_gr1	var_rage_brontaur	ff6-var-rage_brontaur.zip	sim	rage 132 golpes [9] comandos [0, 16, 34] itens []
+Rage	Allosaurus	var_gr1	var_rage_allosaurus	ff6-var-rage_allosaurus.zip	sim	rage 133 golpes [13] comandos [0, 16, 34] itens []
+Rage	Cirpius	var_gr1	var_rage_cirpius	ff6-var-rage_cirpius.zip	sim	rage 134 golpes [39] comandos [0, 16, 34, 18] itens []
+Rage	Sprinter	var_gr1	var_rage_sprinter	ff6-var-rage_sprinter.zip	sim	rage 135 golpes [143] comandos [0, 16, 34] itens []
+Rage	Gobbler	var_ggo	var_rage_gobbler	ff6-var-rage_gobbler.zip	sim	rage 136 golpes [238, 231] comandos [21, 16, 0, 31, 18, 44] itens []
+Rage	Harpiai	var_gr1	var_rage_harpiai	ff6-var-rage_harpiai.zip	sim	rage 137 golpes [143] comandos [0, 16, 34] itens []
+Rage	GloomShell	var_gr2	var_rage_gloomshell	ff6-var-rage_gloomshell.zip	sim	rage 138 golpes [238, 173] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Drop	var_gr2	var_rage_drop	ff6-var-rage_drop.zip	sim	rage 139 golpes [238, 30] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Mind Candy	var_gr1	var_rage_mind_candy	ff6-var-rage_mind_candy.zip	sim	rage 140 golpes [] comandos [0, 16, 34, 18] itens []
+Rage	WeedFeeder	var_gr2	var_rage_weedfeeder	ff6-var-rage_weedfeeder.zip	sim	rage 141 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Luridan	var_gr2	var_rage_luridan	ff6-var-rage_luridan.zip	sim	rage 142 golpes [238] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Toe Cutter	var_gr1	var_rage_toe_cutter	ff6-var-rage_toe_cutter.zip	sim	rage 143 golpes [215] comandos [0, 16, 34] itens []
+Rage	Over Grunk	var_grp	var_rage_over_grunk	ff6-var-rage_over_grunk.zip	sim	rage 144 golpes [238, 239, 238] comandos [0, 16, 18, 31, 34] itens []
+Rage	Exoray	var_gr1	var_rage_exoray	ff6-var-rage_exoray.zip	sim	rage 145 golpes [165] comandos [0, 16, 34] itens []
+Rage	Crusher	var_gr2	var_rage_crusher	ff6-var-rage_crusher.zip	sim	rage 146 golpes [235, 238] comandos [0, 16, 34, 36, 43, 18] itens []
+Rage	Uroburos	var_gr1	var_rage_uroburos	ff6-var-rage_uroburos.zip	sim	rage 147 golpes [21] comandos [0, 16, 44, 34] itens []
+Rage	Primordite	var_gr1	var_rage_primordite	ff6-var-rage_primordite.zip	sim	rage 148 golpes [239] comandos [0, 16, 18, 34] itens []
+Rage	Sky Cap	var_gr5	var_rage_sky_cap	ff6-var-rage_sky_cap.zip	sim	rage 149 golpes [238, 171] comandos [21, 0, 16, 34, 18] itens []
+Rage	Cephaler	var_gr5	var_rage_cephaler	ff6-var-rage_cephaler.zip	sim	rage 150 golpes [238, 239, 238, 155] comandos [21, 0, 16, 34, 12] itens []
+Rage	Maliga	var_gr2	var_rage_maliga	ff6-var-rage_maliga.zip	sim	rage 151 golpes [51, 238, 51, 149] comandos [0, 16, 34, 36, 43, 18, 12] itens []
+Rage	Gigan Toad	var_gr1	var_rage_gigan_toad	ff6-var-rage_gigan_toad.zip	sim	rage 152 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Geckorex	var_gr1	var_rage_geckorex	ff6-var-rage_geckorex.zip	sim	rage 153 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Cluck	var_gr1	var_rage_cluck	ff6-var-rage_cluck.zip	sim	rage 154 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Land Worm	var_gr1	var_rage_land_worm	ff6-var-rage_land_worm.zip	sim	rage 155 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Test Rider	var_gr1	var_rage_test_rider	ff6-var-rage_test_rider.zip	sim	rage 156 golpes [190] comandos [0, 16, 34] itens []
+Rage	PlutoArmor	var_gr1	var_rage_plutoarmor	ff6-var-rage_plutoarmor.zip	sim	rage 157 golpes [181] comandos [0, 16, 34, 18] itens []
+Rage	Tomb Thumb	var_gr1	var_rage_tomb_thumb	ff6-var-rage_tomb_thumb.zip	sim	rage 158 golpes [153] comandos [0, 16, 34, 18] itens []
+Rage	HeavyArmor	var_gr1	var_rage_heavyarmor	ff6-var-rage_heavyarmor.zip	sim	rage 159 golpes [181] comandos [0, 16, 34, 18] itens []
+Rage	Chaser	var_gr2	var_rage_chaser	ff6-var-rage_chaser.zip	sim	rage 160 golpes [112] comandos [0, 16, 36, 43, 34] itens []
+Rage	Scullion	var_grb	var_rage_scullion	ff6-var-rage_scullion.zip	sim	rage 161 golpes [231, 238] comandos [12, 21, 16] itens []
+Rage	Poplium	var_gr2	var_rage_poplium	ff6-var-rage_poplium.zip	sim	rage 162 golpes [239] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Intangir	var_grp	var_rage_intangir	ff6-var-rage_intangir.zip	sim	rage 163 golpes [157] comandos [0, 16, 44, 18, 31, 34] itens []
+Rage	Misfit	var_gr1	var_rage_misfit	ff6-var-rage_misfit.zip	sim	rage 164 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Eland	var_gr1	var_rage_eland	ff6-var-rage_eland.zip	sim	rage 165 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Enuo	var_gr1	var_rage_enuo	ff6-var-rage_enuo.zip	sim	rage 166 golpes [141] comandos [0, 16, 34] itens []
+Rage	Deep Eye	var_gr2	var_rage_deep_eye	ff6-var-rage_deep_eye.zip	sim	rage 167 golpes [238, 226] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	GreaseMonk	var_gr1	var_rage_greasemonk	ff6-var-rage_greasemonk.zip	sim	rage 168 golpes [37] comandos [0, 16, 34, 18] itens []
+Rage	NeckHunter	var_gr2	var_rage_neckhunter	ff6-var-rage_neckhunter.zip	sim	rage 169 golpes [238] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Grenade	var_grp	var_rage_grenade	ff6-var-rage_grenade.zip	sim	rage 170 golpes [228, 238, 228, 238] comandos [0, 16, 18, 31] itens []
+Rage	Critic	var_gr1	var_rage_critic	ff6-var-rage_critic.zip	sim	rage 171 golpes [238] comandos [0, 16, 34] itens []
+Rage	Pan Dora	var_gr1	var_rage_pan_dora	ff6-var-rage_pan_dora.zip	sim	rage 172 golpes [238] comandos [0, 16, 34] itens []
+Rage	SoulDancer	var_gr3	var_rage_souldancer	ff6-var-rage_souldancer.zip	sim	rage 173 golpes [238, 41] comandos [0, 16, 34] itens []
+Rage	Gigantos	var_grg	var_rage_gigantos	ff6-var-rage_gigantos.zip	sim	rage 174 golpes [188] comandos [21, 16] itens []
+Rage	Mag Roader	var_gr1	var_rage_mag_roader	ff6-var-rage_mag_roader.zip	sim	rage 6 golpes [238] comandos [34, 0, 18, 16] itens []
+Rage	Spek Tor	var_gr1	var_rage_spek_tor	ff6-var-rage_spek_tor.zip	sim	rage 176 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Parasite	var_gr1	var_rage_parasite	ff6-var-rage_parasite.zip	sim	rage 177 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	EarthGuard	var_gr1	var_rage_earthguard	ff6-var-rage_earthguard.zip	sim	rage 178 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Coelecite	var_grc	var_rage_coelecite	ff6-var-rage_coelecite.zip	sim	rage 179 golpes [188, 238] comandos [0, 21, 16, 44] itens []
+Rage	Anemone	var_gr1	var_rage_anemone	ff6-var-rage_anemone.zip	sim	rage 180 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Hipocampus	var_gr1	var_rage_hipocampus	ff6-var-rage_hipocampus.zip	sim	rage 181 golpes [190] comandos [0, 16, 34] itens []
+Rage	Spectre	var_grp	var_rage_spectre	ff6-var-rage_spectre.zip	sim	rage 182 golpes [0, 238, 0] comandos [0, 16, 31, 18, 34, 36] itens []
+Rage	Evil Oscar	var_gr2	var_rage_evil_oscar	ff6-var-rage_evil_oscar.zip	sim	rage 183 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Slurm	var_gr1	var_rage_slurm	ff6-var-rage_slurm.zip	sim	rage 184 golpes [174] comandos [0, 16, 34] itens []
+Rage	Latimeria	var_gr3	var_rage_latimeria	ff6-var-rage_latimeria.zip	sim	rage 185 golpes [188] comandos [0, 16, 34] itens []
+Rage	StillGoing	var_gr1	var_rage_stillgoing	ff6-var-rage_stillgoing.zip	sim	rage 186 golpes [41] comandos [0, 16, 34] itens []
+Rage	Allo Ver	-	-	-	IMPOSSIVEL	so ha luta com ele na arca da torre (formacao 515); o codigo em C2/49EC so marca no Veldt formacoes abaixo de 512, e a 126 nao e usada por sala, mundo nem evento
+Rage	Phase	var_gr4	var_rage_phase	ff6-var-rage_phase.zip	sim	rage 188 golpes [144, 235, 238, 235] comandos [21, 16, 12, 34, 0, 31, 18] itens []
+Rage	Outsider	var_gr2	var_rage_outsider	ff6-var-rage_outsider.zip	sim	rage 189 golpes [238, 14] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Barb-e	var_gr2	var_rage_barb_e	ff6-var-rage_barb_e.zip	sim	rage 190 golpes [199] comandos [0, 16, 31, 36, 43, 34, 18] itens []
+Rage	Parasoul	var_gr5	var_rage_parasoul	ff6-var-rage_parasoul.zip	sim	rage 191 golpes [190] comandos [21, 0, 16, 34] itens []
+Rage	Pm Stalker	var_gr1	var_rage_pm_stalker	ff6-var-rage_pm_stalker.zip	sim	rage 192 golpes [4] comandos [0, 16, 34] itens []
+Rage	Hemophyte	var_gr2	var_rage_hemophyte	ff6-var-rage_hemophyte.zip	sim	rage 193 golpes [238] comandos [0, 16, 31, 36, 43, 34] itens []
+Rage	Sp Forces	var_gr4	var_rage_sp_forces	ff6-var-rage_sp_forces.zip	sim	rage 194 golpes [238, 235, 238, 235, 28] comandos [21, 16, 12, 34, 0, 31, 18] itens []
+Rage	Nohrabbit	var_gr1	var_rage_nohrabbit	ff6-var-rage_nohrabbit.zip	sim	rage 195 golpes [46, 238] comandos [0, 16, 34] itens []
+Rage	Wizard	var_gr3	var_rage_wizard	ff6-var-rage_wizard.zip	sim	rage 196 golpes [238] comandos [0, 16, 34] itens []
+Rage	Scrapper	var_gr5	var_rage_scrapper	ff6-var-rage_scrapper.zip	sim	rage 197 golpes [238, 107, 189] comandos [21, 0, 16, 34, 12] itens []
+Rage	Ceritops	var_gr1	var_rage_ceritops	ff6-var-rage_ceritops.zip	sim	rage 198 golpes [185] comandos [0, 16, 18, 34] itens []
+Rage	Commando	var_gr1	var_rage_commando	ff6-var-rage_commando.zip	sim	rage 199 golpes [36] comandos [0, 16, 18, 34] itens []
+Rage	Opinicus	var_gr1	var_rage_opinicus	ff6-var-rage_opinicus.zip	sim	rage 200 golpes [237] comandos [0, 16, 34] itens []
+Rage	Poppers	var_gr1	var_rage_poppers	ff6-var-rage_poppers.zip	sim	rage 201 golpes [159] comandos [0, 16, 34] itens []
+Rage	Lunaris	var_gr3	var_rage_lunaris	ff6-var-rage_lunaris.zip	sim	rage 202 golpes [238] comandos [0, 16, 34] itens []
+Rage	Garm	var_gr1	var_rage_garm	ff6-var-rage_garm.zip	sim	rage 203 golpes [16] comandos [0, 16, 18, 34] itens []
+Rage	Vindr	var_gr1	var_rage_vindr	ff6-var-rage_vindr.zip	sim	rage 204 golpes [169] comandos [0, 16, 18, 34] itens []
+Rage	Kiwok	var_gr1	var_rage_kiwok	ff6-var-rage_kiwok.zip	sim	rage 205 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Nastidon	var_gr1	var_rage_nastidon	ff6-var-rage_nastidon.zip	sim	rage 206 golpes [238] comandos [0, 16, 18, 34] itens []
+Rage	Rinn	var_grp	var_rage_rinn	ff6-var-rage_rinn.zip	sim	rage 207 golpes [0, 238] comandos [0, 16, 31, 34] itens []
+Rage	Insecare	var_grp	var_rage_insecare	ff6-var-rage_insecare.zip	sim	rage 208 golpes [238, 239] comandos [0, 16, 31, 18, 36] itens []
+Rage	Vermin	var_gr1	var_rage_vermin	ff6-var-rage_vermin.zip	sim	rage 209 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Mantodea	var_gr1	var_rage_mantodea	ff6-var-rage_mantodea.zip	sim	rage 210 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Bogy	var_gr1	var_rage_bogy	ff6-var-rage_bogy.zip	sim	rage 211 golpes [239] comandos [0, 16, 34, 18] itens []
+Rage	Prussian	var_gr1	var_rage_prussian	ff6-var-rage_prussian.zip	sim	rage 212 golpes [109] comandos [0, 16, 34, 18] itens []
+Rage	Black Drgn	var_gr5	var_rage_black_drgn	ff6-var-rage_black_drgn.zip	sim	rage 213 golpes [84] comandos [21, 0, 16, 34, 18] itens []
+Rage	Adamanchyt	var_gr1	var_rage_adamanchyt	ff6-var-rage_adamanchyt.zip	sim	rage 214 golpes [169] comandos [0, 16, 18, 34] itens []
+Rage	Dante	var_gr5	var_rage_dante	ff6-var-rage_dante.zip	sim	rage 215 golpes [150, 153] comandos [21, 0, 16, 34, 18, 12] itens []
+Rage	Wirey Drgn	var_grg	var_rage_wirey_drgn	ff6-var-rage_wirey_drgn.zip	sim	rage 216 golpes [178, 238] comandos [21, 16, 0, 18] itens []
+Rage	Dueller	var_gr1	var_rage_dueller	ff6-var-rage_dueller.zip	sim	rage 217 golpes [184] comandos [0, 16, 18, 34] itens []
+Rage	Psychot	var_gr3	var_rage_psychot	ff6-var-rage_psychot.zip	sim	rage 218 golpes [238] comandos [0, 16, 34] itens []
+Rage	Muus	var_grm	var_rage_muus	ff6-var-rage_muus.zip	sim	rage 219 golpes [157, 194] comandos [0, 16, 44, 5, 12] itens []
+Rage	Karkass	var_gr1	var_rage_karkass	ff6-var-rage_karkass.zip	sim	rage 220 golpes [11] comandos [0, 16, 18, 34] itens []
+Rage	Punisher	var_gr1	var_rage_punisher	ff6-var-rage_punisher.zip	sim	rage 221 golpes [11] comandos [0, 16, 18, 34] itens []
+Rage	Balloon	var_gr1	var_rage_balloon	ff6-var-rage_balloon.zip	sim	rage 222 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Gabbldegak	var_gr3	var_rage_gabbldegak	ff6-var-rage_gabbldegak.zip	sim	rage 223 golpes [38] comandos [0, 16, 34] itens []
+Rage	GtBehemoth	var_gr5	var_rage_gtbehemoth	ff6-var-rage_gtbehemoth.zip	sim	rage 224 golpes [19] comandos [21, 0, 16, 34, 18] itens []
+Rage	Scorpion	var_gr1	var_rage_scorpion	ff6-var-rage_scorpion.zip	sim	rage 225 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Chaos Drgn	var_gr1	var_rage_chaos_drgn	ff6-var-rage_chaos_drgn.zip	sim	rage 226 golpes [214] comandos [0, 16, 34] itens []
+Rage	Spit Fire	var_gr1	var_rage_spit_fire	ff6-var-rage_spit_fire.zip	sim	rage 227 golpes [181] comandos [0, 16, 34] itens []
+Rage	Vectagoyle	var_gr1	var_rage_vectagoyle	ff6-var-rage_vectagoyle.zip	sim	rage 228 golpes [142] comandos [0, 16, 18, 34] itens []
+Rage	Lich	var_gr2	var_rage_lich	ff6-var-rage_lich.zip	sim	rage 229 golpes [5, 238] comandos [0, 16, 36, 43, 34] itens []
+Rage	Osprey	var_gr1	var_rage_osprey	ff6-var-rage_osprey.zip	sim	rage 230 golpes [231] comandos [0, 16, 18, 34] itens []
+Rage	Mag Roader	var_gr1	var_rage_mag_roader	ff6-var-rage_mag_roader.zip	sim	rage 6 golpes [238] comandos [34, 0, 18, 16] itens []
+Rage	Bug	var_gr1	var_rage_bug	ff6-var-rage_bug.zip	sim	rage 232 golpes [32] comandos [0, 16, 34, 18] itens []
+Rage	Sea Flower	var_gr1	var_rage_sea_flower	ff6-var-rage_sea_flower.zip	sim	rage 233 golpes [29] comandos [0, 16, 34, 18] itens []
+Rage	Fortis	var_gr1	var_rage_fortis	ff6-var-rage_fortis.zip	sim	rage 234 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Abolisher	var_gra	var_rage_abolisher	ff6-var-rage_abolisher.zip	sim	rage 235 golpes [3] comandos [0, 16] itens []
+Rage	Aquila	var_gr3	var_rage_aquila	ff6-var-rage_aquila.zip	sim	rage 236 golpes [178] comandos [0, 16, 34] itens []
+Rage	Junk	var_gr1	var_rage_junk	ff6-var-rage_junk.zip	sim	rage 237 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Mandrake	var_gr2	var_rage_mandrake	ff6-var-rage_mandrake.zip	sim	rage 238 golpes [189] comandos [0, 16, 34, 36, 43, 18] itens []
+Rage	1st Class	var_grp	var_rage_1st_class	ff6-var-rage_1st_class.zip	sim	rage 239 golpes [238, 159, 8] comandos [0, 16, 31, 18, 36, 2, 34] itens []
+Rage	Tap Dancer	var_gr2	var_rage_tap_dancer	ff6-var-rage_tap_dancer.zip	sim	rage 240 golpes [40, 238] comandos [0, 16, 31, 34, 36, 43, 18] itens []
+Rage	Necromancr	var_gr2	var_rage_necromancr	ff6-var-rage_necromancr.zip	sim	rage 241 golpes [13, 238] comandos [0, 16, 36, 43, 34] itens []
+Rage	Borras	var_gr1	var_rage_borras	ff6-var-rage_borras.zip	sim	rage 242 golpes [146, 238] comandos [0, 16, 34] itens []
+Rage	Mag Roader	var_gr1	var_rage_mag_roader	ff6-var-rage_mag_roader.zip	sim	rage 6 golpes [238] comandos [34, 0, 18, 16] itens []
+Rage	Wild Rat	var_grp	var_rage_wild_rat	ff6-var-rage_wild_rat.zip	sim	rage 244 golpes [239] comandos [0, 16, 31, 18] itens []
+Rage	Gold Bear	var_gr1	var_rage_gold_bear	ff6-var-rage_gold_bear.zip	sim	rage 245 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Innoc	var_gr1	var_rage_innoc	ff6-var-rage_innoc.zip	sim	rage 246 golpes [] comandos [0, 16, 18, 34] itens []
+Rage	Trixter	var_gr1	var_rage_trixter	ff6-var-rage_trixter.zip	sim	rage 247 golpes [5] comandos [0, 16, 18, 34] itens []
+Rage	Red Wolf	var_gr1	var_rage_red_wolf	ff6-var-rage_red_wolf.zip	sim	rage 248 golpes [239] comandos [0, 16, 34, 18] itens []
+Rage	Didalos	var_grb	var_rage_didalos	ff6-var-rage_didalos.zip	sim	rage 249 golpes [231, 238] comandos [12, 21, 16] itens []
+Rage	Woolly	var_gr1	var_rage_woolly	ff6-var-rage_woolly.zip	sim	rage 250 golpes [10] comandos [0, 16, 34, 18] itens []
+Rage	Veteran	var_grb	var_rage_veteran	ff6-var-rage_veteran.zip	sim	rage 251 golpes [231, 238] comandos [12, 21, 16] itens []
+Rage	Sky Base	var_gr1	var_rage_sky_base	ff6-var-rage_sky_base.zip	sim	rage 252 golpes [13, 238] comandos [0, 16, 34, 18] itens []
+Rage	IronHitman	var_gr1	var_rage_ironhitman	ff6-var-rage_ironhitman.zip	sim	rage 253 golpes [155] comandos [0, 16, 34, 18] itens []
+Rage	Io	var_gr4	var_rage_io	ff6-var-rage_io.zip	sim	rage 254 golpes [198, 235, 198] comandos [21, 16, 12, 34, 0, 31] itens []
+Slot	Joker Doom	var_dvk16985919	var_slot_joker_doom	ff6-var-slot_joker_doom.zip	sim	777 apos 17 usos do Slot
+Slot	Joker Doom do inimigo	var_g2	var_slot_joker_doom_do_inimigo	ff6-var-slot_joker_doom_do_inimigo.zip	sim	rodas (0, 0, 2) golpes [148] comandos [21, 15, 44] itens []
+Slot	H-Bomb	var_g2	var_slot_trinca_de_naves	ff6-var-slot_trinca_de_naves.zip	sim	rodas (3, 3, 3) golpes [128] comandos [0, 15] itens []
+Slot	Chocobop	var_g2	var_slot_chocobop	ff6-var-slot_chocobop.zip	sim	rodas (4, 4, 4) golpes [127] comandos [21, 15] itens []
+Slot	7-Flush	var_g2	var_slot_7_flush	ff6-var-slot_7_flush.zip	sim	rodas (5, 5, 5) golpes [129] comandos [21, 15] itens []
+Slot	Lagomorph	var_g2	var_slot_lagomorph	ff6-var-slot_lagomorph.zip	sim	rodas (0, 4, 5) golpes [254] comandos [21, 15] itens []
+Slot	Mega Flare (Bahamut)	var_g2	var_slot_trinca_de_dragoes	ff6-var-slot_trinca_de_dragoes.zip	sim	rodas (1, 1, 1) golpes [67] comandos [21, 15] itens []
+Slot	Esper sorteado	var_g2	var_slot_trinca_de_barras	ff6-var-slot_trinca_de_barras.zip	sim	rodas (2, 2, 2) golpes [62] comandos [0, 15] itens []
+Comando	Fight	var_g1	var_comando_fight	ff6-var-comando_fight.zip	sim	 golpes [] comandos [34, 0] itens []
+Comando	Row	var_g1	var_comando_row	ff6-var-comando_row.zip	sim	 golpes [] comandos [34, 0, 20] itens []
+Comando	Defend	var_g1	var_comando_defend	ff6-var-comando_defend.zip	sim	 golpes [] comandos [34, 0, 21] itens []
+Comando	Steal	var_g1	var_comando_steal	ff6-var-comando_steal.zip	sim	 golpes [] comandos [21, 18, 5, 34, 0] itens []
+Comando	Capture	var_c1	var_comando_capture	ff6-var-comando_capture.zip	sim	 golpes [] comandos [34, 6, 0, 18]
+Comando	Runic	var_g1	var_comando_runic	ff6-var-comando_runic.zip	sim	 golpes [] comandos [0, 11, 18, 34] itens []
+Comando	Runic absorvendo	var_gru2	var_comando_runic_absorvendo	ff6-var-comando_runic_absorvendo.zip	sim	a Celes absorve Slow de um aliado e ganha PM golpes [25] comandos [11, 22, 34, 2, 0] itens []
+Comando	Sketch	var_g3	var_comando_sketch	ff6-var-comando_sketch.zip	sim	 golpes [12] comandos [21, 13] itens []
+Comando	Control	var_c3	var_comando_control	ff6-var-comando_control.zip	sim	 golpes [] comandos [0, 14]
+Comando	Mimic	var_g3	var_comando_mimic	ff6-var-comando_mimic.zip	sim	 golpes [] comandos [0, 18] itens []
+Comando	Morph	var_g7	var_comando_morph	ff6-var-comando_morph.zip	sim	 golpes [] comandos [0, 3, 34] itens []
+Comando	Revert	var_comando_morph	var_comando_revert	ff6-var-comando_revert.zip	sim	 golpes [] comandos [0, 21, 4, 34] itens []
+Comando	Leap	var_gr2	var_comando_leap	ff6-var-comando_leap.zip	sim	 golpes [0, 68] comandos [0, 17, 31, 68] itens ['Dirk', 'Full Moon']
+Comando	Jump	var_c1	var_comando_jump	ff6-var-comando_jump.zip	sim	 golpes [] comandos [37, 21, 34, 0, 22]
+Comando	X Magic	itens_lizard	var_comando_x_magic	ff6-var-comando_x_magic.zip	sim	 golpes [9, 20] comandos [21, 0, 2]
+Comando	GP Rain	var_gcoin	var_comando_gp_rain	ff6-var-comando_gp_rain.zip	sim	 golpes [] comandos [0, 24, 18] itens []
+Comando	Health	var_banon	var_comando_health	ff6-var-comando_health.zip	sim	golpes [46] comandos [0, 9, 26, 46]
+Comando	Shock	var_leo	var_comando_shock	ff6-var-comando_shock.zip	sim	golpes [130, 3] comandos [0, 27, 31, 2]
+Comando	Possess	var_fant_luta	var_comando_possess	ff6-var-comando_possess.zip	sim	 golpes [] comandos [21, 0, 34, 28, 18] itens []
+Comando	MagiTek	var_novo2	var_comando_magitek	ff6-var-comando_magitek.zip	sim	golpes [131] comandos [0, 29]
+Comando	Fuga (L+R)	var_g1	var_comando_fuga__l_r	ff6-var-comando_fuga__l_r.zip	sim	L+R ate sair, 1210 quadros
+Ataque desesperado	Terra Riot Blade	var_dv1e_des	var_ataque_desesperado_terra_riot_blade	ff6-var-ataque_desesperado_terra_riot_blade.zip	sim	golpe 240, espera 59, vistos [240]
+Ataque desesperado	Locke Mirager	var_dv1e_des	var_ataque_desesperado_locke_mirager	ff6-var-ataque_desesperado_locke_mirager.zip	sim	golpe 241, espera 0, vistos [241]
+Ataque desesperado	Cyan Back Blade	var_d2	var_ataque_desesperado_cyan_back_blade	ff6-var-ataque_desesperado_cyan_back_blade.zip	sim	golpe 242, tentativa 2, vistos [242, 105]
+Ataque desesperado	Shadow Shadow Fang	var_dv3e_des	var_ataque_desesperado_shadow_shadow_fang	ff6-var-ataque_desesperado_shadow_shadow_fang.zip	sim	golpe 243, espera 0, vistos [243]
+Ataque desesperado	Edgar Royal Shock	var_d1	var_ataque_desesperado_edgar_royal_shock	ff6-var-ataque_desesperado_edgar_royal_shock.zip	sim	golpe 244, tentativa 19, vistos [244]
+Ataque desesperado	Sabin Tiger Break	var_d2s	var_ataque_desesperado_sabin_tiger_break	ff6-var-ataque_desesperado_sabin_tiger_break.zip	sim	golpe 245, tentativa 4, vistos [245]
+Ataque desesperado	Celes Spin Edge	var_dv7e_des	var_ataque_desesperado_celes_spin_edge	ff6-var-ataque_desesperado_celes_spin_edge.zip	sim	golpe 246, espera 0, vistos [246]
+Ataque desesperado	Strago Sabre Soul	var_d3	var_ataque_desesperado_strago_sabre_soul	ff6-var-ataque_desesperado_strago_sabre_soul.zip	sim	golpe 247, tentativa 5, vistos [247]
+Ataque desesperado	Relm Star Prism	var_d3	var_ataque_desesperado_relm_star_prism	ff6-var-ataque_desesperado_relm_star_prism.zip	sim	golpe 248, tentativa 6, vistos [248]
+Ataque desesperado	Setzer Red Card	var_d2	var_ataque_desesperado_setzer_red_card	ff6-var-ataque_desesperado_setzer_red_card.zip	sim	golpe 249, tentativa 1, vistos [249, 105]
+Ataque desesperado	Mog Moogle Rush	var_dv3e_des	var_ataque_desesperado_mog_moogle_rush	ff6-var-ataque_desesperado_mog_moogle_rush.zip	sim	golpe 250, espera 31, vistos [250]
+Ataque desesperado	Gogo Punishing Meteor	var_dv5e_des	var_ataque_desesperado_gogo_punishing_meteor	ff6-var-ataque_desesperado_gogo_punishing_meteor.zip	sim	golpe 251, espera 113, vistos [251]
+Umaro	Bola de neve (Snowstorm)	var_c4	var_umaro_bola_de_neve__snowstorm	ff6-var-umaro_bola_de_neve__snowstorm.zip	sim	reliquias ('Blizzard Orb', 'Rage Ring'), visto (0, 0, 84)
+Umaro	Charge	var_c4	var_umaro_charge	ff6-var-umaro_charge.zip	sim	reliquias ('Rage Ring', 'MithrilGlove'), comando interno 23
+Umaro	Arremesso de amigo	var_c4	var_umaro_arremesso_de_amigo	ff6-var-umaro_arremesso_de_amigo.zip	sim	reliquias ('Rage Ring', 'MithrilGlove'), comando interno 24
+Item em luta	Rename Card	-	-	-	IMPOSSIVEL	sem o bit de uso em luta (20h) na tabela de itens
+Item em luta	Tonic	var_g3	var_item_em_luta_tonic	ff6-var-item_em_luta_tonic.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Tonic']
+Item em luta	Potion	var_g3	var_item_em_luta_potion	ff6-var-item_em_luta_potion.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Potion']
+Item em luta	X-Potion	var_g3	var_item_em_luta_x_potion	ff6-var-item_em_luta_x_potion.zip	sim	 golpes [] comandos [21, 1, 0] itens ['X-Potion']
+Item em luta	Tincture	var_g3	var_item_em_luta_tincture	ff6-var-item_em_luta_tincture.zip	sim	 golpes [] comandos [21, 1, 0, 18] itens ['Tincture']
+Item em luta	Ether	var_g3	var_item_em_luta_ether	ff6-var-item_em_luta_ether.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Ether']
+Item em luta	X-Ether	var_g3	var_item_em_luta_x_ether	ff6-var-item_em_luta_x_ether.zip	sim	 golpes [] comandos [21, 1, 0] itens ['X-Ether']
+Item em luta	Elixir	var_g3	var_item_em_luta_elixir	ff6-var-item_em_luta_elixir.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Elixir']
+Item em luta	Megalixir	var_g3	var_item_em_luta_megalixir	ff6-var-item_em_luta_megalixir.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Megalixir']
+Item em luta	Fenix Down	var_g3	var_item_em_luta_fenix_down	ff6-var-item_em_luta_fenix_down.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Fenix Down']
+Item em luta	Revivify	var_g3	var_item_em_luta_revivify	ff6-var-item_em_luta_revivify.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Revivify']
+Item em luta	Antidote	var_g3	var_item_em_luta_antidote	ff6-var-item_em_luta_antidote.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Antidote']
+Item em luta	Eyedrop	var_g3	var_item_em_luta_eyedrop	ff6-var-item_em_luta_eyedrop.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Eyedrop']
+Item em luta	Soft	var_g3	var_item_em_luta_soft	ff6-var-item_em_luta_soft.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Soft']
+Item em luta	Remedy	var_g3	var_item_em_luta_remedy	ff6-var-item_em_luta_remedy.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Remedy']
+Item em luta	Sleeping Bag	-	-	-	IMPOSSIVEL	sem o bit de uso em luta (20h) na tabela de itens
+Item em luta	Tent	-	-	-	IMPOSSIVEL	sem o bit de uso em luta (20h) na tabela de itens
+Item em luta	Green Cherry	var_g3	var_item_em_luta_green_cherry	ff6-var-item_em_luta_green_cherry.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Green Cherry']
+Item em luta	Magicite	var_g3	var_item_em_luta_magicite	ff6-var-item_em_luta_magicite.zip	sim	 golpes [54] comandos [21, 1] itens ['Magicite']
+Item em luta	Super Ball	var_g3	var_item_em_luta_super_ball	ff6-var-item_em_luta_super_ball.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Super Ball']
+Item em luta	Echo Screen	var_g3	var_item_em_luta_echo_screen	ff6-var-item_em_luta_echo_screen.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Echo Screen']
+Item em luta	Smoke Bomb	var_g3	var_item_em_luta_smoke_bomb	ff6-var-item_em_luta_smoke_bomb.zip	sim	 golpes [0] comandos [21, 1, 0] itens ['Smoke Bomb', 'Dirk']
+Item em luta	Warp Stone	var_g3	var_item_em_luta_warp_stone	ff6-var-item_em_luta_warp_stone.zip	sim	 golpes [0] comandos [21, 1, 0] itens ['Warp Stone', 'Dirk']
+Item em luta	Dried Meat	var_g3	var_item_em_luta_dried_meat	ff6-var-item_em_luta_dried_meat.zip	sim	 golpes [] comandos [21, 1, 0] itens ['Dried Meat']
+Arremesso	Wing Edge	var_g3	var_arremesso_wing_edge	ff6-var-arremesso_wing_edge.zip	sim	 golpes [] comandos [0, 8] itens ['Wing Edge']
+Arremesso	Pearl Lance	var_g3	var_arremesso_pearl_lance	ff6-var-arremesso_pearl_lance.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Pearl Lance']
+Arremesso	ThiefKnife	var_g3	var_arremesso_thiefknife	ff6-var-arremesso_thiefknife.zip	sim	 golpes [] comandos [0, 8] itens ['ThiefKnife']
+Arremesso	Imperial	var_g3	var_arremesso_imperial	ff6-var-arremesso_imperial.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Imperial']
+Arremesso	Strato	var_g3	var_arremesso_strato	ff6-var-arremesso_strato.zip	sim	 golpes [] comandos [0, 8] itens ['Strato']
+Arremesso	Crystal	var_g3	var_arremesso_crystal	ff6-var-arremesso_crystal.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Crystal']
+Arremesso	Enhancer	var_g3	var_arremesso_enhancer	ff6-var-arremesso_enhancer.zip	sim	 golpes [] comandos [0, 8] itens ['Enhancer']
+Arremesso	Aura	var_g3	var_arremesso_aura	ff6-var-arremesso_aura.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Aura']
+Arremesso	Mithril Rod	var_g3	var_arremesso_mithril_rod	ff6-var-arremesso_mithril_rod.zip	sim	 golpes [] comandos [0, 8] itens ['Mithril Rod']
+Arremesso	Guardian	var_g3	var_arremesso_guardian	ff6-var-arremesso_guardian.zip	sim	 golpes [] comandos [0, 8] itens ['Guardian']
+Arremesso	Imp Halberd	var_g3	var_arremesso_imp_halberd	ff6-var-arremesso_imp_halberd.zip	sim	 golpes [] comandos [0, 8] itens ['Imp Halberd']
+Arremesso	ThunderBlade	var_g3	var_arremesso_thunderblade	ff6-var-arremesso_thunderblade.zip	sim	 golpes [] comandos [0, 8, 18] itens ['ThunderBlade']
+Arremesso	Doom Darts	var_g3	var_arremesso_doom_darts	ff6-var-arremesso_doom_darts.zip	sim	 golpes [] comandos [0, 8] itens ['Doom Darts']
+Arremesso	Break Blade	var_g3	var_arremesso_break_blade	ff6-var-arremesso_break_blade.zip	sim	 golpes [] comandos [0, 8] itens ['Break Blade']
+Arremesso	MithrilKnife	var_g3	var_arremesso_mithrilknife	ff6-var-arremesso_mithrilknife.zip	sim	 golpes [] comandos [0, 8] itens ['MithrilKnife']
+Arremesso	Poison Rod	var_g3	var_arremesso_poison_rod	ff6-var-arremesso_poison_rod.zip	sim	 golpes [] comandos [0, 8] itens ['Poison Rod']
+Arremesso	Cards	var_g3	var_arremesso_cards	ff6-var-arremesso_cards.zip	sim	 golpes [252] comandos [0, 8, 2] itens ['Cards']
+Arremesso	Mithril Pike	var_g3	var_arremesso_mithril_pike	ff6-var-arremesso_mithril_pike.zip	sim	 golpes [] comandos [0, 8] itens ['Mithril Pike']
+Arremesso	Stout Spear	var_g3	var_arremesso_stout_spear	ff6-var-arremesso_stout_spear.zip	sim	 golpes [] comandos [0, 8] itens ['Stout Spear']
+Arremesso	Man Eater	var_g3	var_arremesso_man_eater	ff6-var-arremesso_man_eater.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Man Eater']
+Arremesso	Falchion	var_g3	var_arremesso_falchion	ff6-var-arremesso_falchion.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Falchion']
+Arremesso	Tack Star	var_g3	var_arremesso_tack_star	ff6-var-arremesso_tack_star.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Tack Star']
+Arremesso	Soul Sabre	var_g3	var_arremesso_soul_sabre	ff6-var-arremesso_soul_sabre.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Soul Sabre']
+Arremesso	Gold Lance	var_g3	var_arremesso_gold_lance	ff6-var-arremesso_gold_lance.zip	sim	 golpes [] comandos [0, 8] itens ['Gold Lance']
+Arremesso	Pearl Rod	var_g3	var_arremesso_pearl_rod	ff6-var-arremesso_pearl_rod.zip	sim	 golpes [] comandos [0, 8] itens ['Pearl Rod']
+Arremesso	Boomerang	var_g3	var_arremesso_boomerang	ff6-var-arremesso_boomerang.zip	sim	 golpes [] comandos [0, 8] itens ['Boomerang']
+Arremesso	Flame Sabre	var_g3	var_arremesso_flame_sabre	ff6-var-arremesso_flame_sabre.zip	sim	 golpes [] comandos [0, 8] itens ['Flame Sabre']
+Arremesso	Gravity Rod	var_g3	var_arremesso_gravity_rod	ff6-var-arremesso_gravity_rod.zip	sim	 golpes [] comandos [0, 8] itens ['Gravity Rod']
+Arremesso	Heal Rod	var_g3	var_arremesso_heal_rod	ff6-var-arremesso_heal_rod.zip	sim	 golpes [] comandos [0, 8, 44] itens ['Heal Rod']
+Arremesso	Fire Skean	var_g3	var_arremesso_fire_skean	ff6-var-arremesso_fire_skean.zip	sim	 golpes [81] comandos [0, 8] itens []
+Arremesso	Water Edge	var_g3	var_arremesso_water_edge	ff6-var-arremesso_water_edge.zip	sim	 golpes [82] comandos [0, 8] itens []
+Arremesso	Partisan	var_g3	var_arremesso_partisan	ff6-var-arremesso_partisan.zip	sim	 golpes [253] comandos [0, 8, 2] itens ['Partisan']
+Arremesso	Rune Edge	var_g3	var_arremesso_rune_edge	ff6-var-arremesso_rune_edge.zip	sim	 golpes [] comandos [0, 8] itens ['Rune Edge']
+Arremesso	Bolt Edge	var_g3	var_arremesso_bolt_edge	ff6-var-arremesso_bolt_edge.zip	sim	 golpes [83] comandos [0, 8] itens []
+Arremesso	Inviz Edge	var_g3	var_arremesso_inviz_edge	ff6-var-arremesso_inviz_edge.zip	sim	 golpes [] comandos [0, 8] itens ['Inviz Edge']
+Arremesso	Shadow Edge	var_g3	var_arremesso_shadow_edge	ff6-var-arremesso_shadow_edge.zip	sim	 golpes [] comandos [0, 8] itens ['Shadow Edge']
+Arremesso	Trump	var_g3	var_arremesso_trump	ff6-var-arremesso_trump.zip	sim	 golpes [] comandos [0, 8] itens ['Trump']
+Arremesso	Darts	var_g3	var_arremesso_darts	ff6-var-arremesso_darts.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Darts']
+Arremesso	Sniper	var_g3	var_arremesso_sniper	ff6-var-arremesso_sniper.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Sniper']
+Arremesso	Blizzard	var_g3	var_arremesso_blizzard	ff6-var-arremesso_blizzard.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Blizzard']
+Arremesso	RegalCutlass	var_g3	var_arremesso_regalcutlass	ff6-var-arremesso_regalcutlass.zip	sim	 golpes [] comandos [0, 8] itens ['RegalCutlass']
+Arremesso	Shuriken	var_g3	var_arremesso_shuriken	ff6-var-arremesso_shuriken.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Shuriken']
+Arremesso	Ninja Star	var_g3	var_arremesso_ninja_star	ff6-var-arremesso_ninja_star.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Ninja Star']
+Arremesso	Trident	var_g3	var_arremesso_trident	ff6-var-arremesso_trident.zip	sim	 golpes [] comandos [0, 8] itens ['Trident']
+Arremesso	Tempest	var_g3	var_arremesso_tempest	ff6-var-arremesso_tempest.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Tempest']
+Arremesso	Punisher	var_g3	var_arremesso_punisher	ff6-var-arremesso_punisher.zip	sim	 golpes [] comandos [0, 8] itens ['Punisher']
+Arremesso	Scimitar	var_g3	var_arremesso_scimitar	ff6-var-arremesso_scimitar.zip	sim	 golpes [] comandos [0, 8] itens ['Scimitar']
+Arremesso	Striker	var_g3	var_arremesso_striker	ff6-var-arremesso_striker.zip	sim	 golpes [] comandos [0, 8] itens ['Striker']
+Arremesso	MithrilBlade	var_g3	var_arremesso_mithrilblade	ff6-var-arremesso_mithrilblade.zip	sim	 golpes [] comandos [0, 8] itens ['MithrilBlade']
+Arremesso	Drainer	var_g3	var_arremesso_drainer	ff6-var-arremesso_drainer.zip	sim	 golpes [] comandos [0, 8] itens ['Drainer']
+Arremesso	SwordBreaker	var_g3	var_arremesso_swordbreaker	ff6-var-arremesso_swordbreaker.zip	sim	 golpes [] comandos [0, 8] itens ['SwordBreaker']
+Arremesso	Hardened	var_g3	var_arremesso_hardened	ff6-var-arremesso_hardened.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Hardened']
+Arremesso	Rising Sun	var_g3	var_arremesso_rising_sun	ff6-var-arremesso_rising_sun.zip	sim	 golpes [] comandos [0, 8] itens ['Rising Sun']
+Arremesso	Murasame	var_g3	var_arremesso_murasame	ff6-var-arremesso_murasame.zip	sim	 golpes [] comandos [0, 8] itens ['Murasame']
+Arremesso	Ashura	var_g3	var_arremesso_ashura	ff6-var-arremesso_ashura.zip	sim	 golpes [] comandos [0, 8] itens ['Ashura']
+Arremesso	Dirk	var_g3	var_arremesso_dirk	ff6-var-arremesso_dirk.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Dirk']
+Arremesso	Air Lancet	var_g3	var_arremesso_air_lancet	ff6-var-arremesso_air_lancet.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Air Lancet']
+Arremesso	Full Moon	var_g3	var_arremesso_full_moon	ff6-var-arremesso_full_moon.zip	sim	 golpes [] comandos [0, 8] itens ['Full Moon']
+Arremesso	Assassin	var_g3	var_arremesso_assassin	ff6-var-arremesso_assassin.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Assassin']
+Arremesso	Ogre Nix	var_g3	var_arremesso_ogre_nix	ff6-var-arremesso_ogre_nix.zip	sim	 golpes [] comandos [0, 8, 18] itens ['Ogre Nix']
+Item no menu	Rename Card	itens_col_16902462	var_item_no_menu_rename_card	ff6-var-item_no_menu_rename_card.zip	sim	muda o nome de Celes
+Item no menu	Tonic	var_i1	var_item_no_menu_tonic	ff6-var-item_no_menu_tonic.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((3733, 5475), 712, 0), restam 15
+Item no menu	Potion	var_i1	var_item_no_menu_potion	ff6-var-item_no_menu_potion.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((3933, 5475), 712, 0), restam 83
+Item no menu	X-Potion	var_i1	var_item_no_menu_x_potion	ff6-var-item_no_menu_x_potion.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((5475, 5475), 712, 0), restam 7
+Item no menu	Tincture	var_i1	var_item_no_menu_tincture	ff6-var-item_no_menu_tincture.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((3683, 5475), 719, 0), restam 27
+Item no menu	Ether	var_i1	var_item_no_menu_ether	ff6-var-item_no_menu_ether.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((3683, 5475), 719, 0), restam 2
+Item no menu	X-Ether	var_i1	var_item_no_menu_x_ether	ff6-var-item_no_menu_x_ether.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((3683, 5475), 719, 0), restam 1
+Item no menu	Elixir	var_i1	var_item_no_menu_elixir	ff6-var-item_no_menu_elixir.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((5475, 5475), 719, 0), restam 8
+Item no menu	Fenix Down	var_i4	var_item_no_menu_fenix_down	ff6-var-item_no_menu_fenix_down.zip	sim	em Edgar: ((0, 4135), 633, 128) -> ((516, 4135), 633, 0), restam 90
+Item no menu	Revivify	var_zumbi2	var_item_no_menu_revivify	ff6-var-item_no_menu_revivify.zip	sim	em Terra: ((0, 4961), 269, 2) -> ((620, 4961), 269, 0), restam 96
+Item no menu	Antidote	var_i1	var_item_no_menu_antidote	ff6-var-item_no_menu_antidote.zip	sim	em Edgar: ((2982, 4135), 633, 4) -> ((2982, 4135), 633, 0), restam 8
+Item no menu	Eyedrop	albrook	var_item_no_menu_eyedrop	ff6-var-item_no_menu_eyedrop.zip	sim	em Locke: ((397, 397), 80, 1) -> ((397, 397), 80, 0), restam 0
+Item no menu	Soft	var_i3	var_item_no_menu_soft	ff6-var-item_no_menu_soft.zip	sim	em Edgar: ((4135, 4135), 633, 64) -> ((4135, 4135), 633, 0), restam 34
+Item no menu	Remedy	var_i3	var_item_no_menu_remedy	ff6-var-item_no_menu_remedy.zip	sim	em Edgar: ((4135, 4135), 633, 64) -> ((4135, 4135), 633, 0), restam 64
+Item no menu	Sleeping Bag	var_i1	var_item_no_menu_sleeping_bag	ff6-var-item_no_menu_sleeping_bag.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((5475, 5475), 719, 0), restam 8
+Item no menu	Tent	var_i1	var_item_no_menu_tent	ff6-var-item_no_menu_tent.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((5475, 5475), 719, 0), restam 68
+Item no menu	Green Cherry	var_i1	var_item_no_menu_green_cherry	ff6-var-item_no_menu_green_cherry.zip	sim	em Celes: ((6629, 6629), 963, 96) -> ((6629, 6629), 963, 64), restam 15
+Item no menu	Echo Screen	-	-	-	IMPOSSIVEL	so tira Mute, e no fim da luta o codigo em C2/4960 grava em $1614 apenas o estado 1 e dois bits do estado 4; o Mute (estado 2) nunca existe fora da luta, entao o menu nao aceita o item
+Item no menu	Warp Stone	itens_salvo3	var_item_no_menu_warp_stone	ff6-var-item_no_menu_warp_stone.zip	sim	de 354 para 11
+Item no menu	Dried Meat	var_i1	var_item_no_menu_dried_meat	ff6-var-item_no_menu_dried_meat.zip	sim	em Terra: ((3683, 5475), 712, 0) -> ((3833, 5475), 712, 0), restam 3
+Menu	Item	var_c1	var_menu_item	ff6-var-menu_item.zip	sim	lista, Arrange e Rare
+Menu	Skills	var_c1	var_menu_skills	ff6-var-menu_skills.zip	sim	espers e magias dos quatro
+Menu	Equip	var_c1	var_menu_equip	ff6-var-menu_equip.zip	sim	Equip nas 4 casas, Remove, Optimum
+Menu	Relic	var_c1	var_menu_relic	ff6-var-menu_relic.zip	sim	Equip nas 2 casas
+Menu	Status	var_c1	var_menu_status	ff6-var-menu_status.zip	sim	os quatro personagens
+Menu	Config	var_c1	var_menu_config	ff6-var-menu_config.zip	sim	as 9 opcoes da 1a pagina, e desce para a 2a
+Menu	Save	var_c1	var_menu_save	ff6-var-menu_save.zip	sim	espaco 3
+Menu	Ordem e fileira	var_c1	var_menu_ordem_e_fileira	ff6-var-menu_ordem_e_fileira.zip	sim	fileira do 1o e troca do 2o com o 3o
+Menu	Config janelas e cores	var_c1	var_menu_config_janelas_e_cores	ff6-var-menu_config_janelas_e_cores.zip	sim	2a pagina: ordem das magias, janela e cores
+Menu	Batalha Active/Wait	var_c1	var_menu_batalha_active_wait	ff6-var-menu_batalha_active_wait.zip	sim	Wait ligado; luta parada no menu, depois fuga
+Menu	Tela de nome	itens_col_16902462	var_menu_tela_de_nome	ff6-var-menu_tela_de_nome.zip	sim	muda o nome de Terra
+Menu	Selecao de grupo	var_g1_nave	var_menu_selecao_de_grupo	ff6-var-menu_selecao_de_grupo.zip	sim	troca o grupo na Falcon para Sabin, Setzer, Cyan, Strago
+Menu	Tela de titulo e abertura	var_liga	var_menu_tela_de_titulo_e_abertura	ff6-var-menu_tela_de_titulo_e_abertura.zip	sim	titulo e abertura sem apertar nada, 3 minutos
+Menu	Carregar jogo	var_liga	var_menu_carregar_jogo	ff6-var-menu_carregar_jogo.zip	sim	lista de saves, No, depois Yes no espaco 1
+Loja	000	var_nar_eq0	var_loja_000	ff6-var-loja_000.zip	sim	RegalCutlass, Mithril Claw, Kotetsu, Mithril Pike, Air Lancet, Flail, Full Moon
+Loja	001	var_nar_eq0	var_loja_001	ff6-var-loja_001.zip	sim	Mithril Shld, Magus Hat, Bandana, Iron Helmet, Silk Robe, Iron Armor
+Loja	002	var_nar_eq0	var_loja_002	ff6-var-loja_002.zip	sim	Sprint Shoes, Jewel Ring, Fairy Ring, Barrier Ring, MithrilGlove, True Knight
+Loja	003	var_nar_eq0	var_loja_003	ff6-var-loja_003.zip	sim	Tonic, Potion, Tincture, Soft, Fenix Down, Smoke Bomb, Sleeping Bag, Tent
+Loja	004	var_fig1	var_loja_004	ff6-var-loja_004.zip	sim	Tonic, Tincture, Antidote, Soft, Echo Screen, Fenix Down, Sleeping Bag, Tent
+Loja	005	volta_lojas_sfigaro	var_loja_005	ff6-var-loja_005.zip	sim	mapa 77 npc 18: Dirk, MithrilKnife, MithrilBlade, RegalCutlass, NoiseBlaster, Bio Blaster
+Loja	006	volta_lojas_sfigaro	var_loja_006	ff6-var-loja_006.zip	sim	mapa 77 npc 19: Buckler, Heavy Shld, Hair Band, Plumed Hat, Cotton Robe, Kung Fu Suit
+Loja	007	volta_lojas_sfigaro	var_loja_007	ff6-var-loja_007.zip	sim	mapa 76 npc 18: Sprint Shoes, Goggles, Star Pendant, Jewel Ring, True Knight
+Loja	008	volta_lojas_sfigaro	var_loja_008	ff6-var-loja_008.zip	sim	mapa 85 npc 18: Tonic, Antidote, Soft, Eyedrop, Echo Screen, Fenix Down, Sleeping Bag, Tent
+Loja	009	var_rua_eq_mobliz	var_loja_009	ff6-var-loja_009.zip	sim	MithrilKnife, MithrilBlade, Mithril Claw, Kotetsu
+Loja	010	var_rua_eq_mobliz	var_loja_010	ff6-var-loja_010.zip	sim	Buckler, Heavy Shld, Plumed Hat, Magus Hat, Bandana, Iron Helmet, Kung Fu Suit, Iron Armor
+Loja	011	var_rua_eq_mobliz	var_loja_011	ff6-var-loja_011.zip	sim	Sprint Shoes, White Cape
+Loja	012	var_rua_eq_mobliz	var_loja_012	ff6-var-loja_012.zip	sim	Dried Meat, Tonic, Potion, Eyedrop, Green Cherry, Fenix Down, Sleeping Bag, Tent
+Loja	013	volta_lojas_nikeah	var_loja_013	ff6-var-loja_013.zip	sim	mapa 169 npc 17: Mithril Claw, Kotetsu, Mithril Pike
+Loja	014	volta_lojas_nikeah	var_loja_014	ff6-var-loja_014.zip	sim	mapa 169 npc 19: Heavy Shld, Plumed Hat, Magus Hat, Bandana, Iron Helmet, Kung Fu Suit, Silk Robe, Iron Armor
+Loja	015	volta_lojas_nikeah	var_loja_015	ff6-var-loja_015.zip	sim	mapa 169 npc 16: Tonic, Potion, Echo Screen, Smoke Bomb, Green Cherry, Fenix Down, Sleeping Bag, Tent
+Loja	016	volta_lojas_nikeah	var_loja_016	ff6-var-loja_016.zip	sim	mapa 169 npc 18: Goggles, Star Pendant, White Cape, Fairy Ring
+Loja	017	var_rua_eq_kohlingen	var_loja_017	ff6-var-loja_017.zip	sim	Air Lancet, Flail, Full Moon, Shuriken, Fire Skean, Water Edge, Bolt Edge, Inviz Edge
+Loja	018	var_rua_eq_kohlingen	var_loja_018	ff6-var-loja_018.zip	sim	Mithril Shld, Magus Hat, Bandana, Head Band, Iron Helmet, Silk Robe, Iron Armor
+Loja	019	var_rua_eq_kohlingen	var_loja_019	ff6-var-loja_019.zip	sim	Potion, Tincture, Revivify, Antidote, Green Cherry, Fenix Down, Sleeping Bag, Tent
+Loja	020	volta_lojas_jidoor	var_loja_020	ff6-var-loja_020.zip	sim	mapa 204 npc 16: Forged, Kaiser, Kodachi, Full Moon, Fire Skean, Water Edge, Bolt Edge, Shadow Edge
+Loja	021	volta_lojas_jidoor	var_loja_021	ff6-var-loja_021.zip	sim	mapa 203 npc 16: Mithril Shld, Head Band, Mithril Vest, Ninja Gear, White Dress
+Loja	022	volta_lojas_jidoor	var_loja_022	ff6-var-loja_022.zip	sim	mapa 201 npc 16: Potion, Tincture, Antidote, Soft, Revivify, Fenix Down, Echo Screen, Tent
+Loja	023	volta_lojas_jidoor	var_loja_023	ff6-var-loja_023.zip	sim	mapa 202 npc 16: Peace Ring, Barrier Ring, MithrilGlove, Earrings, True Knight, Sniper Sight
+Loja	024	volta_lojas_albrook	var_loja_024	ff6-var-loja_024.zip	sim	mapa 328 npc 16: Potion, Tincture, Eyedrop, Remedy, Revivify, Fenix Down, Tent, Warp Stone
+Loja	025	volta_lojas_albrook	var_loja_025	ff6-var-loja_025.zip	sim	mapa 326 npc 16: Forged, Poison Claw, Epee, Blossom, Shuriken, Fire Skean, Water Edge, Bolt Edge
+Loja	026	volta_lojas_albrook	var_loja_026	ff6-var-loja_026.zip	sim	mapa 327 npc 16: Head Band, Bard's Hat, Mithril Vest, Ninja Gear, White Dress
+Loja	027	vector	var_loja_027	ff6-var-loja_027.zip	sim	Forged, Poison Claw, Epee, Blossom
+Loja	028	vector	var_loja_028	ff6-var-loja_028.zip	sim	Head Band, Bard's Hat, Mithril Vest, Ninja Gear, White Dress
+Loja	029	volta_lojas_tzen	var_loja_029	ff6-var-loja_029.zip	sim	mapa 309 npc 16: Air Lancet, Full Moon, Epee, Boomerang
+Loja	030	volta_lojas_tzen	var_loja_030	ff6-var-loja_030.zip	sim	mapa 310 npc 16: Bard's Hat, Mithril Helm, Mithril Vest, Ninja Gear, White Dress
+Loja	031	volta_lojas_tzen	var_loja_031	ff6-var-loja_031.zip	sim	mapa 307 npc 16: Potion, Tincture, Eyedrop, Green Cherry, Echo Screen, Revivify, Fenix Down, Tent
+Loja	032	volta_lojas_tzen	var_loja_032	ff6-var-loja_032.zip	sim	mapa 312 npc 16: Earrings, RunningShoes, Black Belt, Amulet
+Loja	033	volta_lojas_0	var_loja_033	ff6-var-loja_033.zip	sim	mapa 345 npc 16: Mithril Rod, Fire Rod, Ice Rod, Thunder Rod, Morning Star, Hawk Eye, Stout Spear, Darts
+Loja	034	volta_lojas_0	var_loja_034	ff6-var-loja_034.zip	sim	mapa 345 npc 17: Gold Shld, Tiger Mask, Tiara, Gold Helmet, Mystery Veil, Power Sash, Gaia Gear, Gold Armor
+Loja	035	volta_lojas_0	var_loja_035	ff6-var-loja_035.zip	sim	mapa 347 npc 16: Tonic, Potion, Tincture, Remedy, Warp Stone, Revivify, Fenix Down, Tent
+Loja	036	var_tela_carregar	var_loja_036	ff6-var-loja_036.zip	sim	Eyedrop, Tonic, Potion, Tincture, Echo Screen, Sleeping Bag, Tent, Sprint Shoes
+Loja	037	var_rua_eq_marandaeq	var_loja_037	ff6-var-loja_037.zip	sim	Mithril Pike, Trident, Poison Claw, Epee, Boomerang
+Loja	038	var_rua_eq_marandaeq	var_loja_038	ff6-var-loja_038.zip	sim	Bard's Hat, Green Beret, Mithril Helm, Mithril Vest, Mithril Mail
+Loja	039	var_merc1	var_loja_039	ff6-var-loja_039.zip	sim	Tonic, Fenix Down, Tent, Plumed Hat, Shuriken, Inviz Edge, Shadow Edge, Sprint Shoes
+Loja	040	volta_lojas_albrook	var_loja_040	ff6-var-loja_040.zip	sim	mapa 330 npc 16: Goggles, Peace Ring, Earrings, Sniper Sight, Wall Ring, Amulet
+Loja	041	narshe4	var_loja_041	ff6-var-loja_041.zip	sim	Poison Rod, Trident, Boomerang, Morning Star, Hawk Eye, Blossom
+Loja	042	narshe4	var_loja_042	ff6-var-loja_042.zip	sim	Gold Shld, Bard's Hat, Green Beret, Mithril Helm, Tiara, Gold Helmet, Mithril Mail, Power Sash
+Loja	043	narshe4	var_loja_043	ff6-var-loja_043.zip	sim	Earrings, Sniper Sight, RunningShoes, Wall Ring, Black Belt
+Loja	044	narshe4	var_loja_044	ff6-var-loja_044.zip	sim	Potion, Tincture, Fenix Down, Green Cherry, Tent, Fire Skean, Water Edge, Bolt Edge
+Loja	045	volta_lojas_0	var_loja_045	ff6-var-loja_045.zip	sim	mapa 350 npc 16: Earrings, Sniper Sight, RunningShoes, Wall Ring, Black Belt, DragoonBoots, Sprint Shoes
+Loja	046	volta_coin_0	var_loja_046	ff6-var-loja_046.zip	sim	Potion, Tincture, Revivify, Fenix Down, Remedy, Smoke Bomb, Warp Stone, Tent
+Loja	047	var_rua_eq_figaro	var_loja_047	ff6-var-loja_047.zip	sim	Potion, Tincture, Fenix Down, Revivify, Antidote, Eyedrop, Soft, Tent
+Loja	048	var_rua_albrook	var_loja_048	ff6-var-loja_048.zip	sim	mapa 328 npc 16: Potion, Tincture, Fenix Down, Revivify, Remedy, Sleeping Bag, Smoke Bomb, Warp Stone
+Loja	049	var_rua_albrook	var_loja_049	ff6-var-loja_049.zip	sim	mapa 326 npc 16: Flame Sabre, Blizzard, ThunderBlade
+Loja	050	var_rua_albrook	var_loja_050	ff6-var-loja_050.zip	sim	mapa 327 npc 16: Gold Shld, Bard's Hat, Green Beret, Gold Helmet, Gold Armor
+Loja	051	var_rua_albrook	var_loja_051	ff6-var-loja_051.zip	sim	mapa 330 npc 16: Sprint Shoes, Atlas Armlet, Earrings, Barrier Ring, MithrilGlove, True Knight, Wall Ring, Jewel Ring
+Loja	052	var_rua_tzen	var_loja_052	ff6-var-loja_052.zip	sim	mapa 309 npc 16: Kaiser, Poison Claw, Flame Sabre, Blizzard, ThunderBlade, Fire Knuckle
+Loja	053	var_rua_tzen	var_loja_053	ff6-var-loja_053.zip	sim	mapa 310 npc 16: Gold Shld, Beret, Tiger Mask, Gold Helmet, Power Sash, Gold Armor
+Loja	054	var_rua_tzen	var_loja_054	ff6-var-loja_054.zip	sim	mapa 307 npc 16: Potion, Tincture, Green Cherry, Fenix Down, Echo Screen, Revivify, Sleeping Bag, Super Ball
+Loja	055	var_rua_tzen	var_loja_055	ff6-var-loja_055.zip	sim	mapa 312 npc 16: DragoonBoots, Sneak Ring, Black Belt, Back Guard, Sniper Sight, Peace Ring, Jewel Ring, Amulet
+Loja	056	var_rua_nikeah	var_loja_056	ff6-var-loja_056.zip	sim	mapa 169 npc 17: Rune Edge, Flame Sabre, Blizzard, ThunderBlade, Enhancer
+Loja	057	var_rua_nikeah	var_loja_057	ff6-var-loja_057.zip	sim	mapa 169 npc 19: Diamond Shld, Bard's Hat, Green Beret, Diamond Helm, Gaia Gear, Power Sash, Diamond Vest
+Loja	058	var_rua_nikeah	var_loja_058	ff6-var-loja_058.zip	sim	mapa 169 npc 16: Potion, Tincture, Soft, Fenix Down, Revivify, Remedy, Sleeping Bag, Tent
+Loja	059	var_rua_nikeah	var_loja_059	ff6-var-loja_059.zip	sim	mapa 169 npc 18: White Cape, Cure Ring, Zephyr Cape, Gale Hairpin, Hyper Wrist, Beads, Amulet, Czarina Ring
+Loja	060	var_rua_sfigaro	var_loja_060	ff6-var-loja_060.zip	sim	mapa 77 npc 18: Trident, Stout Spear, Enhancer, Gold Lance
+Loja	061	var_rua_sfigaro	var_loja_061	ff6-var-loja_061.zip	sim	mapa 77 npc 19: Diamond Shld, Bard's Hat, Green Beret, Diamond Helm, Gaia Gear, Diamond Vest, DiamondArmor
+Loja	062	var_rua_sfigaro	var_loja_062	ff6-var-loja_062.zip	sim	mapa 76 npc 18: Goggles, Star Pendant, Fairy Ring, Amulet, RunningShoes, Wall Ring, Cure Ring, Czarina Ring
+Loja	063	var_rua_sfigaro	var_loja_063	ff6-var-loja_063.zip	sim	mapa 85 npc 18: Potion, Tincture, Eyedrop, Echo Screen, Fenix Down, Revivify, Remedy, Tent
+Loja	064	opc_b_figaro1	var_loja_064	ff6-var-loja_064.zip	sim	Potion, Tincture, Antidote, Eyedrop, Echo Screen, Fenix Down, Remedy, Tent
+Loja	065	var_rua_kohlingen	var_loja_065	ff6-var-loja_065.zip	sim	mapa 194 npc 16: Darts, Dice, Trump, Enhancer, Gold Lance
+Loja	066	var_rua_kohlingen	var_loja_066	ff6-var-loja_066.zip	sim	mapa 194 npc 17: Diamond Shld, Bard's Hat, Green Beret, Diamond Helm, Diamond Vest, DiamondArmor
+Loja	067	var_rua_kohlingen	var_loja_067	ff6-var-loja_067.zip	sim	mapa 194 npc 18: Potion, Tincture, Antidote, Fenix Down, Revivify, Remedy, Sleeping Bag, Tent
+Loja	068	-	-	-	IMPOSSIVEL	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	069	-	-	-	IMPOSSIVEL	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	070	-	-	-	IMPOSSIVEL	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	071	-	-	-	IMPOSSIVEL	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	072	var_rua_thamasa	var_loja_072	ff6-var-loja_072.zip	sim	mapa 345 npc 16: DaVinci Brsh, Gravity Rod, Pearl Rod, Trump, Gold Lance, Man Eater, Shuriken, Ninja Star
+Loja	073	var_rua_thamasa	var_loja_073	ff6-var-loja_073.zip	sim	mapa 345 npc 17: Mystery Veil, Circlet, Dark Hood, Light Robe, Diamond Vest
+Loja	074	var_rua_thamasa	var_loja_074	ff6-var-loja_074.zip	sim	mapa 347 npc 16: Potion, Tincture, Fenix Down, Revivify, Remedy, Smoke Bomb, Sleeping Bag, Tent
+Loja	075	var_rua_thamasa	var_loja_075	ff6-var-loja_075.zip	sim	mapa 350 npc 16: Barrier Ring, Fairy Ring, Wall Ring, Jewel Ring, Czarina Ring, Guard Ring, Peace Ring, Cure Ring
+Loja	076	var_rua_jidoor	var_loja_076	ff6-var-loja_076.zip	sim	mapa 204 npc 16: Man Eater, Partisan, Crystal, Sniper
+Loja	077	var_rua_jidoor	var_loja_077	ff6-var-loja_077.zip	sim	mapa 203 npc 16: Circlet, Dark Hood, Crystal Helm, Dark Gear
+Loja	078	var_rua_jidoor	var_loja_078	ff6-var-loja_078.zip	sim	mapa 201 npc 16: Potion, Tincture, Fenix Down, Revivify, Remedy, Warp Stone, Sleeping Bag, Tent
+Loja	079	var_rua_jidoor	var_loja_079	ff6-var-loja_079.zip	sim	mapa 202 npc 16: Czarina Ring, Guard Ring, Atlas Armlet, Cherub Down
+Loja	080	var_rua_maranda	var_loja_080	ff6-var-loja_080.zip	sim	mapa 289 npc 16: Gravity Rod, SwordBreaker, Falchion, Fire Skean, Water Edge, Bolt Edge, Inviz Edge, Shadow Edge
+Loja	081	var_rua_maranda	var_loja_081	ff6-var-loja_081.zip	sim	mapa 290 npc 16: Crystal Shld, Crystal Helm, Oath Veil, Dark Gear, Tao Robe, Crystal Mail
+Loja	082	var_fig1	var_loja_082	ff6-var-loja_082.zip	sim	AutoCrossbow, NoiseBlaster, Bio Blaster
+Loja	083	var_rua_eq_figaro	var_loja_083	ff6-var-loja_083.zip	sim	AutoCrossbow, NoiseBlaster, Bio Blaster, Flash, Drill
+Loja	084	itens_figaro	var_loja_084	ff6-var-loja_084.zip	sim	AutoCrossbow, NoiseBlaster, Bio Blaster, Flash, Debilitator, Drill
+Loja	085	volta_ini_trem4	var_loja_085	ff6-var-loja_085.zip	sim	Tonic, Potion, Antidote, Green Cherry, Fenix Down, Sleeping Bag, Shuriken
+Loja	086	-	-	-	IMPOSSIVEL	nenhum evento da ROM chama a loja 86
+Tela	Coliseu: luta ganha	itens_col_16902462	var_tela_coliseu__luta_ganha	ff6-var-tela_coliseu__luta_ganha.zip	sim	Terra com Ribbon
+Tela	Coliseu: luta perdida	var_rua_coliseu	var_tela_coliseu__luta_perdida	ff6-var-tela_coliseu__luta_perdida.zip	sim	Locke com Potion contra Chupon; premio Elixir
+Tela	Leilao: lance ganho	esc_a5e_15597368	var_tela_leilao__lance_ganho	ff6-var-tela_leilao__lance_ganho.zip	sim	Golem por 20000
+Tela	Leilao: lance recusado	esc_a5e_15597368	var_tela_leilao__lance_recusado	ff6-var-tela_leilao__lance_recusado.zip	sim	I'll pass
+Tela	Leilao: outro comprador	esc_a54_15589248	var_tela_leilao__outro_comprador	ff6-var-tela_leilao__outro_comprador.zip	sim	o pai leva por 1000000
+Tela	Salvar	itens_salvo3	var_tela_salvar	ff6-var-tela_salvar.zip	sim	no ponto de salvamento, espaco 3
+Tela	Carregar	var_liga	var_tela_carregar	ff6-var-tela_carregar.zip	sim	carrega o espaco 1
+Tela	Tent no ponto de salvamento	itens_salvo3	var_tela_tent_no_ponto_de_salvamento	ff6-var-tela_tent_no_ponto_de_salvamento.zip	sim	barraca no ponto de salvamento: 64 -> 63
+Tela	Derrota (game over)	var_slot_joker_doom_do_inimigo	var_tela_derrota__game_over	ff6-var-tela_derrota__game_over.zip	sim	Annihilated, game over e volta ao ultimo save (carrega o jogo salvo)
+Historia	Cid salvo	ruina0	var_historia_cid_salvo	ff6-var-historia_cid_salvo.zip	sim	20 rodadas de peixe, vida 265; o Cid mostra a jangada e a Celes parte com ele vivo
+Historia	Cid morre	ruina0	var_historia_cid_morre	ff6-var-historia_cid_morre.zip	sim	sem comida a vida chega a 0; o Cid morre e a Celes vai ao penhasco
+Historia	Shadow perdido no Continente Flutuante	esc_872_4661016	var_historia_shadow_perdido_no_continente_flutuante	ff6-var-historia_shadow_perdido_no_continente_flutuante.zip	sim	resposta 0; marca do Shadow (2E3) = 0; ate a ilha
+Historia	Shadow salvo	esc_872_4661016	var_historia_shadow_salvo	ff6-var-historia_shadow_salvo.zip	sim	resposta 1; marca do Shadow (2E3) = 1; ate a ilha
+Historia	Cenario Locke primeiro	var_cenarios	var_historia_cenario_locke_primeiro	ff6-var-historia_cenario_locke_primeiro.zip	sim	escolhido na tela dos tres cenarios; abre no mapa 75
+Historia	Cenario Sabin primeiro	var_cenarios	var_historia_cenario_sabin_primeiro	ff6-var-historia_cenario_sabin_primeiro.zip	sim	escolhido na tela dos tres cenarios; abre no mapa 0
+Historia	Cenario Terra primeiro	var_cenarios	var_historia_cenario_terra_primeiro	ff6-var-historia_cenario_terra_primeiro.zip	sim	escolhido na tela dos tres cenarios; abre no mapa 113
+Historia	Banquete pontuacao baixa	esc_6eb_3041928	var_historia_banquete_pontuacao_baixa	ff6-var-historia_banquete_pontuacao_baixa.zip	sim	pontuacao final 48; respostas 6eb:1 6f0:1 722:0 725:0 6f8:0 6fd:1 701:1 6f8:1 705:1 708:2 712:1 713:0
+Historia	Banquete pontuacao media	esc_6eb_3041928	var_historia_banquete_pontuacao_media	ff6-var-historia_banquete_pontuacao_media.zip	sim	pontuacao final 63; respostas 6eb:0 6f0:2 722:2 725:2 6f8:1 6fd:1 701:0 6f8:2 705:1 708:0 712:0
+Historia	Banquete pontuacao maxima	esc_6eb_3041928	var_historia_banquete_pontuacao_maxima	ff6-var-historia_banquete_pontuacao_maxima.zip	sim	pontuacao final 73; respostas 6eb:2 6f0:0 722:1 725:1 6f8:2 6fd:0 6f8:1 6fe:1 701:0 6f8:2 705:0
+Historia	Opera: Celes erra a letra e e expulsa	esc_4b9_1865832	var_historia_opera__celes_erra_a_letra_e_e_expulsa	ff6-var-historia_opera__celes_erra_a_letra_e_e_expulsa.zip	sim	resposta errada na primeira linha; "You're outta here!" e volta ao mapa-mundi
+Historia	Opera: tempo esgotado	tr_1897312	var_historia_opera__tempo_esgotado	ff6-var-historia_opera__tempo_esgotado.zip	sim	parado na viga ate o relogio zerar; mapa final 0
+Historia	Vargas com grupo diferente	-	-	-	IMPOSSIVEL	o grupo ate o Vargas e sempre Terra, Locke e Edgar: o jogo so junta os tres no castelo de Figaro e nao ha tela de escolha de grupo nem saida de personagem antes da base dos Returners; a luta (formacao 435) so abre no evento CA/8314, que nao se repete
+Historia	Final com todos os 14	itens_kefka_vencido	var_historia_final_com_todos_os_14	ff6-var-historia_final_com_todos_os_14.zip	sim	14 personagens recrutados (mascaras 3FFF); do Kefka vencido ate THE END
+Historia	Final com o grupo minimo (3)	var_tmk2	var_historia_final_com_o_grupo_minimo__3	ff6-var-historia_final_com_o_grupo_minimo__3.zip	sim	Celes, Edgar e Setzer sozinhos, um por grupo na torre, e os tres contra o Kefka; ate THE END
+Historia	Final sem Terra no grupo	var_tsk1	var_historia_final_sem_terra_no_grupo	ff6-var-historia_final_sem_terra_no_grupo.zip	sim	torre e Kefka com 12 personagens, a Terra ficou na aeronave; ate THE END
+Historia	Sonhos do Shadow	var_col3	var_historia_sonhos_do_shadow	ff6-var-historia_sonhos_do_shadow.zip	sim	4 sonhos em sequencia na estalagem do Coliseu: [['1cb'], ['1cc', '1cd', '1ce'], ['1cf', '1d0', '1d1'], ['1d8', '1d9']]
+Escolha	fala a.0	esc_a_25174	var_escolha_a_0	ff6-var-escolha_a_0.zip	sim	mapa 41; depois: livre; falas 6d4
+Escolha	fala a.1	esc_a_25174	var_escolha_a_1	ff6-var-escolha_a_1.zip	sim	mapa 41; depois: livre; falas 
+Escolha	fala 36.0	esc_36_122906	var_escolha_36_0	ff6-var-escolha_36_0.zip	sim	mapa 51; depois: livre; falas 37
+Escolha	fala 36.1	esc_36_122906	var_escolha_36_1	ff6-var-escolha_36_1.zip	sim	mapa 51; depois: livre; falas 
+Escolha	fala ae.0	esc_ae_407280	var_escolha_ae_0	ff6-var-escolha_ae_0.zip	sim	mapa 83; depois: livre; falas b2 18e
+Escolha	fala ae.1	esc_ae_407280	var_escolha_ae_1	ff6-var-escolha_ae_1.zip	sim	mapa 83; depois: livre; falas 
+Escolha	fala af.0	esc_af_414032	var_escolha_af_0	ff6-var-escolha_af_0.zip	sim	mapa 84; depois: livre; falas 
+Escolha	fala af.1	esc_af_414032	var_escolha_af_1	ff6-var-escolha_af_1.zip	sim	mapa 84; depois: livre; falas 
+Escolha	fala e0.0	esc_e0_382320	var_escolha_e0_0	ff6-var-escolha_e0_0.zip	sim	mapa 75; depois: livre; falas e1 175
+Escolha	fala e0.1	esc_e0_382320	var_escolha_e0_1	ff6-var-escolha_e0_1.zip	sim	mapa 86; depois: livre; falas e2
+Escolha	fala e0.2	esc_e0_382320	var_escolha_e0_2	ff6-var-escolha_e0_2.zip	sim	mapa 75; depois: livre; falas e1 175
+Escolha	fala 111.0	esc_111_28779	var_escolha_111_0	ff6-var-escolha_111_0.zip	sim	mapa 111; depois: livre; falas 
+Escolha	fala 111.1	esc_111_28779	var_escolha_111_1	ff6-var-escolha_111_1.zip	sim	mapa 111; depois: livre; falas 
+Escolha	fala 112.0	esc_112_8031464	var_escolha_112_0	ff6-var-escolha_112_0.zip	sim	mapa 206; depois: livre; falas 
+Escolha	fala 112.1	esc_112_8031464	var_escolha_112_1	ff6-var-escolha_112_1.zip	sim	mapa 206; depois: livre; falas 
+Escolha	fala 113.0	esc_113_4432238	var_escolha_113_0	ff6-var-escolha_113_0.zip	sim	mapa 0; depois: limite; falas 3a5 3a6
+Escolha	fala 113.1	esc_113_4432238	var_escolha_113_1	ff6-var-escolha_113_1.zip	sim	mapa 205; depois: livre; falas 
+Escolha	fala 12b.0	esc_12b_30146	var_escolha_12b_0	ff6-var-escolha_12b_0.zip	sim	mapa 109; depois: livre; falas 
+Escolha	fala 12b.1	esc_12b_30146	var_escolha_12b_1	ff6-var-escolha_12b_1.zip	sim	mapa 109; depois: livre; falas 
+Escolha	fala 131.0	esc_131_33344	var_escolha_131_0	ff6-var-escolha_131_0.zip	sim	mapa 109; depois: limite; falas 132 133 13a 13b 13c 13e 13f 154 151 152 153 155
+Escolha	fala 131.1	esc_131_33344	var_escolha_131_1	ff6-var-escolha_131_1.zip	sim	mapa 109; depois: livre; falas 134
+Escolha	fala 167.0	esc_167_41256	var_escolha_167_0	ff6-var-escolha_167_0.zip	sim	mapa 113; depois: luta ['Nautiloid', 'Exocite']; falas 169
+Escolha	fala 167.1	esc_167_41256	var_escolha_167_1	ff6-var-escolha_167_1.zip	sim	mapa 113; depois: livre; falas 
+Escolha	fala 16a.0	esc_16a_43576	var_escolha_16a_0	ff6-var-escolha_16a_0.zip	sim	mapa 113; depois: luta ['Pterodon', 'Exocite', 'Exocite']; falas 
+Escolha	fala 16a.1	esc_16a_43576	var_escolha_16a_1	ff6-var-escolha_16a_1.zip	sim	mapa 113; depois: luta ['Nautiloid', 'Exocite', 'Pterodon']; falas 
+Escolha	fala 16a.2	esc_16a_43576	var_escolha_16a_2	ff6-var-escolha_16a_2.zip	sim	mapa 113; depois: luta ['Nautiloid', 'Exocite', 'Pterodon']; falas 
+Escolha	fala 16e.0	esc_16e_67448	var_escolha_16e_0	ff6-var-escolha_16e_0.zip	sim	mapa 113; depois: luta ['Nautiloid', 'Exocite', 'Pterodon']; falas 
+Escolha	fala 16e.1	esc_16e_67448	var_escolha_16e_1	ff6-var-escolha_16e_1.zip	sim	mapa 113; depois: luta ['Nautiloid', 'Exocite', 'Pterodon']; falas 
+Escolha	fala 182.0	esc_182_404624	var_escolha_182_0	ff6-var-escolha_182_0.zip	sim	mapa 83; depois: livre; falas 185 186 187 188 189 18a 18b 18c 18f 190
+Escolha	fala 182.1	esc_182_404624	var_escolha_182_1	ff6-var-escolha_182_1.zip	sim	mapa 83; depois: livre; falas 
+Escolha	fala 19c.0	esc_19c_392344	var_escolha_19c_0	ff6-var-escolha_19c_0.zip	sim	mapa 83; depois: livre; falas 
+Escolha	fala 19c.1	esc_19c_392344	var_escolha_19c_1	ff6-var-escolha_19c_1.zip	sim	mapa 83; depois: livre; falas 
+Escolha	fala 1bb.0	esc_1bb_13339433	var_escolha_1bb_0	ff6-var-escolha_1bb_0.zip	sim	mapa 116; depois: livre; falas 
+Escolha	fala 1bb.1	esc_1bb_13339433	var_escolha_1bb_1	ff6-var-escolha_1bb_1.zip	sim	mapa 116; depois: livre; falas 
+Escolha	fala 1bd.0	esc_1bd_531945	var_escolha_1bd_0	ff6-var-escolha_1bd_0.zip	sim	mapa 115; depois: menu; falas 
+Escolha	fala 1bd.1	esc_1bd_531945	var_escolha_1bd_1	ff6-var-escolha_1bd_1.zip	sim	mapa 115; depois: livre; falas 
+Escolha	fala 1c2.0	esc_1c2_531725	var_escolha_1c2_0	ff6-var-escolha_1c2_0.zip	sim	mapa 115; depois: menu; falas 
+Escolha	fala 1c2.1	esc_1c2_531725	var_escolha_1c2_1	ff6-var-escolha_1c2_1.zip	sim	mapa 115; depois: livre; falas 
+Escolha	fala 1ca.0	esc_1ca_530704	var_escolha_1ca_0	ff6-var-escolha_1ca_0.zip	sim	mapa 115; depois: livre; falas 1c9
+Escolha	fala 1ca.1	esc_1ca_530704	var_escolha_1ca_1	ff6-var-escolha_1ca_1.zip	sim	mapa 115; depois: livre; falas 
+Escolha	fala 1df.0	esc_1df_13956024	var_escolha_1df_0	ff6-var-escolha_1df_0.zip	sim	mapa 61; depois: livre; falas 3d8
+Escolha	fala 1df.1	esc_1df_13956024	var_escolha_1df_1	ff6-var-escolha_1df_1.zip	sim	mapa 61; depois: livre; falas 
+Escolha	fala 1fe.0	esc_1fe_616776	var_escolha_1fe_0	ff6-var-escolha_1fe_0.zip	sim	mapa 117; depois: luta ['Doberman', 'Doberman', 'Doberman']; falas 1ff 200
+Escolha	fala 1fe.1	esc_1fe_616776	var_escolha_1fe_1	ff6-var-escolha_1fe_1.zip	sim	mapa 117; depois: livre; falas 1ff 201 200 202 1fd
+Escolha	fala 1fe.2	esc_1fe_616776	var_escolha_1fe_2	ff6-var-escolha_1fe_2.zip	sim	mapa 117; depois: livre; falas 
+Escolha	fala 269.0	esc_269_4195	var_escolha_269_0	ff6-var-escolha_269_0.zip	sim	mapa 105; depois: livre; falas 26a
+Escolha	fala 269.1	esc_269_4195	var_escolha_269_1	ff6-var-escolha_269_1.zip	sim	mapa 105; depois: livre; falas 
+Escolha	fala 273.0	esc_273_2630932	var_escolha_273_0	ff6-var-escolha_273_0.zip	sim	mapa 104; depois: livre; falas 274
+Escolha	fala 273.1	esc_273_2630932	var_escolha_273_1	ff6-var-escolha_273_1.zip	sim	mapa 104; depois: livre; falas 
+Escolha	fala 28c.0	esc_28c_321350	var_escolha_28c_0	ff6-var-escolha_28c_0.zip	sim	mapa 147; depois: livre; falas 291 28a 294 b1a
+Escolha	fala 28c.1	esc_28c_321350	var_escolha_28c_1	ff6-var-escolha_28c_1.zip	sim	mapa 147; depois: livre; falas 
+Escolha	fala 296.0	esc_296_271558	var_escolha_296_0	ff6-var-escolha_296_0.zip	sim	mapa 146; depois: livre; falas 297
+Escolha	fala 296.1	esc_296_271558	var_escolha_296_1	ff6-var-escolha_296_1.zip	sim	mapa 146; depois: livre; falas 295
+Escolha	fala 296.2	esc_296_271558	var_escolha_296_2	ff6-var-escolha_296_2.zip	sim	mapa 146; depois: livre; falas 
+Escolha	fala 2cc.0	esc_2cc_294870	var_escolha_2cc_0	ff6-var-escolha_2cc_0.zip	sim	mapa 145; depois: livre; falas 
+Escolha	fala 2cc.1	esc_2cc_294870	var_escolha_2cc_1	ff6-var-escolha_2cc_1.zip	sim	mapa 145; depois: livre; falas 
+Escolha	fala 2d0.0	esc_2d0_296997	var_escolha_2d0_0	ff6-var-escolha_2d0_0.zip	sim	mapa 145; depois: menu; falas 
+Escolha	fala 2d0.1	esc_2d0_296997	var_escolha_2d0_1	ff6-var-escolha_2d0_1.zip	sim	mapa 145; depois: livre; falas 
+Escolha	fala 2e5.0	esc_2e5_1037008	var_escolha_2e5_0	ff6-var-escolha_2e5_0.zip	sim	mapa 156; depois: luta ['Piranha', 'Piranha', 'Piranha', 'Piranha', 'Piranha', 'Rizopas']; falas 
+Escolha	fala 2e5.1	esc_2e5_1037008	var_escolha_2e5_1	ff6-var-escolha_2e5_1.zip	sim	mapa 156; depois: livre; falas 
+Escolha	fala 2f1.0	esc_2f1_4453712	var_escolha_2f1_0	ff6-var-escolha_2f1_0.zip	sim	mapa 157; depois: livre; falas 2f2
+Escolha	fala 2f1.1	esc_2f1_4453712	var_escolha_2f1_1	ff6-var-escolha_2f1_1.zip	sim	mapa 157; depois: livre; falas 2f3
+Escolha	fala 2fd.0	esc_2fd_4460151	var_escolha_2fd_0	ff6-var-escolha_2fd_0.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 2fd.1	esc_2fd_4460151	var_escolha_2fd_1	ff6-var-escolha_2fd_1.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 301.0	esc_301_4468012	var_escolha_301_0	ff6-var-escolha_301_0.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 301.1	esc_301_4468012	var_escolha_301_1	ff6-var-escolha_301_1.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 303.0	esc_303_4475825	var_escolha_303_0	ff6-var-escolha_303_0.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 303.1	esc_303_4475825	var_escolha_303_1	ff6-var-escolha_303_1.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 305.0	esc_305_4483671	var_escolha_305_0	ff6-var-escolha_305_0.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 305.1	esc_305_4483671	var_escolha_305_1	ff6-var-escolha_305_1.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 307.0	esc_307_4491465	var_escolha_307_0	ff6-var-escolha_307_0.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 307.1	esc_307_4491465	var_escolha_307_1	ff6-var-escolha_307_1.zip	sim	mapa 163; depois: livre; falas 
+Escolha	fala 32a.0	esc_32a_1352328	var_escolha_32a_0	ff6-var-escolha_32a_0.zip	sim	mapa 187; depois: livre; falas 
+Escolha	fala 32a.1	esc_32a_1352328	var_escolha_32a_1	ff6-var-escolha_32a_1.zip	sim	mapa 30; depois: limite; falas 33b 33c 33d 33e b84 345 346 347 348 349 34a 365
+Escolha	fala 32c.0	esc_32c_17028680	var_escolha_32c_0	ff6-var-escolha_32c_0.zip	sim	mapa 91; depois: livre; falas 
+Escolha	fala 32c.1	esc_32c_17028680	var_escolha_32c_1	ff6-var-escolha_32c_1.zip	sim	mapa 187; depois: livre; falas 
+Escolha	fala 36a.0	esc_36a_1366240	var_escolha_36a_0	ff6-var-escolha_36a_0.zip	sim	mapa 5; depois: escolha 36d
+Escolha	fala 36a.1	esc_36a_1366240	var_escolha_36a_1	ff6-var-escolha_36a_1.zip	sim	mapa 22; depois: livre; falas 
+Escolha	fala 36d.0	esc_36d_1366568	var_escolha_36d_0	ff6-var-escolha_36d_0.zip	sim	mapa 5; depois: menu; falas 36e
+Escolha	fala 36d.1	esc_36d_1366568	var_escolha_36d_1	ff6-var-escolha_36d_1.zip	sim	mapa 5; depois: menu; falas 
+Escolha	fala 386.0	esc_386_1618904	var_escolha_386_0	ff6-var-escolha_386_0.zip	sim	mapa 30; depois: menu; falas 
+Escolha	fala 386.1	esc_386_1618904	var_escolha_386_1	ff6-var-escolha_386_1.zip	sim	mapa 30; depois: livre; falas 
+Escolha	fala 3a7.0	esc_3a7_4452604	var_escolha_3a7_0	ff6-var-escolha_3a7_0.zip	sim	mapa 0; depois: limite; falas 
+Escolha	fala 3a7.1	esc_3a7_4452604	var_escolha_3a7_1	ff6-var-escolha_3a7_1.zip	sim	mapa 15; depois: livre; falas 
+Escolha	fala 3d3.0	esc_3d3_13725952	var_escolha_3d3_0	ff6-var-escolha_3d3_0.zip	sim	mapa 61; depois: escolha 1df
+Escolha	fala 3d3.1	esc_3d3_13725952	var_escolha_3d3_1	ff6-var-escolha_3d3_1.zip	sim	mapa 61; depois: livre; falas 
+Escolha	fala 3d4.0	esc_3d4_5361920	var_escolha_3d4_0	ff6-var-escolha_3d4_0.zip	sim	mapa 61; depois: livre; falas 3d7 3d8
+Escolha	fala 3d4.1	esc_3d4_5361920	var_escolha_3d4_1	ff6-var-escolha_3d4_1.zip	sim	mapa 61; depois: livre; falas 
+Escolha	fala 3e7.0	esc_3e7_1620613	var_escolha_3e7_0	ff6-var-escolha_3e7_0.zip	sim	mapa 191; depois: livre; falas 
+Escolha	fala 3e7.1	esc_3e7_1620613	var_escolha_3e7_1	ff6-var-escolha_3e7_1.zip	sim	mapa 191; depois: livre; falas 
+Escolha	fala 41d.0	esc_41d_6886768	var_escolha_41d_0	ff6-var-escolha_41d_0.zip	sim	mapa 225; depois: escolha 41f
+Escolha	fala 41d.1	esc_41d_6886768	var_escolha_41d_1	ff6-var-escolha_41d_1.zip	sim	mapa 225; depois: escolha 41f
+Escolha	fala 41d.2	esc_41d_6886768	var_escolha_41d_2	ff6-var-escolha_41d_2.zip	sim	mapa 225; depois: escolha 41f
+Escolha	fala 41d.3	esc_41d_6886768	var_escolha_41d_3	ff6-var-escolha_41d_3.zip	sim	mapa 225; depois: escolha 41f
+Escolha	fala 41d.4	esc_41d_6886768	var_escolha_41d_4	ff6-var-escolha_41d_4.zip	sim	mapa 225; depois: escolha 41f
+Escolha	fala 41d.5	esc_41d_6886768	var_escolha_41d_5	ff6-var-escolha_41d_5.zip	sim	mapa 225; depois: escolha 41f
+Escolha	fala 41f.0	esc_41f_6886936	var_escolha_41f_0	ff6-var-escolha_41f_0.zip	sim	mapa 225; depois: escolha 420
+Escolha	fala 41f.1	esc_41f_6886936	var_escolha_41f_1	ff6-var-escolha_41f_1.zip	sim	mapa 225; depois: escolha 420
+Escolha	fala 41f.2	esc_41f_6886936	var_escolha_41f_2	ff6-var-escolha_41f_2.zip	sim	mapa 225; depois: escolha 420
+Escolha	fala 41f.3	esc_41f_6886936	var_escolha_41f_3	ff6-var-escolha_41f_3.zip	sim	mapa 225; depois: escolha 420
+Escolha	fala 41f.4	esc_41f_6886936	var_escolha_41f_4	ff6-var-escolha_41f_4.zip	sim	mapa 225; depois: escolha 420
+Escolha	fala 420.0	esc_420_6887096	var_escolha_420_0	ff6-var-escolha_420_0.zip	sim	mapa 225; depois: livre; falas 42b
+Escolha	fala 420.1	esc_420_6887096	var_escolha_420_1	ff6-var-escolha_420_1.zip	sim	mapa 225; depois: livre; falas 42b
+Escolha	fala 420.2	esc_420_6887096	var_escolha_420_2	ff6-var-escolha_420_2.zip	sim	mapa 225; depois: livre; falas 42b
+Escolha	fala 420.3	esc_420_6887096	var_escolha_420_3	ff6-var-escolha_420_3.zip	sim	mapa 225; depois: livre; falas 42b
+Escolha	fala 420.4	esc_420_6887096	var_escolha_420_4	ff6-var-escolha_420_4.zip	sim	mapa 225; depois: livre; falas 
+Escolha	fala 427.0	esc_427_6939576	var_escolha_427_0	ff6-var-escolha_427_0.zip	sim	mapa 221; depois: livre; falas 428
+Escolha	fala 427.1	esc_427_6939576	var_escolha_427_1	ff6-var-escolha_427_1.zip	sim	mapa 221; depois: livre; falas 
+Escolha	fala 4b5.0	esc_4b5_13967449	var_escolha_4b5_0	ff6-var-escolha_4b5_0.zip	sim	mapa 238; depois: livre; falas 4b6
+Escolha	fala 4b5.1	esc_4b5_13967449	var_escolha_4b5_1	ff6-var-escolha_4b5_1.zip	sim	mapa 238; depois: livre; falas 
+Escolha	fala 4b9.0	esc_4b9_1865832	var_escolha_4b9_0	ff6-var-escolha_4b9_0.zip	sim	mapa 236; depois: escolha 4ba
+Escolha	fala 4b9.1	esc_4b9_1865832	var_escolha_4b9_1	ff6-var-escolha_4b9_1.zip	sim	mapa 0; depois: limite; falas 4bb 4bc
+Escolha	fala 517.0	esc_517_2990895	var_escolha_517_0	ff6-var-escolha_517_0.zip	sim	mapa 7; depois: livre; falas 
+Escolha	fala 517.1	esc_517_2990895	var_escolha_517_1	ff6-var-escolha_517_1.zip	sim	mapa 7; depois: livre; falas 
+Escolha	fala 524.0	esc_524_2488040	var_escolha_524_0	ff6-var-escolha_524_0.zip	sim	mapa 6; depois: escolha 525
+Escolha	fala 524.1	esc_524_2488040	var_escolha_524_1	ff6-var-escolha_524_1.zip	sim	mapa 6; depois: escolha 524
+Escolha	fala 525.0	esc_525_2488120	var_escolha_525_0	ff6-var-escolha_525_0.zip	sim	mapa 6; depois: livre; falas 526
+Escolha	fala 525.1	esc_525_2488120	var_escolha_525_1	ff6-var-escolha_525_1.zip	sim	mapa 6; depois: livre; falas 
+Escolha	fala 527.0	esc_527_4357176	var_escolha_527_0	ff6-var-escolha_527_0.zip	sim	mapa 6; depois: menu; falas 84d
+Escolha	fala 527.1	esc_527_4357176	var_escolha_527_1	ff6-var-escolha_527_1.zip	sim	mapa 0; depois: limite; falas 
+Escolha	fala 527.2	esc_527_4357176	var_escolha_527_2	ff6-var-escolha_527_2.zip	sim	mapa 6; depois: livre; falas 
+Escolha	fala 528.0	esc_528_2647288	var_escolha_528_0	ff6-var-escolha_528_0.zip	sim	mapa 7; depois: livre; falas 
+Escolha	fala 528.1	esc_528_2647288	var_escolha_528_1	ff6-var-escolha_528_1.zip	sim	mapa 7; depois: menu; falas 
+Escolha	fala 52a.0	esc_52a_2669032	var_escolha_52a_0	ff6-var-escolha_52a_0.zip	sim	mapa 0; depois: limite; falas 
+Escolha	fala 52a.1	esc_52a_2669032	var_escolha_52a_1	ff6-var-escolha_52a_1.zip	sim	mapa 6; depois: livre; falas 
+Escolha	fala 532.0	esc_532_2007374	var_escolha_532_0	ff6-var-escolha_532_0.zip	sim	mapa 249; depois: livre; falas 534
+Escolha	fala 532.1	esc_532_2007374	var_escolha_532_1	ff6-var-escolha_532_1.zip	sim	mapa 249; depois: luta ['Guard', 'Guard']; falas 533
+Escolha	fala 53d.0	esc_53d_2028334	var_escolha_53d_0	ff6-var-escolha_53d_0.zip	sim	mapa 247; depois: livre; falas 53e 53f
+Escolha	fala 53d.1	esc_53d_2028334	var_escolha_53d_1	ff6-var-escolha_53d_1.zip	sim	mapa 247; depois: livre; falas 552
+Escolha	fala 54e.0	esc_54e_2020240	var_escolha_54e_0	ff6-var-escolha_54e_0.zip	sim	mapa 242; depois: livre; falas 550
+Escolha	fala 54e.1	esc_54e_2020240	var_escolha_54e_1	ff6-var-escolha_54e_1.zip	sim	mapa 242; depois: livre; falas 
+Escolha	fala 559.0	esc_559_2007331	var_escolha_559_0	ff6-var-escolha_559_0.zip	sim	mapa 245; depois: livre; falas 55a
+Escolha	fala 559.1	esc_559_2007331	var_escolha_559_1	ff6-var-escolha_559_1.zip	sim	mapa 245; depois: livre; falas 
+Escolha	fala 591.0	esc_591_2390408	var_escolha_591_0	ff6-var-escolha_591_0.zip	sim	mapa 219; depois: livre; falas 592
+Escolha	fala 591.1	esc_591_2390408	var_escolha_591_1	ff6-var-escolha_591_1.zip	sim	mapa 217; depois: livre; falas 
+Escolha	fala 5ef.0	esc_5ef_10308072	var_escolha_5ef_0	ff6-var-escolha_5ef_0.zip	sim	mapa 24; depois: livre; falas 5f0
+Escolha	fala 5ef.1	esc_5ef_10308072	var_escolha_5ef_1	ff6-var-escolha_5ef_1.zip	sim	mapa 24; depois: livre; falas 5f0
+Escolha	fala 5f5.0	esc_5f5_12937056	var_escolha_5f5_0	ff6-var-escolha_5f5_0.zip	sim	mapa 283; depois: luta ['Umaro']; falas 5f6
+Escolha	fala 5f5.1	esc_5f5_12937056	var_escolha_5f5_1	ff6-var-escolha_5f5_1.zip	sim	mapa 283; depois: livre; falas 
+Escolha	fala 60d.0	esc_60d_6909016	var_escolha_60d_0	ff6-var-escolha_60d_0.zip	sim	mapa 288; depois: livre; falas 
+Escolha	fala 60d.1	esc_60d_6909016	var_escolha_60d_1	ff6-var-escolha_60d_1.zip	sim	mapa 288; depois: livre; falas 
+Escolha	fala 621.0	esc_621_4425022	var_escolha_621_0	ff6-var-escolha_621_0.zip	sim	mapa 306; depois: livre; falas 624
+Escolha	fala 621.1	esc_621_4425022	var_escolha_621_1	ff6-var-escolha_621_1.zip	sim	mapa 306; depois: livre; falas 
+Escolha	fala 622.0	esc_622_15340168	var_escolha_622_0	ff6-var-escolha_622_0.zip	sim	mapa 305; depois: livre; falas 624
+Escolha	fala 622.1	esc_622_15340168	var_escolha_622_1	ff6-var-escolha_622_1.zip	sim	mapa 305; depois: livre; falas 
+Escolha	fala 62a.0	esc_62a_5166240	var_escolha_62a_0	ff6-var-escolha_62a_0.zip	sim	mapa 308; depois: livre; falas 
+Escolha	fala 62a.1	esc_62a_5166240	var_escolha_62a_1	ff6-var-escolha_62a_1.zip	sim	mapa 308; depois: livre; falas 
+Escolha	fala 649.0	esc_649_3106703	var_escolha_649_0	ff6-var-escolha_649_0.zip	sim	mapa 325; depois: livre; falas 
+Escolha	fala 649.1	esc_649_3106703	var_escolha_649_1	ff6-var-escolha_649_1.zip	sim	mapa 325; depois: livre; falas 
+Escolha	fala 64b.0	esc_64b_4453771	var_escolha_64b_0	ff6-var-escolha_64b_0.zip	sim	mapa 160; depois: livre; falas 
+Escolha	fala 64b.1	esc_64b_4453771	var_escolha_64b_1	ff6-var-escolha_64b_1.zip	sim	mapa 160; depois: livre; falas 
+Escolha	fala 69b.0	esc_69b_2985753	var_escolha_69b_0	ff6-var-escolha_69b_0.zip	sim	mapa 384; depois: livre; falas 
+Escolha	fala 69b.1	esc_69b_2985753	var_escolha_69b_1	ff6-var-escolha_69b_1.zip	sim	mapa 384; depois: livre; falas 
+Escolha	fala 6dc.0	esc_6dc_8779496	var_escolha_6dc_0	ff6-var-escolha_6dc_0.zip	sim	mapa 12; depois: livre; falas 
+Escolha	fala 6dc.1	esc_6dc_8779496	var_escolha_6dc_1	ff6-var-escolha_6dc_1.zip	sim	mapa 12; depois: livre; falas 
+Escolha	fala 6dc.2	esc_6dc_8779496	var_escolha_6dc_2	ff6-var-escolha_6dc_2.zip	sim	mapa 12; depois: livre; falas 
+Escolha	fala 6eb.0	esc_6eb_3041928	var_escolha_6eb_0	ff6-var-escolha_6eb_0.zip	sim	mapa 251; depois: escolha 6f0
+Escolha	fala 6eb.1	esc_6eb_3041928	var_escolha_6eb_1	ff6-var-escolha_6eb_1.zip	sim	mapa 251; depois: escolha 6f0
+Escolha	fala 6eb.2	esc_6eb_3041928	var_escolha_6eb_2	ff6-var-escolha_6eb_2.zip	sim	mapa 251; depois: escolha 6f0
+Escolha	fala 6f0.0	esc_6f0_3042480	var_escolha_6f0_0	ff6-var-escolha_6f0_0.zip	sim	mapa 251; depois: escolha 722
+Escolha	fala 6f0.1	esc_6f0_3042480	var_escolha_6f0_1	ff6-var-escolha_6f0_1.zip	sim	mapa 251; depois: escolha 722
+Escolha	fala 6f0.2	esc_6f0_3042480	var_escolha_6f0_2	ff6-var-escolha_6f0_2.zip	sim	mapa 251; depois: escolha 722
+Escolha	fala 6f8.0	esc_6f8_3043952	var_escolha_6f8_0	ff6-var-escolha_6f8_0.zip	sim	mapa 251; depois: escolha 6fd
+Escolha	fala 6f8.1	esc_6f8_3043952	var_escolha_6f8_1	ff6-var-escolha_6f8_1.zip	sim	mapa 251; depois: escolha 6fd
+Escolha	fala 6f8.2	esc_6f8_3043952	var_escolha_6f8_2	ff6-var-escolha_6f8_2.zip	sim	mapa 251; depois: escolha 6fd
+Escolha	fala 6fd.0	esc_6fd_3044360	var_escolha_6fd_0	ff6-var-escolha_6fd_0.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 6fd.1	esc_6fd_3044360	var_escolha_6fd_1	ff6-var-escolha_6fd_1.zip	sim	mapa 251; depois: escolha 701
+Escolha	fala 6fe.0	esc_6fe_3044776	var_escolha_6fe_0	ff6-var-escolha_6fe_0.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 6fe.1	esc_6fe_3044776	var_escolha_6fe_1	ff6-var-escolha_6fe_1.zip	sim	mapa 251; depois: escolha 701
+Escolha	fala 701.0	esc_701_3045680	var_escolha_701_0	ff6-var-escolha_701_0.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 701.1	esc_701_3045680	var_escolha_701_1	ff6-var-escolha_701_1.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 705.0	esc_705_3046680	var_escolha_705_0	ff6-var-escolha_705_0.zip	sim	mapa 251; depois: livre; falas 
+Escolha	fala 705.1	esc_705_3046680	var_escolha_705_1	ff6-var-escolha_705_1.zip	sim	mapa 251; depois: escolha 708
+Escolha	fala 706.0	esc_706_3053336	var_escolha_706_0	ff6-var-escolha_706_0.zip	sim	mapa 251; depois: escolha 708
+Escolha	fala 706.1	esc_706_3053336	var_escolha_706_1	ff6-var-escolha_706_1.zip	sim	mapa 251; depois: livre; falas 
+Escolha	fala 708.0	esc_708_3053848	var_escolha_708_0	ff6-var-escolha_708_0.zip	sim	mapa 251; depois: escolha 712
+Escolha	fala 708.1	esc_708_3053848	var_escolha_708_1	ff6-var-escolha_708_1.zip	sim	mapa 251; depois: escolha 712
+Escolha	fala 708.2	esc_708_3053848	var_escolha_708_2	ff6-var-escolha_708_2.zip	sim	mapa 251; depois: escolha 712
+Escolha	fala 70b.0	esc_70b_3050056	var_escolha_70b_0	ff6-var-escolha_70b_0.zip	sim	mapa 251; depois: luta ['Sp Forces', 'Sp Forces', 'Sp Forces']; falas 
+Escolha	fala 70b.1	esc_70b_3050056	var_escolha_70b_1	ff6-var-escolha_70b_1.zip	sim	mapa 251; depois: livre; falas 
+Escolha	fala 712.0	esc_712_3055104	var_escolha_712_0	ff6-var-escolha_712_0.zip	sim	mapa 251; depois: livre; falas 714 715 716 718 719 71a 71b 71c 71d 71e 71f 720
+Escolha	fala 712.1	esc_712_3055104	var_escolha_712_1	ff6-var-escolha_712_1.zip	sim	mapa 251; depois: escolha 713
+Escolha	fala 713.0	esc_713_3055271	var_escolha_713_0	ff6-var-escolha_713_0.zip	sim	mapa 251; depois: livre; falas 714 715 716 718 719 71a 71b 71c 71d 71e 71f 720
+Escolha	fala 713.1	esc_713_3055271	var_escolha_713_1	ff6-var-escolha_713_1.zip	sim	mapa 251; depois: escolha 713
+Escolha	fala 722.0	esc_722_3043080	var_escolha_722_0	ff6-var-escolha_722_0.zip	sim	mapa 251; depois: escolha 725
+Escolha	fala 722.1	esc_722_3043080	var_escolha_722_1	ff6-var-escolha_722_1.zip	sim	mapa 251; depois: escolha 725
+Escolha	fala 722.2	esc_722_3043080	var_escolha_722_2	ff6-var-escolha_722_2.zip	sim	mapa 251; depois: escolha 725
+Escolha	fala 725.0	esc_725_3043576	var_escolha_725_0	ff6-var-escolha_725_0.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 725.1	esc_725_3043576	var_escolha_725_1	ff6-var-escolha_725_1.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 725.2	esc_725_3043576	var_escolha_725_2	ff6-var-escolha_725_2.zip	sim	mapa 251; depois: escolha 6f8
+Escolha	fala 790.0	esc_790_3519764	var_escolha_790_0	ff6-var-escolha_790_0.zip	sim	mapa 346; depois: livre; falas 1cb
+Escolha	fala 790.1	esc_790_3519764	var_escolha_790_1	ff6-var-escolha_790_1.zip	sim	mapa 346; depois: livre; falas 
+Escolha	fala 79d.0	esc_79d_3791496	var_escolha_79d_0	ff6-var-escolha_79d_0.zip	sim	mapa 343; depois: livre; falas 7bd 7be 7bf 7c0 7c1
+Escolha	fala 79d.1	esc_79d_3791496	var_escolha_79d_1	ff6-var-escolha_79d_1.zip	sim	mapa 346; depois: livre; falas 
+Escolha	fala 857.0	esc_857_4577128	var_escolha_857_0	ff6-var-escolha_857_0.zip	sim	mapa 394; depois: livre; falas 
+Escolha	fala 857.1	esc_857_4577128	var_escolha_857_1	ff6-var-escolha_857_1.zip	sim	mapa 6; depois: livre; falas 855
+Escolha	fala 872.0	esc_872_4661016	var_escolha_872_0	ff6-var-escolha_872_0.zip	sim	mapa 3; depois: limite; falas 875 876 877
+Escolha	fala 872.1	esc_872_4661016	var_escolha_872_1	ff6-var-escolha_872_1.zip	sim	mapa 393; depois: livre; falas 
+Escolha	fala 873.0	esc_873_4661231	var_escolha_873_0	ff6-var-escolha_873_0.zip	sim	mapa 3; depois: limite; falas 875 876 877
+Escolha	fala 873.1	esc_873_4661231	var_escolha_873_1	ff6-var-escolha_873_1.zip	sim	mapa 393; depois: livre; falas 
+Escolha	fala 8c8.0	esc_8c8_8200041	var_escolha_8c8_0	ff6-var-escolha_8c8_0.zip	sim	mapa 362; depois: livre; falas 8c9
+Escolha	fala 8c8.1	esc_8c8_8200041	var_escolha_8c8_1	ff6-var-escolha_8c8_1.zip	sim	mapa 362; depois: livre; falas 
+Escolha	fala 973.0	esc_973_8398080	var_escolha_973_0	ff6-var-escolha_973_0.zip	sim	mapa 413; depois: livre; falas 
+Escolha	fala 973.1	esc_973_8398080	var_escolha_973_1	ff6-var-escolha_973_1.zip	sim	mapa 413; depois: livre; falas 
+Escolha	fala 974.0	esc_974_8396960	var_escolha_974_0	ff6-var-escolha_974_0.zip	sim	mapa 413; depois: menu; falas 
+Escolha	fala 974.1	esc_974_8396960	var_escolha_974_1	ff6-var-escolha_974_1.zip	sim	mapa 413; depois: livre; falas 
+Escolha	fala 974.2	esc_974_8396960	var_escolha_974_2	ff6-var-escolha_974_2.zip	sim	mapa 413; depois: livre; falas 97c
+Escolha	fala 9b3.0	esc_9b3_6273528	var_escolha_9b3_0	ff6-var-escolha_9b3_0.zip	sim	mapa 299; depois: escolha 9b4
+Escolha	fala 9b3.1	esc_9b3_6273528	var_escolha_9b3_1	ff6-var-escolha_9b3_1.zip	sim	mapa 299; depois: escolha 9b5
+Escolha	fala 9b3.2	esc_9b3_6273528	var_escolha_9b3_2	ff6-var-escolha_9b3_2.zip	sim	mapa 299; depois: escolha 9b6
+Escolha	fala 9b3.3	esc_9b3_6273528	var_escolha_9b3_3	ff6-var-escolha_9b3_3.zip	sim	mapa 299; depois: escolha 9b7
+Escolha	fala 9b4.0	esc_9b4_6273776	var_escolha_9b4_0	ff6-var-escolha_9b4_0.zip	sim	mapa 299; depois: escolha 9b8
+Escolha	fala 9b4.1	esc_9b4_6273776	var_escolha_9b4_1	ff6-var-escolha_9b4_1.zip	sim	mapa 299; depois: escolha 9b9
+Escolha	fala 9b4.2	esc_9b4_6273776	var_escolha_9b4_2	ff6-var-escolha_9b4_2.zip	sim	mapa 299; depois: escolha 9ba
+Escolha	fala 9b5.0	esc_9b5_6273791	var_escolha_9b5_0	ff6-var-escolha_9b5_0.zip	sim	mapa 299; depois: escolha 9bb
+Escolha	fala 9b5.1	esc_9b5_6273791	var_escolha_9b5_1	ff6-var-escolha_9b5_1.zip	sim	mapa 299; depois: escolha 9bc
+Escolha	fala 9b5.2	esc_9b5_6273791	var_escolha_9b5_2	ff6-var-escolha_9b5_2.zip	sim	mapa 299; depois: escolha 9bd
+Escolha	fala 9b6.0	esc_9b6_6273806	var_escolha_9b6_0	ff6-var-escolha_9b6_0.zip	sim	mapa 299; depois: escolha 9be
+Escolha	fala 9b6.1	esc_9b6_6273806	var_escolha_9b6_1	ff6-var-escolha_9b6_1.zip	sim	mapa 299; depois: escolha 9bf
+Escolha	fala 9b6.2	esc_9b6_6273806	var_escolha_9b6_2	ff6-var-escolha_9b6_2.zip	sim	mapa 299; depois: escolha 9c0
+Escolha	fala 9b7.0	esc_9b7_6273821	var_escolha_9b7_0	ff6-var-escolha_9b7_0.zip	sim	mapa 299; depois: escolha 9c1
+Escolha	fala 9b7.1	esc_9b7_6273821	var_escolha_9b7_1	ff6-var-escolha_9b7_1.zip	sim	mapa 299; depois: escolha 9c2
+Escolha	fala 9b7.2	esc_9b7_6273821	var_escolha_9b7_2	ff6-var-escolha_9b7_2.zip	sim	mapa 299; depois: escolha 9c3
+Escolha	fala 9b8.0	esc_9b8_6274024	var_escolha_9b8_0	ff6-var-escolha_9b8_0.zip	sim	mapa 299; depois: livre; falas 9cd
+Escolha	fala 9b8.1	esc_9b8_6274024	var_escolha_9b8_1	ff6-var-escolha_9b8_1.zip	sim	mapa 299; depois: livre; falas 9cc
+Escolha	fala 9b9.0	esc_9b9_6274039	var_escolha_9b9_0	ff6-var-escolha_9b9_0.zip	sim	mapa 299; depois: livre; falas 9ce
+Escolha	fala 9b9.1	esc_9b9_6274039	var_escolha_9b9_1	ff6-var-escolha_9b9_1.zip	sim	mapa 299; depois: livre; falas 9cf
+Escolha	fala 9ba.0	esc_9ba_6274054	var_escolha_9ba_0	ff6-var-escolha_9ba_0.zip	sim	mapa 299; depois: livre; falas 9ca
+Escolha	fala 9ba.1	esc_9ba_6274054	var_escolha_9ba_1	ff6-var-escolha_9ba_1.zip	sim	mapa 299; depois: livre; falas 9cb
+Escolha	fala 9bb.0	esc_9bb_6274039	var_escolha_9bb_0	ff6-var-escolha_9bb_0.zip	sim	mapa 299; depois: livre; falas 9da
+Escolha	fala 9bb.1	esc_9bb_6274039	var_escolha_9bb_1	ff6-var-escolha_9bb_1.zip	sim	mapa 299; depois: livre; falas 9db
+Escolha	fala 9bc.0	esc_9bc_6274054	var_escolha_9bc_0	ff6-var-escolha_9bc_0.zip	sim	mapa 299; depois: livre; falas 9d9
+Escolha	fala 9bc.1	esc_9bc_6274054	var_escolha_9bc_1	ff6-var-escolha_9bc_1.zip	sim	mapa 299; depois: livre; falas 9d8
+Escolha	fala 9bd.0	esc_9bd_6274069	var_escolha_9bd_0	ff6-var-escolha_9bd_0.zip	sim	mapa 299; depois: livre; falas 9d6
+Escolha	fala 9bd.1	esc_9bd_6274069	var_escolha_9bd_1	ff6-var-escolha_9bd_1.zip	sim	mapa 299; depois: livre; falas 9d7
+Escolha	fala 9be.0	esc_9be_6274054	var_escolha_9be_0	ff6-var-escolha_9be_0.zip	sim	mapa 299; depois: livre; falas 9d4
+Escolha	fala 9be.1	esc_9be_6274054	var_escolha_9be_1	ff6-var-escolha_9be_1.zip	sim	mapa 299; depois: livre; falas 9d5
+Escolha	fala 9bf.0	esc_9bf_6274069	var_escolha_9bf_0	ff6-var-escolha_9bf_0.zip	sim	mapa 299; depois: livre; falas 9d3
+Escolha	fala 9bf.1	esc_9bf_6274069	var_escolha_9bf_1	ff6-var-escolha_9bf_1.zip	sim	mapa 299; depois: livre; falas 9d2
+Escolha	fala 9c0.0	esc_9c0_6274084	var_escolha_9c0_0	ff6-var-escolha_9c0_0.zip	sim	mapa 299; depois: livre; falas 9d0
+Escolha	fala 9c0.1	esc_9c0_6274084	var_escolha_9c0_1	ff6-var-escolha_9c0_1.zip	sim	mapa 299; depois: livre; falas 9d1
+Escolha	fala 9c1.0	esc_9c1_6274069	var_escolha_9c1_0	ff6-var-escolha_9c1_0.zip	sim	mapa 299; depois: livre; falas 9c5
+Escolha	fala 9c1.1	esc_9c1_6274069	var_escolha_9c1_1	ff6-var-escolha_9c1_1.zip	sim	mapa 299; depois: livre; falas 9c4 9e3
+Escolha	fala 9c2.0	esc_9c2_6274084	var_escolha_9c2_0	ff6-var-escolha_9c2_0.zip	sim	mapa 299; depois: livre; falas 9c6
+Escolha	fala 9c2.1	esc_9c2_6274084	var_escolha_9c2_1	ff6-var-escolha_9c2_1.zip	sim	mapa 299; depois: livre; falas 9c7
+Escolha	fala 9c3.0	esc_9c3_6274099	var_escolha_9c3_0	ff6-var-escolha_9c3_0.zip	sim	mapa 299; depois: livre; falas 9c9
+Escolha	fala 9c3.1	esc_9c3_6274099	var_escolha_9c3_1	ff6-var-escolha_9c3_1.zip	sim	mapa 299; depois: livre; falas 9c8
+Escolha	fala 9dc.0	esc_9dc_14834081	var_escolha_9dc_0	ff6-var-escolha_9dc_0.zip	sim	mapa 299; depois: livre; falas 9dd
+Escolha	fala 9dc.1	esc_9dc_14834081	var_escolha_9dc_1	ff6-var-escolha_9dc_1.zip	sim	mapa 299; depois: livre; falas 
+Escolha	fala 9e9.0	esc_9e9_16989450	var_escolha_9e9_0	ff6-var-escolha_9e9_0.zip	sim	mapa 284; depois: livre; falas 
+Escolha	fala 9e9.1	esc_9e9_16989450	var_escolha_9e9_1	ff6-var-escolha_9e9_1.zip	sim	mapa 284; depois: livre; falas 
+Escolha	fala 9e9.2	esc_9e9_16989450	var_escolha_9e9_2	ff6-var-escolha_9e9_2.zip	sim	mapa 284; depois: livre; falas 
+Escolha	fala 9e9.3	esc_9e9_16989450	var_escolha_9e9_3	ff6-var-escolha_9e9_3.zip	sim	mapa 284; depois: livre; falas 
+Escolha	fala 9f0.0	esc_9f0_6901824	var_escolha_9f0_0	ff6-var-escolha_9f0_0.zip	sim	mapa 196; depois: escolha 9f3
+Escolha	fala 9f0.1	esc_9f0_6901824	var_escolha_9f0_1	ff6-var-escolha_9f0_1.zip	sim	mapa 196; depois: livre; falas 
+Escolha	fala 9f3.0	esc_9f3_6902552	var_escolha_9f3_0	ff6-var-escolha_9f3_0.zip	sim	mapa 196; depois: livre; falas 9f4
+Escolha	fala 9f3.1	esc_9f3_6902552	var_escolha_9f3_1	ff6-var-escolha_9f3_1.zip	sim	mapa 196; depois: livre; falas 
+Escolha	fala a3b.0	esc_a3b_14606592	var_escolha_a3b_0	ff6-var-escolha_a3b_0.zip	sim	mapa 281; depois: livre; falas 
+Escolha	fala a3b.1	esc_a3b_14606592	var_escolha_a3b_1	ff6-var-escolha_a3b_1.zip	sim	mapa 35; depois: livre; falas 
+Escolha	fala a41.0	esc_a41_15579080	var_escolha_a41_0	ff6-var-escolha_a41_0.zip	sim	mapa 200; depois: escolha a5b
+Escolha	fala a41.1	esc_a41_15579080	var_escolha_a41_1	ff6-var-escolha_a41_1.zip	sim	mapa 200; depois: livre; falas 
+Escolha	fala a51.0	esc_a51_4433525	var_escolha_a51_0	ff6-var-escolha_a51_0.zip	sim	mapa 200; depois: escolha a5b
+Escolha	fala a51.1	esc_a51_4433525	var_escolha_a51_1	ff6-var-escolha_a51_1.zip	sim	mapa 200; depois: escolha a5b
+Escolha	fala a52.0	esc_a52_15608554	var_escolha_a52_0	ff6-var-escolha_a52_0.zip	sim	mapa 200; depois: livre; falas a64 a5d ab5 ab6 ab7 ab2 ab1 ab8 ab9
+Escolha	fala a52.1	esc_a52_15608554	var_escolha_a52_1	ff6-var-escolha_a52_1.zip	sim	mapa 200; depois: livre; falas a5d ab5 ab6 ab7 ab2 ab1 ab8 ab9
+Escolha	fala a53.0	esc_a53_15588384	var_escolha_a53_0	ff6-var-escolha_a53_0.zip	sim	mapa 200; depois: escolha a54
+Escolha	fala a53.1	esc_a53_15588384	var_escolha_a53_1	ff6-var-escolha_a53_1.zip	sim	mapa 200; depois: escolha a54
+Escolha	fala a54.0	esc_a54_15589248	var_escolha_a54_0	ff6-var-escolha_a54_0.zip	sim	mapa 200; depois: livre; falas a66 ab5 ab6 ab7 ab2 ab1 ab8 ab9
+Escolha	fala a54.1	esc_a54_15589248	var_escolha_a54_1	ff6-var-escolha_a54_1.zip	sim	mapa 200; depois: livre; falas ab5 ab6 ab7 ab2 ab1 ab8 ab9
+Escolha	fala a55.0	esc_a55_15584424	var_escolha_a55_0	ff6-var-escolha_a55_0.zip	sim	mapa 200; depois: escolha a5b
+Escolha	fala a55.1	esc_a55_15584424	var_escolha_a55_1	ff6-var-escolha_a55_1.zip	sim	mapa 200; depois: escolha a5b
+Escolha	fala a57.0	esc_a57_15596936	var_escolha_a57_0	ff6-var-escolha_a57_0.zip	sim	mapa 200; depois: escolha a5e
+Escolha	fala a57.1	esc_a57_15596936	var_escolha_a57_1	ff6-var-escolha_a57_1.zip	sim	mapa 200; depois: escolha a5e
+Escolha	fala a58.0	esc_a58_4467955	var_escolha_a58_0	ff6-var-escolha_a58_0.zip	sim	mapa 200; depois: escolha a5e
+Escolha	fala a58.1	esc_a58_4467955	var_escolha_a58_1	ff6-var-escolha_a58_1.zip	sim	mapa 200; depois: escolha a5e
+Escolha	fala a5b.0	esc_a5b_15580432	var_escolha_a5b_0	ff6-var-escolha_a5b_0.zip	sim	mapa 200; depois: escolha a5c
+Escolha	fala a5b.1	esc_a5b_15580432	var_escolha_a5b_1	ff6-var-escolha_a5b_1.zip	sim	mapa 200; depois: escolha a5c
+Escolha	fala a5c.0	esc_a5c_15581096	var_escolha_a5c_0	ff6-var-escolha_a5c_0.zip	sim	mapa 200; depois: livre; falas a68 ab7 a4a ab9
+Escolha	fala a5c.1	esc_a5c_15581096	var_escolha_a5c_1	ff6-var-escolha_a5c_1.zip	sim	mapa 200; depois: livre; falas ab7 ab9
+Escolha	fala a5e.0	esc_a5e_15597368	var_escolha_a5e_0	ff6-var-escolha_a5e_0.zip	sim	mapa 200; depois: livre; falas a67 ab7 ac4 ab9
+Escolha	fala a5e.1	esc_a5e_15597368	var_escolha_a5e_1	ff6-var-escolha_a5e_1.zip	sim	mapa 200; depois: livre; falas ab7 ab9
+Escolha	fala a91.0	esc_a91_8061881	var_escolha_a91_0	ff6-var-escolha_a91_0.zip	sim	mapa 209; depois: escolha a92
+Escolha	fala a91.1	esc_a91_8061881	var_escolha_a91_1	ff6-var-escolha_a91_1.zip	sim	mapa 209; depois: livre; falas 
+Escolha	fala a92.0	esc_a92_8062332	var_escolha_a92_0	ff6-var-escolha_a92_0.zip	sim	mapa 209; depois: escolha a92
+Escolha	fala a92.1	esc_a92_8062332	var_escolha_a92_1	ff6-var-escolha_a92_1.zip	sim	mapa 209; depois: livre; falas 
+Escolha	fala b41.0	esc_b41_14211336	var_escolha_b41_0	ff6-var-escolha_b41_0.zip	sim	mapa 405; depois: livre; falas b40 b46 b47 b48
+Escolha	fala b41.1	esc_b41_14211336	var_escolha_b41_1	ff6-var-escolha_b41_1.zip	sim	mapa 405; depois: livre; falas b3c
+Escolha	fala b5f.0	esc_b5f_17009116	var_escolha_b5f_0	ff6-var-escolha_b5f_0.zip	sim	mapa 344; depois: livre; falas b60 b61
+Escolha	fala b5f.1	esc_b5f_17009116	var_escolha_b5f_1	ff6-var-escolha_b5f_1.zip	sim	mapa 344; depois: livre; falas 
+Escolha	fala b7a.0	esc_b7a_360457	var_escolha_b7a_0	ff6-var-escolha_b7a_0.zip	sim	mapa 76; depois: luta ['Merchant', 'B.Day Suit']; falas 
+Escolha	fala b7a.1	esc_b7a_360457	var_escolha_b7a_1	ff6-var-escolha_b7a_1.zip	sim	mapa 76; depois: livre; falas 
+Escolha	fala b80.0	esc_b80_13358832	var_escolha_b80_0	ff6-var-escolha_b80_0.zip	sim	mapa 317; depois: livre; falas ac6 ac7 ac8 ac9 aca acb acc
+Escolha	fala b80.1	esc_b80_13358832	var_escolha_b80_1	ff6-var-escolha_b80_1.zip	sim	mapa 123; depois: livre; falas 
+Escolha	fala b89.0	esc_b89_5226873	var_escolha_b89_0	ff6-var-escolha_b89_0.zip	sim	mapa 76; depois: livre; falas 
+Escolha	fala b89.1	esc_b89_5226873	var_escolha_b89_1	ff6-var-escolha_b89_1.zip	sim	mapa 76; depois: livre; falas 
+Escolha	fala b8a.0	esc_b8a_4447203	var_escolha_b8a_0	ff6-var-escolha_b8a_0.zip	sim	mapa 171; depois: livre; falas 
+Escolha	fala b8a.1	esc_b8a_4447203	var_escolha_b8a_1	ff6-var-escolha_b8a_1.zip	sim	mapa 171; depois: livre; falas 
+Escolha	fala b8e.0	esc_b8e_5224400	var_escolha_b8e_0	ff6-var-escolha_b8e_0.zip	sim	mapa 1; depois: limite; falas 3a5 3a6
+Escolha	fala b8e.1	esc_b8e_5224400	var_escolha_b8e_1	ff6-var-escolha_b8e_1.zip	sim	mapa 80; depois: livre; falas 
+Escolha	fala b91.0	esc_b91_6880224	var_escolha_b91_0	ff6-var-escolha_b91_0.zip	sim	mapa 221; depois: livre; falas 
+Escolha	fala b91.1	esc_b91_6880224	var_escolha_b91_1	ff6-var-escolha_b91_1.zip	sim	mapa 221; depois: livre; falas 
+Outro	Menu Skills especiais	var_c2	var_menu_skills_especiais	ff6-var-menu_skills_especiais.zip	sim	SwdTech, Blitz, Lore do grupo 2
+Outro	Menu Equip Empty	var_c1	var_menu_equip_empty	ff6-var-menu_equip_empty.zip	sim	Empty e Optimum
+Outro	Escolha 4ba.0	esc_4ba_1867648	var_escolha_4ba_0	ff6-var-escolha_4ba_0.zip	sim	mapa 0; depois: limite; falas 4be 4bc
+Outro	Escolha 4ba.1	esc_4ba_1867648	var_escolha_4ba_1	ff6-var-escolha_4ba_1.zip	sim	mapa 236; depois: escolha 4bd
+Outro	Escolha 4bd.0	esc_4bd_1869312	var_escolha_4bd_0	ff6-var-escolha_4bd_0.zip	sim	mapa 236; depois: livre; falas 4bf
+Outro	Escolha 4bd.1	esc_4bd_1869312	var_escolha_4bd_1	ff6-var-escolha_4bd_1.zip	sim	mapa 0; depois: limite; falas 4c0 4bc
+Outro	Historia Banquete pontuacao maxima, parte 2	var_historia_banquete_pontuacao_maxima	var_historia_banquete_pontuacao_maxima__parte_2	ff6-var-historia_banquete_pontuacao_maxima__parte_2.zip	sim	luta com os soldados na pausa; pontuacao final 78
+Outro	Historia Banquete pontuacao maxima, fim	var_historia_banquete_pontuacao_maxima__parte_2	var_historia_banquete_pontuacao_maxima__fim	ff6-var-historia_banquete_pontuacao_maxima__fim.zip	sim	volta da pausa; pontuacao final 86
