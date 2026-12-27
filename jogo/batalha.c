@@ -159,7 +159,11 @@ static void desenha_cartoes(void) {
       degrade(x + 4, y - s + 4, l - 8, a - 8, alfa(0x70c9a25eu, 0.6f + 0.4f * pulsa), 0x00c9a25eu, false);
       peca(P_SETA, x + l / 2 - 13, y - s - 34 - 4 * pulsa, 26, 1);
     }
-    if (r > 0) retrato_desenha(retrato_de(i), x + 7, y - s + 10, r, op);
+    if (r > 0) {
+      int n = retrato_de(i);
+      if (retrato_pintado(n)) rosto_desenha(n, x + 5, y - s + 5, r + 5, a - 10, op); /* enche a janela do cartao */
+      else retrato_desenha(n, x + 7, y - s + 10, r, op);
+    }
     float bx = x + (r > 0 ? r + 24 : 14), bl = l - (bx - x) - 14, by = y - s + 8;
     char t[24];
     escreve(TITULO, 16, bx, by, ESQUERDA, alfa(vez ? 0xffffe2aeu : CREME, op), nome_de(i));
