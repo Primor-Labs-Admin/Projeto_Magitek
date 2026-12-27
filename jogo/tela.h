@@ -34,6 +34,10 @@ void barra(float x, float y, float l, float a, float parte, Cor c);
 void anel(float cx, float cy, float raio, float parte, Cor c);
 void icone(const char* desenho, float x, float y, float lado, Cor c);
 void painel(float x, float y, float l, float a, float opaco); /* vidro + moldura de latao */
+void painel_nobre(float x, float y, float l, float a, float opaco); /* o mesmo vidro na moldura grande; x, y, l, a sao das chapas dos cantos, e a coroa sobe 53 acima e o pe desce 33 */
+void cristal(float cx, float y, float opaco);  /* o emblema, com 300 de altura */
+float emblema(float cx, float y, float l, float opaco); /* a placa do titulo; devolve a altura */
+void icone_menu(int n, float x, float y, float opaco);  /* 34 x 34, na ordem de arte/icones.png */
 void tela_vidro(uint32_t rgb);                /* cor dos paineis; 0 = a de fabrica */
 void tela_esquece_retratos(void);             /* a ROM mudou */
 void moldura(float x, float y, float l, float a, float opaco);

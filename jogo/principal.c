@@ -361,7 +361,7 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "abertura" espera a cena do menu inicial. */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
@@ -373,6 +373,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     if (!linha[0] || linha[0] == '#') continue;
     if (!strncmp(linha, "foto ", 5)) { for (int i = 0; i < 24; i++) desenha(); /* assenta as animacoes */ if (!foto(r, linha + 5)) { fprintf(stderr, "foto: %s\n", SDL_GetError()); erros++; } continue; }
     if (!strcmp(linha, "abertura")) { um_quadro(0); while (inicio_adianta(1000)) {} continue; }
+    if (!strcmp(linha, "inicio")) { if (!no_inicio) vai_ao_inicio(); continue; }
     if (!strcmp(linha, "mede")) {
       Uint64 t = SDL_GetPerformanceCounter();
       for (int i = 0; i < 120; i++) um_quadro(0);

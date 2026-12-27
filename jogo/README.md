@@ -67,15 +67,20 @@ F10 volta às janelas originais na hora.
 | `mods.c` | motor de mods: pacotes, conferência, relações, trocas na ROM em memória |
 | `menu.c` | fases do menu, fila de botões, gavetas |
 | `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
-| `tela.c` | texto, painéis de vidro, ícones, desfoque |
+| `tela.c` | texto, painéis de vidro, ícones, desfoque, arte do menu inicial |
+| `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
 | `gravador.c` | gravação da partida |
 
 Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à memória; `nucleo_carrega_estado` a refaz. Sem isso, uma gravação iniciada de um estado diverge um pouco num núcleo recém-aberto.
 
+## Arte do menu inicial
+
+As figuras de `arte/` entram no executável. São geradas por `tools/prepara_arte.py` a partir das imagens originais (fora do repositório): o cristal, a moldura, a placa do título e os seis ícones. A moldura é cortada em peças: cantos, coroa, pé e canos ficam sempre do mesmo tamanho, e só os trechos retos do latão esticam. O vidro do meio continua sendo o do programa, então a cor dos mods vale e o texto fica legível. Os textos são escritos pelo programa.
+
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
 Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha termina igual nas duas interfaces. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
