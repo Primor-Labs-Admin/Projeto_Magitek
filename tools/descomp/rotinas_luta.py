@@ -122,6 +122,37 @@ def fora(k):
     for i in range(6): par(w, 0x80C3 + 2 * i, r.choice((r.randrange(256), 0xFFF0, 0xF0))); par(w, 0x80CF + 2 * i, r.choice((r.randrange(160), 0xFFF0, 0xF0)))
 
 
+def quadro(k):
+    """Um quadro inteiro: aliados, inimigos, cursores, janelas e relogios, tudo ligado ou desligado ao acaso."""
+    fora(k); alvos, pecas = bytes(k.w[0x8000:0x8260]), k.w[0x88D2]; caixas = bytes(k.w[0x8259:0x88C0]); aliados(k); r, w = k.r, k.w; w[0x8000:0x8260] = alvos; w[0x8259:0x88C0] = caixas; w[0x88D2] = pecas
+    w[0x2000] %= 13
+    for i in range(6): w[0x88B9 + i] = max(1, w[0x88B9 + i])
+    w[0x71] = r.randrange(2, 8); w[0x60] = 0
+    for i in range(512): w[0xA17F + i], w[0xA37F + i], w[0xA57F + i], w[0xA77F + i] = i >> 4, 2 << 2 * (i >> 2 & 3), 3 << 2 * (i >> 2 & 3), 1 << 2 * (i >> 2 & 3)
+    for e in (0x201D, 0x61AC, 0x61AD, 0x6193, 0x201E, 0x61AB, 0x60AB, 0xE9E6, 0x6191): w[e] = r.choice((0xFF, 0xFF, 0xFF, r.randrange(256)))
+    w[0x92] = w[0x201E] & w[0x61AB] & 63; w[0x619C] = r.choice((0, 0, 15)); w[0x619D] = r.choice((0, 0, 63)); w[0x62D3] = r.randrange(4); w[0x62D4] = r.choice((0, 0, 1)); w[0x62AF] = r.choice((0, 0, r.randrange(64)))
+    for e in (0x62B0, 0x62BD, 0x62BE, 0x632F, 0x7B0C, 0x7B67, 0x62B5, 0x62B6, 0x62B9, 0x62BA, 0x7BAF, 0x7BB5, 0x7BD1, 0x7BDD, 0x7BBB, 0x7BEE, 0x7BEB, 0x7BDB, 0xE9F6, 0x7BA9, 0x7B81, 0x629B, 0x7B9C, 0x9A, 0x62AB): w[e] = r.choice((0, 0, 1))
+    w[0x7BDC] = w[0x9B] = 0; w[0x7B0E], w[0x7B0F] = r.randrange(1, 5), r.randrange(1, 5); w[0x7B68] = r.randrange(4); w[0x62B7] = r.choice((1, 1, 2, r.randrange(1, 32))); w[0x62B8] = r.randrange(16)
+    k.v = r.randrange(4) | 0x80
+    w[0x62BB], w[0x62BC] = r.choice(((1 << r.randrange(4), 0), (0, 1 << r.randrange(6)), (0, 0)))
+    ordem = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; r.shuffle(ordem)
+    for i in range(10): w[0x7A49 + 4 * i] = ordem[i] if r.random() < .9 else 0xFF; w[0x7A21 + 4 * i] = ordem[i]
+    for a in (0x8064, 0x8070, 0x8088, 0x8094, 0x8034, 0x803C):
+        for i in range(0, 12 if a & 0xF0 in (0x60, 0x70, 0x80, 0x90) else 8, 2): w[a + i] = r.choice((0, 0, 0, 1))
+    for i in range(0, 12, 2): w[0x807B + i] = r.choice((0, 1)); w[0x809F + i] = r.choice((0, 1))
+    w[0x7B7D], w[0x7B7E], w[0x7B7F] = r.choice((0, r.randrange(256))), r.randrange(256), r.choice((0, 1))
+    for i in range(0, 16, 4): w[0x88E3 + i] = r.choice((0, 1))
+    par(w, 0x7BB1, r.randrange(0x100)); par(w, 0x7BB3, r.randrange(0x60)); w[0x7BD6] = r.choice((1, 6)); w[0x7BE6] = r.choice((1, 6)); par(w, 0x7BD7, 16 * r.randrange(24)); par(w, 0x7BD9, 16 * r.randrange(24))
+    par(w, 0x7BEC, r.randrange(0x400)); par(w, 0x7BE9, r.randrange(0x4000, 0x5000)); par(w, 0x7BE7, r.randrange(0x4000, 0x5000)); [par(w, 0x7BDE + i, r.randrange(0x4000, 0x7000)) for i in range(0, 8, 2)]
+    w[0x6285] = r.choice((0, 0x80, r.randrange(256))); w[0x7B9D] = r.choice((0xFF, 0, 1, 2, 3)); w[0xE9F7] = 2 * r.randrange(1, 40); w[0xE9F8] = 2 * r.randrange(40); w[0xE9F9] = r.randrange(16)
+    w[0x0A] = r.choice((0x30, r.randrange(256))); w[0xECEF] = r.choice((0, 0x40)); w[0x628F] = r.choice((0, r.randrange(60))); par(w, 0x1189, r.choice((0, r.randrange(65536)))); w[0x201] = r.randrange(4)
+    w[0xECB8] = r.choice((7, 0x0D, 0x0F, 0x1F, 0x21, 0x2C, 0x2E, 0x36, r.randrange(56))); w[0xE9DB] = r.randrange(16)
+    for i in range(4): w[0x202A + i] = r.choice((0, r.randrange(1, 100)))
+    if r.random() < .5: w[0x2EC2 + 32 * w[0x7B68]] |= 4
+    for i in range(4): w[0x1188 + 6 * i] = r.choice((0, 0x10, 0x20, 0x80)); k.c = r.randrange(2)
+    par(w, 0x2C, r.choice((0, r.randrange(65536)))); par(w, 0x2E, r.choice((0, 60, r.randrange(1, 32768)))); k.x = 16 * r.randrange(24)
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -159,3 +190,10 @@ def registra(K):
     R(0x4010, "wallpaper_find", "wr", cores, ret=K.U, saida=lambda q: q.x); R(0x403F, "menu_art_send", "wr", cores, vezes=300); R(0x40FE, "text_colors", "wr"); R(0x411E, "text_colors_clear"); R(0x4286, "text_colors_fade", "wr", cores)
     for e, f, ret in ((0x417E, "tint_lighter", 1), (0x4202, "tint_darker", 1)): K.rotina(0xC10000 | e, f, "wa", larg="00", prep=cores, ret=K.W, saida=K.A16)
     K.rotina(0xC141E4, "tint_prepare", "w", larg="00", prep=cores)
+    # magitek_c1d.c
+    R(0xB3CE, "roulette", "wr", quadro); R(0xB517, "cursors_setup"); R(0xB540, "cursors_draw", "wr", quadro); R(0xB684, "cursors_place", "w", quadro, larg="88")
+    R(0x276C, "scene_draw", "wr", quadro, vezes=1500); R(0x2869, "layers_draw_some", "wr", quadro, vezes=1000); R(0x2897, "layers_draw", "wr", quadro, vezes=1000); R(0x27C2, "foe_layer", "wr", quadro); R(0x297F, "ally_layer", "wrv", quadro, **c8); R(0x2D92, "ally_image", "wr", quadro)
+    R(0x5AD1, "window_row", "wo", quadro, larg="00"); R(0x5B14, "window_open", prep=quadro); R(0x5A5C, "window_close", prep=quadro); R(0x5D99, "status_update", prep=quadro); R(0x0B73, "clocks_step", prep=quadro); R(0x1B85, "pad_read", "wr", quadro)
+    def G(e, f, args="w", larg="80", **o): K.rotina(0xC20000 | e, f, args, larg=larg, prep=com(quadro, a=0), **o)
+    G(0xA88F, "ground_send", "wr"); G(0xAB8A, "status_send"); G(0xB8A4, "curtain_step"); G(0xB8F3, "divide", "wc"); G(0xB925, "clock_draw"); G(0xB258, "ground_animate", "wr", larg="00", cobre={0xC20000 | e: [(0xC20000 | e, "00")] for e in (0xB13D, 0xB14E, 0xB170, 0xB1AD, 0xB1B8, 0xB1C3, 0xB1E1, 0xB218)}); G(0xB41A, "facing_keep"); G(0xBF53, "doom_numbers", "wr")
+    K.rotina(0xC2BF8E, "doom_number", "wrv", larg="80", prep=com(quadro, v=lambda k: k.r.randrange(4), x=lambda k: k.v, a=0))

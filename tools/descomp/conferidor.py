@@ -27,8 +27,11 @@ import rotinas_telas
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
 PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
+def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00                    # desenho da batalha guardado no banco C2
+
+
 BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 
@@ -1367,7 +1370,7 @@ class Conferidor:
         return w
 
     @staticmethod
-    def nome(t): return PREFIXO[t["end"] >> 16] + t["func"]
+    def nome(t): return PREFIXO[0xC1 if desenho_c2(t["end"]) else t["end"] >> 16] + t["func"]
 
     def segue(self, roteiro, q):
         """Controle quadro a quadro, igual para os dois lados; os quatro ultimos quadros se repetem ate a tela fechar."""
@@ -1383,7 +1386,7 @@ class Conferidor:
         """Devolve dict com casos iguais e a primeira diferenca, se houver."""
         f = getattr(self.c, self.nome(t)); f.restype = t["ret"]
         cover = (C.c_uint8 * len(self.rom))()
-        n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t or t["end"] >> 16 == 0xC1
+        n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t or t["end"] >> 16 == 0xC1 or desenho_c2(t["end"])
         nome = self.nome(t) + ("" if t["k"] is None else f"[{t['k']:02X}]")
         res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
         for i in range(n):

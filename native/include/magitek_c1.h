@@ -150,6 +150,32 @@ void mg_c1_text_colors(uint8_t *w, const uint8_t *rom);
 void mg_c1_text_colors_clear(uint8_t *w);
 void mg_c1_menu_art_send(uint8_t *w, const uint8_t *rom);
 void mg_c1_text_colors_fade(uint8_t *w, const uint8_t *rom);
+/* ---- magitek_c1d.c ---- */
+void mg_c1_roulette(uint8_t *w, const uint8_t *rom);
+void mg_c1_cursors_setup(uint8_t *w);
+void mg_c1_cursors_place(uint8_t *w);
+void mg_c1_cursors_draw(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_ally_layer(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_ally_image(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_layer(uint8_t *w, const uint8_t *rom);
+void mg_c1_layers_draw(uint8_t *w, const uint8_t *rom);
+void mg_c1_layers_draw_some(uint8_t *w, const uint8_t *rom);
+void mg_c1_scene_draw(uint8_t *w, const uint8_t *rom);
+void mg_c1_window_row(uint8_t *w, unsigned x);
+void mg_c1_window_open(uint8_t *w);
+void mg_c1_window_close(uint8_t *w);
+void mg_c1_status_send(uint8_t *w);
+void mg_c1_status_update(uint8_t *w);
+void mg_c1_curtain_step(uint8_t *w);
+void mg_c1_divide(uint8_t *w, unsigned carry);
+void mg_c1_clock_draw(uint8_t *w);
+void mg_c1_clocks_step(uint8_t *w);
+void mg_c1_pad_read(uint8_t *w, const uint8_t *rom);
+void mg_c1_ground_send(uint8_t *w, const uint8_t *rom);
+void mg_c1_ground_animate(uint8_t *w, const uint8_t *rom);
+void mg_c1_facing_keep(uint8_t *w);
+void mg_c1_doom_number(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_doom_numbers(uint8_t *w, const uint8_t *rom);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

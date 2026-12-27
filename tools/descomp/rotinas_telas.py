@@ -116,6 +116,12 @@ def mostra(k):
     ficha(k)
 
 
+def relogios(k):
+    """Os quatro relogios do jogo, muitas vezes no fim da contagem."""
+    tela(k)
+    for i in range(4): k.w[0x1188 + 6 * i] = k.r.choice((0, 0x10, 0x20, 0x30, 0x80, k.r.randrange(256))); par(k.w, 0x1189 + 6 * i, k.r.choice((0, 0, 1, 256, k.r.randrange(65536))))
+
+
 def pads(k):
     """Leitura do controle: relogios de repeticao pequenos."""
     tela(k); w, r = k.w, k.r
@@ -398,7 +404,7 @@ def registra(K):
     X8, CY, A16, Y16 = K.X8, K.CY, K.A16, (lambda q: q.y)
     TIL = lambda k: 0x3849 + 2 * k.r.randrange(0x3000)
     # controle e quadro
-    K.rotina(0xC0BB24, "timers", "w", larg="80", prep=tela, db=0)
+    K.rotina(0xC0BB24, "timers", "w", larg="80", prep=relogios, db=0); K.rotina(0xC00015, "timers", "w", larg="80", prep=relogios, db=0)
     R(0xC3A424, "pad_reset", prep=pads); R(0xC3A5C4, "buttons_custom", prep=pads); R(0xC3A5D1, "buttons_default", prep=pads)
     R(0xC3A445, "pad_battle", "wr", prep=pads); R(0xC3A46E, "pad_menu", "wr", prep=pads); R(0xC3A47A, "pad_plain", "wr", prep=pads)
     R(0xC3A483, "pad_state", "wro", prep=com(pads, x=lambda k: k.pad[0])); R(0xC3A4BD, "pad_repeat", prep=pads); R(0xC3A4F6, "pad_repeat_confirm", prep=pads)

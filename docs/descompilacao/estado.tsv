@@ -2,7 +2,7 @@ endereco	tamanho_bytes	estado	onde
 C00000	4	parcial	magitek_gfx.h
 C00008	3	falta	
 C0000B	3	falta	
-C00015	4	conferida	mg_c0_event_test
+C00015	4	conferida	mg_c0_timers
 C00019	338	falta	
 C0007F	6	falta	
 C00179	9	falta	
@@ -500,7 +500,7 @@ C0BAE2	11	conferida	mg_c0_flag_1f40
 C0BAED	12	conferida	mg_c0_flag_1f40
 C0BB0C	12	conferida	mg_c0_flags_clear
 C0BB18	12	conferida	mg_c0_chests_clear
-C0BB24	168	falta	
+C0BB24	168	conferida	mg_c0_timers
 C0BBCC	37	conferida	mg_c0_timers_step
 C0BBF1	120	conferida	mg_c0_timer_scene
 C0BC6F	177	conferida	mg_c0_step_scene
@@ -570,7 +570,7 @@ C107EA	402	conferida	mg_c1_lines_scroll
 C10996	72	conferida	mg_c1_sound_pause
 C109DE	56	conferida	mg_c1_frame_send
 C10A16	349	conferida	mg_c1_frame_send
-C10B73	52	falta	
+C10B73	52	conferida	mg_c1_clocks_step
 C10BA7	419	falta	
 C10D4A	1	falta	
 C10D5C	33	conferida	mg_c1_waves_build
@@ -629,7 +629,7 @@ C11A8F	20	conferida	mg_c1_digits_trim
 C11ABF	59	conferida	mg_c1_digits_8
 C11AFC	47	conferida	mg_c1_digit_next
 C11B2B	90	conferida	mg_c1_digits_4
-C11B85	66	falta	
+C11B85	66	conferida	mg_c1_pad_read
 C11BC7	5	falta	
 C11BCC	5	falta	
 C11BD1	11	falta	
@@ -692,20 +692,20 @@ C12608	58	conferida	mg_c1_objects_back
 C12642	39	conferida	mg_c1_objects_owned_front
 C12669	65	conferida	mg_c1_objects_front
 C126AA	184	conferida	mg_c1_object_draw
-C1276C	76	falta	
-C127BC	6	falta	
-C127C2	164	falta	
-C12869	17	falta	
+C1276C	76	conferida	mg_c1_scene_draw
+C127BC	6	conferida	mg_c1_scene_draw
+C127C2	164	conferida	mg_c1_foe_layer
+C12869	17	conferida	mg_c1_layers_draw_some
 C1287A	25	conferida	mg_c1_foes_hidden_keep
-C12897	224	falta	
-C1297F	166	falta	
+C12897	224	conferida	mg_c1_layers_draw
+C1297F	166	conferida	mg_c1_ally_layer
 C12A27	35	conferida	mg_c1_ally_step
 C12A4A	218	conferida	mg_c1_ally_trail
 C12B2A	206	conferida	mg_c1_target_numbers
 C12BFC	107	conferida	mg_c1_target_place
 C12C67	91	conferida	mg_c1_hit_numbers
 C12CC2	204	conferida	mg_c1_hit_number
-C12D92	61	falta	
+C12D92	61	conferida	mg_c1_ally_image
 C12DD3	199	conferida	mg_c1_ally_colors
 C12EB5	12	conferida	mg_c1_color_change
 C12EC3	6	conferida	mg_c1_color_state
@@ -845,14 +845,14 @@ C15A01	22	falta
 C15A17	19	falta	
 C15A2C	18	falta	
 C15A4A	18	falta	
-C15A5C	117	falta	
-C15AD1	67	falta	
-C15B14	56	falta	
+C15A5C	117	conferida	mg_c1_window_close
+C15AD1	67	conferida	mg_c1_window_row
+C15B14	56	conferida	mg_c1_window_open
 C15B94	93	falta	
 C15BF1	89	falta	
 C15C4A	71	falta	
 C15D5C	61	falta	
-C15D99	34	falta	
+C15D99	34	conferida	mg_c1_status_update
 C15DBB	24	falta	
 C15DD5	45	falta	
 C15E02	26	falta	
@@ -1178,10 +1178,10 @@ C1B2A4	42	falta
 C1B2D0	191	falta	
 C1B399	23	falta	
 C1B3B0	30	falta	
-C1B3CE	323	falta	
-C1B517	25	falta	
-C1B540	306	parcial	magitek_victory.c
-C1B684	183	falta	
+C1B3CE	323	conferida	mg_c1_roulette
+C1B517	25	conferida	mg_c1_cursors_setup
+C1B540	306	conferida	mg_c1_cursors_draw
+C1B684	183	conferida	mg_c1_cursors_place
 C1B7C3	930	falta	
 C1B7F5	21	falta	
 C1B86B	21	falta	
@@ -1787,30 +1787,30 @@ C26813	7	falta
 C2681A	7	falta	
 C26821	7	falta	
 C26828	68	falta	
-C2A88F	67	falta	
+C2A88F	67	conferida	mg_c1_ground_send
 C2A942	31	falta	
 C2A961	10	falta	
 C2A96B	391	falta	
 C2AAF8	94	falta	
 C2AB5A	44	falta	
-C2AB8A	242	falta	
-C2AC84	225	falta	
-C2AD65	80	falta	
+C2AB8A	242	conferida	mg_c1_status_send
+C2AC84	225	conferida	mg_c1_status_send
+C2AD65	80	conferida	mg_c1_status_send
 C2AF21	60	falta	
 C2AF61	54	falta	
 C2AFA3	79	falta	
 C2AFF8	31	falta	
 C2B017	39	falta	
 C2B03E	31	falta	
-C2B13D	1	falta	
-C2B14E	34	falta	
-C2B170	52	falta	
-C2B1AD	11	falta	
-C2B1B8	11	falta	
-C2B1C3	30	falta	
-C2B1E1	47	falta	
-C2B218	55	falta	
-C2B258	39	falta	
+C2B13D	1	conferida	mg_c1_ground_animate
+C2B14E	34	conferida	mg_c1_ground_animate
+C2B170	52	conferida	mg_c1_ground_animate
+C2B1AD	11	conferida	mg_c1_ground_animate
+C2B1B8	11	conferida	mg_c1_ground_animate
+C2B1C3	30	conferida	mg_c1_ground_animate
+C2B1E1	47	conferida	mg_c1_ground_animate
+C2B218	55	conferida	mg_c1_ground_animate
+C2B258	39	conferida	mg_c1_ground_animate
 C2B281	51	falta	
 C2B2B4	33	falta	
 C2B2D5	44	falta	
@@ -1818,7 +1818,7 @@ C2B303	44	falta
 C2B331	48	falta	
 C2B361	43	falta	
 C2B38C	130	falta	
-C2B41A	38	falta	
+C2B41A	38	conferida	mg_c1_facing_keep
 C2B442	68	falta	
 C2B4A3	27	falta	
 C2B532	199	falta	
@@ -1830,9 +1830,9 @@ C2B69A	36	falta
 C2B6C6	16	falta	
 C2B6DE	21	falta	
 C2B6F7	381	falta	
-C2B8A4	71	falta	
-C2B8F3	50	falta	
-C2B925	116	falta	
+C2B8A4	71	conferida	mg_c1_curtain_step
+C2B8F3	50	conferida	mg_c1_divide
+C2B925	116	conferida	mg_c1_clock_draw
 C2B999	34	falta	
 C2B9C0	34	falta	
 C2BA27	36	falta	
@@ -1843,7 +1843,7 @@ C2BB1C	42	falta
 C2BB46	42	falta	
 C2BBB4	27	falta	
 C2BBCF	23	falta	
-C2BBE6	12	falta	
+C2BBE6	12	conferida	mg_c1_ground_animate
 C2BBFA	14	falta	
 C2BC08	40	falta	
 C2BC38	63	falta	
@@ -1853,11 +1853,11 @@ C2BCB7	40	falta
 C2BCE3	74	falta	
 C2BD43	294	falta	
 C2BE6E	189	falta	
-C2BF53	57	falta	
-C2BF8E	69	falta	
-C2BFD3	12	falta	
-C2BFDF	10	falta	
-C2BFE9	18	falta	
+C2BF53	57	conferida	mg_c1_doom_numbers
+C2BF8E	69	conferida	mg_c1_doom_number
+C2BFD3	12	conferida	mg_c1_doom_number
+C2BFDF	10	conferida	mg_c1_doom_number
+C2BFE9	18	conferida	mg_c1_doom_number
 C2C027	86	falta	
 C2C081	11	falta	
 C2C0B0	686	falta	
@@ -1942,7 +1942,7 @@ C2FA87	23	falta
 C2FA9E	6	falta	
 C2FF6D	144	conferida	mg_c2_unpack
 C30000	3	conferida	mg_c3_menu
-C30003	3	falta	
+C30003	3	conferida	mg_c1_pad_read
 C30006	3	falta	
 C30009	3	conferida	mg_c0_field_frame
 C3000C	3	conferida	mg_c0_field_frame
