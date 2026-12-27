@@ -10,23 +10,25 @@ original o sorteio exercitou.
 
 --grava escreve docs/descompilacao/conferidas.tsv (so enderecos, nomes e contagens).
 """
-import argparse, csv, ctypes as C, multiprocessing, os, random, subprocess, sys, tempfile, zipfile
+import argparse, csv, ctypes as C, multiprocessing, os, random, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rotinas_campo
 import rotinas_menu
+import rotinas_telas
 
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC20000, 0xC26800), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
-PREFIXO = {0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
+FAIXAS = ((0xC00000, 0xC0D800), (0xC20000, 0xC26800), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
+PREFIXO = {0xC0: "mg_c0_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
 BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 
 class Registro(C.Structure):
     """Escritas nos registradores do console, na ordem: registrador << 8 | valor."""
-    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x20000)]
+    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x100000)]
 
     def lista(self): return self.v[:self.n]
 
@@ -34,7 +36,8 @@ class Registro(C.Structure):
 class Regs(C.Structure):
     _fields_ = [("a", W), ("x", W), ("y", W), ("c", B), ("m8", B), ("x8", B), ("db", B),
                 ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 127), ("pc", W), ("clock", B), ("tela", B),
-                ("wm", C.c_uint32), ("sram", C.c_void_p), ("reg", C.c_void_p)]
+                ("wm", C.c_uint32), ("sram", C.c_void_p), ("reg", C.c_void_p), ("pad", W * 2),
+                ("roteiro", C.c_void_p), ("nrot", C.c_uint32), ("porta", B * 4)]
 
 
 def le_rom():
@@ -45,6 +48,13 @@ def le_rom():
     else:
         d = p.read_bytes()
     return d[512:] if len(d) % 1024 == 512 else d
+
+
+ROM_LIDA = []
+def le_rom_uma():
+    """A mesma ROM, lida uma vez so; vazia se nao houver."""
+    if not ROM_LIDA: ROM_LIDA.append(le_rom() if "MAGITEK_TEST_ROM" in os.environ else bytes(0x300000))
+    return ROM_LIDA[0]
 
 
 def compila_oraculo():
@@ -61,7 +71,7 @@ def compila_oraculo():
 class Caso:
     """i: registradores de entrada; w: WRAM editavel antes das duas execucoes."""
     def __init__(self, r, w, rom):
-        self.r, self.w, self.rom = r, w, rom
+        self.r, self.w, self.rom, self.roteiro, self.porta = r, w, rom, (), [r.choice((0, r.randrange(256))) for _ in range(4)]
         self.x, self.y = r.randrange(10) * 2, r.randrange(10) * 2
         self.a, self.c = r.randrange(65536), r.randrange(2)
         self.v = r.choice(BORDA) if r.random() < .3 else r.randrange(256)   # argumento de 8 bits
@@ -70,13 +80,13 @@ class Caso:
 ROTINAS = []
 
 
-def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=(), db=0x7E, vezes=None):
+def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=(), db=0x7E, vezes=None, passos=2000000):
     """args: letras w r x y v(8 bits em A) h(parte alta de A) a(16 bits em A) o(X de 16 bits) u(Y de 16 bits) c(carry) k K(constante de 8 ou 16 bits); ret: tipo de retorno em C;
     saida: (registradores) -> valor equivalente ao retorno; k: constante passada ao C;
     db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela); vezes: limite de casos das que nao dependem do sorteio;
     bloco: trecho da lista original que reune varias entradas de tabela (somadas em blocos());
     cobre: outros enderecos de entrada que este mesmo teste percorre, como {rotina da lista: entradas}."""
-    ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre), db=db, vezes=vezes))
+    ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre), db=db, vezes=vezes, passos=passos))
 
 
 A8, A16 = (lambda q: q.a & 255), (lambda q: q.a)
@@ -1312,6 +1322,8 @@ rotina(0xC247ED, "battle_end", "wr", U, lambda q: {0x19: 1, 0xCA: 2, 0x16: 3}.ge
     e: [e] for e in (0xC200C5, 0xC247EC, 0xC2488F, 0xC24897, 0xC248A1, 0xC248A6, 0xC248C4, 0xC248CE, 0xC248E0, 0xC248EB, 0xC248F0, 0xC24A76)})
 
 rotinas_menu.registra(sys.modules[__name__])
+rotinas_telas.registra(sys.modules[__name__])
+rotinas_campo.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
@@ -1345,6 +1357,16 @@ class Conferidor:
     @staticmethod
     def nome(t): return PREFIXO[t["end"] >> 16] + t["func"]
 
+    def segue(self, roteiro, q):
+        """Controle quadro a quadro, igual para os dois lados; os quatro ultimos quadros se repetem ate a tela fechar."""
+        self.roteiro, self.quadro, n = (W * max(1, len(roteiro)))(*roteiro), 0, len(roteiro)
+        q.roteiro, q.nrot = C.addressof(self.roteiro), n
+        def passa(_user):
+            f, self.quadro = self.quadro, self.quadro + 1
+            self.c.mg_hw_set_pads(self.roteiro[f if f < n else n - 4 + f % 4], 0)
+        self.espera = C.CFUNCTYPE(None, C.c_void_p)(passa) if n else C.CFUNCTYPE(None, C.c_void_p)(0)
+        self.c.mg_hw_set_wait(self.espera, None)
+
     def confere(self, t, n):
         """Devolve dict com casos iguais e a primeira diferenca, se houver."""
         f = getattr(self.c, self.nome(t)); f.restype = t["ret"]
@@ -1354,8 +1376,9 @@ class Conferidor:
         res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
         for i in range(n):
             k = Caso(self.r, self.wram(), self.rom)
-            k.t = t
+            k.t, k.lib = t, self.c
             k.sram, k.wm = bytearray(self.wram()[:0x2000]) if tela else b"", 0x9000 + self.r.randrange(0x2000)
+            k.pad = [self.r.choice((0, 0x80, 0x8000, 1 << self.r.randrange(4, 16), self.r.randrange(65536))) for _ in range(2)]
             if t["prep"]: t["prep"](k)
             a = k.v | (k.a & 0xFF00) if "v" in t["args"] else k.a
             q = Regs(a, k.x, k.y, k.c, int(t["larg"][0] == "8"), int(t["larg"][1] == "8"), t["db"])
@@ -1363,8 +1386,9 @@ class Conferidor:
             if tela:
                 so = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram)); sc = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram))
                 q.tela, q.wm, q.sram, q.reg = 1, k.wm, C.addressof(so), C.addressof(self.hw_o)
-                self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.hw_c.n = 0
-            st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, 2000000)
+                q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.hw_c.n = 0
+                self.segue(k.roteiro, q)
+            st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
             if st:
                 res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x})"; break
             args, tipos, extra = [], [], []
@@ -1451,7 +1475,7 @@ def confere_parte(parte, partes, n, so):
     """Uma fatia das rotinas, em processo proprio, com sorteio proprio."""
     c = Conferidor(le_rom(), 20261224 + parte); linhas = []; pedacos = {}
     for i, t in enumerate(ROTINAS):
-        if i % partes != parte or so and so not in t["func"]: continue
+        if i % partes != parte or so and not re.search(so, c.nome(t)): continue
         s = c.confere(t, n); linhas.append((i, s)); cover = s.pop("cover")
         if not s["erro"]:                            # trechos dentro de outras rotinas, por onde este teste tambem passou
             total = sum(len(c1) - c1.count(0) for c1 in cover.values()); nome = c.nome(t)
@@ -1469,7 +1493,7 @@ def confere_parte(parte, partes, n, so):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=3000)
-    ap.add_argument("--grava", action="store_true"); ap.add_argument("--so"); ap.add_argument("--processos", type=int, default=os.cpu_count())
+    ap.add_argument("--grava", action="store_true"); ap.add_argument("--so", help="so as funcoes cujo nome casa com esta expressao; com --grava, atualiza as linhas delas e mantem as outras"); ap.add_argument("--processos", type=int, default=os.cpu_count())
     o = ap.parse_args(); c = Conferidor(le_rom()); linhas, pedacos = [], {}
     with multiprocessing.Pool(o.processos) as pool:
         for ls, blocos, donos, ps in pool.starmap(confere_parte, [(i, o.processos, o.n, o.so) for i in range(o.processos)]):
@@ -1501,10 +1525,15 @@ def main():
         linhas = [s for s in linhas if s["end"] != end]
         linhas.append(dict(end=end, func=dono[2], iguais=o.n, instr=len(vistas), vistas=len(vistas)))
     linhas = list({s["end"]: s for s in linhas if s["end"] in c.uso or s["vistas"] == s["instr"]}.values())
-    if o.grava and not falhas and not o.so:
+    if o.grava and not falhas:
+        novas = {f"{s['end']:06X}": f"{s['end']:06X}\t{s['func']}\t{s['iguais']}\t{s['instr']}\t{s['vistas']}\n" for s in linhas}
+        if o.so:                                     # o que ja estava conferido por outro teste continua como estava
+            velhas = {l.split("\t")[0]: l for l in open(RAIZ / "docs/descompilacao/conferidas.tsv").readlines()[1:]}
+            minhas = {f"{t['end']:06X}" for t in ROTINAS if re.search(o.so, c.nome(t))}
+            novas = velhas | {e: l for e, l in novas.items() if e in minhas or e not in velhas}
         with open(RAIZ / "docs/descompilacao/conferidas.tsv", "w") as f:
             f.write("endereco\tfuncao_c\tcasos_iguais\tinstrucoes\tinstrucoes_exercitadas\n")
-            for s in linhas: f.write(f"{s['end']:06X}\t{s['func']}\t{s['iguais']}\t{s['instr']}\t{s['vistas']}\n")
+            f.writelines(novas[e] for e in novas)
     return bool(falhas)
 
 

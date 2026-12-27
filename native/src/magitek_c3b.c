@@ -275,10 +275,11 @@ void mg_c3_finger_member_hold(uint8_t *w){
     wr16(w + 0x33ca + x, rd16(w + 0x55) + 2);
     wr16(w + 0x344a + x, rd16(w + 0x57));
 }
-void mg_c3_finger_item_hold(uint8_t *w){
+uint8_t mg_c3_finger_item_hold(uint8_t *w){
     uint8_t x = mg_c3_task_add(w, 1, 0x07ff);
     wr16(w + 0x33ca + x, rd16(w + 0x55) + 4);
     wr16(w + 0x344a + x, rd16(w + 0x57) - 4);
+    return x;
 }
 void mg_c3_scroll_add_skills(uint8_t *w){
     uint8_t x;

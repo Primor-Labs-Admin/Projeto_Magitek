@@ -2,6 +2,8 @@
 #include "magitek_hw.h"
 
 static struct { MgHwOut out; void *user; uint8_t *sram; uint32_t at; } hw;
+static struct { MgHwWait wait; void *user; uint16_t pad[2]; } turn;
+static uint8_t sound_ports[4];
 static uint8_t no_sram[MG_HW_SRAM_SIZE];
 
 void mg_hw_set_hook(MgHwOut out, void *user){ hw.out = out; hw.user = user; }
@@ -19,3 +21,9 @@ void mg_hw_out_twice(uint16_t reg, unsigned value){
 void mg_hw_wram_seek(uint32_t at){ hw.at = at & 0x1ffffu; }
 uint32_t mg_hw_wram_tell(void){ return hw.at; }
 void mg_hw_wram_put(uint8_t *w, uint8_t value){ w[hw.at] = value; hw.at = (hw.at + 1) & 0x1ffffu; }
+void mg_hw_set_pads(uint16_t first, uint16_t second){ turn.pad[0] = first; turn.pad[1] = second; }
+uint16_t mg_hw_pad(unsigned which){ return turn.pad[which & 1]; }
+void mg_hw_set_wait(MgHwWait wait, void *user){ turn.wait = wait; turn.user = user; }
+void mg_hw_wait(void){ if(turn.wait) turn.wait(turn.user); }
+void mg_hw_set_sound_ports(const uint8_t *four){ unsigned i; for(i = 0; i < 4; i++) sound_ports[i] = four[i]; }
+uint8_t mg_hw_sound_port(unsigned which){ return sound_ports[which & 3]; }

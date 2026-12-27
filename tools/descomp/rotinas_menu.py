@@ -329,7 +329,7 @@ def registra(K):
     for e, g in ((0x3705, 0x3713), (0x385E, 0x386C), (0x3884, 0x3892), (0x7D4A, 0x7D58), (0x8E56, 0x8E64), (0x8E72, 0x8E80), (0x15AA, 0x15CE), (0x15BE, 0x15CC), (0x15DA, 0x15E8)):
         R(0xC30000 | e, "cursor_move", "wrK", k=g, prep=grade)
     for e, g in ((0x15AD, 0x15CE), (0x15C1, 0x15CC), (0x15DD, 0x15E8)): R(0xC30000 | e, "cursor_place", "wrK", k=g, prep=grade)
-    for e, g in ((0x15B8, 0x15C7), (0x15D4, 0x15E3), (0x7D1C, 0x7D2B)): R(0xC30000 | e, "cursor_grid", "wrK", k=g, prep=grade)
+    for e, g in ((0x15B8, 0x15C7), (0x15D4, 0x15E3)): R(0xC30000 | e, "cursor_grid", "wrK", k=g, prep=grade)
     R(0xC37D25, "cursor_place_scroll", "wrK", k=0x7D30, prep=grade)
     # telas de save
     R(0xC315EC, "files_save_screen", "wr", prep=salvo, vezes=600); R(0xC31608, "files_load_screen", "wr", prep=salvo, vezes=600); R(0xC31632, "files_draw", "wr", prep=salvo, vezes=600)
