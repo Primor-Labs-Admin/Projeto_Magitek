@@ -419,7 +419,7 @@ void mg_c1_row_armor(uint8_t *w, const uint8_t *rom, uint8_t line){
 }
 static unsigned spells(const uint8_t *w, const uint8_t *rom){ return rd16(rom + C1(0x4b5f) + (2 * w[0x62ca] & 0xff)); }
 void mg_c1_row_dance(uint8_t *w, const uint8_t *rom, uint8_t line){
-    unsigned y = spells(w, rom) + 4 * (line | (unsigned)w[0x41] << 8);
+    unsigned y = spells(w, rom) + 4 * line;
     w[0x40] = line;
     y &= 0xffff;
     row_start(w, rom, C2(0xe045), 0x0e);
@@ -431,7 +431,7 @@ void mg_c1_row_dance(uint8_t *w, const uint8_t *rom, uint8_t line){
 void mg_c1_row_magic(uint8_t *w, const uint8_t *rom, uint8_t line){
     unsigned y;
     w[0x40] = (uint8_t)(2 * line);
-    y = (spells(w, rom) + 4 * rd16(w + 0x40)) & 0xffff;
+    y = (spells(w, rom) + 4 * w[0x40]) & 0xffff;
     row_start(w, rom, C2(0xe036), 0x10);
     w[0x575a] = w[0x2092 + y];
     w[0x5760] = w[0x2096 + y];

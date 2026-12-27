@@ -59,7 +59,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
                 return;
         }
         if(b->reg && ((o >= 0x2100 && o < 0x2144) || o == 0x4200 || o == 0x4201 || (o >= 0x4207 && o <= 0x420c) || (o >= 0x4300 && o < 0x4380))){
-            if((o == 0x211b || o == 0x211c) && (b->pc < 0xc3d263 || b->pc >= 0xc3d2a0)){   /* o multiplicador do video usado para contas */
+            if((o == 0x211b || o == 0x211c) && !(b->pc >= 0xc3d263 && b->pc < 0xc3d2a0) && !(b->pc >= 0xc10c23 && b->pc < 0xc10c50)){   /* o multiplicador do video usado para contas */
                 if(o == 0x211b) b->m7a = (uint16_t)(v << 8 | b->m7ant);
                 else b->m7 = (int16_t)b->m7a * (int8_t)v;
                 b->m7ant = v;
@@ -94,6 +94,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     c->sp = 0x01ef + desenho;
     w[desenho + 0x1f0] = 0xfe; w[desenho + 0x1f1] = 0xff; w[desenho + 0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
     if(pc == 0xc00182 || pc == 0xc00262){ w[0x1f0] = 0x24; w[0x1f1] = w[0x1f2] = 0xff; w[0x1f3] = 0xc0; }   /* interrupcoes: voltam por RTI */
+    if(pc == 0xc10ba7){ w[0x15f0] = 0x24; w[0x15f1] = w[0x15f2] = 0xff; w[0x15f3] = 0xc1; }
     r->ngfx = 0;
     for(n = 0; n < limit; n++){
         if(c->pc == 0xffff && (c->sp == desenho + 0x1f1 || c->sp == desenho + 0x1f2 || c->sp == desenho + 0x1f3 || c->sp == desenho + 0x1f5)) break;
@@ -133,6 +134,11 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             w[c->sp--] = 0xc0; w[c->sp--] = 0x05; w[c->sp--] = 0x66; w[c->sp--] = p;
             w[c->sp--] = 0xc0; w[c->sp--] = 0x01; w[c->sp--] = 0x82; w[c->sp--] = p;
             c->i = true; c->pc = 0x0262;
+        }
+        if(r->tela && c->k == 0xc1 && c->pc == 0x1a26 && w[0x47]){          /* e na batalha */
+            w[c->sp--] = c->k; w[c->sp--] = c->pc >> 8; w[c->sp--] = (uint8_t)c->pc; w[c->sp--] = (uint8_t)(c->n << 7 | c->v << 6 | c->mf << 5 | c->xf << 4 | c->d << 3 | c->i << 2 | c->z << 1 | c->c);
+            c->i = true; c->pc = 0x0ba7;
+            if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
         }
         b.pc = (uint32_t)c->k << 16 | c->pc;
         if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081 || (c->pc == 0x0016 && (uint16_t)pc > 0x16))) break;   /* recomeco do laco, teste de fim da luta e nova formacao */

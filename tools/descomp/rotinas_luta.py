@@ -163,7 +163,7 @@ def textos(k):
     w[0x2021] = r.randrange(2); w[0x2F2E] = r.choice((0, 0, 1)); w[0x890C] = r.randrange(2); w[0x890D] = nada(255); w[0x890E] = r.randrange(256); w[0x10] = r.choice((0, 0, 1))
     for i in range(256): w[0x2686 + 5 * i] = nada(255); w[0x2689 + 5 * i] = r.choice((0, 1, 99, r.randrange(100)))
     for i in range(4): w[0x4005 + 3 * i] = nada(255); w[0x4006 + 3 * i] = r.choice((0, r.randrange(100)))
-    k.v = r.randrange(4); w[0x41] = 0
+    k.v = r.randrange(4)
 
 
 def letras(k):
@@ -238,6 +238,77 @@ def cardapio(k):
     w[0x1D4E] = vez(0, 0x40)
 
 
+def parado(k):
+    """Tudo o que um quadro da batalha usa, com o menu em qualquer estado."""
+    quadro(k); cardapio(k); r, w = k.r, k.w; vez = lambda *v: r.choice(v); w[0x46] = w[0x47] = 0
+    for i in range(4): w[0x4001 + i] = vez(0xFF, i, 0)
+    for e in (0xE9F1, 0x7BF0, 0x628B, 0x7BCA, 0x7BBB, 0x7BCC, 0x7B98, 0x7B9C): w[e] = vez(0, 0, 0, 1)
+    w[0x7BCC] = r.randrange(3); w[0x7B99] = r.randrange(8); w[0x7B9A] = r.randrange(4); w[0x64DB] = r.randrange(16); w[0xE9EF] = 1; w[0xE9DB] = r.randrange(16); w[0x7BAF] = r.randrange(2)
+    for i in range(8): x = 0x602D + 5 * r.randrange(8); w[x:x + 5] = bytes((vez(0xFF, r.randrange(24), r.randrange(256)), r.randrange(256), r.randrange(256), r.randrange(1, 100), r.randrange(256)))
+    w[0x606C] = w[0x607D - 5] = 0xFF
+    w[0x021E], w[0x021D], w[0x021C], w[0x021B] = vez(0x3B, 0x3C, 5), vez(0x3B, 5), vez(0x3B, 5), vez(0x63, 5)
+    for i in range(16): w[0xEBFF + i] = w[0x200D + i]
+    if r.random() < .5: w[0xEBFF + r.randrange(16)] ^= 1
+    w[0x7F5F] = 0; w[0x62AB] = r.randrange(2); w[0xE9F9] = r.randrange(16); w[0x201] = r.randrange(4)
+
+
+def inteiro(k):
+    """O mesmo, sem poder pausar: na pausa os quadros nao soltam quem espera."""
+    parado(k); k.w[0x62AB] = 0; k.w[0x628A] = 1; k.w[0x7BC2] = 0; k.w[0x7BF1] = 1 + k.r.randrange(0x2C); k.w[0x7BF2:0x7C00] = bytes(14); k.w[0x7BC3:0x7BCA] = bytes(7); k.w[0x220:0x224] = b"\x12\x34\x56\x06"
+    for e in (0x7BDE, 0x7BE0, 0x7BE2, 0x7BE4, 0x7BE7, 0x7BE9): par(k.w, e, k.r.randrange(0x5100, 0x5500))
+
+
+def fala(k):
+    """Uma fala curta com todos os codigos."""
+    inteiro(k); r, w = k.r, k.w; t = []
+    for _ in range(r.randrange(1, 4)):
+        c = r.choice((1, 2, 4, 6, 7, 12, 14, 15, 16, 17, 18, 19, 20, 28, 31, 3, 8)); arg = r.choice((0xFF, r.randrange(256), r.randrange(0x36, 0x51)))
+        if c in (2, 6): arg = r.randrange(1, 4)
+        if c == 18: arg = r.randrange(4)
+        t += [c, arg] if c in (2, 6, 12, 14, 15, 18) else [c]
+        if r.random() < .5: t.append(r.randrange(0x80, 0x100))
+    nome = 18 in t
+    w[0x5F00:0x5F00 + len(t) + 1] = bytes(t + [0]); w[0x88D7:0x88DA] = bytes((0, 0x5F, 0x7E)); w[0x48:0x4C] = bytes((0, 0x5F, 0x7E, r.randrange(2)))
+    for i in range(16): x = 0x1600 + 37 * i; w[x] = i; w[x + 2:x + 8] = bytes(r.choice((0xFF, r.randrange(0x80, 0xC0))) for _ in range(6))
+    w[0x7A] = r.randrange(200); w[0x62AC] = r.choice((1, 1, 1, 0)); w[0x2F38] = r.randrange(4) if nome or r.random() < .5 else r.randrange(256); w[0x2F35] = r.choice((0xFF, r.randrange(256), r.randrange(0x60))); w[0x2F37] = w[0x2F3A] = w[0x2F3D] = w[0x2F40] = r.randrange(16)
+    if r.random() < .5: w[0x2F36] = w[0x2F37] = 0
+    for i in range(4): w[0x2EAF + 32 * i:0x2EB5 + 32 * i] = bytes(r.choice((0xFF, r.randrange(0x80, 0xC0))) for _ in range(6))
+    w[0xE9C1], w[0xE9C2], w[0xE9C3] = r.randrange(5), r.randrange(3), r.choice((0, 0x80, 0x80)); par(w, 0xE9BF, r.choice((0x5800, 0x5A00, 0x5C00, 0x5E00))); w[0x64D5] = r.randrange(2)
+    k.v = r.randrange(0x80, 0x100); w[0x8000] = 0; k.roteiro = [r.choice((0, 0x80)) for _ in range(9)] + [0x80, 0, 0x80, 0]; w[0x7BC2] = w[0x7BF0] = w[0x7BF1] = w[0x7BCA] = w[0x1D4F] = 0; w[0x1D54] &= 7; w[0x4001:0x4005] = b"\xFF" * 4
+
+
+def codigo(k):
+    """Um codigo so, com o que vem depois dele."""
+    fala(k); k.v = k.r.choice((0, 1, 2, 3, 4, 5, 6, 7, 12, 14, 15, 16, 17, 18, 18, 18, 19, 20, 28, 29, 30, 31))
+    if k.v == 18: k.w[0x5F01] = k.r.randrange(4); k.w[0x2F38] = k.r.randrange(4)
+
+
+def entrada(k):
+    """O que a batalha recebe do campo: formacao, cenario, convidados, controles e cursores lembrados."""
+    aliados(k); r, w = k.r, k.w; vez = lambda *v: r.choice(v)
+    w[0x201F] = r.randrange(4); par(w, 0xECB8, r.randrange(56)); w[0x64BA] = vez(0, 0, 1); w[0x2F47] = r.randrange(16); par(w, 0x11E0, vez(0x23E, 0x23F, r.randrange(576), r.randrange(576)))
+    if r.random() < .1: w[0xECB8] = 0x2C
+    for i in range(4): par(w, 0x6246 + 4 * i, vez(0xFFFF, 2 * r.randrange(128))); par(w, 0x6248 + 4 * i, 2 * r.randrange(100)); w[0x2EC5 + 32 * i] = vez(0, 1, 0x40); w[0x2EC6 + 32 * i] = vez(r.randrange(16), 0x2F, r.randrange(256)); w[0x2EAE + 32 * i] = vez(0xFF, r.randrange(22))
+    if r.random() < .3:
+        for i in range(4): w[0x2EAE + 32 * i] = r.randrange(22)
+    w[0x2F49] = vez(0, 0x80); w[0x2F4A] = r.randrange(32); w[0x2F4B] = r.randrange(256); w[0x11E4] = vez(0, 8); w[0x1D54] = r.randrange(256); w[0x1D4F] = r.randrange(256); k.x = 24 * r.randrange(32)
+    ponto = k.rom[0x10FD04 + k.x] & 0x3F
+    if r.random() < .5: w[0x2EC6 + 32 * r.randrange(4)] = ponto
+    for i in range(4):
+        w[0x2DC + i] = vez(w[0x2EC6 + 32 * r.randrange(4)], r.randrange(16))
+        if r.random() < .6: w[0x2E0 + i] = -sum(w[0x280 + i + y] for y in range(0, 0x60, 4)) & 255
+
+
+def cenario(k):
+    """Um desenho ou mapa de cenario, com ou sem espera de quadros."""
+    inteiro(k); r, w = k.r, k.w; w[0xE9DC], w[0xE9DD], w[0xE9DE] = r.choice(((0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1))); w[0x8000] = 0; mapa = k.t["end"] == 0xC11C7B
+    k.x = 6 * r.randrange(56) + (r.randrange(3, 5) if mapa else r.randrange(3)); k.y = r.choice((0x1000, 0x1800, 0x4800, 0x6000, 0x6400))
+
+
+def do_cenario(k): formacao(k); k.x = 2 * k.r.randrange(6); par(k.w, 0x2001 + k.x, k.r.choice((0x106, 0x106, 0x106, 0x105)))
+def volta(k): k.y = k.r.randrange(16); k.w[0] = k.w[1] = 0
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -308,3 +379,26 @@ def registra(K):
     M(0x7384, "target_vertical", "wrk", k=0); M(0x73D6, "target_vertical", "wrk", k=1); M(0x7733, "target_sideways", "wrk", k=0); M(0x774A, "target_sideways", "wrk", k=1)
     M(0x6F90, "buttons_match", "wr", **c8); K.rotina(0xC2B4A3, "reels_result", "w", K.U, K.A8, larg="80", prep=com(cardapio, a=0, w=lambda k: ([k.w.__setitem__(0x36 + i, k.r.choice((0, 0, 1, 2, 3))) for i in range(3)], k.w)[1]))
     for i in range(16): M(0x7910 + 6 * i, "target_first", "wrk", ret=K.U, saida=lambda q: q.a & 255 | (q.x & 255) << 8 | q.c << 16, k=i)
+    # magitek_c1g.c
+    N = lambda e, f, args="wr", prep=inteiro, **o: R(e, f, args, prep, **o)
+    lento = dict(vezes=300, passos=30000000)
+    N(0x0BA7, "video_interrupt", prep=parado, vezes=2000); N(0x1A24, "frame_wait", vezes=300); N(0x022A, "frame", vezes=1500); N(0x9BB6, "frames", "wrv", com(inteiro, v=lambda k: k.r.randrange(4)), vezes=200); N(0x2CA, "turn_next"); N(0x44A2, "turn_open"); N(0x4445, "prizes_take", "w")
+    N(0x43E2, "turn_close", vezes=1000); N(0x0187, "names_show", **lento); N(0x0197, "names_update", vezes=600); N(0x4721, "text_queue", "wrvu", com(inteiro, v=lambda k: k.r.randrange(4), y=0x5855), vezes=600); N(0x4759, "frames_open", vezes=600)
+    linha4 = com(inteiro, x=lambda k: k.r.randrange(4), v=0x29); N(0x4791, "row_paint", "wrxv", linha4); N(0x4780, "rows_paint", "wrxv", linha4); N(0x47AC, "commands_draw", vezes=1000); N(0x4872, "gauge_open", vezes=600); N(0x48A4, "side_open", "wrk", k=0, vezes=600); N(0x48CB, "side_open", "wrk", k=1, vezes=600)
+    [N(e, "text_show", "wrk", k=i) for e, i in ((0x4A61, 0), (0x4A8F, 1), (0x4B23, 2), (0x4B4B, 7), (0x4B53, 3))]
+    N(0x4504, "window_frame", vezes=2000); [N(e, "window_state", "wrk", k=i, vezes=1000) for i, e in ((3, 0x4637), (5, 0x466B), (23, 0x4F07), (24, 0x4F46), (25, 0x4F18), (31, 0x50C8), (37, 0x4EDA), (38, 0x4EF2), (39, 0x503E), (40, 0x5062), (41, 0x5220), (42, 0x5235), (43, 0x45FE), (44, 0x4571))]
+    N(0x44BE, "status_step", cobre={0xC144FD: [0xC144FD]}); K.rotina(0xC2BF53, "doom_step", "wr", larg="80", prep=com(inteiro, a=0)); K.rotina(0xC2B41A, "facing_pack", "w", larg="80", prep=com(inteiro, a=0)); K.rotina(0xC2B442, "colors_faded", "w", larg="80", prep=com(inteiro, a=0, w=lambda k: (par(k.w, 0x18, 0x20), par(k.w, 0x1A, 0x20 + 2 * k.r.randrange(1, 60)), k.w)[2]))
+    copia = com(inteiro, v=0x7E, x=0xE33F, y=0x5800, w=lambda k: (par(k.w, 0x10, k.r.choice((0x80, 0x400, 0x500, 0x1000, 0x380))), k.w)[1]); N(0x198D, "video_copy", "wrvou", copia, **lento); N(0x4034, "wallpaper_send", **lento)
+    N(0x5DBB, "balloon_clear", "w"); N(0x639B, "balloon_copy", prep=fala, **lento); N(0x5E02, "balloon_send", prep=fala, **lento); N(0x5E1C, "balloon_frame", prep=fala, **lento); N(0x5E32, "balloon_hold", "wrv", com(fala, v=lambda k: k.r.randrange(4)), **lento)
+    N(0x6111, "balloon_letter", "wrv", fala, **lento); N(0x5DD5, "balloon_text", prep=fala, vezes=1500, passos=30000000)
+    N(0x994C, "balloon_map_clear", "w"); N(0x43AC, "balloon_map_send", "wru", com(fala, y=0x7C40), **lento); N(0x4395, "balloon_map_row", "wrou", com(fala, x=0x3140, y=0x7C40), **lento); N(0x434B, "balloon_map_blank", prep=fala, **lento); N(0x436D, "balloon_map", prep=fala, **lento)
+    N(0x99AC, "balloon_colors", "w"); N(0x42E4, "balloon_setup", prep=fala, vezes=60, passos=30000000); N(0x43B9, "balloon_letters_back", prep=fala, vezes=60, passos=30000000); N(0x4312, "balloon_open", prep=fala, vezes=60, passos=30000000); N(0x43CC, "balloon_close", prep=fala, vezes=60, passos=30000000)
+    N(0x5E4F, "balloon_code", "wrv", codigo, vezes=1500, passos=30000000)
+    # magitek_c1h.c
+    D = lambda e, f, args="w", prep=entrada, **o: K.rotina(0xC20000 | e, f, args, larg="80", prep=com(prep, a=0), **o)
+    R(0x1CF5, "ground_art", "wrou", cenario, vezes=200, passos=30000000); R(0x1C7B, "ground_map", "wrou", cenario, vezes=200, passos=30000000); R(0x1DAF, "ground_load", "wr", entrada, vezes=200); R(0x257C, "foes_load", "wr", formacao, vezes=300, passos=30000000)
+    D(0xB532, "foe_from_ground", "wro", do_cenario, vezes=300); D(0xAFA3, "sprite_bits", "wr", vezes=100); R(0x3ABE, "allies_load", "wr", entrada, vezes=600); R(0x3D27, "allies_setup", "wr", entrada, vezes=600)
+    D(0xBE6E, "guests_place", "wro"); D(0xBD43, "battle_rules", "wr"); R(0x0FE0, "battle_clear", "wr", entrada); D(0xB652, "memory_load"); D(0xB60D, "memory_save"); D(0xB6F7, "scroll_build", vezes=200); R(0x0F17, "scroll_setup", vezes=200)
+    R(0x4906, "reel_send", "wrou", com(textos, x=lambda k: 32 * k.r.randrange(3), y=0x6C09), ret=K.U, saida=lambda q: q.x); R(0x496B, "menu_maps_setup", "wr", textos, vezes=600); R(0x4A01, "texts_setup", "wr", textos, vezes=600)
+    R(0x6D0C, "sums_build", "wr", vezes=100); R(0x6B47, "turns_clear", prep=volta); R(0x6B5F, "turn_angle", "wuv", volta); R(0x6B70, "turn_size", "wuv", volta); R(0x6B99, "turn_sine", "wrv", volta, ret=K.B, saida=K.A8); R(0x6B81, "turn_x", "wru", volta, ret=K.B, saida=K.A8); R(0x6B8D, "turn_y", "wru", volta, ret=K.B, saida=K.A8)
+    R(0x957C, "order_sort", prep=com(aliados, w=lambda k: (k.w.__setitem__(0x7B0C, k.r.choice((0, 0, 1))), [par(k.w, 0x8043 + 2 * i, k.r.choice((k.r.randrange(256), 40, k.r.randrange(65536)))) for i in range(10)], k.w)[2]))
