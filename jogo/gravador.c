@@ -12,6 +12,9 @@ static int trecho, quadro, desde;
 static uint32_t atual;
 static char arquivo[200][32];
 static int arquivos;
+static char com_mods[4096];
+
+void gravador_mods(const char* m) { snprintf(com_mods, sizeof com_mods, "%s", m); }
 
 static void nota(const char* nome) { if (arquivos < 200) snprintf(arquivo[arquivos++], 32, "%s", nome); }
 
@@ -68,6 +71,7 @@ void gravador_trecho(const char* pasta, const char* tipo, const uint8_t* d, int 
   if (!f) return;
   nota(nome);
   fprintf(f, "# Final Fantasy III USA 1.0, LakeSnes, inicio=%s\n# quadro inicial, quadro final (fora), botoes\n", tipo ? tipo : "frio");
+  if (*com_mods) fprintf(f, "# mods: %s\n", com_mods);
 }
 
 void gravador_quadro(uint32_t b) {

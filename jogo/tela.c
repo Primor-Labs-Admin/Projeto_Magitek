@@ -301,6 +301,12 @@ void moldura(float x, float y, float l, float a, float op) {
   }
 }
 
+static Cor vidro_alto = 0xc6232a66u, vidro_baixo = 0xcc12152fu;
+void tela_vidro(uint32_t c) {
+  vidro_alto = c ? 0xc6000000u | (c & 0xffffff) : 0xc6232a66u;
+  vidro_baixo = c ? 0xcc000000u | (c >> 1 & 0x7f7f7f) : 0xcc12152fu;
+}
+
 void painel(float x, float y, float l, float a, float op) {
   if (op <= 0) return;
   SDL_FRect d = ret(x, y, l, a);
@@ -316,7 +322,7 @@ void painel(float x, float y, float l, float a, float op) {
     SDL_RenderCopyF(R, t_forte, &o, &p);
     SDL_RenderSetClipRect(R, NULL);
   }
-  degrade(x, y, l, a, alfa(0xc6232a66u, op), alfa(0xcc12152fu, op), false);
+  degrade(x, y, l, a, alfa(vidro_alto, op), alfa(vidro_baixo, op), false);
   moldura(x, y, l, a, op);
 }
 
@@ -344,10 +350,13 @@ static void desfoca(uint32_t* p, int l, int a, int raio) {
   }
 }
 
+static float desloca;
+void mundo_desloca(float dx) { desloca = dx; }
+
 void mundo_atualiza(const uint32_t* argb) {
   static uint32_t p[PEQ_L * PEQ_A];
   SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
-  float margem = (peq_l - 240) / 2.0f; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
+  float margem = (peq_l - 240) / 2.0f + desloca / 4; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
   for (int x = 0; x < peq_l; x++) {
     int gx = (int)floorf((x + 0.5f - margem) * VIS_L / 240);
     if (gx < 0) gx = -1 - gx; /* os lados espelham o cenario */
@@ -369,15 +378,15 @@ void mundo_desenha(float d, bool inteiro) {
   lado = (tela_l - larg) / 2;
   SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 };
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
-  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf(lado * esc), 0, roundf(larg * esc), roundf(720 * esc) };
+  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf((lado + desloca) * esc), 0, roundf(larg * esc), roundf(720 * esc) };
   /* ampliacao inteira sem filtro e depois reducao suave: pixels nitidos e do mesmo tamanho */
   SDL_SetRenderTarget(R, t_nitido);
   SDL_RenderCopy(R, t_jogo, &visivel, &ampla);
   SDL_SetRenderTarget(R, NULL);
   SDL_SetTextureAlphaMod(t_forte, 255);
   SDL_RenderCopyF(R, t_forte, &q, &tudo);
-  caixa(0, 0, lado, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
-  caixa(tela_l - lado, 0, lado, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  caixa(0, 0, lado + desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  caixa(tela_l - lado + desloca, 0, lado - desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
   SDL_RenderCopyF(R, t_nitido, &ampla, &meio);
   if (d <= 0) return;
   SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
@@ -449,6 +458,10 @@ void imagem_original(const uint32_t* argb, float x, float y, float l, float a, f
   SDL_SetTextureAlphaMod(t_original, (uint8_t)(255 * op));
   static const SDL_Rect miolo = { 0, 2 * BORDA, 2 * TELA_L, 2 * VIS_A }; /* a mao do cursor usa a borda dos lados */
   SDL_RenderCopyF(R, t_original, &miolo, &d);
+}
+
+void tela_esquece_retratos(void) {
+  for (size_t i = 0; i < SDL_arraysize(t_retrato); i++) { if (t_retrato[i]) SDL_DestroyTexture(t_retrato[i]); t_retrato[i] = NULL; }
 }
 
 void retrato_desenha(int n, float x, float y, float lado, float op) {

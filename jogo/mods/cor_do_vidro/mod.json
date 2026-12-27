@@ -1,0 +1,44 @@
+{
+ "id": "cor_do_vidro",
+ "name": "Cor do vidro",
+ "description": "A cor dos painéis da interface Esper Glass, aqui, no menu e na batalha.",
+ "options": [
+  {
+   "id": "azul",
+   "name": "Azul",
+   "patches": []
+  },
+  {
+   "id": "vinho",
+   "name": "Vinho",
+   "patches": [],
+   "interface": {
+    "vidro": "#5a1f33"
+   }
+  },
+  {
+   "id": "esmeralda",
+   "name": "Esmeralda",
+   "patches": [],
+   "interface": {
+    "vidro": "#17503f"
+   }
+  },
+  {
+   "id": "grafite",
+   "name": "Grafite",
+   "patches": [],
+   "interface": {
+    "vidro": "#34363f"
+   }
+  },
+  {
+   "id": "violeta",
+   "name": "Violeta",
+   "patches": [],
+   "interface": {
+    "vidro": "#4a2468"
+   }
+  }
+ ]
+}

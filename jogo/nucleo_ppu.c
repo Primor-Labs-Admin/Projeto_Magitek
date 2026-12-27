@@ -11,6 +11,7 @@
 
 uint8_t nucleo_camada[TELA_A][TELA_L];
 bool nucleo_quer_camada;
+bool nucleo_sem_creditos;
 int nucleo_brilho; /* o jogo de campo apaga a tela no fim de cada quadro, entao so vale o que as linhas mostraram */
 
 uint32_t nucleo_arena[TELA_A][TELA_L];
@@ -92,7 +93,10 @@ void ppu_runLine(Ppu* ppu, int linha) {
     l->apagada = ppu->forcedBlank;
     linha_da_arena(ppu, linha);
   }
+  bool creditos = ppu->layer[2].mainScreenEnabled;
+  if (nucleo_sem_creditos) ppu->layer[2].mainScreenEnabled = false;
   ppu_runLine_original(ppu, linha);
+  ppu->layer[2].mainScreenEnabled = creditos;
   if (!ppu->forcedBlank && ppu->brightness > nucleo_brilho) nucleo_brilho = ppu->brightness;
   if (linha < 1 || linha > TELA_A || !(nucleo_quer_camada || (nucleo_quer_arena && linha > ARENA_Y + ARENA_A))) return;
   uint8_t* saida = nucleo_camada[linha - 1];

@@ -16,7 +16,7 @@ jobs:
       - name: Dependencies
         run: python -m pip install -r requirements.txt
       - name: SDL2 runtime
-        run: sudo apt-get update && sudo apt-get install -y libsdl2-2.0-0 libsdl2-dev
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-2.0-0 libsdl2-dev zlib1g-dev
       - name: Build native (strict)
         run: make -C native CFLAGS='-std=c99 -O2 -Wall -Wextra -Werror -Iinclude -fPIC'
       - name: Build game (strict, no ROM)
@@ -34,6 +34,7 @@ jobs:
           tests/test_trs_persistence.py
           tests/test_mgas_animation.py
           tests/test_trs_av.py
+          tests/test_jogo_mods.py
           tests/test_mgas_render.py
           tests/test_mgas_sprite_scheduler.py
           tests/test_mgas_audio.py

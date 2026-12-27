@@ -1,4 +1,4 @@
-/* Projeto Magitek: Final Fantasy VI com menu moderno.
+/* The Magitek Project: Final Fantasy VI com menu inicial, mods e a interface Esper Glass.
  * Roda a ROM do proprio jogador (Final Fantasy III, SNES USA 1.0) no LakeSnes. Nada do jogo vem neste programa. */
 #include <SDL.h>
 #include <dirent.h>
@@ -9,7 +9,9 @@
 #include "batalha.h"
 #include "dados.h"
 #include "gravador.h"
+#include "inicio.h"
 #include "menu.h"
+#include "mods.h"
 #include "nucleo.h"
 #include "tela.h"
 
@@ -18,13 +20,14 @@
 #define TAXA 48000
 #define QUADROS_POR_SEGUNDO 60.0988
 
-static char dir_dados[900], arq_save[1000], arq_estado[1000], dir_grav[1000];
+static char dir_dados[900], arq_save[1000], arq_estado[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000];
 static Snes *jogo, *cenario;
-static uint8_t* rom_dados;
+static uint8_t *rom_limpa, *rom_dados; /* a do jogador e a copia com os mods */
 static uint8_t save_visto[8192];
 static char recado[120];
 static int recado_t;
-static bool gravar = true;
+static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
+static bool cheia = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
 
@@ -102,10 +105,62 @@ static uint8_t* acha_rom(void) {
 
 /* ---- jogo ---- */
 
+static void confere_mods(void) { /* a cor na hora, e quem nao entraria no jogo ja aparece na lista */
+  free(mods_aplica(rom_limpa, ROM_TAM));
+  tela_vidro(mods_vidro());
+}
+
+static void le_mods(void) {
+  /* a pasta ao lado do programa, a do projeto (o programa fica em build/) e a do jogador */
+  char *aqui = SDL_GetBasePath(), a[1000], b[1000];
+  snprintf(a, sizeof a, "%smods", aqui ? aqui : "./");
+  snprintf(b, sizeof b, "%s../mods", aqui ? aqui : "./");
+  SDL_free(aqui);
+  const char* pastas[3] = { a, b, dir_mods };
+  mods_le(pastas, 3, rom_limpa, ROM_TAM);
+  confere_mods();
+}
+
+static void guarda_mods(void) {
+  char s[16384];
+  mods_escolhas(s, sizeof s, '\n');
+  if (!grava_arquivo(arq_mods, (uint8_t*)s, (int)strlen(s))) inicio_avisa("Não consegui guardar a escolha dos mods no disco.");
+}
+
+static void guarda_ajustes(void) {
+  char s[80];
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\n", menu_moderno, cheia, gravar);
+  grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
+}
+
+static void le_ajustes(void) {
+  FILE* f = fopen(arq_ajustes, "r");
+  char l[80];
+  int v;
+  while (f && fgets(l, sizeof l, f)) {
+    if (sscanf(l, "moderna=%d", &v) == 1) menu_moderno = v;
+    else if (sscanf(l, "cheia=%d", &v) == 1) cheia = v;
+    else if (sscanf(l, "gravar=%d", &v) == 1) gravar = v;
+  }
+  if (f) fclose(f);
+}
+
 static bool liga(void) {
-  /* o cenario primeiro: a tabela de tempos do LakeSnes e uma so, e quem tem de sair certo e o jogo */
-  if (!cenario) cenario = nucleo_cria(rom_dados, ROM_TAM);
+  char quais[4096];
+  uint8_t* nova = mods_aplica(rom_limpa, ROM_TAM);
+  if (!nova) return false;
+  inicio_fecha();
+  if (cenario) snes_free(cenario);
   if (jogo) snes_free(jogo);
+  cenario = jogo = NULL;
+  free(rom_dados);
+  rom = rom_dados = nova;
+  tela_esquece_retratos();
+  tela_vidro(mods_vidro());
+  mods_escolhas(quais, sizeof quais, ',');
+  gravador_mods(quais);
+  /* o cenario primeiro: a tabela de tempos do LakeSnes e uma so, e quem tem de sair certo e o jogo */
+  cenario = nucleo_cria(rom_dados, ROM_TAM);
   jogo = nucleo_cria(rom_dados, ROM_TAM);
   if (!jogo || !cenario) return false;
   long n;
@@ -114,7 +169,8 @@ static bool liga(void) {
   snes_saveBattery(jogo, save_visto);
   ram = jogo->ram;
   menu_inicia(jogo, cenario);
-  if (gravar) gravador_trecho(dir_grav, s ? "srm" : NULL, s, 8192);
+  gravando = gravar;
+  if (gravando) gravador_trecho(dir_grav, s ? "srm" : NULL, s, 8192);
   free(s);
   return true;
 }
@@ -134,7 +190,7 @@ static bool carrega_estado(const char* c) {
   bool ok = d && nucleo_carrega_estado(jogo, d, (int)n);
   if (ok) {
     menu_esquece();
-    if (gravar) gravador_trecho(dir_grav, "state", d, (int)n);
+    if (gravando) gravador_trecho(dir_grav, "state", d, (int)n);
   }
   free(d);
   return ok;
@@ -145,6 +201,67 @@ static void salva_estado(void) {
   uint8_t* d = nucleo_salva_estado(jogo, &n);
   diz(d && grava_arquivo(arq_estado, d, n) ? "Ponto guardado (F9 volta para ele)" : "Não consegui guardar o ponto");
   free(d);
+}
+
+/* ---- menu inicial ---- */
+
+static bool no_inicio, sair, solta_antes; /* solta_antes: o botao que fechou o menu inicial nao chega ao jogo */
+static SDL_Window* janela;
+
+static Situacao situacao(void) {
+  struct stat e;
+  return (Situacao){ .partida = jogo != NULL, .ponto = !stat(arq_estado, &e), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar };
+}
+
+static void vai_ao_inicio(void) {
+  if (jogo) confere_save();
+  no_inicio = true;
+  inicio_abre();
+}
+
+static void muda_tela(void) {
+  cheia = !cheia;
+  SDL_SetWindowFullscreen(janela, cheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+  SDL_ShowCursor(cheia ? SDL_DISABLE : SDL_ENABLE);
+}
+
+static void faz(Acao a) {
+  char s[1200];
+  switch (a) {
+    case I_NADA: return;
+    case I_VOLTAR: no_inicio = false; solta_antes = true; return;
+    case I_JOGAR: case I_PONTO:
+      if (jogo) confere_save();
+      if (!liga()) { fprintf(stderr, "o emulador não aceitou a ROM\n"); sair = true; return; }
+      no_inicio = false; solta_antes = true;
+      if (a == I_PONTO) diz(carrega_estado(arq_estado) ? "De volta ao ponto guardado" : "O ponto guardado não abriu");
+      else diz(menu_moderno ? "S (ou botão de cima do controle) abre o menu. F1 volta ao menu inicial" : "F1 volta ao menu inicial");
+      for (int i = 0; i < mods_n; i++) if (mods[i].erro[0]) { snprintf(s, sizeof s, "%s ficou de fora: %s", mods[i].nome, mods[i].erro); diz(s); break; }
+      return;
+    case I_SAIR: sair = true; return;
+    case I_TELA_CHEIA: muda_tela(); guarda_ajustes(); return;
+    case I_INTERFACE: menu_moderno = !menu_moderno; guarda_ajustes(); return;
+    case I_GRAVAR: gravar = !gravar; guarda_ajustes(); return;
+    case I_RELER: le_mods(); return;
+    case I_MODS: confere_mods(); guarda_mods(); return;
+    case I_PASTA:
+      mkdir(dir_mods, 0755);
+      snprintf(s, sizeof s, "file://%s", dir_mods);
+      if (SDL_OpenURL(s)) { snprintf(s, sizeof s, "Coloque os pacotes em %s", dir_mods); inicio_avisa(s); }
+      return;
+  }
+}
+
+static void solta_arquivo(const char* c) {
+  const char* x = strrchr(c, '.');
+  char s[400];
+  if (x && !SDL_strcasecmp(x, ".state")) {
+    if (no_inicio) inicio_avisa("Abra o jogo antes de carregar um estado.");
+    else diz(carrega_estado(c) ? "Estado carregado" : "Este estado não abriu");
+    return;
+  }
+  if (mods_instala(c, dir_mods, rom_limpa, ROM_TAM, s, sizeof s)) le_mods();
+  if (no_inicio) inicio_avisa(s); else diz(s);
 }
 
 /* ---- controles ---- */
@@ -186,8 +303,14 @@ static uint32_t le_botoes(void) {
 static uint32_t imagem[TELA_L * TELA_A];
 
 static void um_quadro(uint32_t jogador) {
+  if (no_inicio) {
+    Situacao s = situacao();
+    faz(inicio_quadro(jogador, &s));
+    return;
+  }
+  if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
   uint32_t b = menu_botoes(jogador);
-  if (gravar) gravador_quadro(b);
+  if (gravando) gravador_quadro(b);
   menu_depois(nucleo_quadro(jogo, b));
   batalha_depois(jogo);
   static int conta;
@@ -205,6 +328,13 @@ static void desenha_recado(void) {
 }
 
 static void desenha(void) {
+  if (no_inicio) {
+    Situacao s = situacao();
+    if (jogo) nucleo_imagem(jogo, imagem);
+    tela_comeca();
+    inicio_desenha(jogo ? imagem : NULL, &s);
+    return;
+  }
   nucleo_imagem(jogo, imagem);
   const uint32_t* fundo = menu_cenario();
   tela_comeca();
@@ -231,7 +361,7 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede". */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "abertura" espera a cena do menu inicial. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
@@ -242,6 +372,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     linha[strcspn(linha, "\n")] = 0;
     if (!linha[0] || linha[0] == '#') continue;
     if (!strncmp(linha, "foto ", 5)) { for (int i = 0; i < 24; i++) desenha(); /* assenta as animacoes */ if (!foto(r, linha + 5)) { fprintf(stderr, "foto: %s\n", SDL_GetError()); erros++; } continue; }
+    if (!strcmp(linha, "abertura")) { um_quadro(0); while (inicio_adianta(1000)) {} continue; }
     if (!strcmp(linha, "mede")) {
       Uint64 t = SDL_GetPerformanceCounter();
       for (int i = 0; i < 120; i++) um_quadro(0);
@@ -267,18 +398,19 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     while (n-- > 0) um_quadro(b);
   }
   fclose(f);
-  printf("roteiro terminou: modulo=%02x estado=%02x\n", ram[0x1503], ram[0x26]);
+  if (jogo) printf("roteiro terminou: modulo=%02x estado=%02x\n", ram[0x1503], ram[0x26]);
   return erros;
 }
 
 static void ajuda_uso(void) {
-  puts("magitek [ROM.sfc] [--save X.srm] [--estado X.state] [--janela] [--sem-gravar] [--menu-original]\n"
+  puts("magitek [ROM.sfc] [--save X.srm] [--estado X.state] [--janela] [--sem-gravar] [--menu-original] [--direto] [--mod id=opcao,...]\n"
+       "--direto abre o jogo sem passar pelo menu inicial.\n"
        "Sem a ROM, procura Final Fantasy III (USA 1.0) na sua pasta pessoal.");
 }
 
 int main(int argc, char** argv) {
-  const char *dado_rom = NULL, *dado_save = NULL, *dado_estado = NULL, *roteiro = NULL, *pasta = NULL;
-  bool cheia = true;
+  const char *dado_rom = NULL, *dado_save = NULL, *dado_estado = NULL, *roteiro = NULL, *pasta = NULL, *quais_mods = NULL;
+  bool direto = false, na_janela = false, sem_gravar = false, original = false, pelo_inicio = false;
   int larg = 1280, alt = 720;
   for (int i = 1; i < argc; i++) {
     const char* a = argv[i];
@@ -287,13 +419,15 @@ int main(int argc, char** argv) {
     else if (!strcmp(a, "--roteiro") && i + 1 < argc) roteiro = argv[++i];
     else if (!strcmp(a, "--dados") && i + 1 < argc) pasta = argv[++i];
     else if (!strcmp(a, "--tamanho") && i + 1 < argc) { if (sscanf(argv[++i], "%dx%d", &larg, &alt) != 2) { ajuda_uso(); return 2; } }
-    else if (!strcmp(a, "--janela")) cheia = false;
-    else if (!strcmp(a, "--sem-gravar")) gravar = false;
-    else if (!strcmp(a, "--menu-original")) menu_moderno = false;
+    else if (!strcmp(a, "--mod") && i + 1 < argc) quais_mods = argv[++i];
+    else if (!strcmp(a, "--janela")) na_janela = true;
+    else if (!strcmp(a, "--sem-gravar")) sem_gravar = true;
+    else if (!strcmp(a, "--menu-original")) original = true;
+    else if (!strcmp(a, "--direto")) direto = true;
+    else if (!strcmp(a, "--inicio")) pelo_inicio = true; /* para o roteiro, que sem isto vai direto ao jogo */
     else if (a[0] == '-') { ajuda_uso(); return 2; }
     else dado_rom = a;
   }
-  if (roteiro) cheia = false;
   SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0");
   if (SDL_Init(SDL_INIT_VIDEO | (roteiro ? 0 : SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER))) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
 
@@ -309,16 +443,21 @@ int main(int argc, char** argv) {
   snprintf(arq_save, sizeof arq_save, "%s/ff6.srm", dir_dados);
   snprintf(arq_estado, sizeof arq_estado, "%s/ponto.state", dir_dados);
   snprintf(dir_grav, sizeof dir_grav, "%s/gravacoes", dir_dados);
+  snprintf(dir_mods, sizeof dir_mods, "%s/mods", dir_dados);
+  snprintf(arq_mods, sizeof arq_mods, "%s/mods.txt", dir_dados);
+  snprintf(arq_ajustes, sizeof arq_ajustes, "%s/ajustes.txt", dir_dados);
+  le_ajustes();
+  if (na_janela || roteiro) cheia = false;
+  if (sem_gravar) gravar = false;
+  if (original) menu_moderno = false;
 
-  rom_dados = dado_rom ? tenta_rom(dado_rom) : acha_rom();
-  if (!rom_dados) {
+  rom_limpa = dado_rom ? tenta_rom(dado_rom) : acha_rom();
+  if (!rom_limpa) {
     const char* m = "Não achei a ROM do Final Fantasy III (USA 1.0, .sfc).\n\nColoque-a na pasta deste programa ou informe o caminho:\n./magitek caminho/da/rom.sfc";
     fprintf(stderr, "%s\n", m);
-    if (!roteiro) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Projeto Magitek", m, NULL);
+    if (!roteiro) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "The Magitek Project", m, NULL);
     return 1;
   }
-  rom = rom_dados;
-
   if (dado_save) {
     long n;
     uint8_t* s = le_arquivo(dado_save, &n);
@@ -336,12 +475,28 @@ int main(int argc, char** argv) {
     free(s);
   }
 
-  SDL_Window* j = SDL_CreateWindow("Final Fantasy VI · Projeto Magitek", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, larg, alt,
+  SDL_Window* j = janela = SDL_CreateWindow("The Magitek Project", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, larg, alt,
     SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (cheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) | (roteiro ? SDL_WINDOW_HIDDEN : 0));
   SDL_Renderer* r = j ? SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | (roteiro ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED)) : NULL;
   if (j && !r) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_SOFTWARE);
   if (!r || !tela_inicia(r)) { fprintf(stderr, "vídeo: %s\n", SDL_GetError()); return 1; }
-  if (!liga()) { fprintf(stderr, "o emulador não aceitou a ROM\n"); return 1; }
+  le_mods();
+  long n_escolhas;
+  uint8_t* escolhas = le_arquivo(arq_mods, &n_escolhas);
+  if (escolhas) {
+    char* s = calloc((size_t)n_escolhas + 1, 1);
+    if (s) { memcpy(s, escolhas, (size_t)n_escolhas); mods_escolhe(s); free(s); }
+    free(escolhas);
+  }
+  if (quais_mods) mods_escolhe(quais_mods);
+  confere_mods();
+  for (int i = 0; i < mods_recusados; i++) fprintf(stderr, "mod recusado: %s\n", mods_recusado[i]);
+  inicio_prepara(rom_limpa, ROM_TAM, dir_dados);
+  if (pelo_inicio || !(roteiro || direto || dado_estado)) vai_ao_inicio();
+  else {
+    if (!liga()) { fprintf(stderr, "o emulador não aceitou a ROM\n"); return 1; }
+    for (int i = 0; i < mods_n; i++) if (mods[i].erro[0]) fprintf(stderr, "mod fora do jogo: %s: %s\n", mods[i].nome, mods[i].erro);
+  }
   if (dado_estado && !carrega_estado(dado_estado)) { fprintf(stderr, "%s não é um estado válido\n", dado_estado); return 1; }
 
   int erro = 0;
@@ -352,59 +507,71 @@ int main(int argc, char** argv) {
     if (som) SDL_PauseAudioDevice(som, 0); else fprintf(stderr, "sem som: %s\n", SDL_GetError());
     SDL_ShowCursor(cheia ? SDL_DISABLE : SDL_ENABLE);
     for (int i = 0; i < SDL_NumJoysticks() && !controle; i++) if (SDL_IsGameController(i)) controle = SDL_GameControllerOpen(i);
-    diz("S (ou botão de cima do controle) abre o menu");
     double freq = (double)SDL_GetPerformanceFrequency(), devido = 0;
     Uint64 ultimo = SDL_GetPerformanceCounter();
-    bool roda = true;
-    while (roda) {
+    bool volta = false; /* Esc no menu inicial */
+    while (!sair) {
       SDL_Event e;
       while (SDL_PollEvent(&e)) {
-        if (e.type == SDL_QUIT) roda = false;
+        if (e.type == SDL_QUIT) sair = true;
         else if (e.type == SDL_CONTROLLERDEVICEADDED && !controle) controle = SDL_GameControllerOpen(e.cdevice.which);
         else if (e.type == SDL_CONTROLLERDEVICEREMOVED && controle && e.cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controle))) {
           SDL_GameControllerClose(controle); controle = NULL;
         } else if (e.type == SDL_DROPFILE) {
-          diz(carrega_estado(e.drop.file) ? "Estado carregado" : "Só aceito estados (.state) aqui; para um save, use --save");
+          solta_arquivo(e.drop.file);
           SDL_free(e.drop.file);
+        } else if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
+          if (no_inicio) le_mods(); /* voltou da pasta de mods */
+        } else if (e.type == SDL_CONTROLLERBUTTONDOWN && e.cbutton.button == SDL_CONTROLLER_BUTTON_GUIDE) {
+          if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR);
         } else if (e.type == SDL_KEYDOWN && !e.key.repeat) {
           SDL_Keycode k = e.key.keysym.sym;
           bool ctrl = e.key.keysym.mod & KMOD_CTRL, alt_ = e.key.keysym.mod & KMOD_ALT;
-          if (k == SDLK_F11 || (k == SDLK_RETURN && alt_) || (k == SDLK_ESCAPE && cheia)) {
-            cheia = !cheia;
-            SDL_SetWindowFullscreen(j, cheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-            SDL_ShowCursor(cheia ? SDL_DISABLE : SDL_ENABLE);
-          } else if (k == SDLK_q && ctrl) roda = false;
-          else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) roda = false; }
+          if (k == SDLK_ESCAPE && no_inicio) volta = true;
+          else if (k == SDLK_F11 || (k == SDLK_RETURN && alt_) || (k == SDLK_ESCAPE && cheia)) muda_tela();
+          else if (k == SDLK_q && ctrl) sair = true;
+          else if (k == SDLK_F1) { if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR); }
+          else if (no_inicio) continue;
+          else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
           else if (k == SDLK_F5) salva_estado();
           else if (k == SDLK_F9) diz(carrega_estado(arq_estado) ? "De volta ao ponto guardado" : "Nenhum ponto guardado ainda (F5 guarda)");
           else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
         }
       }
-      if (!roda) break;
+      if (sair) break;
       Uint64 agora = SDL_GetPerformanceCounter();
       devido += (double)(agora - ultimo) / freq * QUADROS_POR_SEGUNDO;
       ultimo = agora;
-      bool depressa = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB];
+      bool depressa = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB] && !no_inicio;
       if (devido > 4) devido = 4; /* a janela ficou parada: nao tentar recuperar */
       int n = depressa ? 4 : (int)devido;
       if (!n) { SDL_Delay(1); continue; }
       uint32_t b = le_botoes();
-      for (int i = 0; i < n; i++) {
+      if (volta) { b |= B_B; volta = false; }
+      for (int i = 0; i < n && !sair; i++) {
+        bool era = no_inicio;
         um_quadro(b);
+        if (som && era != no_inicio) SDL_ClearQueuedAudio(som);
         /* o tamanho de cada bloco compensa a diferenca entre os relogios do som e do video */
         int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0, quer = (int)(TAXA / QUADROS_POR_SEGUNDO) + (fila < 1800 ? 4 : fila > 3200 ? -4 : 0);
         int16_t a[1024 * 2];
-        snes_setSamples(jogo, a, quer);
-        if (som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
+        bool toca = no_inicio ? inicio_som(a, quer) : jogo != NULL;
+        if (toca && !no_inicio) snes_setSamples(jogo, a, quer);
+        if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
       devido = depressa ? 0 : devido - n;
       desenha();
       SDL_RenderPresent(r);
+      if (no_inicio) inicio_adianta(10);
     }
     if (som) SDL_CloseAudioDevice(som);
   }
-  confere_save();
-  if (gravar) { uint8_t s[8192]; snes_saveBattery(jogo, s); gravador_fecha(s, 8192); }
+  if (jogo) {
+    confere_save();
+    uint8_t s[8192];
+    snes_saveBattery(jogo, s);
+    gravador_fecha(s, 8192); /* nao faz nada se nenhuma partida foi gravada */
+  }
   SDL_DestroyRenderer(r);
   SDL_DestroyWindow(j);
   SDL_Quit();

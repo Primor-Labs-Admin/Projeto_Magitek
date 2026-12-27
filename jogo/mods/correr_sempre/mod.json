@@ -1,0 +1,23 @@
+{
+ "id": "correr_sempre",
+ "name": "Correr sempre",
+ "description": "O grupo corre em cidades e labirintos desde o começo, sem gastar uma relíquia com os Sprint Shoes.",
+ "options": [
+  {
+   "id": "nao",
+   "name": "Não",
+   "patches": []
+  },
+  {
+   "id": "sim",
+   "name": "Sim",
+   "patches": [
+    {
+     "addr": "C0:4E2D",
+     "bytes": "EA EA",
+     "orig_sha256": "7ebe9de91f1483d8446f8d8bce8a638d7f258cbef9eda04c1be151f9c5f47d96"
+    }
+   ]
+  }
+ ]
+}
