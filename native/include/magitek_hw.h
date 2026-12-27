@@ -1,0 +1,28 @@
+#ifndef MAGITEK_HW_H
+#define MAGITEK_HW_H
+/* Porta de saida das rotinas descompiladas que falam com o console: video,
+ * DMA, som e a memoria do cartucho (save). O codigo em C chama mg_hw_out na
+ * mesma ordem em que o original grava os registradores; quem usa a biblioteca
+ * instala o gancho que os atende. Sem gancho as escritas sao ignoradas. */
+#include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* Pedido ao modulo de som (C5:0004): os parametros estao em $1300-$1302 da WRAM. */
+#define MG_HW_SOUND 0xc504u
+#define MG_HW_SRAM_SIZE 0x2000u                                            /* 8 KiB em 30:6000 */
+typedef void (*MgHwOut)(void *user, uint16_t reg, uint8_t value);
+void mg_hw_set_hook(MgHwOut out, void *user);
+void mg_hw_set_sram(uint8_t *sram);                                        /* NULL: sem save */
+uint8_t *mg_hw_sram(void);                                                 /* nunca NULL */
+void mg_hw_out(uint16_t reg, uint8_t value);
+void mg_hw_out16(uint16_t reg, unsigned value);                            /* reg e reg + 1 */
+void mg_hw_out_twice(uint16_t reg, unsigned value);                        /* registrador de escrita dupla */
+/* Porta sequencial da WRAM ($2180-$2183): algumas rotinas continuam de onde a anterior parou. */
+void mg_hw_wram_seek(uint32_t at);
+uint32_t mg_hw_wram_tell(void);
+void mg_hw_wram_put(uint8_t *w, uint8_t value);
+#ifdef __cplusplus
+}
+#endif
+#endif

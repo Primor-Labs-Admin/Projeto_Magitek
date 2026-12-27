@@ -1,13 +1,18 @@
 /* Executa UMA rotina original da ROM no nucleo 65816 do LakeSnes, sobre uma
  * WRAM dada, e para quando ela retorna. Serve de gabarito para a versao em C.
- * Sem PPU, som, DMA ou interrupcoes: tocar outro registrador e erro.
+ * Sem PPU, som, DMA ou interrupcoes: tocar outro registrador e erro, menos nos
+ * menus (Regs.tela): la as escritas entram num registro, na ordem, e a versao em
+ * C grava o dela pelo gancho hw_anota. A chamada de som (C5:0004) tambem entra.
  * C2:6411 chama o modulo grafico (banco C1): aqui so se anota o pedido. */
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
 #include "cpu.h"
-typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; uint16_t pc; uint8_t clock; } Regs;
-typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad; } Bus;
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[127]; uint16_t pc; uint8_t clock, tela; uint32_t wm; uint8_t *sram; struct Registro *reg; } Regs;
+#define ESCRITAS 0x20000
+typedef struct Registro { uint32_t n; uint32_t v[ESCRITAS]; } Registro;
+void hw_anota(void *user, uint16_t reg, uint8_t v){ Registro *r = user; if(r->n < ESCRITAS) r->v[r->n] = (uint32_t)reg << 8 | v; r->n++; }
+typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad, pc; uint8_t *sram; Registro *reg; uint16_t m7a; uint8_t m7ant; int32_t m7; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
     Bus *b = m; uint32_t k = (a >> 16) & 255, o = a & 0xffff;
@@ -16,6 +21,9 @@ static uint8_t rd(void *m, uint32_t a){
     if((k & 0x7f) < 0x40){
         if(o < 0x2000) return b->w[o];
         if(o >= 0x8000 && (k & 0x3f) < 0x30) return b->rom[((k & 0x3f) << 16) | o];
+        if(b->sram && k >= 0x30 && k < 0x40 && o >= 0x6000 && o < 0x8000) return b->sram[o & 0x1fff];
+        if(b->reg && o >= 0x2134 && o <= 0x2136) return (uint8_t)((uint32_t)b->m7 >> (8 * (o - 0x2134)));
+        if(b->reg && o == 0x4212) return 0x40;                             /* sempre no apagar da linha */
         if(o == 0x4214) return (uint8_t)b->quot;
         if(o == 0x4215) return b->quot >> 8;
         if(o == 0x4216) return (uint8_t)b->prod;
@@ -29,6 +37,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
     if(k == 0x7e || k == 0x7f){ b->w[((k & 1) << 16) | o] = v; return; }
     if((k & 0x7f) < 0x40){
         if(o < 0x2000){ b->w[o] = v; return; }
+        if(b->sram && k >= 0x30 && k < 0x40 && o >= 0x6000 && o < 0x8000){ b->sram[o & 0x1fff] = v; return; }
         switch(o){
             case 0x2180: b->w[b->wm] = v; b->wm = (b->wm + 1) & 0x1ffff; return;
             case 0x2181: b->wm = (b->wm & 0x1ff00) | v; return;
@@ -43,6 +52,14 @@ static void wr(void *m, uint32_t a, uint8_t v){
                 b->prod = v ? b->dividend % v : b->dividend;
                 return;
         }
+        if(b->reg && ((o >= 0x2100 && o < 0x2144) || o == 0x4200 || o == 0x420b || o == 0x420c || (o >= 0x4300 && o < 0x4380))){
+            if((o == 0x211b || o == 0x211c) && (b->pc < 0xc3d263 || b->pc >= 0xc3d2a0)){   /* o multiplicador do video usado para contas */
+                if(o == 0x211b) b->m7a = (uint16_t)(v << 8 | b->m7ant);
+                else b->m7 = (int16_t)b->m7a * (int8_t)v;
+                b->m7ant = v;
+            } else hw_anota(b->reg, (uint16_t)o, v);
+            return;
+        }
     }
     if(!b->bad) b->bad = a | 0x02000000u;
 }
@@ -50,8 +67,9 @@ static void idle(void *m, bool w){ (void)m; (void)w; }
 
 /* 0 = retornou; 1 = passou do limite; 2 = acesso fora do previsto. */
 int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *cover, uint32_t limit){
-    Bus b; Cpu *c; uint32_t n;
+    Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0; uint16_t x = 0, y = 0;
     memset(&b, 0, sizeof b); b.rom = rom; b.w = w;
+    if(r->tela){ b.sram = r->sram; b.reg = r->reg; b.wm = r->wm; b.reg->n = 0; }
     c = cpu_init(&b, rd, wr, idle);
     cpu_reset(c, true);
     b.bad = 0;
@@ -63,26 +81,34 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     w[0x1f0] = 0xfe; w[0x1f1] = 0xff; w[0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
     r->ngfx = 0;
     for(n = 0; n < limit; n++){
-        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2)) break;
+        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2 || c->sp == 0x1f5)) break;
         if(r->clock && c->k == 0xc2 && c->pc == 0x6411 && (uint8_t)c->a == 1){   /* espera a tela: passa um quadro e roda C2:111B */
             uint8_t lo = w[c->sp + 1], hi = w[c->sp + 2];
             w[0x0e]++;
             w[c->sp + 2] = 0xc2; w[c->sp + 1] = hi; w[c->sp] = lo; c->sp--;
             if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = 1;
+            x = c->x; y = c->y; volta = (hi << 8 | lo) + 1; topo = c->sp + 3;
             c->pc = 0x111b;
         }
+        if(volta && c->pc == volta && c->sp == topo){ c->x = x; c->y = y; volta = 0; }   /* C2:6411 guarda X e Y */
         if(c->k == 0xc2 && c->pc == 0x6411){
             if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = (uint8_t)c->a;
             c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1);
             c->sp += 2;
             if(c->pc == 0xffff && c->sp == 0x1f1) break;
         }
-        if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081)) break;   /* recomeco do laco e teste de fim da luta */
-        if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = 1;
+        if(r->tela && c->k == 0xc5 && c->pc == 4){
+            hw_anota(b.reg, 0xc504, w[0x1300]);
+            c->k = w[c->sp + 3]; c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1); c->sp += 3;
+        }
+        b.pc = (uint32_t)c->k << 16 | c->pc;
+        if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081 || (c->pc == 0x0016 && (uint16_t)pc > 0x16))) break;   /* recomeco do laco, teste de fim da luta e nova formacao */
+        if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = (uint8_t)(1 | c->mf << 1 | c->xf << 2);   /* e a largura de A e X */
         cpu_runOpcode(c);
         if(b.bad) break;
     }
-    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->pc = c->pc; r->bad = b.bad;
+    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->pc = c->sp == 0x1f5 ? 0x00ca : c->pc;   /* $00CA = a batalha acabou: C2:00C5 desempilha P antes do RTL, e quem testa o fim poe FE FF C2 em $01F3 */
+    r->bad = b.bad; r->wm = b.wm;
     cpu_free(c);
     return b.bad ? 2 : n >= limit ? 1 : 0;
 }

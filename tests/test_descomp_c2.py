@@ -1,4 +1,4 @@
-"""Cada rotina de magitek_c2*.c, e batalhas inteiras, contra o codigo original da ROM (precisa da ROM e de um compilador C)."""
+"""Cada rotina de magitek_c2*.c, magitek_c3*.c e magitek_d4.c, e batalhas inteiras, contra o codigo original da ROM (precisa da ROM e de um compilador C)."""
 import ctypes as C
 import os, random, sys
 from pathlib import Path
@@ -21,7 +21,7 @@ def conf():
 def test_igual_a_original(conf, t):
     s = conf.confere(t, 300)
     assert not s["erro"], s["erro"]
-    assert s["iguais"] == 300
+    assert s["iguais"] == min(300, t["vezes"] or 300)
 
 
 def test_conferidor_acusa_diferenca(conf):
@@ -30,11 +30,18 @@ def test_conferidor_acusa_diferenca(conf):
     assert conf.confere(t, 5)["erro"]
 
 
+def test_conferidor_acusa_escrita_no_console(conf):
+    """Controle negativo nos menus: o som errado nao muda a WRAM, so o registro de escritas."""
+    t = dict(next(t for t in K.ROTINAS if t["func"] == "sound_menu"), k=0x21)
+    assert "escritas no console" in conf.confere(t, 5)["erro"]
+
+
 @pytest.mark.parametrize("formacao", [0, 7, 58, 66, 101, 154, 213, 280, 333, 384, 391, 440, 473, 504, 511])
 def test_batalha_inteira_igual_a_original(conf, formacao):
     """O motor joga a luta toda, com ordens sorteadas, e a WRAM bate a cada quadro."""
     r = random.Random(formacao)
-    b = L.Batalha(L.monta(conf.rom, conf.orac, formacao, r), conf.rom, conf.orac)
+    b = L.Batalha(L.monta(conf.rom, formacao, r), conf.rom, conf.orac)
+    assert not (dif := b.prepara()), f"preparo: {dif}"
     fim, _ordens, dif = L.joga(b, r, 4000)
     assert not dif, f"quadro {b.quadros}: {dif}"
     assert fim or b.quadros == 4000
@@ -43,24 +50,43 @@ def test_batalha_inteira_igual_a_original(conf, formacao):
 def test_batalha_acusa_diferenca(conf):
     """Controle negativo: um PV a menos de um lado so tem de aparecer."""
     r = random.Random(7)
-    b = L.Batalha(L.monta(conf.rom, conf.orac, 7, r), conf.rom, conf.orac)
+    b = L.Batalha(L.monta(conf.rom, 7, r), conf.rom, conf.orac)
+    assert not b.prepara()
     b.w[0x3BF4 + 8] ^= 1
     assert L.joga(b, r, 1)[2]
 
 
+def test_ultima_batalha_troca_de_parte(conf):
+    """As quatro partes seguidas, com os inimigos sempre por um fio dos dois lados."""
+    r = random.Random(1)
+    b = L.Batalha(L.monta(conf.rom, 0x1D7, r), conf.rom, conf.orac)
+    assert not (dif := b.prepara()), dif
+    fim = None
+    while fim is None and b.quadros < 20000:
+        for x in range(20):                            # grupo com vida cheia, inimigos com 1
+            v = 0x0F if x % 2 and x < 8 else 1 if not x % 2 and x >= 8 else 0
+            b.w[0x3BF4 + x] = b.o[0x3BF4 + x] = v
+        fim, _ordens, dif = L.joga(b, r, 20)
+        assert not dif, f"parte {b.partes + 1}, quadro {b.quadros}: {dif}"
+    assert b.partes == 3 and fim
+
+
 def test_controlador_joga_ate_o_fim(conf):
-    """magitek_encounter_frame com MG_ENC_RUN leva a mesma luta ao fim."""
+    """magitek_encounter_frame: MG_ENC_START prepara a luta e MG_ENC_RUN a leva ate as recompensas."""
     r = random.Random(7)
-    b = L.Batalha(L.monta(conf.rom, conf.orac, 7, r), conf.rom, conf.orac)
+    b = L.Batalha(L.monta(conf.rom, 7, r), conf.rom, conf.orac)
     f = b.n.lib.magitek_encounter_frame; f.restype = C.c_int
     f.argtypes = [C.c_void_p, C.c_void_p, C.c_void_p, C.c_size_t, C.c_uint16, C.c_uint, C.c_void_p, C.c_void_p]
-    e, golpe, d = Encounter(), Hit(), C.c_int(); e.phase = 2
+    e, golpe, d = Encounter(), Hit(), C.c_int(); e.phase = 1
+    antes = bytes(b.w)[0x1860:0x1863]
+    assert f(C.byref(b.n.state), C.byref(e), conf.rom, len(conf.rom), 0, 14, C.byref(golpe), C.byref(d)) == 2 and e.phase == 2
     for _ in range(4000):
         for ator in range(4): b.n.lib.magitek_battle_player_order(C.byref(b.n.state), ator, 0, 0xFF, 0x3F00)
         rc = f(C.byref(b.n.state), C.byref(e), conf.rom, len(conf.rom), 0, 13, C.byref(golpe), C.byref(d))
-        assert rc in (2, 3)
-        if rc == 3: break
-    assert rc == 3 and d.value > 0
+        assert rc in (2, 4)
+        if rc == 4: break
+    assert rc == 4 and e.phase == 3 and d.value > 0
+    if d.value == 1: assert bytes(b.w)[0x1860:0x1863] != antes      # o dinheiro entrou
 
 
 def test_quadro_recusa_entradas_invalidas():
