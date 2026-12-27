@@ -33,6 +33,11 @@ extern Linha nucleo_linha[TELA_A + 1]; /* registradores vistos em cada linha, de
 typedef struct { int x, y, l, a; } Aviso; /* em celulas de 8 pixels; l = 0 se nao ha */
 Aviso nucleo_aviso(const Ppu* ppu);
 
+/* campo: as linhas que a janela de texto cobre, desenhadas como o cenario seria sem ela */
+extern bool nucleo_quer_cena;
+extern bool nucleo_cena_tem[TELA_A];
+extern uint32_t nucleo_cena[TELA_A][TELA_L];
+
 Snes* nucleo_cria(const uint8_t* rom, size_t n);
 int nucleo_quadro(Snes* s, uint32_t botoes); /* devolve o maior brilho do quadro, 0 (apagado) a 15 */
 extern int nucleo_brilho;

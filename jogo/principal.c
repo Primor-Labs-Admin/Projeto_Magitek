@@ -7,6 +7,8 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "batalha.h"
+#include "conversa.h"
+#include "loja.h"
 #include "dados.h"
 #include "gravador.h"
 #include "inicio.h"
@@ -171,6 +173,8 @@ static bool liga(void) {
   snes_saveBattery(jogo, save_visto);
   ram = jogo->ram;
   menu_inicia(jogo, cenario);
+  conversa_esquece();
+  loja_esquece();
   gravando = gravar;
   if (gravando) gravador_trecho(dir_grav, s ? "srm" : NULL, s, 8192);
   free(s);
@@ -192,6 +196,8 @@ static bool carrega_estado(const char* c) {
   bool ok = d && nucleo_carrega_estado(jogo, d, (int)n);
   if (ok) {
     menu_esquece();
+    conversa_esquece();
+    loja_esquece();
     if (gravando) gravador_trecho(dir_grav, "state", d, (int)n);
   }
   free(d);
@@ -315,7 +321,11 @@ static void um_quadro(uint32_t jogador) {
   if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
   uint32_t b = menu_botoes(jogador);
   if (gravando) gravador_quadro(b);
-  menu_depois(nucleo_quadro(jogo, b));
+  conversa_antes();
+  int brilho = nucleo_quadro(jogo, b);
+  conversa_depois();
+  menu_depois(brilho);
+  loja_depois(brilho);
   batalha_depois(jogo);
   static int conta;
   if (++conta % 30 == 0) confere_save();
@@ -340,7 +350,10 @@ static void desenha(void) {
     return;
   }
   nucleo_imagem(jogo, imagem);
-  const uint32_t* fundo = menu_cenario();
+  conversa_cena(imagem);
+  loja_lembra(imagem);
+  const uint32_t* loja = loja_fundo();
+  const uint32_t* fundo = loja ? loja : menu_cenario();
   tela_comeca();
   if (batalha_ativa()) {
     arena_atualiza();
@@ -350,9 +363,10 @@ static void desenha(void) {
     return;
   }
   mundo_atualiza(fundo ? fundo : imagem);
-  /* nas telas proprias do jogo (loja, menu original) a mao do cursor usa a borda dos lados */
-  mundo_desenha(menu_abertura(), !menu_cenario() && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
-  menu_desenha(imagem);
+  /* nas telas proprias do jogo (menu original) a mao do cursor usa a borda dos lados */
+  mundo_desenha(loja ? loja_abertura() : menu_abertura(), !fundo && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
+  if (!fundo) conversa_desenha();
+  if (loja) loja_desenha(); else menu_desenha(imagem);
   desenha_recado();
 }
 
@@ -396,7 +410,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       if (o) fclose(o); else erros++;
       continue;
     }
-    if (!strcmp(linha, "texto")) { bat_mostra(); continue; }
+    if (!strcmp(linha, "texto")) { if (batalha_ativa()) bat_mostra(); else conversa_mostra(); continue; }
     if (!strncmp(linha, "poe ", 4)) { /* so nos testes: escreve na memoria do jogo, "poe ENDERECO BYTES" em hexadecimal */
       char* q = linha + 4;
       unsigned long e = strtoul(q, &q, 16);

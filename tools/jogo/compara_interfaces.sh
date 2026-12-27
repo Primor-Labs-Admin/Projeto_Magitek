@@ -1,7 +1,7 @@
 #!/bin/sh
 # compara_interfaces.sh ESTADO ROTEIRO
 # Roda o mesmo roteiro com a interface moderna e com a original e compara a memoria do jogo no fim.
-# So vale para roteiros de batalha e de campo: no menu, a interface moderna aperta outros botoes.
+# So vale para roteiros de batalha, de campo e de loja: no menu, a interface moderna aperta outros botoes.
 # ROM em MAGITEK_TEST_ROM; compile antes com make -C jogo.
 set -eu
 raiz=$(cd "$(dirname "$0")/../.." && pwd)

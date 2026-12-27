@@ -628,7 +628,11 @@ static void doca(float op) {
     float bx = x + ret_l + 35, bl = l - ret_l - 48, by = y - sobe + 10;
     escreve(TITULO, 18, bx, by, ESQUERDA, alfa(CREME, op), p.nome);
     snprintf(t, sizeof t, "Nv %d", p.nivel);
-    escreve(FORTE, 16, bx + bl, by + 2, DIREITA, alfa(SUAVE, op), t);
+    if (l < 200) { /* em tela 4:3 o nivel vai no canto do retrato */
+      float w = texto_largura(FORTE, 14, t) + 8, ry = y - sobe + a / 2 + ret_l / 2;
+      caixa(px + ret_l - w, ry - 18, w, 18, alfa(0xd0101330u, op));
+      escreve(FORTE, 14, px + ret_l - 4, ry - 18, DIREITA, alfa(SUAVE, op), t);
+    } else escreve(FORTE, 16, bx + bl, by + 2, DIREITA, alfa(SUAVE, op), t);
     for (int k = 0; k < 2; k++) {
       int v = k ? p.pm : p.pv, mx = k ? p.pmmax : p.pvmax;
       float q = mx ? (float)v / mx : 0, ly = by + 24 + k * 25;
