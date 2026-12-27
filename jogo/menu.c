@@ -546,6 +546,13 @@ static void realce(float x, float y, float l, float a, float op, bool ativo) {
   if (!ativo) { caixa(x, y, l, a, alfa(0x28c9a25eu, op)); return; }
   degrade(x, y, l, a, alfa(0xa0c9a25eu, op * (0.75f + 0.25f * pisca())), alfa(0x18c9a25eu, op), true);
   caixa(x, y, 3, a, alfa(CREME, op));
+  if (x > 60) mao(x + 10, y + a / 2, 26, op); /* na barra lateral nao cabe */
+}
+
+void icone_do_item(int id, float x, float y, float lado, float op) {
+  int c = classe_item(id);
+  if (c == 5 || c == 0) icone(opcao[c ? O_RELIQUIAS : O_AJUSTES].icone, x + 2, y + 2, lado - 4, alfa(0xffecc987u, op));
+  else peca(c == 1 ? P_ESPADA : c == 6 ? P_POCAO : P_ESCUDO, x, y, lado, op);
 }
 
 static void lateral(float op) {
@@ -570,7 +577,8 @@ static void lateral(float op) {
     if (i == 0) snprintf(t, sizeof t, "%d", ficha[0x1860] | ficha[0x1861] << 8 | ficha[0x1862] << 16);
     if (i == 1) snprintf(t, sizeof t, "%d:%02d", ficha[0x1863], ficha[0x1864]);
     if (i == 2) snprintf(t, sizeof t, "%d", ficha[0x1866] | ficha[0x1867] << 8 | ficha[0x1868] << 16);
-    escreve(CORPO, 18, x + 24, y, ESQUERDA, alfa(SUAVE, op), linha[i].nome);
+    if (!i) peca(P_MOEDA, x + 22, y, 23, op);
+    escreve(CORPO, 18, x + (i ? 24 : 51), y, ESQUERDA, alfa(SUAVE, op), linha[i].nome);
     escreve(FORTE, 20, x + l - 24, y - 1, DIREITA, alfa(CREME, op), t);
   }
 }
@@ -599,7 +607,7 @@ static int marcado(int* segundo) {
 }
 
 static void doca(float op) {
-  float lat = SDL_min(tela_l * 0.18f, 236), x0 = lat + 16, larg = tela_l - x0 - 16, vao = 10, l = (larg - 3 * vao) / 4, a = 112;
+  float lat = SDL_min(tela_l * 0.18f, 236), x0 = lat + 22, larg = tela_l - x0 - 18, vao = 20, l = (larg - 3 * vao) / 4, a = 112;
   float y = 720 - a - 14 + (1 - op) * 130;
   int segundo, m = marcado(&segundo);
   char t[40];
@@ -609,14 +617,15 @@ static void doca(float op) {
     if (!pessoa(equipe[i], &p)) { caixa(x, y + a - 2, l, 1, alfa(COBRE, 0.35f * op)); continue; }
     bool aqui = m == i || m == 4, dono = m < 0 && painel_atual != P_NADA && painel_atual != P_ITENS && ESCOLHIDO == i && sel != O_AJUSTES && sel != O_SALVAR;
     float sobe = aqui ? 8 : 0;
-    painel(x, y - sobe, l, a, op);
+    float ret_l = l < 200 ? 60 : 80;
+    latao(L_CARTAO, x, y - sobe, l, a, x + ret_l + 24, op);
     if (aqui || dono || segundo == i) {
-      degrade(x + 2, y - sobe + 2, l - 4, a - 4, alfa(aqui ? 0x70c9a25eu : 0x38c9a25eu, op * (aqui ? 0.6f + 0.4f * pisca() : 1)), alfa(0x00c9a25eu, op), false);
-      caixa(x, y - sobe - 3, l, 3, alfa(segundo == i ? COR_PM : 0xffecc987u, op));
+      degrade(x + 4, y - sobe + 4, l - 8, a - 8, alfa(aqui ? 0x70c9a25eu : 0x38c9a25eu, op * (aqui ? 0.6f + 0.4f * pisca() : 1)), alfa(0x00c9a25eu, op), false);
+      caixa(x + 30, y - sobe + 5, l - 60, 2, alfa(segundo == i ? COR_PM : 0xffecc987u, op));
     }
-    float ret_l = l < 200 ? 60 : 80, px = x + 12 + (p.atras ? 6 : 0);
+    float px = x + 12 + (p.atras ? 6 : 0);
     retrato_desenha(p.retrato, px, y - sobe + a / 2 - ret_l / 2, ret_l, op * (p.estado & 0xc0 ? 0.45f : 1));
-    float bx = x + ret_l + 24, bl = l - ret_l - 38, by = y - sobe + 10;
+    float bx = x + ret_l + 35, bl = l - ret_l - 48, by = y - sobe + 10;
     escreve(TITULO, 18, bx, by, ESQUERDA, alfa(CREME, op), p.nome);
     snprintf(t, sizeof t, "Nv %d", p.nivel);
     escreve(FORTE, 16, bx + bl, by + 2, DIREITA, alfa(SUAVE, op), t);
@@ -678,8 +687,8 @@ typedef struct { float x, y, l, a, op; } Area;
 static Area abre_gaveta(const char* titulo, const char* direita) {
   float l = tela_l * 0.40f, g = gaveta;
   if (l < 420) l = 420;
-  Area v = { tela_l - 16 - l + (1 - g) * (l * 0.35f), 16, l, 720 - 112 - 14 - 26 - 16 - 26, g * menu_abertura() };
-  painel(v.x, v.y, v.l, v.a, v.op);
+  Area v = { tela_l - 22 - l + (1 - g) * (l * 0.35f), 22, l, 516, g * menu_abertura() };
+  latao(L_COMANDO, v.x, v.y, v.l, v.a, -1, v.op);
   escreve(TITULO, 26, v.x + 24, v.y + 16, ESQUERDA, alfa(CREME, v.op), titulo);
   if (direita) escreve(CORPO, 18, v.x + v.l - 24, v.y + 22, DIREITA, alfa(0xffe3c68eu, v.op), direita);
   degrade(v.x + 24, v.y + 52, v.l - 48, 1, alfa(LATAO, v.op), alfa(LATAO, 0.1f * v.op), true);
@@ -713,7 +722,8 @@ static void desenha_itens(void) {
     if (id == 0xff) continue;
     const char* nome = nome_item(id);
     Cor c = visto.itens_cinza >> i & 1 ? APAGADO : CREME;
-    escreve(CORPO, 21, v.x + 30, y + 5, ESQUERDA, alfa(c, v.op), nome);
+    icone_do_item(id, v.x + 28, y + 4, 27, v.op * (c == CREME ? 1 : 0.45f));
+    escreve(CORPO, 21, v.x + 62, y + 5, ESQUERDA, alfa(c, v.op), nome);
     snprintf(t, sizeof t, "%d", ram[0x1969 + k]);
     escreve(FORTE, 21, v.x + v.l - 34, y + 5, DIREITA, alfa(c, v.op), t);
   }
@@ -953,8 +963,8 @@ static void desenha_conjunto(void) {
 /* Telas que ainda usam o desenho original: tiramos o fundo azul das janelas e o vidro aparece no lugar. */
 static void desenha_original(const uint32_t* original) {
   static uint32_t px[TELA_L * TELA_A];
-  float a = 720 - 112 - 14 - 26 - 16 - 26, l = a * 4 / 3, x = tela_l - 16 - l, op = gaveta * menu_abertura();
-  if (l > tela_l * 0.6f) { l = tela_l * 0.6f; a = l * 3 / 4; x = tela_l - 16 - l; }
+  float a = 516, l = a * 4 / 3, x = tela_l - 22 - l, op = gaveta * menu_abertura();
+  if (l > tela_l * 0.6f) { l = tela_l * 0.6f; a = l * 3 / 4; x = tela_l - 22 - l; }
   for (int i = 0; i < TELA_L * TELA_A; i++) {
     uint32_t c = original[i];
     int camada = nucleo_camada[i / TELA_L][i % TELA_L], r = c >> 16 & 255, azul = c & 255;
@@ -963,8 +973,8 @@ static void desenha_original(const uint32_t* original) {
     else if (camada == 1) c = r > 48 && r * 10 > azul * 7 ? 0xb0c9a25eu : 0;
     px[i] = c;
   }
-  painel(x, 16, l, a, op);
-  imagem_original(px, x + 6, 22, l - 12, a - 12, op);
+  latao(L_COMANDO, x, 22, l, a, -1, op);
+  imagem_original(px, x + 6, 28, l - 12, a - 12, op);
 }
 
 void menu_desenha(const uint32_t* original) {

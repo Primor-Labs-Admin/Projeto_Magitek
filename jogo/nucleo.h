@@ -24,6 +24,8 @@ extern bool nucleo_sem_creditos; /* na abertura, os nomes no ceu sao a camada 2 
 #define CHAO_A 60
 #define BEIRA 64
 extern bool nucleo_quer_arena;
+extern bool nucleo_sem_mao; /* a arena sai sem o cursor em forma de mao */
+#define MAO 0x0e0 /* bloco dele */
 extern uint32_t nucleo_arena[TELA_A][TELA_L];
 extern uint32_t nucleo_chao[TELA_A][TELA_L]; /* so o cenario: BEIRA colunas de cada lado e as ultimas CHAO_A linhas */
 typedef struct { uint16_t mapa[3], h[3], v[3]; bool largo[3], alto[3], menu, apagada; } Linha;

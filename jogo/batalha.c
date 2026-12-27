@@ -12,7 +12,6 @@
 #define ALVO_EQUIPE ram[0x7b7d]
 #define ALVO_MONSTROS ram[0x7b7e]
 #define QUEM_AGE ram[0x2c6f]
-#define MAO 0x0e0                /* bloco do cursor em forma de mao */
 enum { M_COMANDOS = 0x05, M_CACA_NIQUEIS = 0x08, M_FILEIRA = 0x24, M_DEFENDER = 0x27, M_ESPADA = 0x37, M_ALVO = 0x38, M_GOLPES = 0x3d };
 
 static bool ativa;
@@ -31,6 +30,7 @@ void batalha_depois(Snes* s) {
   bool em_batalha = menu_moderno && ram[0x1500] == 0x5c && ram[0x1503] == 0xc1;
   ativa = nucleo_quer_arena && em_batalha && nucleo_linha[190].menu && !nucleo_linha[100].menu && !nucleo_linha[100].apagada;
   nucleo_quer_arena = em_batalha;
+  nucleo_sem_mao = em_batalha && MENU == M_ALVO && VEZ < 4;
   if (!ativa || VEZ != menu_de) menu_de = -1;
   if (ativa) { bat_le(s->ppu); guarda_comandos(); }
 }
@@ -136,13 +136,14 @@ static int retrato_de(int i) {
   return ator < 14 ? ator : 14;
 }
 
+#define VAO 18 /* entre cartoes */
 static float mostrado_pv[4], mostrado_atb[4];
 
 static void desenha_cartoes(void) {
-  float l = prende(tela_l * 0.186f, 178, 246), a = 68, y = 720 - a - 8;
+  float l = prende(tela_l * 0.19f, 182, 252), a = 68, y = 720 - a - 14;
   int n = 0;
   for (int i = 0; i < 4; i++) if (membro(i)) n++;
-  float x = tela_l - 10 - n * (l + 8) + 8;
+  float x = tela_l - 16 - n * (l + VAO) + VAO;
   for (int i = 0; i < 4; i++) {
     if (!membro(i)) continue;
     int pv = par(0x3bf4 + 2 * i), mpv = par(0x3c1c + 2 * i), pm = par(0x3c08 + 2 * i), mpm = par(0x3c30 + 2 * i), atb = ram[0x2022 + i];
@@ -152,14 +153,14 @@ static void desenha_cartoes(void) {
     mostrado_pv[i] += (q - mostrado_pv[i]) * 0.2f;
     mostrado_atb[i] = atb / 255.0f < mostrado_atb[i] ? atb / 255.0f : mostrado_atb[i] + (atb / 255.0f - mostrado_atb[i]) * 0.4f;
     float s = vez ? 6 : 0, pulsa = 0.5f + 0.5f * sinf(quadro * 0.12f), op = caido ? 0.55f : 1;
-    painel(x, y - s, l, a, 0.92f);
+    float r = l < 200 ? 0 : 48;
+    latao(r > 0 ? L_CARTAO : L_COMANDO, x, y - s, l, a, r > 0 ? x + r + 14 : -1, 0.95f);
     if (vez) {
-      degrade(x + 2, y - s + 2, l - 4, a - 4, alfa(0x70c9a25eu, 0.6f + 0.4f * pulsa), 0x00c9a25eu, false);
-      caixa(x, y - s - 3, l, 3, 0xffecc987u);
+      degrade(x + 4, y - s + 4, l - 8, a - 8, alfa(0x70c9a25eu, 0.6f + 0.4f * pulsa), 0x00c9a25eu, false);
+      peca(P_SETA, x + l / 2 - 13, y - s - 34 - 4 * pulsa, 26, 1);
     }
-    float r = l < 200 ? 0 : 46;
-    if (r > 0) retrato_desenha(retrato_de(i), x + 10, y - s + 9, r, op);
-    float bx = x + (r > 0 ? r + 19 : 12), bl = l - (bx - x) - 11, by = y - s + 7;
+    if (r > 0) retrato_desenha(retrato_de(i), x + 7, y - s + 10, r, op);
+    float bx = x + (r > 0 ? r + 24 : 14), bl = l - (bx - x) - 14, by = y - s + 8;
     char t[24];
     escreve(TITULO, 16, bx, by, ESQUERDA, alfa(vez ? 0xffffe2aeu : CREME, op), nome_de(i));
     Cor c = q < 0.125f ? COR_RUIM : q < 0.35f ? COR_BAIXO : COR_PV;
@@ -250,7 +251,7 @@ static void ancora(float l, float a, float* x, float* y) {
   *x = direita ? arena_x(maior + 16) + 26 : arena_x(menor) - 26 - l;
   *y = arena_y(ram[0x61b9 + 32 * q] + 4) - a / 2;
   *x = prende(*x, 12, tela_l - l - 12);
-  *y = prende(*y, 56, 720 - 96 - a);
+  *y = prende(*y, 56, 720 - 130 - a);
 }
 
 static void ponta(float x, float y, float l, float a) { /* liga o painel ao personagem */
@@ -295,7 +296,7 @@ static void desenha_comandos(void) {
   const float h = 33, l = 178;
   float a = 4 * h + 18, x, y, op = abre_painel(1);
   ancora(l, a, &x, &y);
-  painel(x, y, l, a, op);
+  latao(L_COMANDO, x, y, l, a, -1, op);
   ponta(x, y, l, a);
   Ponto m[4];
   int nm = lado ? 0 : maos(m, 4, false);
@@ -303,19 +304,19 @@ static void desenha_comandos(void) {
     if (ram[0x202e + 12 * vez + 3 * i] == 0xff) continue;
     float ly = y + 9 + i * h;
     bool cinza = ram[0x202f + 12 * vez + 3 * i] & 0x80;
-    for (int k = 0; k < nm; k++) if (abs(m[k].y + 3 - (163 + 12 * i)) < 6) destaque(x + 6, ly, l - 12, h - 1);
-    escreve(TITULO, 19, x + 22, ly + 4, ESQUERDA, alfa(cinza ? APAGADO : CREME, op * (lado ? 0.45f : 1)), comando[vez][i]);
+    for (int k = 0; k < nm; k++) if (abs(m[k].y + 3 - (163 + 12 * i)) < 6) { destaque(x + 6, ly, l - 12, h - 1); mao(x + 14, ly + h / 2, 34, op); }
+    escreve(TITULO, 19, x + 24, ly + 4, ESQUERDA, alfa(cinza ? APAGADO : CREME, op * (lado ? 0.45f : 1)), comando[vez][i]);
   }
   if (lado) {
     const char* s = MENU == M_FILEIRA ? "Trocar de fileira" : "Defender";
     float w = texto_largura(TITULO, 18, s) + 44, px = MENU == M_FILEIRA ? x - w + 24 : x + l - 24;
     px = prende(px, 8, tela_l - w - 8);
-    painel(px, y + a / 2 - 22, w, 44, 1);
+    latao(L_COMANDO, px, y + a / 2 - 22, w, 44, -1, 1);
     destaque(px + 5, y + a / 2 - 17, w - 10, 34);
     escreve(TITULO, 18, px + w / 2, y + a / 2 - 12, CENTRO, CREME, s);
   } else {
     /* os atalhos que o jogo original nao conta */
-    float py = y + a + 4;
+    float py = y + a + 13;
     caixa(x, py, l, 21, alfa(0xa0101330u, op));
     icone("M 15 5 L 8 12 L 15 19", x + 3, py + 3, 15, alfa(LATAO, op));
     escreve(CORPO, 14, x + 21, py + 1, ESQUERDA, alfa(CREME, 0.85f * op), "Fileira");
@@ -337,7 +338,16 @@ static int custo_de(const char* s) { /* na lista: o esper, 54 magias, 24 lores *
 static void desenha_lista(void) {
   static Trecho t[32];
   int n = trechos(1, 31, t, 32);
-  if (!n) return;
+  if (!n) { /* a lista guarda o lugar de cada magia, e ha paginas inteiras sem nenhuma */
+    if (MENU != 0x0e && MENU != 0x1b) return;
+    const char* s = "Nenhuma magia nesta parte da lista. Desça para procurar.";
+    float l = texto_largura(CORPO, 19, s) + 48, x, y, op = abre_painel(2);
+    ancora(l, 48, &x, &y);
+    latao(L_COMANDO, x, y, l, 48, -1, op);
+    ponta(x, y, l, 48);
+    escreve(CORPO, 19, x + l / 2, y + 12, CENTRO, alfa(SUAVE, op), s);
+    return;
+  }
   /* a mao aponta para o trecho logo a direita dela */
   Ponto m[4];
   int nm = maos(m, 4, false), escolhido = -1, perto = 999, col0 = 99, col1 = 0;
@@ -357,7 +367,7 @@ static void desenha_lista(void) {
   if (itens) l = 430;
   float op = abre_painel(2);
   ancora(l, a, &x, &y);
-  painel(x, y, l, a, op);
+  latao(L_COMANDO, x, y, l, a, -1, op);
   ponta(x, y, l, a);
   int topo = bat_linha[t[0].linha].y;
   for (int i = 0; i < n; i++) {
@@ -367,6 +377,7 @@ static void desenha_lista(void) {
       float w = itens ? l - 16 : 14 * passo + 16;
       if (lx - 12 + w > x + l - 8) w = x + l - 8 - lx + 12;
       destaque(itens ? x + 8 : lx - 12, ly, w, h - 2);
+      mao(itens ? x + 16 : lx - 4, ly + h / 2 - 1, 34, op);
     }
     if (t[i].s[0] == ':') { /* quantidade e tipo */
       const char* q = t[i].s + 1;
@@ -393,19 +404,24 @@ static void desenha_espada(void) {
     int d = bat_linha[i].letra[k] - 0xb4;
     if (d >= 1 && d <= 8 && bat_linha[i].cor[k] == 2) nivel = d;
   }
-  float l = 330, a = 74, x, y, op = abre_painel(3);
+  float l = 330, a = 92, x, y, op = abre_painel(3), gx, gl = 224;
+  static float carga;
   ancora(l, a, &x, &y);
-  painel(x, y, l, a, op);
+  latao(L_COMANDO, x, y, l, a, -1, op);
+  carga += (nivel / 8.0f - carga) * 0.25f;
+  gx = x + (l - gl) / 2;
+  latao(L_MEDIDOR, gx, y + 58, gl, 20, -1, op);
+  degrade(gx, y + 61, gl * carga, 14, 0xffe8dcffu, 0xff6a5ce0u, false);
   ponta(x, y, l, a);
   for (int i = 1; i <= 8; i++) {
-    float cx = x + 27 + (i - 1) * 39.4f;
+    float cx = gx + (i - 0.5f) * gl / 8;
     bool sabe = false;
     for (int j = 0; j < bat_linhas; j++) for (int k = 2; k < 13; k++) if (bat_linha[j].letra[k] == 0xb4 + i && bat_linha[j].cor[k] != 1) sabe = true;
     char t[4];
     snprintf(t, sizeof t, "%d", i);
-    if (i == nivel) destaque(cx - 15, y + 12, 32, 38);
-    escreve(FORTE, 27, cx, y + 15, CENTRO, alfa(!sabe ? APAGADO : i <= nivel ? 0xffffdf9au : CREME, op), t);
-    caixa(cx - 14, y + 56, 30, 5, i <= nivel ? 0xffffdf9au : 0xc0060818u);
+    if (i == nivel) destaque(cx - 13, y + 12, 27, 32);
+    escreve(FORTE, 25, cx, y + 13, CENTRO, alfa(!sabe ? APAGADO : i <= nivel ? 0xffffdf9au : CREME, op), t);
+    if (i < 8) caixa(gx + i * gl / 8 - 0.5f, y + 61, 1, 14, 0x80060818u);
   }
 }
 
@@ -420,7 +436,7 @@ static void desenha_janelas(const uint32_t* original) {
       const char* s = "Faça o golpe e confirme com A";
       float l = texto_largura(CORPO, 20, s) + 48, x, y;
       ancora(l, 46, &x, &y);
-      painel(x, y, l, 46, abre_painel(4));
+      latao(L_COMANDO, x, y, l, 46, -1, abre_painel(4));
       ponta(x, y, l, 46);
       escreve(CORPO, 20, x + l / 2, y + 10, CENTRO, CREME, s);
       return;
@@ -428,7 +444,7 @@ static void desenha_janelas(const uint32_t* original) {
     case M_CACA_NIQUEIS: {
       float x, y, l = 3.6f * 120 + 24, a = 3.6f * 54 + 24;
       ancora(l, a, &x, &y);
-      painel(x, y, l, a, 1);
+      latao(L_COMANDO, x, y, l, a, -1, 1);
       ponta(x, y, l, a);
       recorte_original(original, (SDL_Rect){ 68, 160, 120, 54 }, x + 12, y + 12, l - 24, a - 24, 1);
       return;
@@ -449,6 +465,9 @@ static void etiqueta(float cx, float y, const char* s, Cor c) {
 
 static void desenha_alvo(void) {
   if (MENU != M_ALVO || VEZ > 3) return;
+  Ponto d[16];
+  const float lado = 15 * arena_escala();
+  for (int i = maos(d, 16, true); i-- > 0;) mao(arena_x(d[i].x + 15), arena_y(d[i].y + 7), lado, 1);
   int e = ALVO_EQUIPE & 15, m = ALVO_MONSTROS & 63, n = 0, quem = 0;
   for (int i = 0; i < 4; i++) if (e >> i & 1) { n++; quem = i; }
   for (int i = 0; i < 6; i++) if (m >> i & 1) { n++; quem = 4 + i; }
@@ -481,15 +500,15 @@ static void desenha_aviso(const uint32_t* original) {
       x = prende(arena_x(p.x) - l / 2, 10, tela_l - l - 10);
       y = prende(arena_y(p.y) - 74, 10, 560);
     }
-    painel(x, y, l, 40, op);
+    latao(L_COMANDO, x, y, l, 40, -1, op);
     escreve(TITULO, 21, x + l / 2, y + 7, CENTRO, alfa(CREME, op), bat_aviso[0]);
     return;
   }
   for (int i = 0; i < bat_avisos; i++) { float w = texto_largura(CORPO, 23, bat_aviso[i]); if (w > l) l = w; }
   l += 64;
   float x = (tela_l - l) / 2, a = 30 * bat_avisos + 20;
-  painel(x, 14, l, a, op);
-  for (int i = 0; i < bat_avisos; i++) escreve(CORPO, 23, x + 32, 14 + 9 + 30 * i, ESQUERDA, alfa(CREME, op), bat_aviso[i]);
+  latao(L_COMANDO, x, 18, l, a, -1, op);
+  for (int i = 0; i < bat_avisos; i++) escreve(CORPO, 23, x + 32, 18 + 9 + 30 * i, ESQUERDA, alfa(CREME, op), bat_aviso[i]);
 }
 
 void batalha_desenha(const uint32_t* original) {

@@ -18,6 +18,7 @@ uint32_t nucleo_arena[TELA_A][TELA_L];
 uint32_t nucleo_chao[TELA_A][TELA_L];
 Linha nucleo_linha[TELA_A + 1];
 bool nucleo_quer_arena;
+bool nucleo_sem_mao;
 
 #define MAPA_MENU 0x7000    /* onde a batalha guarda as janelas de baixo */
 #define MAPA_AVISO 0x0c00   /* e a janela de cima, na camada das animacoes */
@@ -65,7 +66,14 @@ static void linha_da_arena(Ppu* ppu, int linha) {
     for (int x = v.x; x < v.x + v.l; x++) m1[x] = 0x02ee;
     for (int x = 0; x < 32; x++) m3[x] = 0x01ee;
   }
+  uint16_t some[128], onde[128];
+  int maos = 0;
+  if (nucleo_sem_mao) for (int i = 0; i < 128; i++) if ((ppu->oam[2 * i + 1] & 0x1ff) == MAO) {
+    onde[maos] = (uint16_t)(2 * i); some[maos++] = ppu->oam[2 * i];
+    ppu->oam[2 * i] = 0xf000;
+  }
   copia_linha(ppu, linha, nucleo_arena[linha - 1]);
+  for (int i = 0; i < maos; i++) ppu->oam[onde[i]] = some[i];
   /* so o cenario, para continuar a paisagem alem das bordas sem repetir personagens */
   ppu->layer[0].mainScreenEnabled = ppu->layer[2].mainScreenEnabled = ppu->layer[4].mainScreenEnabled = false;
   layerCache[0] = layerCache[1] = layerCache[2] = layerCache[3] = -1;
