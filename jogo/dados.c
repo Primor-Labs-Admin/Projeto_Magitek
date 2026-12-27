@@ -15,15 +15,15 @@ static char* rotativo(void) {
 }
 
 /* fonte pequena do jogo -> UTF-8; os simbolos de tipo (espada, elmo...) ficam de fora */
-static const char* letra(int c) {
+const char* letra_do_jogo(int c) {
   static char um[2];
   um[0] = c >= 0x80 && c <= 0x99 ? (char)('A' + c - 0x80) : c >= 0x9a && c <= 0xb3 ? (char)('a' + c - 0x9a)
         : c >= 0xb4 && c <= 0xbd ? (char)('0' + c - 0xb4) : 0;
   if (um[0]) return um;
   switch (c) {
     case 0xbe: return "!"; case 0xbf: return "?"; case 0xc0: return "/"; case 0xc1: return ":"; case 0xc2: return "\"";
-    case 0xc3: return "'"; case 0xc4: return "-"; case 0xc5: return "."; case 0xc6: return ","; case 0xc7: return "...";
-    case 0xca: return "+"; case 0xcd: return "%"; case 0xd3: return "\""; case 0xd5: return ">";
+    case 0xc3: return "'"; case 0xc4: return "-"; case 0xc5: return "."; case 0xc6: return ","; case 0xc7: return "..."; case 0xc8: return ";"; case 0xc9: return "#";
+    case 0xca: return "+"; case 0xcb: return "("; case 0xcc: return ")"; case 0xcd: return "%"; case 0xd3: return "\""; case 0xd5: return ">";
     case 0x01: case 0xfe: case 0xff: return " ";
   }
   return "";
@@ -33,7 +33,7 @@ static const char* texto(const uint8_t* p, int n) {
   char* s = rotativo();
   size_t t = 0;
   for (int i = 0; i < n; i++) {
-    const char* l = letra(p[i]);
+    const char* l = letra_do_jogo(p[i]);
     size_t k = strlen(l);
     if (t + k < 159) { memcpy(s + t, l, k); t += k; }
   }
@@ -54,6 +54,8 @@ static const char* desc(uint32_t ponteiros, uint32_t base, int i) {
 const char* nome_item(int i) { return i == 0xff ? "" : texto(ROM(0xD2B300) + 13 * i, 13); }
 const char* nome_magia(int i) { return i < 54 ? texto(ROM(0xE6F567) + 7 * i, 7) : ""; }
 const char* nome_esper(int i) { return i < 27 ? texto(ROM(0xE6F6E1) + 8 * i, 8) : ""; }
+const char* nome_monstro(int i) { return i < 384 ? texto(ROM(0xCFC050) + 10 * i, 10) : ""; }
+const char* nome_lore(int i) { return i < 24 ? texto(ROM(0xE6F9FD) + 10 * i, 10) : ""; }
 const char* desc_item(int i) { return i == 0xff ? "" : desc(0xED7AA0, 0xED6400, i); }
 const char* desc_magia(int i) { return i < 54 ? desc(0xD8CF80, 0xD8C9A0, i) : ""; }
 const char* desc_esper(int i) { return i < 27 ? desc(0xCFFE40, 0xCF3940, i) : ""; }
@@ -129,7 +131,7 @@ int tela_paleta(int base, int c, int l) { return ram[base + l * 64 + c * 2 + 1] 
 bool nome_apagado(const char* nome, int largura) {
   if (!*nome) return false;
   for (int l = 0; l < 32; l++) for (int c = 1; c < 24; c++)
-    if (tela_paleta(TELA_LISTA, c, l) == 2 && *letra(ram[TELA_LISTA + l * 64 + c * 2]) == *nome &&
+    if (tela_paleta(TELA_LISTA, c, l) == 2 && *letra_do_jogo(ram[TELA_LISTA + l * 64 + c * 2]) == *nome &&
         !strcmp(tela_texto(TELA_LISTA, c, l, largura), nome)) return true;
   return false;
 }

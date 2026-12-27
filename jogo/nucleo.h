@@ -17,6 +17,19 @@ enum { B_B = 1, B_Y = 2, B_SELECT = 4, B_START = 8, B_CIMA = 16, B_BAIXO = 32, B
 extern uint8_t nucleo_camada[TELA_A][TELA_L];
 extern bool nucleo_quer_camada;
 
+/* batalha: a arena sem as janelas do jogo, na largura inteira */
+#define ARENA_Y 7      /* linhas puladas em cima */
+#define ARENA_A 144
+#define CHAO_A 60
+#define BEIRA 64
+extern bool nucleo_quer_arena;
+extern uint32_t nucleo_arena[TELA_A][TELA_L];
+extern uint32_t nucleo_chao[TELA_A][TELA_L]; /* so o cenario: BEIRA colunas de cada lado e as ultimas CHAO_A linhas */
+typedef struct { uint16_t mapa[3], h[3], v[3]; bool largo[3], alto[3], menu, apagada; } Linha;
+extern Linha nucleo_linha[TELA_A + 1]; /* registradores vistos em cada linha, de 1 a 224 */
+typedef struct { int x, y, l, a; } Aviso; /* em celulas de 8 pixels; l = 0 se nao ha */
+Aviso nucleo_aviso(const Ppu* ppu);
+
 Snes* nucleo_cria(const uint8_t* rom, size_t n);
 int nucleo_quadro(Snes* s, uint32_t botoes); /* devolve o maior brilho do quadro, 0 (apagado) a 15 */
 extern int nucleo_brilho;

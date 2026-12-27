@@ -30,13 +30,18 @@ float tela_l = 1280;
 static SDL_Renderer* R;
 static float esc = 1;
 static stbtt_fontinfo fonte[3];
-static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta;
+static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida;
 static int peq_l = 320;
 
 /* o jogo deixa uma borda preta de 8 pixels em volta, feita para sobrar fora das TVs de tubo: a imagem comeca depois dela */
 #define BORDA 8
 #define VIS_L (TELA_L - 2 * BORDA)
 #define VIS_A (TELA_A - 2 * BORDA)
+
+/* arena da batalha com a paisagem continuada dos lados e embaixo */
+#define COMP_L (TELA_L + 2 * BEIRA)
+#define COMP_A (ARENA_A + CHAO_A)
+static uint32_t composta[COMP_L * COMP_A];
 
 typedef struct { uint32_t chave; short x, y, l, a, dx, dy; float avanco; } Letra;
 #define N_LETRAS 4096
@@ -69,6 +74,9 @@ bool tela_inicia(SDL_Renderer* r) {
   t_original = textura(TELA_L * 2, TELA_A * 2, SDL_TEXTUREACCESS_STREAMING, true);
   t_atlas = textura(ATLAS, ATLAS, SDL_TEXTUREACCESS_STATIC, true);
   t_vinheta = textura(64, 64, SDL_TEXTUREACCESS_STATIC, true);
+  t_arena = textura(COMP_L, COMP_A, SDL_TEXTUREACCESS_STREAMING, false);
+  t_arena_nitida = textura(COMP_L * 4, COMP_A * 4, SDL_TEXTUREACCESS_TARGET, true);
+  if (!t_arena || !t_arena_nitida) return false;
   if (!t_jogo || !t_nitido || !t_leve || !t_forte || !t_original || !t_atlas || !t_vinheta) return false;
   uint32_t v[64 * 64];
   for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
@@ -377,6 +385,60 @@ void mundo_desenha(float d, bool inteiro) {
   caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
   SDL_SetTextureAlphaMod(t_vinheta, (uint8_t)(255 * d));
   SDL_RenderCopyF(R, t_vinheta, NULL, &tudo);
+}
+
+/* ---- arena ---- */
+
+float arena_x(float x) { return tela_l / 2 + (x - TELA_L / 2) * arena_escala(); }
+float arena_y(float y) { return (y - ARENA_Y) * arena_escala(); }
+float arena_escala(void) {
+  float a = (720 - 78) / (float)ARENA_A, b = tela_l / TELA_L;
+  return a < b ? a : b;
+}
+
+static float comp_l(void) { float l = tela_l / arena_escala(); return l > COMP_L ? COMP_L : l; }
+
+void arena_atualiza(void) {
+  static uint32_t p[PEQ_L * PEQ_A];
+  for (int y = 0; y < COMP_A; y++) {
+    bool dentro = y < ARENA_A;
+    int o = ARENA_Y + (dentro ? y : 2 * ARENA_A - 1 - y);
+    uint32_t* d = composta + y * COMP_L;
+    for (int x = 0; x < BEIRA; x++) { d[x] = nucleo_chao[o][BEIRA - 1 - x]; d[COMP_L - 1 - x] = nucleo_chao[o][TELA_L - BEIRA + x]; }
+    memcpy(d + BEIRA, dentro ? nucleo_arena[o] : nucleo_chao[o], TELA_L * 4);
+  }
+  SDL_UpdateTexture(t_arena, NULL, composta, COMP_L * 4);
+  float e = arena_escala();
+  for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
+    int x = (int)((i + 0.5f) * 4 / e + (COMP_L - tela_l / e) / 2), y = (int)((j + 0.5f) * 4 / e);
+    p[j * peq_l + i] = composta[(y >= COMP_A ? COMP_A - 1 : y) * COMP_L + (x < 0 ? 0 : x >= COMP_L ? COMP_L - 1 : x)];
+  }
+  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
+  desfoca(p, peq_l, PEQ_A, 4);
+  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
+}
+
+void arena_desenha(void) {
+  float e = arena_escala(), l = comp_l();
+  SDL_SetRenderTarget(R, t_arena_nitida);
+  SDL_RenderCopy(R, t_arena, NULL, NULL);
+  SDL_SetRenderTarget(R, NULL);
+  SDL_Rect o = { (int)roundf((COMP_L - l) / 2 * 4), 0, (int)roundf(l * 4), COMP_A * 4 };
+  SDL_FRect d = ret((tela_l - l * e) / 2, 0, l * e, COMP_A * e);
+  SDL_RenderCopyF(R, t_arena_nitida, &o, &d);
+  float lado = arena_x(0), pe = arena_y(ARENA_Y + ARENA_A);
+  degrade(0, 0, lado, 720, 0x80040610u, 0x00040610u, true);
+  degrade(tela_l - lado, 0, lado, 720, 0x00040610u, 0x80040610u, true);
+  degrade(0, pe - 90, tela_l, 90, 0x00060818u, 0x66060818u, false);
+  degrade(0, pe, tela_l, 720 - pe, 0x66060818u, 0xd8060818u, false);
+}
+
+void recorte_original(const uint32_t* argb, SDL_Rect o, float x, float y, float l, float a, float op) {
+  SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
+  SDL_FRect d = ret(x, y, l, a);
+  SDL_SetTextureAlphaMod(t_jogo, (uint8_t)(255 * op));
+  SDL_RenderCopyF(R, t_jogo, &o, &d);
+  SDL_SetTextureAlphaMod(t_jogo, 255);
 }
 
 void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float op) {

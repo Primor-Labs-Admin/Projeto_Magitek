@@ -40,5 +40,12 @@ void moldura(float x, float y, float l, float a, float opaco);
 void mundo_atualiza(const uint32_t* argb);
 void mundo_desenha(float desfoque, bool inteiro); /* desfoque 0 = jogo normal, 1 = fundo de menu; inteiro = sem cortar os lados */
 void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float opaco);
+/* batalha: a arena inteira, com a paisagem continuada ate as bordas da tela */
+void arena_atualiza(void);
+void arena_desenha(void);
+float arena_escala(void);
+float arena_x(float x);                    /* ponto da imagem do jogo (256x224) -> tela */
+float arena_y(float y);
+void recorte_original(const uint32_t* argb, SDL_Rect o, float x, float y, float l, float a, float opaco);
 void retrato_desenha(int n, float x, float y, float lado, float opaco);
 #endif
