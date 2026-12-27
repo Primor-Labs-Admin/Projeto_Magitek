@@ -64,3 +64,5 @@ Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à mem
 ## Teste por roteiro
 
 `--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes).
+
+Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha termina igual nas duas interfaces.
