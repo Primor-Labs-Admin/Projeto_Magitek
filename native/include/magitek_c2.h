@@ -228,6 +228,45 @@ void mg_c2_attack_bounce(uint8_t *w, const uint8_t *rom, uint8_t x, uint16_t fro
 void mg_c2_attack_run(uint8_t *w, const uint8_t *rom, uint8_t x);   /* C2:317B */
 void mg_c2_attack_self(uint8_t *w, const uint8_t *rom, uint8_t x);  /* C2:3167 */
 
+/* ---- inteligencia dos inimigos (d), comandos (e), acao e formacao (f) ---- */
+void mg_c2_gfx_call(uint8_t *w, uint8_t command);                   /* C2:6411 */
+unsigned mg_c2_ai_targets(uint8_t *w, const uint8_t *rom, uint8_t code, uint8_t y, unsigned raw);/* C2:1F25 */
+unsigned mg_c2_ai_condition(uint8_t *w, const uint8_t *rom, uint8_t n, uint8_t y);/* C2:1D55, tabela */
+uint8_t mg_c2_ai_skip(const uint8_t *rom, uint16_t at, uint16_t *next);/* C2:1A43 */
+void mg_c2_ai_run(uint8_t *w, const uint8_t *rom, uint8_t x);       /* C2:1A2F */
+void mg_c2_ai_turn(uint8_t *w, const uint8_t *rom, uint8_t x);      /* C2:02DC */
+void mg_c2_control_attack(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:0634 */
+void mg_c2_plain_command(uint8_t *w, const uint8_t *rom, uint8_t command);/* C2:298D */
+void mg_c2_both_weapons(uint8_t *w, const uint8_t *rom, uint8_t x); /* C2:17C7 */
+void mg_c2_jump_weapon(uint8_t *w, uint8_t effect);                 /* C2:1512 */
+void mg_c2_cast(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t kind);/* C2:1765 */
+void mg_c2_command_attack(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:1554 */
+void mg_c2_fight(uint8_t *w, const uint8_t *rom, uint8_t x);        /* C2:161B */
+void mg_c2_umaro_fight(uint8_t *w, const uint8_t *rom, uint8_t y);  /* C2:163B */
+void mg_c2_monster_switch(uint8_t *w, uint8_t how, uint8_t y);      /* C2:51E4, tabela */
+void mg_c2_ai_special(uint8_t *w, const uint8_t *rom, uint8_t what, uint8_t y);/* C2:1F09, tabela */
+void mg_c2_command(uint8_t *w, const uint8_t *rom, uint8_t command, uint8_t y);/* C2:19C7, tabela */
+void mg_c2_panel_copy(uint8_t *w);                                  /* C2:5D26 */
+void mg_c2_after_action(uint8_t *w, const uint8_t *rom);            /* C2:069B */
+void mg_c2_menu_commands(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:527D */
+void mg_c2_morph_change(uint8_t *w, const uint8_t *rom, uint8_t x); /* C2:0AA8 */
+void mg_c2_pending_updates(uint8_t *w, const uint8_t *rom);         /* C2:083F */
+void mg_c2_actors_enter(uint8_t *w);                                /* C2:147A */
+void mg_c2_actors_leave(uint8_t *w, const uint8_t *rom);            /* C2:144F */
+void mg_c2_keep_dead(uint8_t *w);                                   /* C2:1429 */
+void mg_c2_item_entry(uint8_t *w, const uint8_t *rom, uint8_t item);/* C2:54DC */
+void mg_c2_items_return(uint8_t *w, const uint8_t *rom);            /* C2:62C7 */
+void mg_c2_party_counter(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:4CC3 */
+void mg_c2_counters(uint8_t *w, const uint8_t *rom);                /* C2:4C5B */
+uint8_t mg_c2_action_load(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t node, unsigned turn);/* C2:0276 */
+void mg_c2_action_run(uint8_t *w, const uint8_t *rom, uint8_t x);   /* C2:13D3 */
+void mg_c2_immediate_run(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t node);/* C2:2163 */
+void mg_c2_formation_load(uint8_t *w, const uint8_t *rom);          /* C2:30E8 */
+void mg_c2_monster_script(uint8_t *w, const uint8_t *rom, uint16_t monster, uint8_t y);/* C2:2D71 */
+void mg_c2_monster_load(uint8_t *w, const uint8_t *rom, uint16_t monster, uint8_t y);/* C2:2C30 */
+void mg_c2_monsters_load(uint8_t *w, const uint8_t *rom);           /* C2:2EE1 */
+void mg_c2_formation_change(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:5072 */
+
 #ifdef __cplusplus
 }
 #endif
