@@ -400,9 +400,11 @@ S.G.update(lojas=lojas,loja=loja,R=E.rom)
 
 def andar(t,cura=250,lim=150):
     """anda ate t desviando dos NPCs; se um NPC fechar a passagem, espera ele sair"""
-    par=0; nao=set(); fal=0
+    par=0; nao=set(); fal=0; m0=mapid()
     for n in range(lim):
+        if mapid()!=m0: return 'mudou de mapa %d'%mapid()
         lutou=assenta()
+        if mapid()!=m0: return 'mudou de mapa %d'%mapid()
         if mapid() in (5,22): return 'parou mapa %d'%mapid()
         if lutou: refresh()
         if lutou and any(hp(c)[0]<cura for c in ORDER): cuida()
@@ -2352,3 +2354,393 @@ def cacaqui(alvos,seg=100,cura=.6,plano=None):
     b=max(d,key=d.get); a=min(d,key=d.get); a=next((p for p in d if d[p]==3),a); print('  caca',mapid(),a,b,alvos,flush=True)
     c=cacada(set(alvos),b,a,seg=seg,cura=cura,plano=plano); refresh(); return c
 S.G['cacaqui']=cacaqui
+
+# ---- 27/12: todos os itens
+def lojinha(porta_xy,npc,lista):
+    """da rua: entra pela porta, fala com o balconista npc, compra [(item,qtd)] e volta a rua pela saida mais perto"""
+    m0=mapid(); entra(*porta_xy); E.run(0,40)
+    if mapid()==m0: return 'nao entrou',pos()
+    return lojinha2(npc,lista),volta_rua(m0)
+def lojinha2(npc,lista):
+    for k in range(4):
+        r=fala(npc)
+        if mode()=='menu': break
+        if not idle(): segue(3000)
+    if mode()!='menu': return 'sem menu',r,pos()
+    E.run(0,30); o=[a for a,b in loja(E.r8(0x201))]; r=compra([(a,b) for a,b in lista if a in o]); fecha(); return r
+def volta_rua(m0):
+    for k in range(6):
+        if mapid()==m0 or mapid() in (0,1): break
+        s=[e for e in saidas() if e[2] in (m0,511)] or saidas()
+        if not s: return 'preso',mapid(),pos()
+        e=min(s,key=lambda e:e[5]); entra(e[0],e[1])
+    E.run(0,60); refresh(); return mapid(),pos()
+S.G.update(lojinha=lojinha,lojinha2=lojinha2,volta_rua=volta_rua)
+def cidade(x,y):
+    """de onde estiver (cidade, mapa-mundi ou aeronave) ate a cidade (x,y) do mapa-mundi, de aeronave"""
+    if mapid()>1 and mapid() not in (11,12):
+        r=sai_mundo(); print('  sai',r)
+        if r is not True: return 'nao sai',mapid(),pos()
+    if mapid() in (11,12): decola()
+    elif not no_ar(): embarca()
+    r=viaja(x,y); E.run(0,60); refresh(); return r
+S.G['cidade']=cidade
+def volta_rua(m0):
+    """sai da loja pela saida (ou, sem saida, pelo gatilho de porta) mais perto"""
+    ml=mapid()     # a rua pode ter outro numero (Thamasa 344 -> 343): basta sair da sala da loja
+    for k in range(6):
+        if mapid() in (m0,0,1) or mapid()!=ml: break
+        s=[e for e in saidas() if e[2] in (m0,511)] or saidas()
+        if s: e=min(s,key=lambda e:e[5]); entra(e[0],e[1])
+        else:
+            t=regiao(); p=pos(); g=[a[:2] for a in triggers() if a[:2] in t]
+            if not g: return 'preso',mapid(),pos()
+            corre_(min(g,key=lambda a:abs(a[0]-p[0])+abs(a[1]-p[1]))); E.run(0,40); segue(4000)
+    E.run(0,60); refresh(); return mapid(),pos()
+S.G['volta_rua']=volta_rua
+def leilao(vezes=1,seg=100):
+    """casa de leiloes de Jidoor (mapa 200): fala com o NPC 27 e cobre todo lance; para com ZoneSeek (18) e Golem (22)"""
+    t0=_time.time(); r=[]
+    tem=lambda e: E.r8(0x1A69+e//8)>>(e%8)&1
+    for v in range(vezes):
+        if (tem(18) and tem(22)) or _time.time()-t0>seg: break
+        i0=inv(); g0=gil(); S.G['pare']=1
+        try:
+            fala(27)
+            for k in range(20):
+                q=q_(cena,20000)
+                if 'escolha' not in q: break
+                E.run(0,30)
+                for j in range(12):
+                    if E.r8(0x56E)==0: break
+                    E.press('DOWN',3,12)
+                E.press('A',4,60)
+        finally: S.G['pare']=0
+        i1=inv(); r.append((g0-gil(),[ITEMS[k] for k in i1 if i1[k]!=i0.get(k,0)],tem(18),tem(22),E.frames)); print(r[-1],q,flush=True)
+        if q!='livre': return q
+    return tem(18),tem(22),gil()
+S.G['leilao']=leilao
+def leiloes(seg=100):
+    """da rua de Jidoor (198): entra, cobre um lote, sai e repete ate ter ZoneSeek e Golem"""
+    t0=_time.time(); tem=lambda e: E.r8(0x1A69+e//8)>>(e%8)&1
+    while _time.time()-t0<seg and not (tem(18) and tem(22)):
+        if mapid()!=200: q_(entra,26,27)
+        if mapid()!=200: return 'nao entrou',mapid(),pos()
+        q_(leilao,1); print(tem(18),tem(22),gil(),E.frames,flush=True); q_(volta_rua,198)
+    return tem(18),tem(22),gil()
+S.G['leiloes']=leiloes
+VEST=_os.environ['MAGITEK']+'/ff6/itens/vestidos.json'   # {'i<id>' ou 'e<id>': [nome do personagem, quadro]}
+def vestidos():
+    try: d=json.load(open(VEST))
+    except Exception: d={}
+    return {k:v for k,v in d.items() if v[1]<=E.frames}
+def anota_vestidos():
+    """registra o que esta no corpo agora (todos os 14) e devolve o que e novo"""
+    d=vestidos(); n=[]
+    for c in range(14):
+        if not E.r16(0x1EDE)>>c&1: continue
+        for k in range(6):
+            i=E.r8(0x161F+37*c+k)
+            if i!=255 and 'i%d'%i not in d: d['i%d'%i]=[NM[c],E.frames]; n.append(ITEMS[i])
+        e=E.r8(0x161E+37*c)
+        if e<27 and 'e%d'%e not in d: d['e%d'%e]=[NM[c],E.frames]; n.append(ESPERS[e])
+    json.dump(d,open(VEST,'w')); return n
+def tipo_(i): return R[0x185000+30*i]&7
+def quem_pode(i): q=R[0x185001+30*i]|R[0x185002+30*i]<<8; return [c for c in range(14) if q>>c&1]
+def a_vestir():
+    d=vestidos(); return [i for i in inv() if i<231 and 1<=tipo_(i)<=5 and quem_pode(i) and 'i%d'%i not in d]
+def slots_(c): return [ITEMS[E.r8(0x161F+37*c+k)] if E.r8(0x161F+37*c+k)!=255 else '-' for k in range(6)]
+def leva(nome=None,mostra=True):
+    """uma leva: distribui no grupo atual o que ainda nao foi vestido (reliquias primeiro) e um esper novo para cada um; salva um ponto 'nome'"""
+    refresh(); anota_vestidos(); A=a_vestir(); A.sort(key=lambda i:len(quem_pode(i))); us={}; pl={}
+    for i in A:
+        t=tipo_(i); cap={1:1,2:1,3:1,4:1,5:2}[t]
+        for c in sorted((c for c in ORDER if c in quem_pode(i)),key=lambda c:sum(us.get((c,x),0) for x in (1,2,3,4,5))):
+            if us.get((c,t),0)<cap and not(c==13 and t!=5) and not(c==1 and t in (3,5) and slots_(1)[1]=='Cursed Shld'): us[c,t]=us.get((c,t),0)+1; pl.setdefault(c,[]).append(i); break
+    d=vestidos(); us_={E.r8(0x161E+37*k) for k in range(12)}
+    ES=[e for e in range(27) if E.r8(0x1A69+e//8)>>(e%8)&1 and 'e%d'%e not in d and e not in us_]
+    for c in ORDER:
+        if c<12 and ES: q_(esper,c,ES.pop(0))
+        L=pl.get(c,[]); s=0
+        for i in [i for i in L if tipo_(i)==5]: q_(reliquia,c,s,ITEMS[i]); s+=1
+        for i in [i for i in L if tipo_(i)!=5]: q_(equipa,c,{1:0,3:1,4:2,2:3}[tipo_(i)],ITEMS[i])
+        if mostra and (L or c<12): print('   ',NM[c],slots_(c),ESPERS[E.r8(0x161E+37*c)] if E.r8(0x161E+37*c)<27 else '-',' faltou' if any(ITEMS[i] not in slots_(c) for i in L) else '',[ITEMS[i] for i in L if ITEMS[i] not in slots_(c)],flush=True)
+    n=anota_vestidos()
+    if n and nome: salva(nome)
+    return n
+def levas(pref,seg=100):
+    """levas ate este grupo nao ter mais nada a vestir nem esper a rodar"""
+    t0=_time.time(); k=1
+    while _time.time()-t0<seg:
+        while _os.path.exists(RUN+'/pontos/%s%d.zip'%(pref,k)): k+=1
+        n=leva('%s%d'%(pref,k)); print(k,len(n),n,E.frames,flush=True)
+        if not n: return 'nada novo',[ITEMS[i] for i in a_vestir()]
+    return 'continua',[ITEMS[i] for i in a_vestir()]
+S.G.update(VEST=VEST,vestidos=vestidos,anota_vestidos=anota_vestidos,tipo_=tipo_,quem_pode=quem_pode,a_vestir=a_vestir,slots_=slots_,leva=leva,levas=levas)
+def novo_grupo(ids):
+    """da aeronave voando (ou a pe no mapa-mundi): entra, troca o grupo na sala e volta ao conves; espera a sala carregar"""
+    if mapid() in (0,1):
+        E.press('X',4,200); segue(3000)
+        if mapid()!=11: return 'nao estou na aeronave',mapid(),mode()
+    if mapid()==11: corre_((24,8))
+    for k in range(30):
+        E.run(0,20)
+        if mapid()==12 and pos()!=(24,8) and idle(): break
+    r=troca(ids); return r,mapid(),pos()
+S.G['novo_grupo']=novo_grupo
+ROUPA={1:('Unicorn',None,'Cursed Shld',('Ribbon','Sneak Ring')),6:('Starlet',None,None,('Gem Box','Gold Hairpin')),0:('Bahamut',None,None,('Gold Hairpin','Earrings')),
+  5:('Phoenix',None,None,('Earrings','Earrings')),2:('Crusader',None,None,('Ribbon','Earrings')),4:('Alexandr',None,None,('Earrings','Earrings')),7:('Shiva',None,None,('Earrings','Earrings')),
+  8:('Phantom',None,None,('Earrings','Earrings')),10:('Carbunkl',None,None,('Moogle Charm','Earrings')),3:(None,None,None,('Earrings','Earrings')),9:(None,None,None,('Ribbon','Earrings')),11:(None,None,None,('Earrings','Ribbon'))}
+def forma(ids,roupas=None):
+    """troca o grupo na aeronave, tira o equipamento dos outros e veste os quatro para lutar (Locke sempre com o Cursed Shld)"""
+    r=q_(novo_grupo,ids)
+    if sorted(ORDER)!=sorted(ids): return 'nao trocou',r,ORDER
+    print('despe',q_(despe))
+    for c in [c for c in (1,)+tuple(ids) if c in ids]:
+        if c in (12,13): continue
+        if c==1 and slots_(1)[1]=='Cursed Shld' or True: veste(c,*(roupas or {}).get(c,ROUPA.get(c,())))
+    return list(ORDER),mapid(),pos()
+S.G.update(ROUPA=ROUPA,forma=forma)
+# ---- roubos com o Locke
+def mon_em(m):
+    """id do monstro na casa m (0-5) se estiver vivo e presente"""
+    return E.r16(0x2001+2*m) if 0<mhp()[m]<65535 and E.r8(0x2F2F)>>m&1 else None
+def rouba_de(i):
+    """(raro, comum) que o monstro i carrega"""
+    return R[0xF3000+4*i],R[0xF3001+4*i]
+def qtd_b(it): return sum(E.r8(0x2689+5*j) for j in range(256) if E.r8(0x2686+5*j)==it)+sum(1 for k in range(4) if E.r8(0x32F4+2*k)==it)
+QUERO=set()   # ids dos itens que se quer roubar
+def alvo_roubo():
+    """(casa, item) do proximo roubo que interessa na luta atual"""
+    for m in range(6):
+        i=mon_em(m)
+        if i is None or i>=384 or E.r8(0x3308+8+2*m)==255 and E.r8(0x3309+8+2*m)==255: continue
+        for it in rouba_de(i):
+            if it!=255 and it in QUERO: return m,it
+def b_rouba(s,m):
+    if not sel(s,1): return False
+    E.press('A',4,20)
+    for k in range(24):
+        if k and E.r8(0x7B7E)==1<<m and not E.r8(0x7B7D):     # a mascara so vale depois do 1o toque (antes e a do turno anterior)
+            E.run(0,6)
+            if E.r8(0x7B7E)==1<<m: E.press('A',4,10); return True
+        E.press(('DOWN','LEFT','UP','DOWN','RIGHT','LEFT')[k%6],4,12)
+    volta_menu(); return False
+RLOG=[]
+def rouba_ate(s,m,it,lim=80,passo=7,espera=1500):
+    """a partir deste menu do Locke, tenta o roubo com esperas diferentes ate sair o item 'it'; as tentativas falhas sao desfeitas"""
+    s0=foto_estado(); q0=qtd_b(it)
+    for k in range(lim):
+        if k: volta_estado(s0); E.run(0,passo*k)
+        if not inbattle() or (E.r8(0x62CA)&3)!=s: continue
+        if not b_rouba(s,m): continue
+        f0=E.frames
+        while E.frames-f0<espera and E.r8(0xB5)==5: E.run(0,2)
+        while E.frames-f0<espera and E.r8(0xB5)!=5 and E.pcbank() in (0xC1,0xC2,0): E.run(0,2)     # $B5 = 5 quando o roubo acontece
+        E.run(0,4)
+        if qtd_b(it)>q0: print('      ROUBOU',ITEMS[it],'de',MONS[E.r16(0x2001+2*m)],'tentativa',k+1,E.frames,flush=True); QUERO.discard(it); return True
+    volta_estado(s0); return False
+_faz6=faz
+def faz(c,s,a):
+    if a[0]=='rouba':
+        if rouba_ate(s,a[1],a[2]): return True
+        S.G['desiste']=S.G.get('desiste',set())|{(E.r16(0x2001+2*a[1]),a[2])}; return _faz6(c,s,('defende',))
+    return _faz6(c,s,a)
+def pl_rouba(c,s):
+    """enquanto houver o que roubar: Locke rouba, os outros curam ou defendem; depois luta normal"""
+    t=alvo_roubo()
+    if not t or 1 not in ORDER or hp_b(1)==0 or (E.r16(0x2001+2*t[0]),t[1]) in S.G.get('desiste',set()): return pl_torre(c,s)
+    if c==1: return ('rouba',)+t
+    return cura_acao(c,s,.45) or ('defende',)
+def hp_b(c): return bhp()[ORDER.index(c)] if c in ORDER else 0
+S.G.update(mon_em=mon_em,rouba_de=rouba_de,qtd_b=qtd_b,QUERO=QUERO,alvo_roubo=alvo_roubo,b_rouba=b_rouba,rouba_ate=rouba_ate,faz=faz,pl_rouba=pl_rouba,hp_b=hp_b)
+def quero(*nomes): QUERO.clear(); QUERO.update(ITEMS.index(n) for n in nomes if n); S.G['desiste']=set(); return len(QUERO)
+S.G['quero']=quero
+def ladrao(nomes,a=None,b=None,seg=100,cura=.6,parar=None):
+    """anda entre a e b (sala ou mapa-mundi) roubando os itens 'nomes' ate acabar; sem a/b usa dois pontos da sala longe de gatilhos e saidas"""
+    t0=_time.time(); quero(*nomes); m=mapid(); pl=S.G.get('plano'); pc=S.G.get('pos_luta',0); ev0=S.G.get('evita',set()); S.G['plano']=pl_rouba; S.G['pos_luta']=cura; k=0
+    ev=set() if m in (0,1) else {x[:2] for x in triggers()}|{(e[0]+(i if e[3] in('p','h') else 0),e[1]+(0 if e[3] in('p','h') else i)) for e in exits() for i in range(e[2])}
+    if a is None:
+        p0=pos(); r={p for p in regiao() if p not in ev}; d={p0:0}; q=deque([p0])
+        while q:
+            x,y=q.popleft()
+            for i,j in ((0,1),(1,0),(-1,0),(0,-1)):
+                n=(x+i,y+j)
+                if n in r and n not in d and d[x,y]<9: d[n]=d[x,y]+1; q.append(n)
+        lo={p:v for p,v in d.items() if not any((p[0]+i,p[1]+j) in ev for i in (-1,0,1) for j in (-1,0,1))} or d
+        b=max(lo,key=lo.get); a=min(lo,key=lo.get)
+    S.G['evita']=ev
+    try:
+        while QUERO and _time.time()-t0<seg and not (parar and parar()):
+            if m in (0,1):
+                if not ate_luta(a,b): return 'sem luta',wpos()
+                S.G['bfight'](maxf=60000); E.run(0,60); refresh()
+                if any(hp(c)[0]<cura*hp(c)[1] for c in ORDER): cuida(.8)
+            else:
+                corre_(a); corre_(b)
+                if mode()!='campo' or not idle(): segue(9000)
+            if mapid()!=m: return 'saiu',mapid()
+            refresh()
+            if any(mp(c)<.25*(E.r16(0x160F+37*c)&0x3FFF) for c in ORDER if c<12):
+                if m in (0,1): descansa()
+                else: pm(.6,.3)
+            k+=1
+    finally: S.G['plano']=pl; S.G['pos_luta']=pc; S.G['evita']=ev0
+    return k,'falta',[ITEMS[i] for i in QUERO],[(hp(c)[0],mp(c)) for c in ORDER],E.frames
+S.G['ladrao']=ladrao
+def queda_ate(it,n0,maxt=40):
+    """na luta atual: vence e, se o item 'it' nao cair, volta ao comeco dela e tenta com outra espera"""
+    s=foto_estado()
+    for k in range(maxt):
+        if k: volta_estado(s); refresh(); PEND.clear(); E.run(0,5+9*k)
+        with _cl.redirect_stdout(_io.StringIO()): luta(S.G.get('plano_q') or pl_torre,maxf=30000)
+        for w in range(30):
+            if mode()!='batalha': break
+            E.press('A',3,20)
+        if mapid()==5 or mode()=='batalha' or not any(hp(c)[0] for c in ORDER): continue
+        if inv().get(it,0)>n0: print('      CAIU',ITEMS[it],'tentativa',k+1,E.frames,flush=True); return True
+    return False
+def queda(nome,monstro,a=None,b=None,seg=100,cura=.6):
+    """procura lutas com 'monstro' e insiste ate o item cair; as outras lutas sao vencidas normalmente"""
+    it=ITEMS.index(nome); n0=inv().get(it,0); t0=_time.time(); bf0=S.G['bfight']
+    def bf(*x,**y):
+        if monstro in mons() and inv().get(it,0)<=n0:
+            r=queda_ate(it,n0); 
+            if r: E.run(0,60); refresh(); return mode()
+        return bf0(*x,**y)
+    S.G['bfight']=bf
+    try: return ladrao([nome],a,b,seg,cura,parar=lambda: inv().get(it,0)>n0),'tem',inv().get(it,0)
+    finally: S.G['bfight']=bf0
+def maldicao(): return E.r8(0x1DD5)
+S.G.update(queda_ate=queda_ate,queda=queda,maldicao=maldicao)
+def formas_com(itens):
+    """formacoes (0-511) em que algum monstro carrega (para roubo) um dos itens"""
+    q={ITEMS.index(n) for n in itens}; o=set()
+    for f in range(512):
+        d=R[0xF6200+15*f:0xF6200+15*f+15]
+        for s in range(6):
+            if d[1]>>s&1 and set(rouba_de(d[2+s]|((d[14]>>s&1)<<8)))&q: o.add(f)
+    return o
+def veldt(nomes,a,b,seg=100,cura=.6,maxl=None):
+    """Veldt: luta em sequencia; quando cai num grupo de 8 formacoes que tem o que se quer, refaz o comeco da luta ate vir a formacao certa"""
+    quero(*nomes); t0=_time.time(); k=0; pl=S.G.get('plano'); S.G['plano']=pl_rouba; V={f for f in range(512) if E.r8(0x1DDD+f//8)>>(f&7)&1}; hist=[]
+    try:
+        while (QUERO or maxl) and _time.time()-t0<seg and (maxl is None or k<maxl):
+            F=(formas_com([ITEMS[i] for i in QUERO])&V) if QUERO else set(); G={f//8 for f in F}
+            s=foto_estado()
+            for t in range(1):     # a formacao depende do numero de lutas, nao da espera: insistir nao adianta
+                if t: volta_estado(s); refresh(); E.run(0,3+5*t)
+                if not ate_luta(a,b): return 'sem luta',wpos()
+                f=E.r16(0x11E0)
+                if f//8 not in G or f in F: break
+            hist.append((f,t)); S.G['bfight'](maxf=60000); E.run(0,60); refresh(); k+=1
+            if mapid() not in (0,1): return 'saiu',mapid()
+            if any(hp(c)[0]<cura*hp(c)[1] for c in ORDER): cuida(.8)
+            if any(mp(c)<.25*(E.r16(0x160F+37*c)&0x3FFF) for c in ORDER if c<12):
+                for c in ORDER:
+                    if hp(c)[0]==0: usa('Fenix Down',c)
+                descansa()
+    finally: S.G['plano']=pl
+    return k,'falta',[ITEMS[i] for i in QUERO],hist,'maldicao',maldicao(),E.frames
+S.G.update(formas_com=formas_com,veldt=veldt)
+def ladrao_mundo(nomes,sx,sy,t,seg=200):
+    """voa ao setor (sx,sy), pousa no terreno do tipo t (0-3 da tabela de grupos) e rouba 'nomes'"""
+    if mapid() in (11,12): decola()
+    elif not no_ar(): embarca()
+    for cl in CLASSE[t]:
+        z=alvo_mundo(sx,sy,cl)
+        if z: break
+    else: return 'sem terreno'
+    a,b,p=z; r=pousa(*p); E.run(0,60); refresh(); print('  pouso',p,r[0],wpos(),'entre',a,b,flush=True)
+    if wpos()!=a: mundo(*a)
+    return ladrao(nomes,a,b,seg=seg)
+S.G['ladrao_mundo']=ladrao_mundo
+def aposta(nome,quem,tent=25,maxf=30000,seg=200):
+    """Coliseu (mapa 413): aposta 'nome' com o lutador 'quem' (id); derrota e desfeita ate a tela de escolher o lutador e repetida com outra espera"""
+    i=ITEMS.index(nome); r=R[0x1FB600+4*i:0x1FB604+4*i]; pre=r[2]; t0=_time.time()
+    if islot(nome) is None: return 'sem '+nome
+    if any(hp(c)[0]<.8*hp(c)[1] for c in ORDER): q_(cuida,.9)
+    n0=inv().get(pre,0); S.G['pare']=1; q_(fala,25)
+    if not E.r8(0x56F): S.G['pare']=0; return 'sem conversa',pos()
+    esc(0); q_(cena,3000); S.G['pare']=0
+    if mode()!='menu': return 'sem menu'
+    cur(islot(nome)); E.press('A',4,90); 
+    for k in range(6):
+        if E.r8(0x4B)==ORDER.index(quem): break
+        E.press('RIGHT',3,12)
+    s=foto_estado(); H=[]
+    for k in range(tent):
+        if _time.time()-t0>seg: break
+        if k: volta_estado(s); E.run(0,3+7*k)
+        E.press('A',4,60); f0=E.frames; viu=False
+        while E.frames-f0<maxf:
+            E.run(0,30); m=mode(4)
+            if viu and bhp()[0]==0 and m=='batalha':     # caiu: nao precisa ver o resto
+                E.run(0,40)
+                if bhp()[0]==0: break
+            if m=='batalha': viu=True
+            elif viu and m=='campo' and idle(): break
+            elif viu and m!='batalha': E.press('A',3,10)
+            if viu and m=='batalha' and (not any(0<h<65535 for h in mhp()) or bhp()[0]==0): E.press('A',3,10)
+        H.append((mhp()[0],bhp()[0],E.frames-f0)); E.run(0,60); refresh()
+        if inv().get(pre,0)>n0: 
+            if not idle() or mode()!='campo': segue(3000)
+            print('   GANHOU',ITEMS[pre],'com',nome,'contra',MONS[r[0]],'tentativa',k+1,E.frames,flush=True); return True
+    print('   perdeu; PV do monstro, meu, quadros:',H[:12]); volta_estado(s)
+    for k in range(3): E.press('B',4,60)
+    segue(3000); return False
+def esc(n):
+    """responde a escolha aberta com a opcao n"""
+    E.run(0,30)
+    for k in range(12):
+        if E.r8(0x56E)==n: break
+        E.press('DOWN',3,12)
+    E.press('A',4,60)
+S.G.update(aposta=aposta,esc=esc)
+def quebra_maldicao(a,b,seg=400):
+    """lutas curtas entre a e b ate o Cursed Shld do Locke virar Paladin Shld"""
+    t0=_time.time(); pl=S.G.get('plano'); S.G['plano']=lambda c,s: cura_acao(c,s,.35) or ('ataque',); k=0
+    try:
+        while E.r8(0x161F+37+1)==102 and _time.time()-t0<seg:
+            if not ate_luta(a,b): return 'sem luta'
+            q_(S.G['bfight'],False,60000); E.run(0,30); refresh(); k+=1
+            if any(hp(c)[0]<.5*hp(c)[1] for c in ORDER): cuida(.8)
+    finally: S.G['plano']=pl
+    return k,maldicao(),slots_(1),E.frames
+S.G['quebra_maldicao']=quebra_maldicao
+def chefe_queda(nome,d,passos=5,maxt=40):
+    """anda na direcao d ate a luta do chefe e repete a luta ate cair o item 'nome'"""
+    it=ITEMS.index(nome); n0=inv().get(it,0); S.G['plano_q']=pl_chefao; bf0=S.G['bfight']; r=[None]
+    def bf(*x,**y):
+        print('  chefe',mons(),mhp(),flush=True); r[0]=queda_ate(it,n0,maxt); E.run(0,60); refresh(); return mode()
+    S.G['bfight']=bf
+    try:
+        for k in range(passos):
+            anda(d)
+            if not idle() or mode()!='campo': break
+        if mode()!='batalha': cena(12000)
+        if mode()=='batalha': bf()
+    finally: S.G['bfight']=bf0; S.G['plano_q']=None
+    segue(9000); refresh(); return r[0],inv().get(it,0),mapid(),pos(),[(hp(c)[0],mp(c)) for c in ORDER]
+S.G['chefe_queda']=chefe_queda
+def troca_mao(s,j,mao=0):
+    """menu Item em batalha: poe o item da posicao j do saco na mao (0 direita, 1 esquerda) de quem esta na casa s; fecha o menu no fim"""
+    if not sel(s,3): return 'sem menu'
+    p=lambda: E.r8(0x8947+s)+E.r8(0x894F+s)
+    E.press('A',4,34)
+    for k in range(300):
+        if p()==0: break
+        E.press('UP',3,7)
+    E.press('UP',4,40)
+    if mao: E.press('RIGHT',4,16)
+    E.press('A',4,30); E.press('DOWN',4,40)
+    for k in range(400):
+        if p()==j:
+            E.run(0,8)
+            if p()==j: break
+            continue
+        E.press('DOWN' if p()<j else 'UP',3,7)
+    E.press('A',4,40)
+    for k in range(4): E.press('B',4,30)
+    return p()
+S.G['troca_mao']=troca_mao
