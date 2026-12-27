@@ -113,6 +113,43 @@ unsigned mg_c1_target_place(uint8_t *w, const uint8_t *rom);
 void mg_c1_hit_number(uint8_t *w, const uint8_t *rom, unsigned x);
 void mg_c1_hit_numbers(uint8_t *w, const uint8_t *rom, uint8_t who);
 void mg_c1_target_numbers(uint8_t *w, const uint8_t *rom, uint8_t who);
+/* ---- magitek_c1c.c ---- */
+void mg_c1_tint_prepare(uint8_t *w);
+unsigned mg_c1_tint_lighter(uint8_t *w, unsigned color);
+unsigned mg_c1_tint_darker(uint8_t *w, unsigned color);
+void mg_c1_color_state(uint8_t *w, const uint8_t *rom, unsigned y, uint8_t which);
+void mg_c1_color_change(uint8_t *w, const uint8_t *rom, unsigned y, uint8_t which);
+void mg_c1_color_pair(uint8_t *w, const uint8_t *rom, unsigned y, uint8_t which);
+void mg_c1_ally_colors(uint8_t *w, const uint8_t *rom);
+void mg_c1_cursor_colors(uint8_t *w, const uint8_t *rom);
+void mg_c1_ally_notice(uint8_t *w, unsigned x);
+void mg_c1_ally_pose(uint8_t *w, unsigned x);
+void mg_c1_ally_art_keep(uint8_t *w, const uint8_t *rom);
+void mg_c1_ally_art_shadow(uint8_t *w, const uint8_t *rom);
+void mg_c1_ally_art_load(uint8_t *w, const uint8_t *rom, uint8_t look, unsigned to);
+void mg_c1_ally_art_change(uint8_t *w, const uint8_t *rom, uint8_t look, uint8_t who);
+void mg_c1_ally_check(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_pose_part_mixed(uint8_t *w, unsigned to, unsigned from);
+void mg_c1_pose_whole(uint8_t *w, const uint8_t *rom);
+void mg_c1_pose_mixed(uint8_t *w, const uint8_t *rom, unsigned step);
+void mg_c1_pose_load(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_poses_update(uint8_t *w, const uint8_t *rom);
+void mg_c1_ally_shadow(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_armor_send(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_armor_sway(uint8_t *w, const uint8_t *rom);
+void mg_c1_armor_draw(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_ally_lift(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_ally_notice_draw(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_ally_draw(uint8_t *w, const uint8_t *rom, uint8_t number);
+void mg_c1_foe_sprites(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_pieces_build(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_ally_slant(uint8_t *w);
+void mg_c1_allies_slant(uint8_t *w);
+unsigned mg_c1_wallpaper_find(uint8_t *w, const uint8_t *rom);
+void mg_c1_text_colors(uint8_t *w, const uint8_t *rom);
+void mg_c1_text_colors_clear(uint8_t *w);
+void mg_c1_menu_art_send(uint8_t *w, const uint8_t *rom);
+void mg_c1_text_colors_fade(uint8_t *w, const uint8_t *rom);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

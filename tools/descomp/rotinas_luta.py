@@ -82,6 +82,46 @@ def saltos(k):
 def rastro(k): bonecos(k); w = k.w; w[0x71] = k.r.randrange(2, 100); w[0x62D3] = k.r.randrange(4); w[0x62D4] = k.r.choice((0, 1, 1)); w[0x62D5] = k.r.choice((0, 1, 3)); k.v = k.r.choice((w[0x62D3], k.r.randrange(256)))
 
 
+def aliados(k):
+    """Quatro aliados com estados, poses e lugares sorteados."""
+    bonecos(k); r, w = k.r, k.w; w[0x98] = r.randrange(256); w[0x0E] = r.randrange(256); w[0x7B78] = r.randrange(256); k.v = r.choice((r.randrange(4), r.randrange(256)))
+    for e in (0x7B69, 0x7B6A, 0x64BA, 0xE9EF, 0x629A, 0x2F4B, 0x2F45): w[e] = r.choice((0, 0, 1))
+    if r.random() < .3: w[0x7B69] = 1
+    w[0x64D4] = r.randrange(16); w[0x1EA0] = r.randrange(256); w[0x2F47] = r.choice((0, r.randrange(16)))
+    for i in range(4):
+        x = 32 * i; w[0x61CD + x] = r.choice((0, 0, 0, 2, 2 * r.randrange(1, 16))); w[0x61CE + x] = r.choice((0, 0, 1)); w[0x61CF + x] = r.randrange(7); w[0x7B70 + i] = r.choice((0, 1)); w[0x2EAE + x] = r.choice((0x0E, r.randrange(22))); w[0x7B6C + i] = r.choice((w[0x2EAE + x], r.randrange(22), 0x0F, 0x12)); w[0x2EC6 + x] = r.choice((1, 0xFF))
+        for a in (0x2EBD, 0x2EC1):
+            for j in range(4): w[a + x + j] = r.choice((0, 0, 0, 1 << r.randrange(8), r.randrange(256)))
+        w[0x61C3 + x] = r.choice((0x14, 0x44, 0x30, r.randrange(0x60))); w[0x61C4 + x] = r.choice((w[0x61C3 + x], 0)); w[0x61C0 + x] = r.choice((0, r.randrange(48))); w[0x61C1 + x] = r.choice((0, 0, r.randrange(1, 0x60))); w[0x61BF + x] = r.randrange(48); w[0x61BB + x] = r.choice((0, 5)); w[0x61D1 + x] = r.choice((0, 0, 1)); w[0x61D0 + x] = r.choice((0, 1))
+        w[0x62A0 + i] = r.choice((0, 0, 0, 1)); w[0x62A5 + i] = r.choice((0, 0, 0, 1)); w[0x202A + i] = r.choice((0xFF, 0)); w[0x64CC + i] = r.randrange(4); par(w, 0xE9D2 + 2 * i, r.randrange(0, 0x8000, 2)); par(w, 0x61CB + x, r.choice((le(w, 0x61C9 + x), 0)))
+        for a in (0x61B7, 0x61B9): par(w, a + x, r.choice((r.randrange(256), 0xFFF0, r.randrange(65536))))
+        for a in (0x61C5, 0x61C7, 0x61D2, 0x61D4): par(w, a + x, r.choice((0, 0, r.randrange(16), 0xFFF8)))
+    if r.random() < .3: w[0x2F45], w[0x2F47], w[0x629A] = 1, 0, 0; [w.__setitem__(slice(0x2EC1 + 32 * i, 0x2EC5 + 32 * i), bytes(4)) for i in range(4)]
+    w[0x3A] = r.choice((0, r.randrange(256))); w[0x3C] = r.randrange(4); w[0x37] = r.randrange(0x30); k.x = k.y = 32 * r.randrange(4)
+    if r.random() < .1: w[0xECB8] = 0x21
+
+
+def linhas_do_rosto(k): aliados(k); r = k.r; par(k.w, 0x3C, r.choice((0x2000, 0x4000, 0x6000))); k.x, k.y = 0x20 * r.randrange(0x200), 0x20 * r.randrange(0x300, 0x500)
+
+
+def personagem(k): aliados(k); k.v = k.r.choice((0xFF, k.r.randrange(24), 14)); k.w[0x10] = k.r.randrange(4); k.x = 0x2000 * k.r.randrange(4)
+
+
+def cores(k):
+    luta(k); r, w = k.r, k.w; k.a = r.randrange(65536); par(w, 0x2C, r.randrange(32)); par(w, 0x7B83, r.choice((0x1C, 0, 4 * r.randrange(8)))); par(w, 0x2E, le(w, 0x2C) << 5); par(w, 0x30, le(w, 0x2C) << 10)
+    w[0x2F34] = r.randrange(256)
+
+
+def fora(k):
+    """Um inimigo desenhado com bonecos: a lista de pecas de verdade, de uma formacao do jogo."""
+    formacao(k); w, r = k.w, k.r
+    import ctypes as C
+    m = (C.c_uint8 * len(w)).from_buffer(w); k.lib.mg_c1_foe_pieces_build.argtypes = [C.c_void_p, C.c_char_p]; k.lib.mg_c1_foe_pieces_build(m, k.rom); del m
+    w[0x88D2] = r.choice([i for i in range(6) if w[0x88B9 + i]] or [0]); w[0x88B9 + w[0x88D2]] = max(1, w[0x88B9 + w[0x88D2]]); w[0x60] = r.randrange(100); w[0x61] = 0
+    for i in range(512): w[0xA17F + i], w[0xA37F + i], w[0xA57F + i] = i >> 4, 2 << 2 * (i >> 2 & 3), 3 << 2 * (i >> 2 & 3)
+    for i in range(6): par(w, 0x80C3 + 2 * i, r.choice((r.randrange(256), 0xFFF0, 0xF0))); par(w, 0x80CF + 2 * i, r.choice((r.randrange(160), 0xFFF0, 0xF0)))
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -109,3 +149,13 @@ def registra(K):
     R(0x26AA, "object_draw", "wro", bonecos); R(0x2608, "objects_back", "wro", bonecos); R(0x2669, "objects_front", "wro", bonecos); R(0x25E1, "objects_owned_back", "wro", bonecos); R(0x2642, "objects_owned_front", "wro", bonecos)
     R(0x2A27, "ally_step", "wrv", bonecos); R(0x2A4A, "ally_trail", "wv", rastro)
     R(0x2BFC, "target_place", "wr", saltos, ret=K.U, saida=K.CY); R(0x2CC2, "hit_number", "wro", saltos); R(0x2C67, "hit_numbers", "wrv", saltos); R(0x2B2A, "target_numbers", "wrv", saltos)
+    # magitek_c1c.c
+    R(0x2DD3, "ally_colors", "wr", aliados); R(0x2EB5, "color_change", "wruv", com(aliados, v=5)); R(0x2EC3, "color_state", "wruv", com(aliados, v=lambda k: k.r.randrange(8))); R(0x2F0D, "color_pair", "wruv", com(aliados, v=lambda k: k.r.randrange(3))); R(0x3E4D, "cursor_colors", "wr")
+    R(0x2F24, "ally_notice", "wo", aliados); R(0x3071, "ally_pose", "wo", aliados); R(0x3050, "ally_art_keep", "wr", aliados, vezes=200); R(0x3106, "ally_art_shadow", "wr", aliados, vezes=300); R(0x3157, "ally_art_change", "wrvy", com(personagem, y=lambda k: k.r.randrange(4)), vezes=300)
+    R(0x3D43, "ally_art_load", "wrvo", personagem, vezes=500); R(0x2F79, "ally_check", "wr", aliados)
+    R(0x3747, "pose_whole", "wr", aliados); [R(e, "pose_mixed", "wrk", aliados, k=i) for i, e in enumerate((0x379A, 0x37E7, 0x3834, 0x3881))]; R(0x38D2, "pose_part_mixed", "wuo", linhas_do_rosto, larg="00", db=0x7F, ret=K.U, saida=lambda q: q.x); R(0x36E2, "pose_load", "wrv", com(aliados, v=lambda k: k.r.randrange(4))); R(0x36A2, "poses_update", "wr", aliados)
+    R(0x3175, "ally_shadow", "wrv", aliados); R(0x31EF, "armor_send", "wrv", aliados); R(0x326B, "armor_sway", "wr", com(aliados, w=lambda k: (k.w.__setitem__(0x32, k.r.randrange(4)), k.w)[1])); R(0x329F, "armor_draw", "wrv", com(aliados, w=lambda k: (k.w.__setitem__(0x71, max(2, k.w[0x71])), k.w)[1])); R(0x33A3, "ally_notice_draw", "wrv", aliados); R(0x34A5, "ally_lift", "wro", aliados); R(0x34DB, "ally_draw", "wrv", aliados)
+    R(0x3935, "foe_sprites", "wr", fora); R(0x3E72, "foe_pieces_build", "wr", formacao); R(0x3A87, "ally_slant", prep=aliados, ret=K.U, saida=lambda q: q.x); R(0x3A26, "allies_slant", prep=aliados)
+    R(0x4010, "wallpaper_find", "wr", cores, ret=K.U, saida=lambda q: q.x); R(0x403F, "menu_art_send", "wr", cores, vezes=300); R(0x40FE, "text_colors", "wr"); R(0x411E, "text_colors_clear"); R(0x4286, "text_colors_fade", "wr", cores)
+    for e, f, ret in ((0x417E, "tint_lighter", 1), (0x4202, "tint_darker", 1)): K.rotina(0xC10000 | e, f, "wa", larg="00", prep=cores, ret=K.W, saida=K.A16)
+    K.rotina(0xC141E4, "tint_prepare", "w", larg="00", prep=cores)

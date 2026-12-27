@@ -706,49 +706,49 @@ C12BFC	107	conferida	mg_c1_target_place
 C12C67	91	conferida	mg_c1_hit_numbers
 C12CC2	204	conferida	mg_c1_hit_number
 C12D92	61	falta	
-C12DD3	199	falta	
-C12EB5	12	falta	
-C12EC3	6	falta	
-C12EC9	68	falta	
-C12F0D	21	falta	
-C12F24	69	falta	
+C12DD3	199	conferida	mg_c1_ally_colors
+C12EB5	12	conferida	mg_c1_color_change
+C12EC3	6	conferida	mg_c1_color_state
+C12EC9	68	conferida	mg_c1_color_change
+C12F0D	21	conferida	mg_c1_color_pair
+C12F24	69	conferida	mg_c1_ally_notice
 C12F75	4	falta	
-C12F79	204	falta	
-C13050	33	falta	
-C13071	147	falta	
-C13106	79	falta	
-C13157	30	falta	
-C13175	120	falta	
-C131EF	112	falta	
-C1326B	48	falta	
+C12F79	204	conferida	mg_c1_ally_check
+C13050	33	conferida	mg_c1_ally_art_keep
+C13071	147	conferida	mg_c1_ally_pose
+C13106	79	conferida	mg_c1_ally_art_shadow
+C13157	30	conferida	mg_c1_ally_art_change
+C13175	120	conferida	mg_c1_ally_shadow
+C131EF	112	conferida	mg_c1_armor_send
+C1326B	48	conferida	mg_c1_armor_sway
 C1329F	252	falta	
 C133A3	254	falta	
-C134A5	51	falta	
-C134DB	439	falta	
-C136A2	64	falta	
-C136E2	86	falta	
-C13747	83	falta	
-C1379A	312	falta	
-C138D2	91	falta	
-C13935	233	falta	
-C13A26	97	falta	
-C13A87	55	falta	
+C134A5	51	conferida	mg_c1_ally_lift
+C134DB	439	conferida	mg_c1_ally_draw
+C136A2	64	conferida	mg_c1_poses_update
+C136E2	86	conferida	mg_c1_pose_load
+C13747	83	conferida	mg_c1_pose_whole
+C1379A	312	conferida	mg_c1_pose_mixed[00]
+C138D2	91	conferida	mg_c1_pose_part_mixed
+C13935	233	conferida	mg_c1_foe_sprites
+C13A26	97	conferida	mg_c1_allies_slant
+C13A87	55	conferida	mg_c1_ally_slant
 C13ABE	591	falta	
 C13D23	4	falta	
 C13D27	28	falta	
-C13D43	245	falta	
-C13E4D	37	falta	
-C13E72	325	falta	
-C14010	36	falta	
+C13D43	245	conferida	mg_c1_ally_art_load
+C13E4D	37	conferida	mg_c1_cursor_colors
+C13E72	325	conferida	mg_c1_foe_pieces_build
+C14010	36	conferida	mg_c1_wallpaper_find
 C14034	11	falta	
-C1403F	181	falta	
-C140FE	32	falta	
-C1411E	46	falta	
-C1417E	102	falta	
-C141E4	20	falta	
-C14202	102	falta	
+C1403F	181	conferida	mg_c1_menu_art_send
+C140FE	32	conferida	mg_c1_text_colors
+C1411E	46	conferida	mg_c1_text_colors_clear
+C1417E	102	conferida	mg_c1_tint_lighter
+C141E4	20	conferida	mg_c1_tint_prepare
+C14202	102	conferida	mg_c1_tint_darker
 C14268	4875	falta	
-C14286	62	falta	
+C14286	62	conferida	mg_c1_text_colors_fade
 C142E4	46	falta	
 C14312	57	falta	
 C1434B	34	falta	
