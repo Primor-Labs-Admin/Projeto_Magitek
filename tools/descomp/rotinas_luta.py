@@ -13,7 +13,7 @@ def luta(k):
     w[0x7BAD] = r.choice((0xFF, 0, 1, 2, 3)); w[0x62C8] = r.randrange(4); w[0x62C9] = r.randrange(4); w[0x201F] = r.randrange(4); w[0xECB8] = r.choice((0x0F, 0x2C, 0x2E, 0x37, r.randrange(56)))
     for i in range(4): w[0x4001 + i] = r.choice((0xFF, i, r.randrange(5)))
     for i in range(4): w[0x64D6 + i] = r.choice((0xFF, r.randrange(4)))
-    w[0x62CA] = r.randrange(4)
+    w[0x62CA] = r.randrange(4); w[0x62CB] = 0
     for i in range(6): par(w, 0x80C3 + 2 * i, 8 * r.randrange(16)); par(w, 0x80CF + 2 * i, 8 * r.randrange(16)); w[0x812F + 2 * i], w[0x8130 + 2 * i] = r.randrange(17), r.randrange(17)
     for i in range(24): w[0x7A86 + i] = r.choice((0xFF, r.randrange(6)))
     par(w, 0x11E0, r.choice((0x23F, r.randrange(576))))
@@ -153,6 +153,35 @@ def quadro(k):
     par(w, 0x2C, r.choice((0, r.randrange(65536)))); par(w, 0x2E, r.choice((0, 60, r.randrange(1, 32768)))); k.x = 16 * r.randrange(24)
 
 
+def textos(k):
+    """Janela e listas: aliados na ordem da tela, itens, magias e nomes possiveis."""
+    luta(k); r, w = k.r, k.w; nada = lambda n: r.choice((0xFF, r.randrange(n), r.randrange(n), r.randrange(n)))
+    for i in range(4): w[0x64D6 + i] = r.choice((0xFF, r.randrange(4), r.randrange(4), r.randrange(4))); par(w, 0x200D + 2 * i, r.choice((0xFFFF, r.randrange(384)))); w[0x619E + i], w[0x2022 + i] = r.choice((0xFF, r.randrange(256))), r.choice((0xFF, r.randrange(256))); w[0x2026 + i] = r.choice((0, r.randrange(256))); w[0x890F + i] = r.randrange(5); w[0x2E6E + i] = r.choice((0, 1))
+    for i in range(4):
+        w[0x2EAE + 32 * i] = r.choice((0, r.randrange(14))); par(w, 0x2EBD + 32 * i, r.choice((0, 1 << r.randrange(16)))); par(w, 0x2EBF + 32 * i, r.choice((0, 1, 0x100, 1 << r.randrange(16))))
+        for f in (0x2EB5, 0x2EB7, 0x2EB9, 0x2EBB): par(w, f + 32 * i, r.choice((r.randrange(10), r.randrange(100), r.randrange(1000), r.randrange(10000))))
+    w[0x2021] = r.randrange(2); w[0x2F2E] = r.choice((0, 0, 1)); w[0x890C] = r.randrange(2); w[0x890D] = nada(255); w[0x890E] = r.randrange(256); w[0x10] = r.choice((0, 0, 1))
+    for i in range(256): w[0x2686 + 5 * i] = nada(255); w[0x2689 + 5 * i] = r.choice((0, 1, 99, r.randrange(100)))
+    for i in range(4): w[0x4005 + 3 * i] = nada(255); w[0x4006 + 3 * i] = r.choice((0, r.randrange(100)))
+    k.v = r.randrange(4); w[0x41] = 0
+
+
+def letras(k):
+    """Um roteiro de texto com todos os codigos, em janela ($56D5) e em lista ($5755)."""
+    textos(k); r, w = k.r, k.w
+    for ini, codigos in ((0x56D5, (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 6, 19, 31)), (0x5755, (1, 2, 3, 4, 5, 6, 14, 15, 17, 18, 22, 23, 24, 25, 26, 7, 21))):
+        t = []
+        for _ in range(r.randrange(1, 9)):
+            c = r.choice(codigos); arg = r.choice((0xFF, r.randrange(256), r.randrange(0x60)))
+            if ini == 0x56D5: arg = {5: r.randrange(1, 12), 7: r.randrange(7), 8: r.randrange(7), 9: r.randrange(7), 10: r.randrange(7), 11: r.randrange(4)}.get(c, arg)
+            elif c == 5: arg = r.randrange(1, 12)
+            if (c, ini) in ((1, 0x56D5), (6, 0x56D5), (19, 0x56D5), (31, 0x56D5), (1, 0x5755), (7, 0x5755), (21, 0x5755)): t.append(c)
+            else: t += [c, arg]
+            if r.random() < .5: t.append(r.randrange(0x20, 0x100))
+        w[ini:ini + len(t) + 1] = bytes(t + [0])
+    par(w, 0x88D7, 0x56D5); par(w, 0x88D9, 0x5855); w[0x88DB] = r.choice((0x20, 0x10, 7)); w[0x88DC] = 0x21; par(w, 0x88DD, 0x5755); par(w, 0x88DF, 0x5E4D); w[0x88E1] = 0x20; w[0x88E2] = r.choice((0x21, 0x29))
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -197,3 +226,13 @@ def registra(K):
     def G(e, f, args="w", larg="80", **o): K.rotina(0xC20000 | e, f, args, larg=larg, prep=com(quadro, a=0), **o)
     G(0xA88F, "ground_send", "wr"); G(0xAB8A, "status_send"); G(0xB8A4, "curtain_step"); G(0xB8F3, "divide", "wc"); G(0xB925, "clock_draw"); G(0xB258, "ground_animate", "wr", larg="00", cobre={0xC20000 | e: [(0xC20000 | e, "00")] for e in (0xB13D, 0xB14E, 0xB170, 0xB1AD, 0xB1B8, 0xB1C3, 0xB1E1, 0xB218)}); G(0xB41A, "facing_keep"); G(0xBF53, "doom_numbers", "wr")
     K.rotina(0xC2BF8E, "doom_number", "wrv", larg="80", prep=com(quadro, v=lambda k: k.r.randrange(4), x=lambda k: k.v, a=0))
+    # magitek_c1e.c
+    linha = lambda n: com(textos, v=lambda k: k.r.randrange(n))
+    R(0x66B1, "text", "wr", letras); R(0x63AB, "list_text", "wr", letras); R(0x4E5A, "text_load", "wrv", linha(34)); R(0x4B1D, "text_show", "wrv", linha(34)); R(0x4E07, "list_setup")
+    R(0x4B2B, "ally_row", prep=textos, ret=K.U, saida=K.X8); R(0x4B3E, "ally_row_show", "wr", textos); R(0x4A97, "gauges_keep", "wv", textos, **c8); [R(e, "gauges_show", "wrk", textos, k=i) for i, e in enumerate((0x4ABC, 0x4ACA, 0x4ADB, 0x4AEC))]; [R(e, "status_row_show", "wrk", textos, k=i) for i, e in enumerate((0x4AFD, 0x4B04, 0x4B0D, 0x4B16))]
+    R(0x4A68, "status_rows_show", "wr", textos); R(0x4587, "status_first", "wo", com(textos, x=lambda k: 32 * k.v), **c8); R(0x45C3, "status_names_show", "wr", textos); K.rotina(0xC14B6B, "dim", "v", K.U, K.A8, larg="80", prep=com(textos, a=0, v=lambda k: k.r.randrange(256))); R(0x4B73, "item_dim", "wv", com(textos, v=lambda k: k.r.choice((0, k.r.randrange(256)))), **c8)
+    R(0x4BBA, "row_hands", "wr", textos); R(0x4BF7, "row_throw", "wrv", textos); R(0x4C27, "row_tool", "wrv", textos); R(0x4C6B, "row_item", "wrv", linha(256)); R(0x4CE2, "row_rage", "wrv", linha(128)); R(0x4D08, "row_lore", "wrv", linha(12)); R(0x4D2E, "row_armor", "wrv", textos); R(0x4D76, "row_dance", "wrv", linha(27)); R(0x4DB5, "row_magic", "wrv", linha(27)); R(0x4E1E, "row_esper", "wr", textos)
+    R(0x468F, "menu_map_blank"); R(0x4692, "menu_map_fill", "wu"); R(0x48F2, "menu_map_double"); R(0x520B, "frames_clear"); R(0x4704, "window_part", "wrv", linha(8)); R(0x5335, "slots_map"); R(0x5A17, "list_blank")
+    R(0x53A0, "frame_menu", "wrv", linha(15)); R(0x5397, "frame_dim", "wrv", linha(15)); R(0x538C, "frame_other", "wrv", linha(15)); R(0x5373, "frames_send", "wrv", linha(9)); R(0x5245, "frames_keep", "wr", vezes=100); R(0x529C, "frames_setup", "wr", vezes=100)
+    R(0x50FB, "window_start", "wrv", linha(28)); R(0x5165, "window_text_start", "wrv", linha(10)); R(0x4E9F, "window_command", "wr", textos); R(0x4F77, "window_opening_wait"); R(0x4F7A, "window_opening"); R(0x4F89, "window_closing_wait"); R(0x4F8C, "window_closing"); R(0x50E9, "window_next"); R(0x50CE, "window_opened", prep=quadro); R(0x50DD, "window_closed", prep=quadro); R(0x523D, "window_slots")
+    R(0x46A5, "scroll_copy"); R(0x500C, "scroll_reset"); R(0x4FD3, "lines_slide", "wou"); R(0x4EC2, "lines_shade", "wv", com(textos, v=lambda k: k.r.randrange(256))); [R(e, "window_step", "wrk", textos, k=i) for i, e in ((4, 0x4FF3), (6, 0x50AD), (7, 0x5088), (8, 0x50B6), (9, 0x4FB7), (10, 0x4FC4), (11, 0x5098), (13, 0x4F9B), (14, 0x4FA8))]

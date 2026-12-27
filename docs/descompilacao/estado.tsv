@@ -608,7 +608,7 @@ C1185B	12	conferida	mg_c1_random
 C11867	34	conferida	mg_c1_multiply_8x16
 C11889	39	conferida	mg_c1_multiply_16x16
 C118B0	26	conferida	mg_c1_multiply_turn
-C118CA	11	falta	
+C118CA	11	conferida	mg_c1_status_names_show
 C118D5	4	falta	
 C118D9	27	conferida	mg_c1_multiply
 C118F4	34	conferida	mg_c1_multiply_wide
@@ -763,14 +763,14 @@ C144A2	28	falta
 C144BE	39	falta	
 C144FD	39	falta	
 C14504	18	falta	
-C14587	44	falta	
-C145B3	11	falta	
-C145C3	59	falta	
-C1468F	3	falta	
-C14692	17	falta	
-C146A5	45	falta	
-C146DA	40	falta	
-C14704	23	falta	
+C14587	44	conferida	mg_c1_status_first
+C145B3	11	conferida	mg_c1_status_names_show
+C145C3	59	conferida	mg_c1_status_names_show
+C1468F	3	conferida	mg_c1_menu_map_blank
+C14692	17	conferida	mg_c1_menu_map_fill
+C146A5	45	conferida	mg_c1_scroll_copy
+C146DA	40	conferida	mg_c1_window_part
+C14704	23	conferida	mg_c1_window_part
 C1471E	3	falta	
 C14721	38	falta	
 C14759	20	falta	
@@ -780,61 +780,61 @@ C147AC	189	falta
 C14872	48	falta	
 C148A4	39	falta	
 C148CB	39	falta	
-C148F2	20	falta	
+C148F2	20	conferida	mg_c1_menu_map_double
 C14906	83	falta	
 C1496B	148	falta	
 C14A01	51	falta	
 C14A61	7	falta	
-C14A68	37	falta	
+C14A68	37	conferida	mg_c1_status_rows_show
 C14A8F	8	falta	
-C14A97	37	falta	
-C14ABC	65	falta	
-C14B1D	6	falta	
+C14A97	37	conferida	mg_c1_gauges_keep
+C14ABC	65	conferida	mg_c1_gauges_show[00]
+C14B1D	6	conferida	mg_c1_text_show
 C14B23	8	falta	
-C14B2B	19	falta	
-C14B3E	13	falta	
+C14B2B	19	conferida	mg_c1_ally_row
+C14B3E	13	conferida	mg_c1_ally_row_show
 C14B4B	8	falta	
 C14B53	8	falta	
-C14B6B	3	falta	
-C14B73	57	falta	
-C14BBA	47	falta	
-C14BF7	48	falta	
-C14C27	68	falta	
-C14C6B	117	falta	
-C14CE2	38	falta	
-C14D08	38	falta	
-C14D2E	67	falta	
-C14D76	61	falta	
-C14DB5	80	falta	
-C14E07	23	falta	
-C14E1E	60	falta	
-C14E5A	65	falta	
-C14E9F	35	falta	
-C14EC2	20	falta	
-C14F77	3	falta	
-C14F7A	15	falta	
-C14F89	3	falta	
-C14F8C	15	falta	
-C14FD3	28	falta	
-C1500C	42	falta	
-C150E9	18	falta	
-C150FB	95	falta	
-C15165	149	falta	
-C1520B	19	falta	
-C1523D	8	falta	
-C15245	81	falta	
-C1529C	113	falta	
-C1530D	40	falta	
-C15335	62	falta	
-C15373	25	falta	
-C1538C	9	falta	
-C15397	7	falta	
-C153A0	5	falta	
-C153A7	254	falta	
-C154AD	11	falta	
-C154B8	22	falta	
-C154CE	37	falta	
-C154F3	13	falta	
+C14B6B	3	conferida	mg_c1_dim
+C14B73	57	conferida	mg_c1_item_dim
+C14BBA	47	conferida	mg_c1_row_hands
+C14BF7	48	conferida	mg_c1_row_throw
+C14C27	68	conferida	mg_c1_row_tool
+C14C6B	117	conferida	mg_c1_row_item
+C14CE2	38	conferida	mg_c1_row_rage
+C14D08	38	conferida	mg_c1_row_lore
+C14D2E	67	conferida	mg_c1_row_armor
+C14D76	61	conferida	mg_c1_row_dance
+C14DB5	80	conferida	mg_c1_row_magic
+C14E07	23	conferida	mg_c1_list_setup
+C14E1E	60	conferida	mg_c1_row_esper
+C14E5A	65	conferida	mg_c1_text_load
+C14E9F	35	conferida	mg_c1_window_command
+C14EC2	20	conferida	mg_c1_lines_shade
+C14F77	3	conferida	mg_c1_window_opening_wait
+C14F7A	15	conferida	mg_c1_window_opening
+C14F89	3	conferida	mg_c1_window_closing_wait
+C14F8C	15	conferida	mg_c1_window_closing
+C14FD3	28	conferida	mg_c1_lines_slide
+C1500C	42	conferida	mg_c1_scroll_reset
+C150E9	18	conferida	mg_c1_window_next
+C150FB	95	conferida	mg_c1_window_start
+C15165	149	conferida	mg_c1_window_text_start
+C1520B	19	conferida	mg_c1_frames_clear
+C1523D	8	conferida	mg_c1_window_slots
+C15245	81	conferida	mg_c1_frames_keep
+C1529C	113	conferida	mg_c1_frames_setup
+C1530D	40	conferida	mg_c1_slots_map
+C15335	62	conferida	mg_c1_slots_map
+C15373	25	conferida	mg_c1_frames_send
+C1538C	9	conferida	mg_c1_frame_other
+C15397	7	conferida	mg_c1_frame_dim
+C153A0	5	conferida	mg_c1_frame_menu
+C153A7	254	conferida	mg_c1_frame_menu
+C154AD	11	conferida	mg_c1_frame_menu
+C154B8	22	conferida	mg_c1_frame_menu
+C154CE	37	conferida	mg_c1_frame_menu
+C154F3	13	conferida	mg_c1_frame_menu
 C15524	8	falta	
 C15729	44	falta	
 C157EE	64	falta	
@@ -842,7 +842,7 @@ C15836	51	falta
 C1583A	83	falta	
 C1583C	20	falta	
 C15A01	22	falta	
-C15A17	19	falta	
+C15A17	19	conferida	mg_c1_list_blank
 C15A2C	18	falta	
 C15A4A	18	falta	
 C15A5C	117	conferida	mg_c1_window_close
@@ -888,60 +888,60 @@ C16256	315	falta
 C1639B	16	falta	
 C163AB	76	falta	
 C163F7	7	falta	
-C163FE	11	falta	
-C1640B	9	falta	
-C1644A	74	falta	
-C16494	53	falta	
-C164C9	8	falta	
-C164D1	13	falta	
-C164DE	17	falta	
-C164EF	40	falta	
-C16517	65	falta	
-C16558	45	falta	
-C16585	19	falta	
-C16598	104	falta	
-C16600	40	falta	
-C16628	45	falta	
-C16655	40	falta	
-C1667D	40	falta	
-C166A5	12	falta	
-C166B1	59	falta	
-C166EC	7	falta	
-C166F3	15	falta	
-C16702	5	falta	
-C16747	1	falta	
-C16748	23	falta	
-C1675F	53	falta	
-C16794	8	falta	
-C1679C	8	falta	
-C167A4	17	falta	
-C167B5	3	falta	
-C167B8	4	falta	
-C167BC	4	falta	
-C167C0	2	falta	
-C167C2	26	falta	
-C167EB	7	falta	
-C167F2	7	falta	
-C167F9	7	falta	
-C16800	5	falta	
-C16805	18	falta	
-C16825	10	falta	
+C163FE	11	conferida	mg_c1_row_lore
+C1640B	9	conferida	mg_c1_row_lore
+C1644A	74	conferida	mg_c1_row_esper
+C16494	53	conferida	mg_c1_row_tool
+C164C9	8	conferida	mg_c1_row_esper
+C164D1	13	conferida	mg_c1_row_lore
+C164DE	17	conferida	mg_c1_row_lore
+C164EF	40	conferida	mg_c1_row_armor
+C16517	65	conferida	mg_c1_row_tool
+C16558	45	conferida	mg_c1_row_hands
+C16585	19	conferida	mg_c1_list_text
+C16598	104	conferida	mg_c1_row_magic
+C16600	40	conferida	mg_c1_row_lore
+C16628	45	conferida	mg_c1_row_rage
+C16655	40	conferida	mg_c1_row_dance
+C1667D	40	conferida	mg_c1_row_esper
+C166A5	12	conferida	mg_c1_row_lore
+C166B1	59	conferida	mg_c1_text
+C166EC	7	conferida	mg_c1_text_show
+C166F3	15	conferida	mg_c1_status_rows_show
+C16702	5	conferida	mg_c1_status_names_show
+C16747	1	conferida	mg_c1_list_text
+C16748	23	conferida	mg_c1_status_names_show
+C1675F	53	conferida	mg_c1_text
+C16794	8	conferida	mg_c1_ally_row_show
+C1679C	8	conferida	mg_c1_gauges_show
+C167A4	17	conferida	mg_c1_text_show
+C167B5	3	conferida	mg_c1_status_row_show
+C167B8	4	conferida	mg_c1_status_row_show
+C167BC	4	conferida	mg_c1_status_row_show
+C167C0	2	conferida	mg_c1_status_row_show
+C167C2	26	conferida	mg_c1_status_row_show
+C167EB	7	conferida	mg_c1_status_row_show
+C167F2	7	conferida	mg_c1_status_row_show
+C167F9	7	conferida	mg_c1_status_row_show
+C16800	5	conferida	mg_c1_status_row_show
+C16805	18	conferida	mg_c1_status_row_show
+C16825	10	conferida	mg_c1_status_row_show
 C1682F	100	falta	
-C16854	30	falta	
-C16931	24	falta	
-C16949	24	falta	
-C16961	20	falta	
-C16975	15	falta	
-C16984	15	falta	
-C16993	71	falta	
-C169DA	4	falta	
-C169DE	45	falta	
-C16A0B	45	falta	
-C16A38	74	falta	
-C16A82	45	falta	
-C16AAF	19	falta	
-C16AC2	121	falta	
-C16B3B	12	falta	
+C16854	30	conferida	mg_c1_text_show
+C16931	24	conferida	mg_c1_status_row_show
+C16949	24	conferida	mg_c1_ally_row_show
+C16961	20	conferida	mg_c1_ally_row_show
+C16975	15	conferida	mg_c1_status_row_show
+C16984	15	conferida	mg_c1_ally_row_show
+C16993	71	conferida	mg_c1_text_show
+C169DA	4	conferida	mg_c1_text
+C169DE	45	conferida	mg_c1_text
+C16A0B	45	conferida	mg_c1_text
+C16A38	74	conferida	mg_c1_text
+C16A82	45	conferida	mg_c1_text
+C16AAF	19	conferida	mg_c1_text
+C16AC2	121	conferida	mg_c1_text
+C16B3B	12	conferida	mg_c1_text_show
 C16B47	24	falta	
 C16B5F	17	falta	
 C16B70	17	falta	

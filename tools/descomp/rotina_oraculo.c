@@ -80,7 +80,7 @@ static bool de_fora(uint32_t pc){
 
 /* 0 = retornou; 1 = passou do limite; 2 = acesso fora do previsto. */
 int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *cover, uint32_t limit){
-    Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0, quadro = 0; uint16_t x = 0, y = 0;
+    Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0, quadro = 0; uint16_t x = 0, y = 0, desenho;
     memset(&b, 0, sizeof b); b.rom = rom; b.w = w;
     if(r->tela){ b.sram = r->sram; b.reg = r->reg; b.wm = r->wm; b.reg->n = 0; memcpy(b.pad, r->pad, sizeof b.pad); memcpy(b.porta, r->porta, 4); }
     c = cpu_init(&b, rd, wr, idle);
@@ -90,12 +90,13 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     b.bad = 0;
     c->e = false; c->i = true; c->d = false; c->c = r->c; c->mf = r->m8; c->xf = r->x8;
     c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16; c->pc = (uint16_t)pc;
-    c->sp = 0x01ef;
-    w[0x1f0] = 0xfe; w[0x1f1] = 0xff; w[0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
+    desenho = (pc >> 16 == 0xc1 || (pc >= 0xc2a88f && pc < 0xc2de00)) ? 0x1400 : 0;      /* o desenho da batalha usa a pagina $0100; a pilha dele fica em $15xx */
+    c->sp = 0x01ef + desenho;
+    w[desenho + 0x1f0] = 0xfe; w[desenho + 0x1f1] = 0xff; w[desenho + 0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
     if(pc == 0xc00182 || pc == 0xc00262){ w[0x1f0] = 0x24; w[0x1f1] = w[0x1f2] = 0xff; w[0x1f3] = 0xc0; }   /* interrupcoes: voltam por RTI */
     r->ngfx = 0;
     for(n = 0; n < limit; n++){
-        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2 || c->sp == 0x1f3 || c->sp == 0x1f5)) break;
+        if(c->pc == 0xffff && (c->sp == desenho + 0x1f1 || c->sp == desenho + 0x1f2 || c->sp == desenho + 0x1f3 || c->sp == desenho + 0x1f5)) break;
         if(r->clock && c->k == 0xc2 && c->pc == 0x6411 && (uint8_t)c->a == 1){   /* espera a tela: passa um quadro e roda C2:111B */
             uint8_t lo = w[c->sp + 1], hi = w[c->sp + 2];
             w[0x0e]++;
