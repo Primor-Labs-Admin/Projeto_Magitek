@@ -34,9 +34,12 @@ void barra(float x, float y, float l, float a, float parte, Cor c);
 void anel(float cx, float cy, float raio, float parte, Cor c);
 void icone(const char* desenho, float x, float y, float lado, Cor c);
 void painel(float x, float y, float l, float a, float opaco); /* vidro + moldura de latao */
+void tela_vidro(uint32_t rgb);                /* cor dos paineis; 0 = a de fabrica */
+void tela_esquece_retratos(void);             /* a ROM mudou */
 void moldura(float x, float y, float l, float a, float opaco);
 
 /* mundo: recebe a imagem do jogo e desenha */
+void mundo_desloca(float dx);                 /* o jogo fora do meio da tela; vale ate mudar */
 void mundo_atualiza(const uint32_t* argb);
 void mundo_desenha(float desfoque, bool inteiro); /* desfoque 0 = jogo normal, 1 = fundo de menu; inteiro = sem cortar os lados */
 void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float opaco);

@@ -16,6 +16,7 @@ enum { B_B = 1, B_Y = 2, B_SELECT = 4, B_START = 8, B_CIMA = 16, B_BAIXO = 32, B
 /* camada que venceu em cada pixel (0 a 3 fundos, 4 e 6 sprites, 5 cor de fundo); so quando pedido */
 extern uint8_t nucleo_camada[TELA_A][TELA_L];
 extern bool nucleo_quer_camada;
+extern bool nucleo_sem_creditos; /* na abertura, os nomes no ceu sao a camada 2 */
 
 /* batalha: a arena sem as janelas do jogo, na largura inteira */
 #define ARENA_Y 7      /* linhas puladas em cima */

@@ -25,4 +25,5 @@ Adapted SPC700, S-DSP, APU and state handler from Rainbow Shell `motor/snes` (La
 - `jogo/externo/stb_truetype.h`: Sean Barrett, domínio público ou MIT (texto no fim do arquivo).
 - `jogo/fontes/Cinzel.ttf`: SIL Open Font License 1.1 (`OFL-Cinzel.txt`); instância de peso 620 gerada da fonte variável.
 - `jogo/fontes/BarlowSemiCondensed-*.ttf`: SIL Open Font License 1.1 (`OFL-Barlow.txt`).
-- SDL2 (zlib): usada a partir do sistema, não incluída.
+- SDL2 e zlib (ambas licença zlib): usadas a partir do sistema, não incluídas.
+- `jogo/mods.c` e `tools/magimod.py`: regras e formato adaptados de `abalone/project/mods.gd` e `tools/trsmod.py` do The Rainbow Shell (MIT, Capivara Elétrica), commit 547fb6a.

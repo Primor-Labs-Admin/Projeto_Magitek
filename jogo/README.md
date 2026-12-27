@@ -1,6 +1,6 @@
-# Final Fantasy VI com interface moderna
+# The Magitek Project
 
-Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo e as janelas da batalha por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
+Final Fantasy VI com menu inicial, mods e a interface **Esper Glass**. Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo e as janelas da batalha por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
 
 ## Rodar
 
@@ -8,9 +8,9 @@ Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fanta
 
 A ROM é procurada (pelo CRC32 `A27F1C7A`) na pasta do programa e na pasta pessoal, até quatro pastas de profundidade. Também dá para informar o caminho: `./jogar.sh caminho/da/rom.sfc`.
 
-Para compilar: `make -C jogo`, que gera `jogo/build/magitek`. Precisa de compilador C, `pkg-config` e SDL2.
+Para compilar: `make -C jogo`, que gera `jogo/build/magitek`. Precisa de compilador C, `pkg-config`, SDL2 e zlib.
 
-Opções: `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
+O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por ele, `--mod id=opcao,id=opcao` escolhe mods só desta vez, `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
 
 ## Teclas
 
@@ -24,18 +24,27 @@ Opções: `--save X.srm` traz um save de outro lugar (o anterior é guardado ao 
 | Q, W | L, R |
 | Enter, Shift | Start, Select |
 | Tab | acelerar |
+| F1 (ou botão central do controle) | menu inicial, com a partida parada |
 | F5, F9 | guardar um ponto, voltar a ele |
 | F10 | alternar entre a interface moderna e a original |
-| F11 ou Esc | tela cheia |
+| F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
 | Ctrl+R, Ctrl+Q | reiniciar, sair |
 
 Controles são reconhecidos pela posição dos botões, como no Super Nintendo.
 
 ## Onde ficam os dados
 
-Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state` (F5) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
+Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state` (F5) `mods/` (pacotes instalados), `mods.txt` e `ajustes.txt` (escolhas), `abertura.state` (cena do menu inicial) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
 
-## Como o menu funciona
+## Menu inicial e mods
+
+Atrás do menu roda a abertura do jogo, os Magitek andando na neve, com a música, tudo da ROM do jogador. Na primeira vez o programa leva cerca de meio minuto para chegar escondido até essa cena, e já dá para jogar enquanto isso; depois ela fica guardada em `abertura.state`.
+
+*Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm cinco com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada e cor do vidro. Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
+
+O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
+
+## Como o menu do jogo funciona
 
 O menu original continua rodando, escondido, e aplica todas as regras. O programa lê a memória do jogo para desenhar a tela nova e só aperta os botões que uma pessoa apertaria. Nada é escrito na memória, por isso as gravações se repetem em qualquer núcleo igual. O cenário atrás do menu é uma segunda cópia do jogo, sem botões apertados.
 
@@ -54,6 +63,8 @@ F10 volta às janelas originais na hora.
 | Arquivo | Conteúdo |
 |---|---|
 | `principal.c` | janela, som, controles, saves |
+| `inicio.c` | menu inicial e a abertura ao vivo |
+| `mods.c` | motor de mods: pacotes, conferência, relações, trocas na ROM em memória |
 | `menu.c` | fases do menu, fila de botões, gavetas |
 | `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
 | `tela.c` | texto, painéis de vidro, ícones, desfoque |
@@ -65,6 +76,6 @@ Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à mem
 
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes).
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
 Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha termina igual nas duas interfaces. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.

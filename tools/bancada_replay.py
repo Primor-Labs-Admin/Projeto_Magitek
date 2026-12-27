@@ -57,6 +57,7 @@ class Core:
 def parse_trecho(txt):
     ev, frames = [], None
     for l in txt.splitlines():
+        if l.startswith("# mods: "): print("AVISO: partida com mods (%s); so se repete na ROM com os mesmos mods" % l[8:], file=sys.stderr)
         m = re.match(r"# fim quadros=(\d+)", l)
         if m: frames = int(m.group(1))
         if not l or l[0] == "#": continue
