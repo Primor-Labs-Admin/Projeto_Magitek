@@ -24,14 +24,14 @@ for d in 'Wind Song,Forest Suite,Desert Aria,Love Sonata,Earth Blues,Water Rondo
 for i in range(255): p('Rage',MON[i],'Rage '+MON[i])
 for s in 'Joker Doom,Joker Doom do inimigo,Dive Bomb,H-Bomb,Chocobop,7-Flush,Lagomorph,Mega Flare (Bahamut),Esper sorteado'.split(','): p('Slot',s)
 for k in 'Fight,Row,Defend,Steal,Capture,Runic,Runic absorvendo,Sketch,Control,Mimic,Morph,Revert,Leap,Jump,X Magic,GP Rain,Health,Shock,Possess,MagiTek,Fuga (L+R)'.split(','): p('Comando',k)
-for k in 'Terra Riot Blade,Locke Mirager,Cyan Back Blade,Shadow Shadow Fang,Edgar Royal Shock,Sabin Tiger Break,Celes Spin Edge,Strago Sabre Soul,Relm Star Prism,Setzer Red Card,Mog Moogle Rush,Gau,Gogo Punishing Meteor'.split(','): p('Ataque desesperado',k)
+for k in 'Terra Riot Blade,Locke Mirager,Cyan Back Blade,Shadow Shadow Fang,Edgar Royal Shock,Sabin Tiger Break,Celes Spin Edge,Strago Sabre Soul,Relm Star Prism,Setzer Red Card,Mog Moogle Rush,Gogo Punishing Meteor'.split(','): p('Ataque desesperado',k)
 for k in 'Bola de neve (Snowstorm),Charge,Arremesso de amigo'.split(','): p('Umaro',k)
 for i in list(range(231,255)): 
     if ITE[i]: p('Item em luta',ITE[i])
 for k in f:
     if k.startswith('Arremesso '): p('Arremesso',k[10:])
 for i in list(range(231,255)):
-    if ITE[i]: p('Item no menu',ITE[i])
+    if ITE[i] and ITE[i] not in ('Megalixir','Magicite','Super Ball','Smoke Bomb'): p('Item no menu',ITE[i])     # esses quatro nao tem o bit 40h (uso no menu) na tabela de itens
 for k in 'Item,Skills,Equip,Relic,Status,Config,Save,Ordem e fileira,Config janelas e cores,Batalha Active/Wait,Tela de nome,Selecao de grupo,Tela de titulo e abertura,Carregar jogo'.split(','): p('Menu',k)
 # lojas da ROM: 128 fichas de 9 bytes em 47AC0
 for i in range(128):

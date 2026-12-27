@@ -3079,7 +3079,7 @@ def desesperado(base,c,seg=100,cmd0=0,ajuda=None):
     st=foto_estado()
     for k in range(400):
         if _time.time()-t0>seg: break
-        volta_estado(st); E.run(0,1+7*(k%5)); ok=True
+        volta_estado(st); E.run(0,1+7*(k%5)+S.G.get('SEM_D',0)*3); ok=True
         for j in range(k%13):
             s=var_menu(ajuda,1500)
             if s is None or not quase(): ok=False; break
