@@ -1,11 +1,11 @@
-# Registro das gravações do jogador automático (27/12/2026, 09:58)
+# Registro das gravações do jogador automático (27/12/2026, 10:45)
 
 Só números e nomes de pontos. Gravações, saves e estados ficam no PC, em `~/magitek/ff6/`, e não entram no repositório.
 
 | Trecho | Quadros | Situação |
 |---|---|---|
 | início → Albrook | 1.992.232 | igual no núcleo original (memória inteira em Narshe, Kefka de Narshe, espers em Zozo e Albrook) |
-| Albrook → Relm (`relm0`) | cerca de 6,15 milhões | não se repete em sequência; diferença já em `vector` (2.006.862). Testar por pedaços e regravar o que falhar |
+| Albrook → Relm (`relm0`) | cerca de 6,15 milhões | 221 pedaços: 216 se repetem no núcleo antigo (sem FastROM ao retomar), a partir do ponto de cada um; 5 foram regravados em 2 gravações (`fabrica4`→`hist_fabrica5`, `selado2`→`hist_selado6`), iguais no núcleo rápido atual. Os regravados terminam com itens diferentes dos originais, então a emenda não é contínua |
 | `relm0` → `locke2` | 411.854 | save igual no núcleo original; memória inteira não comparada |
 | `locke2` → `fim` | 4.720.966 | igual no núcleo original, em 8 pedaços ligados por pontos |
 | `pre_torre0` → `opc_b_umaro7` (Gogo e Umaro) | 240.422 | igual no núcleo original, corrida contínua |
