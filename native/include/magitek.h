@@ -244,7 +244,9 @@ int magitek_battle_animation_clock_frame_ex(MagitekState *,unsigned interval,int
  * revides, preparo e execucao, de personagens e inimigos. Precisa da ROM
  * inteira. O frontend, opcional, recebe os pedidos graficos de C2:6411 (com a
  * WRAM que o modulo C1 leria) e diz quantos quadros cada volta esperou.
- * MG_FRAME_END: *end traz o MG_END_*; recompensas e saida nao sao feitas aqui.
+ * MG_FRAME_END: *end traz o MG_END_*. Experiencia, magias, itens, dinheiro e a
+ * ficha dos personagens ja estao gravados na WRAM; nao chame em seguida
+ * magitek_battle_win_rewards. Falta so a volta ao mapa.
  * Nao e reentrante (o gancho grafico e unico no processo). */
 typedef struct {
  void (*graphics)(void *user,uint8_t *wram,uint8_t command);
@@ -252,6 +254,8 @@ typedef struct {
  unsigned frames; /* 0 vale 1 */
 } MagitekBattleFront;
 enum { MG_FRAME_INVALID=-1, MG_FRAME_IDLE=0, MG_FRAME_ACTED=1, MG_FRAME_END=2 };
+/* Prepara a luta da formacao em $11E0 a partir da WRAM do campo. */
+int magitek_battle_begin(MagitekState *,const uint8_t *rom,size_t,const MagitekBattleFront *);
 int magitek_battle_frame(MagitekState *,const uint8_t *rom,size_t,const MagitekBattleFront *,int *end);
 /* Qualquer comando de menu. 1 aceito, 0 menu fechado ou ordem repetida, -1 invalido, -2 cheio. */
 int magitek_battle_player_order(MagitekState *,unsigned actor,uint8_t command,uint8_t attack,uint16_t targets);

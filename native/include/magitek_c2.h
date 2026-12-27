@@ -284,6 +284,39 @@ void mg_c2_counters_tick(uint8_t *w, const uint8_t *rom);           /* C2:5A83 *
 void mg_c2_gauges_copy(uint8_t *w);                                 /* C2:5C54 */
 void mg_c2_clock(uint8_t *w, const uint8_t *rom);                   /* C2:111B */
 
+/* Comeco e fim da batalha (magitek_c2h.c). */
+void mg_c2_menu_effect(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t a);/* C2:4730 */
+void mg_c2_magic_lists(uint8_t *w, const uint8_t *rom);             /* C2:5551 */
+void mg_c2_magic_own(uint8_t *w, const uint8_t *rom, uint8_t x);    /* C2:568D */
+void mg_c2_menu_build(uint8_t *w, const uint8_t *rom, uint8_t x);   /* C2:532C */
+void mg_c2_inventory_load(uint8_t *w, const uint8_t *rom);          /* C2:546E */
+void mg_c2_skills_load(uint8_t *w);                                 /* C2:580C */
+void mg_c2_party_load(uint8_t *w, const uint8_t *rom);              /* C2:2544 */
+void mg_c2_party_setup(uint8_t *w, const uint8_t *rom);             /* C2:2F2F */
+void mg_c2_battle_setup(uint8_t *w, const uint8_t *rom);            /* C2:23ED */
+void mg_c2_battle_start(uint8_t *w, const uint8_t *rom);            /* C2:0000, C2:000C-0018 */
+void mg_c2_dialog(uint8_t *w, uint8_t n);                           /* C2:5FD4 */
+void mg_c2_battle_close(uint8_t *w, const uint8_t *rom);            /* C2:4903 */
+void mg_c2_battle_lost(uint8_t *w, const uint8_t *rom, uint8_t message);/* C2:5FCA */
+void mg_c2_results_save(uint8_t *w);                                /* C2:4936 */
+void mg_c2_rages_learn(uint8_t *w);                                 /* C2:4A07 */
+void mg_c2_next_stage(uint8_t *w, const uint8_t *rom);              /* C2:4A22 */
+void mg_c2_spell_teach(uint8_t *w, uint8_t spell, uint8_t rate);    /* C2:604B */
+/* sheet = posicao da ficha do personagem a partir de $1600. */
+void mg_c2_equip_teach(uint8_t *w, const uint8_t *rom, uint16_t sheet);/* C2:5FEF */
+void mg_c2_esper_teach(uint8_t *w, const uint8_t *rom, uint8_t esper);/* C2:602A */
+void mg_c2_exp_add(uint8_t *w, const uint8_t *rom, uint16_t sheet); /* C2:6235 */
+void mg_c2_natural_learn(uint8_t *w, const uint8_t *rom, uint8_t id, uint8_t level);/* C2:61B6 */
+void mg_c2_esper_bonus(uint8_t *w, uint8_t bonus, uint16_t sheet);  /* tabela C2:614E */
+void mg_c2_level_raise(uint8_t *w, const uint8_t *rom, uint16_t sheet);/* C2:60C2 */
+void mg_c2_levels_check(uint8_t *w, const uint8_t *rom, uint16_t sheet);/* C2:606D */
+void mg_c2_magic_learned(uint8_t *w);                               /* C2:6133 */
+void mg_c2_rewards(uint8_t *w, const uint8_t *rom);                 /* C2:5D57 */
+enum { MG_C2_END_NO = 0, MG_C2_END_SCENE = 1, MG_C2_END_OVER = 2, MG_C2_END_NEXT = 3 };
+/* NO: a volta continua. SCENE: o laco recomeca com uma cena na fila. OVER: acabou e a
+ * ficha do campo esta gravada. NEXT: outra formacao; chame mg_c2_battle_setup. */
+unsigned mg_c2_battle_end(uint8_t *w, const uint8_t *rom);          /* C2:47ED */
+
 #ifdef __cplusplus
 }
 #endif

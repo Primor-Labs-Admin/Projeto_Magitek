@@ -3,6 +3,7 @@
 #include "magitek_assets.h"
 #include "magitek_battle_init.h"
 #include "magitek_c2.h"
+#include "magitek_encounter.h"
 
 /* One bounded section view: raw ROM remains caller-verified, MGAS is
  * structurally/hash validated by asset_get. No synthetic ROM or fallback. */
@@ -1119,15 +1120,28 @@ static void loop_graphics(void *user,uint8_t *w,uint8_t command){
  if(c->front&&c->front->graphics)c->front->graphics(c->front->user,w,command);
  if(command==1)while(frames--){w[0x0e]++;mg_c2_clock(w,c->rom);}
 }
+/* Do campo a batalha pronta: grupo, inimigos, menus e filas (C2:000C-0018). */
+int magitek_battle_begin(MagitekState *s,const uint8_t *rom,size_t size,const MagitekBattleFront *front){
+ if(!s||s->mode!=MG_MODE_BATTLE||!full_rom(rom,size)||battle_rd16(s->wram+0x11e0)%0x8000u>=576u)return MG_FRAME_INVALID;
+ LoopContext c={front,rom};
+ mg_c2_gfx_set_hook(loop_graphics,&c);
+ mg_c2_battle_start(s->wram,rom);
+ mg_c2_gfx_set_hook(NULL,NULL);
+ return MG_FRAME_ACTED;
+}
 int magitek_battle_frame(MagitekState *s,const uint8_t *rom,size_t size,const MagitekBattleFront *front,int *end){
  if(!s||!end||s->mode!=MG_MODE_BATTLE||!full_rom(rom,size))return MG_FRAME_INVALID;
- LoopContext c={front,rom};int rc=MG_FRAME_ACTED;
+ LoopContext c={front,rom};int rc=MG_FRAME_ACTED,why;
  *end=MG_END_CONTINUE;
  mg_c2_gfx_set_hook(loop_graphics,&c);
  if(!mg_c2_loop_before_end(s->wram,rom)){
-  *end=magitek_battle_check_end(s);
-  if(*end!=MG_END_CONTINUE)rc=MG_FRAME_END;
-  else if(!mg_c2_loop_after_end(s->wram,rom))rc=MG_FRAME_IDLE;
+  why=magitek_battle_check_end_resolved(s);
+  switch(mg_c2_battle_end(s->wram,rom)){
+  case MG_C2_END_NO:if(!mg_c2_loop_after_end(s->wram,rom))rc=MG_FRAME_IDLE;break;
+  case MG_C2_END_OVER:rc=MG_FRAME_END;*end=why;break;
+  case MG_C2_END_NEXT:mg_c2_battle_setup(s->wram,rom);break;
+  default:break;                                                 /* cena na fila; a luta continua */
+  }
  }
  mg_c2_gfx_set_hook(NULL,NULL);
  s->frame_count++;

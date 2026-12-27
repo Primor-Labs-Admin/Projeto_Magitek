@@ -10,7 +10,7 @@ original o sorteio exercitou.
 
 --grava escreve docs/descompilacao/conferidas.tsv (so enderecos, nomes e contagens).
 """
-import argparse, csv, ctypes as C, os, random, subprocess, sys, tempfile, zipfile
+import argparse, csv, ctypes as C, multiprocessing, os, random, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -21,7 +21,7 @@ BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 class Regs(C.Structure):
     _fields_ = [("a", W), ("x", W), ("y", W), ("c", B), ("m8", B), ("x8", B), ("db", B),
-                ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 31), ("pc", W), ("clock", B)]
+                ("steps", C.c_uint32), ("bad", C.c_uint32), ("ngfx", B), ("gfx", B * 127), ("pc", W), ("clock", B)]
 
 
 def le_rom():
@@ -1149,6 +1149,154 @@ rotina(0xC25A83, "counters_tick", "wr", prep=relogio, cobre={e: [e] for e in (
 rotina(0xC25C54, "gauges_copy", "w")
 rotina(0xC2111B, "clock", "wr", prep=relogio)
 
+
+# ---- comeco e fim da batalha (magitek_c2h.c) ----
+def fichas(k):
+    """Dezesseis fichas plausiveis em $1600 e um grupo com personagens diferentes."""
+    elenco(k); r, w = k.r, k.w; ids = list(range(14)) + [0x10, 0x11]; r.shuffle(ids)
+    for i, c in enumerate(ids):
+        b = 0x1600 + 37 * i; w[b] = c; w[b + 8] = r.choice((1, 5, 98, 99, r.randrange(1, 100)))
+        for d, teto in ((9, 9999), (11, 9999), (13, 999), (15, 999)): par(w, b + d, min(r.choice((teto, r.randrange(teto + 1))), 0x3FFF) | r.randrange(4) << 14 * (d in (11, 15)))
+        w[b + 0x11], w[b + 0x12], w[b + 0x13] = r.randrange(256), r.randrange(256), r.choice((0, 0, 1, r.randrange(0xE4)))
+        for d in range(4): w[b + 0x16 + d] = r.choice((0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13, 0x17, 0x0C, 255, r.randrange(0x1E)))
+        for d in range(4): w[b + 0x1A + d] = r.choice((0x7F, 0x80, r.randrange(1, 0x81)))
+        w[b + 0x1E] = r.choice((255, r.randrange(27)))
+        for d in range(6): w[b + 0x1F + d] = r.choice((255, 0x66, 0x67, 0x9C, r.randrange(255)))
+    lugares = r.sample(range(16), 4)
+    for i, l in enumerate(lugares):
+        x = 2 * i; w[0x3ED8 + x] = w[0x1600 + 37 * l] if r.random() < .9 else 255; w[0x3ED9 + x] = l; par(w, 0x3010 + x, 37 * l); par(w, 0x302C + x, 0x208E + 0x13C * i)
+    for e in range(0x1A6E, 0x1A6E + 54 * 12): w[e] = r.choice((0, 255, 255, 0x80, 99, r.randrange(100)))
+    for i in range(256): w[0x1869 + i] = r.choice((255, 0xA3 + r.randrange(8), r.randrange(256))); w[0x1969 + i] = r.randrange(100)
+    w[0x3EC0] = r.choice((255, r.randrange(256))); par(w, 0xF4, 0x1A6E + 54 * r.randrange(12)); w[0x1D54] = r.randrange(256)
+    w[0xFB], w[0xF1] = r.choice((0, 1, 10, r.randrange(256))), r.choice((0, 8)); w[0x3EE2] = r.choice((255, 0, 2, 4, 6))
+    k.a = k.o = 37 * r.choice(lugares); k.x = k.a
+
+
+def grupo(k):
+    fichas(k); r, w = k.r, k.w; k.x = r.randrange(4) * 2; w[0x3EBB] = r.randrange(256); w[0x3EBC] = r.randrange(256); w[0x11E4] = r.randrange(256)
+    if r.random() < .3: w[0x1D4C] = 0
+    if r.random() < .5: w[0x3ED8 + k.x] = 0x0C if r.random() < .5 else r.randrange(12)
+    b = 0x1600 + w[0x3010 + k.x] + 256 * w[0x3011 + k.x]
+    if r.random() < .4: w[0x3ED8 + k.x] = 0x0B; w[b + 0x16 + r.randrange(4)] = 0x10
+    if r.random() < .3: w[0xF6] = 0; w[0xF7] = 255
+    for i in range(0, 0x13C, 4): w[0x208E + 0x9E * k.x + i] = r.choice((255, r.randrange(0x36) if i < 0xDC else r.randrange(24)))
+
+
+def comeco(k):
+    """Memoria do campo na hora em que a batalha comeca: grupo, formacao, inventario."""
+    fichas(k); r, w = k.r, k.w; par(w, 0x11E0, r.choice((r.randrange(512), r.randrange(512), 0x1D7, 0x200, 0x201, 0x202, 0x23E))); par(w, 0x3ED4, w[0x11E0] | w[0x11E1] << 8)
+    w[0x1A6D] = r.randrange(1, 4); w[0x3EE0] = r.choice((0, 255, 255, 255)); w[0x3EE1] = r.choice((255, r.randrange(256))); w[0x3F4B] = r.choice((255, 0))
+    lugares = r.sample(range(4), 4)
+    for i in range(16): w[0x1850 + i] = r.randrange(256) & 0xF8 | (0 if w[0x1A6D] and r.random() < .8 or not lugares else 0)
+    for l in r.sample(range(16), r.randrange(1, 5)): w[0x1850 + l] = r.randrange(256) & 0xE0 | lugares.pop() << 3 | w[0x1A6D]
+    for i in range(12): w[0x0205 + i] = r.choice((255, r.randrange(16)))
+    for i in range(0, 8, 2): w[0x3ED8 + i] = 255 if r.random() < .8 else r.randrange(14); w[0x3ED9 + i] = r.choice((255, r.randrange(16)))
+    w[0x1EDF] = r.choice((0, 8, r.randrange(256))); w[0x2F49] = r.choice((0, 0x80, r.randrange(256))); w[0x2F4A] = r.randrange(24)
+    for i in range(4): par(w, 0x3018 + 2 * i, 1 << i)
+    if r.random() < .3: w[0x3A97] = 0
+    par(w, 0x3EB9, r.randrange(65536)); par(w, 0x3EBE, 500)
+
+
+def comeco_todo(k):
+    comeco(k); r, w = k.r, k.w; w[0x3EE2] = 255
+    convidados = sorted({k.rom[0x10FD04 + 5 * i + 24 * j] & 0x3F for i in range(4) for j in range(24)} - {*range(14), 0x3F})
+    for i in range(16):                               # convidados que a formacao pode trazer
+        if w[0x1600 + 37 * i] > 13: w[0x1600 + 37 * i] = r.choice(convidados)
+    w[0x3EE2] = r.choice((255, 255, 0, 2, 4, 6))
+    if w[0x11E0] == 0x3E and w[0x11E1] == 2: w[0x3EE0] = 255; w[0x0208] = w[0x1600 + 37 * r.randrange(16)]    # coliseu: aqui e o personagem, nao o lugar
+    for i in range(0, 8, 2): w[0x3ED8 + i] = w[0x3ED9 + i] = 255
+
+
+VOLTA_DO_FIM = b"\xfe\xff\xc2"                      # em $01F3: para onde volta o RTL que encerra a batalha
+
+
+def acaba(k):
+    """Fim de luta: vencida, perdida, fugida ou encerrada por roteiro."""
+    fichas(k); r, w = k.r, k.w; w[0x1F3:0x1F6] = VOLTA_DO_FIM
+    for i in range(4): w[0x2F30 + i] = r.random() < .3
+    for i in range(0, 12, 2): par(w, 0x3EEC + i, r.choice((0, 0x80, 2, 0x40, r.randrange(65536)))); par(w, 0x2001 + i, r.randrange(384)); par(w, 0x3D8C + i, r.randrange(65536)); par(w, 0x3DA0 + i, r.randrange(65536))
+    for i in range(6): w[0x2002 + 2 * i] = r.choice((0, 0, 1, 255))
+    if r.random() < .3: [par(w, b + i, 0) for b in (0x3D8C, 0x3DA0) for i in range(0, 12, 2)]
+    par(w, 0x3ED4, r.choice((r.randrange(512), r.randrange(576)))); par(w, 0x11E0, r.choice((0x1D7, 0x200, 0x201, r.randrange(512)))); w[0x11E4] = r.randrange(256)
+    w[0x3EE0] = r.choice((0, 255)); w[0x3A6E] = r.choice((0, 0, 2, 4, 6, 8, 10, 12)); w[0x1DD1] = r.choice((0, 0, 0, 0x20, r.randrange(256))); w[0x3A95] = r.choice((0, 0, 0, 1))
+    w[0x3A74] = r.choice((0, 15, r.randrange(16))); w[0x3A77] = r.choice((0, 0, 0, 1)); w[0x3A76] = bin(w[0x3A74]).count("1"); w[0x3A97] = r.choice((0, 0, 0, 255, r.randrange(256)))
+    w[0x3A8A], w[0x3A8D] = r.choice((0, 15, 1)), r.choice((15, 1)); w[0x3A39] = r.choice((0, 0, 1)); w[0x3A88] = r.choice((0, r.randrange(16)))
+    for i in range(4): par(w, 0x3018 + 2 * i, 1 << i); w[0x3C59 + 2 * i] = r.randrange(256); par(w, 0x3C30 + 2 * i, r.choice((0, r.randrange(1000)))); w[0x3ED9 + 2 * i] &= 15
+    w[0x3003], w[0x300A], w[0x300B] = (r.choice((255, r.randrange(4) * 2)) for _ in range(3)); w[0x201F] = r.choice((0, 0, r.randrange(4))); w[0x3EBD] = r.randrange(256) & r.choice((255, 0xF7)); w[0x1EDE] = r.randrange(256)
+    w[0x33FA] = r.choice((255, r.randrange(4, 10) * 2)); w[0x2F4B] = r.randrange(256); w[0x11E2] = r.randrange(0x38); w[0x0205] = r.choice((255, w[0x1869], w[0x2686], r.randrange(256))); w[0x0207] = r.randrange(256)
+    for b in range(0x3A84, 0x3A87): w[b] = r.randrange(256) & r.randrange(256) & r.randrange(256)
+    w[0x1D4C] = r.choice((0, 255, r.randrange(256))); w[0x1CF7], w[0x1D28] = r.randrange(256), r.randrange(256); w[0x1862] = r.choice((0, 0, 0x98)); w[0x3EBC] = r.randrange(256)
+    if r.random() < .04: w[0x1860:0x1863] = b"\x7f\x96\x98"; w[0x2F3E:0x2F41] = b"\x01\0\0"
+    for i in range(256): w[0x2686 + 5 * i] = r.choice((255, w[0x0205], r.randrange(256))); w[0x2689 + 5 * i] = r.choice((1, 2, r.randrange(100)))
+    if r.random() < .1:                               # Shadow vai embora: 1/16 das vitorias com ele de pe
+        x = w[0x3003] = r.randrange(4) * 2; w[0x3A6E] = w[0x1DD1] = w[0x3A95] = w[0x3A77] = w[0x201F] = 0; w[0x300B] = w[0x3EE0] = 255
+        w[0x3A74], w[0x3A76], w[0x3EE4 + x], w[0x3EBD] = 15, 4, 0, 0; w[0x1EDE] |= 8
+        w[0xBE] = r.choice([i for i in range(255) if k.rom[0xFD01 + i] < 16])
+    w[0x3A8C] = r.randrange(256); w[0x340A] = 255; w[0x33FC:0x3404] = b"\xff" * 8
+
+
+def nivel(k):
+    fichas(k); r, w = k.r, k.w; b = 0x1600 + k.a; w[0xF2] = r.choice((0, 0x2E)); par(w, 0x2F35, r.randrange(65536)); w[0x2F37] = r.choice((0, 0xE4, r.randrange(256)))
+    w[b + 8] = r.choice((98, 99, r.randrange(1, 99))); n = w[b + 8]
+    if r.random() < .6 and n < 99:                    # experiencia em volta do que o proximo nivel pede
+        e = 8 * sum(k.rom[0x2D821E + 2 * i] | k.rom[0x2D821F + 2 * i] << 8 for i in range(1, n + 1)) + r.choice((-1, 0, 1, r.randrange(2000)))
+        w[b + 0x11:b + 0x14] = max(e, 0).to_bytes(3, "little")
+    if r.random() < .1: w[b + 0x11:b + 0x14] = b"\xc0\xe1\xe4"; w[0x2F35:0x2F38] = b"\0\0\0"
+    if r.random() < .3: w[0x1CF7] = w[0x1D28] = 0
+    if r.random() < .5: w[0xF0] = 0
+
+
+def natural(k):
+    nivel(k); r = k.r; k.v = r.choice((0, 6, 2, 5, r.randrange(16))); n = r.choice((*(k.rom[0x26F490 + i] for i in range(16)), *(k.rom[0x2CE3C1 + 2 * i] for i in range(32)), r.randrange(100)))
+    k.a = n << 8 | k.v
+
+
+def ensina(k):
+    nivel(k); r = k.r; k.v = r.choice((0, 1, 20, r.randrange(256))); k.y = r.randrange(54); k.c = 0
+
+
+def esper(k): fichas(k); k.v = k.r.randrange(27); k.a = k.v
+
+
+def mochila(k): fichas(k)
+
+
+rotina(0xC24730, "menu_effect", "wrxv", prep=lambda k: setattr(k, "x", k.r.choice((0, 2))), cobre={0xC24778: [(0xC24778, "88")]})
+rotina(0xC20009, "menu_effect", "wrxv", prep=lambda k: setattr(k, "x", k.r.choice((0, 2))))
+rotina(0xC25551, "magic_lists", "wr", prep=fichas)
+rotina(0xC2568D, "magic_own", "wrx", prep=grupo, cobre={e: [(e, "80")] for e in (0xC256E9, 0xC256F6, 0xC25704)})
+rotina(0xC2532C, "menu_build", "wrx", prep=grupo, cobre={
+    0xC2540B: [0xC2540B, 0xC25429, 0xC25439, 0xC2543E, 0xC25445], 0xC25432: [0xC25432], 0xC25434: [0xC25434], 0xC25438: [0xC25438]})
+rotina(0xC2546E, "inventory_load", "wr", prep=mochila, cobre={0xC254CD: [(0xC254CD, "00")]})
+rotina(0xC2580C, "skills_load", "w", prep=mochila)
+rotina(0xC22544, "party_load", "wr", prep=grupo)
+rotina(0xC22F2F, "party_setup", "wr", prep=comeco)
+rotina(0xC223ED, "battle_setup", "wr", prep=comeco_todo)
+rotina(0xC20000, "battle_start", "wr", prep=comeco_todo)
+rotina(0xC2000C, "battle_start", "wr", prep=comeco_todo, cobre={0xC20016: [0xC20016]})
+rotina(0xC20003, "clock", "wr", prep=relogio)
+rotina(0xC20006, "equip_update", "wrv", prep=lambda k: (fichas(k), setattr(k, "v", k.r.randrange(16))))
+rotina(0xC25FD4, "dialog", "wv")
+rotina(0xC24903, "battle_close", "wr", prep=acaba)
+rotina(0xC25FCA, "battle_lost", "wrv", prep=acaba)
+rotina(0xC24936, "results_save", "w", prep=acaba)
+rotina(0xC24A07, "rages_learn", "w", prep=acaba)
+rotina(0xC24A22, "next_stage", "wr", prep=acaba, cobre={0xC24A9E: [0xC24A9E]})
+rotina(0xC25FEF, "equip_teach", "wro", larg="80", prep=fichas)
+rotina(0xC2602A, "esper_teach", "wrv", larg="80", prep=esper, cobre={0xC26293: [(0xC26293, "80")], 0xC2604B: [(0xC2604B, "80")], 0xC2606C: [(0xC2606C, "80")]})
+rotina(0xC26235, "exp_add", "wro", larg="80", prep=nivel)
+rotina(0xC261B6, "natural_learn", "wrvh", larg="80", prep=natural, cobre={0xC26222: [(0xC26222, "80")]})
+rotina(0xC260C2, "level_raise", "wro", larg="80", prep=nivel, cobre={
+0xC2617A: [(0xC2617A, "80")], 0xC2618E: [(0xC2618E, "80")],
+    0xC26170: [(e, "80") for e in (0xC26170, 0xC26174, 0xC26178, 0xC26197, 0xC26198, 0xC26199, 0xC2619A, 0xC2619B)]})
+rotina(0xC261B0, "esper_bonus", "wka", larg="80", prep=lambda k: (fichas(k), setattr(k, "x", 12), setattr(k, "y", k.a)), k=6, bloco=0xC26170)
+rotina(0xC2606D, "levels_check", "wro", larg="80", prep=nivel)
+rotina(0xC26133, "magic_learned", "w", larg="80", prep=fichas)
+rotina(0xC25D57, "rewards", "wr", prep=acaba, cobre={0xC26279: [0xC26279], 0xC26283: [(0xC26283, "80")]})
+rotina(0xC20081, "battle_end", "wr", U, lambda q: {0x16: 3}.get(q.pc, 0), prep=lambda k: (acaba(k), k.w.__setitem__(0x3EE0, 255), k.w.__setitem__(0x3A6E, 12)), bloco=0xC20019)
+rotina(0xC247ED, "battle_end", "wr", U, lambda q: {0x19: 1, 0xCA: 2, 0x16: 3}.get(q.pc, 0), prep=acaba, cobre={
+    e: [e] for e in (0xC200C5, 0xC247EC, 0xC2488F, 0xC24897, 0xC248A1, 0xC248A6, 0xC248C4, 0xC248CE, 0xC248E0, 0xC248EB, 0xC248F0, 0xC24A76)})
+
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, c=U, k=B)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
 
@@ -1212,6 +1360,7 @@ class Conferidor:
                 dif = [f"{e:04X}:{mo[e]:02X}/{mc[e]:02X}" for e in range(WRAM) if mo[e] != mc[e] and not 0x100 <= e < 0x200][:8]
                 res["erro"] = f"caso {i} x={k.x} y={k.y} a={a:04X}: retorno original {esp} C {obt}; graficos {pedidos}/{self.gfx}; WRAM original/C {dif}"; break
             res["iguais"] += 1
+        res["cover"] = bytes(cover[0x20000:0x26800])
         ini = t["end"] - 0xC00000
         prox = min((e for e in self.uso if e > t["end"]), default=t["end"] + 1) - 0xC00000
         mapa = self.trecho(ini, t["bloco"], t["larg"], cover) if t["bloco"] else instrucoes(self.rom, ini, prox, t["larg"], cover)
@@ -1230,19 +1379,23 @@ class Conferidor:
         return mapa
 
 
+def tamanho(op, m, x):
+    """Bytes da instrucao, dada a largura (True = 8 bits) de A e de X."""
+    lo = op & 15
+    if lo == 9 and not op & 0x10: return 2 if m else 3
+    if op in (0xA0, 0xA2, 0xC0, 0xE0): return 2 if x else 3
+    if op in (0x22, 0x5C) or lo == 15: return 4
+    if op in (0x20, 0x44, 0x54, 0x62, 0x82, 0xF4) or lo in (9, 12, 13, 14): return 3
+    return 1 if op in (0x40, 0x60) or lo in (8, 10, 11) else 2
+
+
 def instrucoes(rom, ini, fim, larg, cover, paradas=()):
     """Segue os desvios da rotina (sem sair dela) e devolve {endereco: (bytes, exercitada)}."""
     fila, visto = [(ini, larg[0] == "8", larg[1] == "8", ())], {}
     while fila:
         o, m, x, pilha = fila.pop()
         while ini <= o < fim and o not in visto and (o == ini or o not in paradas):
-            op = rom[o]; lo = op & 15; viu = bool(cover[o])
-            if lo == 9 and not op & 0x10: n = 2 if m else 3
-            elif op in (0xA0, 0xA2, 0xC0, 0xE0): n = 2 if x else 3
-            elif op in (0x22, 0x5C) or lo == 15: n = 4
-            elif op in (0x20, 0x44, 0x54, 0x62, 0x82, 0xF4) or lo in (12, 13, 14) or lo == 9: n = 3
-            elif op in (0x40, 0x60) or lo in (8, 10, 11): n = 1
-            else: n = 2
+            op = rom[o]; n = tamanho(op, m, x); viu = bool(cover[o])
             visto[o] = (n, viu)
             if op == 0x08: pilha += ((m, x),)
             if op == 0x28 and pilha: (m, x), pilha = pilha[-1], pilha[:-1]
@@ -1257,15 +1410,37 @@ def instrucoes(rom, ini, fim, larg, cover, paradas=()):
     return visto
 
 
+def confere_parte(parte, partes, n, so):
+    """Uma fatia das rotinas, em processo proprio, com sorteio proprio."""
+    c = Conferidor(le_rom(), 20261224 + parte); linhas = []; pedacos = {}
+    inicios = sorted(e - 0xC00000 for e in c.uso if 0xC20000 <= e < 0xC26800)
+    for i, t in enumerate(ROTINAS):
+        if i % partes != parte or so and so not in t["func"]: continue
+        s = c.confere(t, n); linhas.append((i, s)); cover = s.pop("cover")
+        if not s["erro"]:                            # trechos dentro de outras rotinas, por onde este teste tambem passou
+            total = len(cover) - cover.count(0)
+            for e, prox in zip(inicios, inicios[1:] + [0x26800]):
+                vistas = {o: tamanho(c.rom[o], cover[o - 0x20000] & 2, cover[o - 0x20000] & 4) for o in range(e, prox) if cover[o - 0x20000]}
+                if vistas:
+                    p = pedacos.setdefault(e, [(0, 0, ""), {}]); p[1].update(vistas); p[0] = max(p[0], (len(vistas), -total, t["func"]))
+                    for o in vistas: p[1][o] = (vistas[o], cover[o - 0x20000])
+        print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{n} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ''}", flush=True)
+    return linhas, c.blocos, c.donos, pedacos
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=3000)
-    ap.add_argument("--grava", action="store_true"); ap.add_argument("--so")
-    o = ap.parse_args(); c = Conferidor(le_rom()); falhas = 0; linhas = []
-    for t in ROTINAS:
-        if o.so and o.so not in t["func"]: continue
-        s = c.confere(t, o.n); falhas += bool(s["erro"])
-        linhas.append(s)
-        print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{o.n} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ''}")
+    ap.add_argument("--grava", action="store_true"); ap.add_argument("--so"); ap.add_argument("--processos", type=int, default=os.cpu_count())
+    o = ap.parse_args(); c = Conferidor(le_rom()); linhas, pedacos = [], {}
+    with multiprocessing.Pool(o.processos) as pool:
+        for ls, blocos, donos, ps in pool.starmap(confere_parte, [(i, o.processos, o.n, o.so) for i in range(o.processos)]):
+            linhas += ls; c.donos.update(donos)
+            for e, (dono, vistas) in ps.items():
+                p = pedacos.setdefault(e, [(0, 0, ""), {}]); p[0] = max(p[0], dono); p[1].update(vistas)
+            for ini, mapa in blocos.items():
+                soma = c.blocos.setdefault(ini, {})
+                for e, (tam, viu) in mapa.items(): soma[e] = (tam, viu or soma.get(e, (0, False))[1])
+    linhas = [s for _i, s in sorted(linhas, key=lambda p: p[0])]; larguras = bytearray(len(c.rom)); falhas = sum(bool(s["erro"]) for s in linhas)
     print(f"{len(linhas)} rotinas, {falhas} com diferenca")
     for ini, mapa in c.blocos.items():               # trechos feitos de varias entradas de tabela
         tam, viu = sum(n for n, _v in mapa.values()), sum(v for _n, v in mapa.values())
@@ -1274,6 +1449,19 @@ def main():
             func = c.donos.get(ini) or next(t["func"] for t in ROTINAS if t["bloco"] == ini)
             linhas = [s for s in linhas if s["end"] != ini]
             linhas.append(dict(end=ini, func="mg_c2_" + func, iguais=o.n, instr=len(mapa), vistas=viu))
+    feitas = {s["end"] for s in linhas if s["vistas"] == s["instr"]}
+    for _dono, vistas in pedacos.values():
+        for e, (_tam, marca) in vistas.items(): larguras[e] = marca
+    for e, (dono, vistas) in sorted(pedacos.items()):
+        end = e + 0xC00000
+        if end in feitas or not larguras[e]: continue
+        if sum(tam for tam, _m in vistas.values()) < c.uso[end]:        # a rotina atravessa outras entradas da lista
+            mapa = instrucoes(c.rom, e, 0x26800, "".join("8" if larguras[e] & b else "0" for b in (2, 4)), larguras)
+            if sum(tam for tam, _v in mapa.values()) < c.uso[end] or not all(v for _t, v in mapa.values()): continue
+            vistas = mapa
+        linhas = [s for s in linhas if s["end"] != end]
+        linhas.append(dict(end=end, func="mg_c2_" + dono[2], iguais=o.n, instr=len(vistas), vistas=len(vistas)))
+    linhas = list({s["end"]: s for s in linhas if s["end"] in c.uso or s["vistas"] == s["instr"]}.values())
     if o.grava and not falhas and not o.so:
         with open(RAIZ / "docs/descompilacao/conferidas.tsv", "w") as f:
             f.write("endereco\tfuncao_c\tcasos_iguais\tinstrucoes\tinstrucoes_exercitadas\n")

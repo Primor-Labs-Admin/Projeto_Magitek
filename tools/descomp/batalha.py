@@ -3,11 +3,12 @@
 
 De um lado o motor (magitek_battle_frame), do outro o laco original C2:0019 no nucleo 65816. O
 jogador e um sorteio: a cada menu aberto, da uma ordem qualquer das que o personagem tem.
-Os graficos (C2:6411) so sao anotados; cada volta vale um quadro. O fim da luta e o ponto de parada.
+Os graficos (C2:6411) so sao anotados; cada volta vale um quadro. A luta vai do preparo (C2:0000) ate a
+ficha dos personagens gravada de volta, com experiencia, itens e dinheiro.
 
-    MAGITEK_TEST_ROM=... python3 tools/descomp/batalha.py [wram.bin] [--lutas 20] [--quadros 20000]
+    MAGITEK_TEST_ROM=... python3 tools/descomp/batalha.py [wram.bin] [--lutas 20] [--desde 0] [--quadros 20000]
 
-Sem wram.bin, a luta N usa a formacao N com um grupo inventado e o preparo original C2:23ED.
+Sem wram.bin, a luta N usa a formacao N com um grupo inventado, e os dois lados fazem o preparo.
 wram.bin: 128 KiB de memoria do jogo dentro de uma batalha. Nao vai para o repositorio."""
 import argparse, ctypes as C, random, sys
 from pathlib import Path
@@ -16,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import conferidor as K
 from magitek.native_host import MagitekNativeHost
 
-LACO, TESTE_FIM, FIM = 0xC20019, 0x0081, 0xC247ED
+COMECO, PARTE, LACO, FIM = 0xC20000, 0xC20016, 0xC20019, 0xC247ED
+TESTE_FIM, NOVA_PARTE, ACABOU, SEGUE = 0x0081, 0x0016, 0x00CA, 0xFFFF
 GRAFICOS = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, C.c_uint8)
 CONTINUA = 0
 
@@ -32,13 +34,14 @@ class Batalha:
         self.w = self.n.state.wram                                   # lado C
         self.o = (C.c_uint8 * K.WRAM).from_buffer_copy(wram)        # lado original
         self.gfx = []; self.gancho = GRAFICOS(lambda _u, _w, c: self.gfx.append(c))
-        self.frente = Frente(self.gancho, None, 1); self.fim = C.c_int(0); self.quadros = 0
+        self.frente = Frente(self.gancho, None, 1); self.fim = C.c_int(0); self.quadros = self.partes = 0
         l = self.n.lib
         l.magitek_battle_frame.argtypes = [C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p, C.c_void_p]
+        l.magitek_battle_begin.argtypes = [C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]
         l.magitek_battle_player_order.argtypes = [C.c_void_p, C.c_uint, C.c_uint8, C.c_uint8, C.c_uint16]
 
     def original(self, pc):
-        q = K.Regs(m8=1, x8=1, db=0x7E, clock=1)
+        q = K.Regs(m8=1, x8=1, db=0x7E, clock=1); self.o[0x1F3:0x1F6] = K.VOLTA_DO_FIM
         st = self.orac.rotina_run(self.rom, self.o, pc, C.byref(q), None, 3000000)
         assert not st, f"o original nao terminou: codigo {st}, acesso {q.bad:x}"
         return q.pc, list(q.gfx[:q.ngfx])
@@ -49,24 +52,33 @@ class Batalha:
             for e in (*range(0x2BAE, 0x2BCE), 0x7B80): self.o[e] = self.w[e]
         return r
 
+    def diferenca(self, pedidos):
+        a, b = bytes(self.o), bytes(self.w)
+        if a[:0x100] != b[:0x100] or a[0x200:] != b[0x200:] or pedidos != self.gfx:
+            dif = [f"{e:04X}:{a[e]:02X}/{b[e]:02X}" for e in range(K.WRAM) if a[e] != b[e] and not 0x100 <= e < 0x200]
+            return f"original/C {dif[:12]} graficos {pedidos}/{self.gfx}"
+
+    def prepara(self):
+        """O preparo da luta nos dois lados, a partir da memoria do campo."""
+        self.gfx.clear(); rc = self.n.lib.magitek_battle_begin(C.byref(self.n.state), self.rom, len(self.rom), C.byref(self.frente))
+        assert rc == 1, f"o motor recusou o preparo: {rc}"
+        return self.diferenca(self.original(COMECO)[1])
+
     def quadro(self):
         """Uma volta dos dois lados. Devolve o codigo do motor e a primeira diferenca, se houver."""
         self.gfx.clear(); self.quadros += 1
         rc = self.n.lib.magitek_battle_frame(C.byref(self.n.state), self.rom, len(self.rom), C.byref(self.frente), C.byref(self.fim))
         pc, pedidos = self.original(LACO)
-        if pc == TESTE_FIM and rc != 2:                              # o teste de fim nao pode mudar nada
-            antes = bytes(self.o); self.original(FIM)
-            if antes[0x200:] != bytes(self.o)[0x200:]: return rc, "o original terminou a luta e o motor nao"
-            _pc, mais = self.original(0xC20084); pedidos += mais
-        a, b = bytes(self.o), bytes(self.w)
-        if a[:0x100] != b[:0x100] or a[0x200:] != b[0x200:] or pedidos[:31] != self.gfx[:31]:
-            dif = [f"{e:04X}:{a[e]:02X}/{b[e]:02X}" for e in range(K.WRAM) if a[e] != b[e] and not 0x100 <= e < 0x200]
-            return rc, f"original/C {dif[:12]} graficos {pedidos}/{self.gfx}"
-        return rc, None
+        if pc == TESTE_FIM:
+            pc, mais = self.original(FIM); pedidos += mais
+            if pc == NOVA_PARTE: self.partes += 1
+            if pc in (NOVA_PARTE, SEGUE): pedidos += self.original(PARTE if pc == NOVA_PARTE else 0xC20084)[1]
+        if (pc == ACABOU) != (rc == 2): return rc, f"fim da luta: original em {pc:04X}, motor {rc}"
+        return rc, self.diferenca(pedidos)
 
 
-def monta(rom, orac, formacao, r):
-    """Batalha nova: grupo inventado, preparo feito pela rotina original C2:23ED. So precisa da ROM."""
+def monta(rom, formacao, r):
+    """Memoria do campo com um grupo inventado, pronta para a formacao pedida. So precisa da ROM."""
     w = bytearray(K.WRAM); w[0x3EE0:0x3EE3] = b"\xff" * 3; w[0x0205:0x0211] = b"\xff" * 12
     for e in (0x11E0, 0x3ED4): w[e:e + 2] = formacao.to_bytes(2, "little")
     nivel = r.randrange(8, 75); w[0x021E] = r.randrange(60); w[0x1A6D] = 1
@@ -76,17 +88,16 @@ def monta(rom, orac, formacao, r):
         for d, v in ((9, pv), (11, pv), (13, pm), (15, pm)): w[b + d:b + d + 2] = v.to_bytes(2, "little")
         w[b + 0x16:b + 0x1A] = rom[p + 2:p + 6]; w[b + 0x1A:b + 0x1E] = rom[p + 6:p + 10]; w[b + 0x1E] = 0xFF; w[b + 0x1F:b + 0x25] = rom[p + 15:p + 21]
         if r.random() < .3: w[b + 0x23] = r.randrange(0xB0, 0xE6)              # uma reliquia qualquer
+    aux = 0xF5900 + 4 * formacao                                            # convidados da formacao: ganham as duas ultimas fichas
+    if rom[aux + 1] & 0x80:
+        novos = [i for i in (rom[0x10FD04 + 24 * rom[aux + 2] + 5 * n] & 0x3F for n in range(4)) if 13 < i < 0x3F]
+        for n, i in enumerate(dict.fromkeys(novos)): b = 0x1600 + 37 * (14 + n % 2); w[b:b + 37] = w[0x1600:0x1625]; w[b] = i
+    if formacao == 0x1D7: w[0x0205:0x0211] = bytes(r.sample(range(12), 12))  # a fila da ultima batalha
     for i, c in enumerate(r.sample(range(12), r.randrange(1, 5))): w[0x1850 + c] = 0x41 | i << 3 | r.randrange(2) << 5
     for e in range(0x1A6E, 0x1A6E + 54 * 12): w[e] = r.choice((0, 255))
     for i in range(256): w[0x1869 + i], w[0x1969 + i] = (0xE7 + i, 9) if i < 0x18 else (255, 0)
     w[0x1CF7] = w[0x1D28] = w[0x1D4C] = 255; w[0x1D29:0x1D2C] = b"\xff" * 3; w[0x1D2C:0x1D4C] = bytes(r.randrange(256) for _ in range(32))
     w[0x1D4D] = r.randrange(6); w[0x1860] = 200
-    buf = (C.c_uint8 * K.WRAM).from_buffer(w); q = K.Regs(m8=1, x8=1, db=0x7E)
-    for pc in (0xC2261E, 0xC223ED):
-        st = orac.rotina_run(rom, buf, pc, C.byref(q), None, 5000000)
-        assert not st, f"preparo da formacao {formacao}: codigo {st}, acesso {q.bad:x}"
-        q = K.Regs(m8=1, x8=1, db=0x7E)
-    w[0x3A58] = 0
     return bytes(w)
 
 
@@ -117,12 +128,13 @@ def joga(bat, r, quadros):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("wram", type=Path, nargs="?"); ap.add_argument("--lutas", type=int, default=20); ap.add_argument("--quadros", type=int, default=20000)
+    ap.add_argument("wram", type=Path, nargs="?"); ap.add_argument("--lutas", type=int, default=20); ap.add_argument("--desde", type=int, default=0); ap.add_argument("--quadros", type=int, default=20000)
     o = ap.parse_args(); rom, orac = K.le_rom(), K.compila_oraculo(); wram = o.wram and o.wram.read_bytes(); ruins = 0
-    for s in range(o.lutas):
-        r = random.Random(s); w = bytearray(wram or monta(rom, orac, s % 512, r)); w[0xBE] = r.randrange(256)
-        b = Batalha(bytes(w), rom, orac); fim, ordens, dif = joga(b, r, o.quadros); ruins += bool(dif)
-        print(f"luta {s}: {b.quadros} quadros, {ordens} ordens, fim {fim}{' DIFERENCA ' + dif if dif else ''}", flush=True)
+    for s in range(o.desde, o.desde + o.lutas):
+        r = random.Random(s); w = bytearray(wram or monta(rom, s % 512, r)); w[0xBE] = r.randrange(256)
+        b = Batalha(bytes(w), rom, orac); dif = None if wram else b.prepara()
+        fim, ordens, dif = (0, 0, dif) if dif else joga(b, r, o.quadros); ruins += bool(dif)
+        print(f"luta {s}: {b.quadros} quadros, {ordens} ordens, {b.partes + 1} parte(s), fim {fim}{' DIFERENCA ' + dif if dif else ''}", flush=True)
     print(f"{o.lutas} lutas, {ruins} com diferenca")
     return bool(ruins)
 

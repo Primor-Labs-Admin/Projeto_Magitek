@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "cpu.h"
-typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; uint16_t pc; uint8_t clock; } Regs;
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[127]; uint16_t pc; uint8_t clock; } Regs;
 typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
@@ -50,7 +50,7 @@ static void idle(void *m, bool w){ (void)m; (void)w; }
 
 /* 0 = retornou; 1 = passou do limite; 2 = acesso fora do previsto. */
 int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *cover, uint32_t limit){
-    Bus b; Cpu *c; uint32_t n;
+    Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0; uint16_t x = 0, y = 0;
     memset(&b, 0, sizeof b); b.rom = rom; b.w = w;
     c = cpu_init(&b, rd, wr, idle);
     cpu_reset(c, true);
@@ -63,26 +63,29 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     w[0x1f0] = 0xfe; w[0x1f1] = 0xff; w[0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
     r->ngfx = 0;
     for(n = 0; n < limit; n++){
-        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2)) break;
+        if(c->pc == 0xffff && (c->sp == 0x1f1 || c->sp == 0x1f2 || c->sp == 0x1f5)) break;
         if(r->clock && c->k == 0xc2 && c->pc == 0x6411 && (uint8_t)c->a == 1){   /* espera a tela: passa um quadro e roda C2:111B */
             uint8_t lo = w[c->sp + 1], hi = w[c->sp + 2];
             w[0x0e]++;
             w[c->sp + 2] = 0xc2; w[c->sp + 1] = hi; w[c->sp] = lo; c->sp--;
             if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = 1;
+            x = c->x; y = c->y; volta = (hi << 8 | lo) + 1; topo = c->sp + 3;
             c->pc = 0x111b;
         }
+        if(volta && c->pc == volta && c->sp == topo){ c->x = x; c->y = y; volta = 0; }   /* C2:6411 guarda X e Y */
         if(c->k == 0xc2 && c->pc == 0x6411){
             if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = (uint8_t)c->a;
             c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1);
             c->sp += 2;
             if(c->pc == 0xffff && c->sp == 0x1f1) break;
         }
-        if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081)) break;   /* recomeco do laco e teste de fim da luta */
-        if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = 1;
+        if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081 || (c->pc == 0x0016 && (uint16_t)pc > 0x16))) break;   /* recomeco do laco, teste de fim da luta e nova formacao */
+        if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = (uint8_t)(1 | c->mf << 1 | c->xf << 2);   /* e a largura de A e X */
         cpu_runOpcode(c);
         if(b.bad) break;
     }
-    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->pc = c->pc; r->bad = b.bad;
+    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->pc = c->sp == 0x1f5 ? 0x00ca : c->pc;   /* $00CA = a batalha acabou: C2:00C5 desempilha P antes do RTL, e quem testa o fim poe FE FF C2 em $01F3 */
+    r->bad = b.bad;
     cpu_free(c);
     return b.bad ? 2 : n >= limit ? 1 : 0;
 }
