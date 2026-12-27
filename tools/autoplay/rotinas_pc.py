@@ -2744,3 +2744,13 @@ def troca_mao(s,j,mao=0):
     for k in range(4): E.press('B',4,30)
     return p()
 S.G['troca_mao']=troca_mao
+def decola_bj(op=1):
+    """Blackjack (mapa 6): no leme, responde 'op' (1 = levantar voo quando ha tres opcoes, 0 quando ha duas)"""
+    for k in range(4):
+        corre_((14,6)); E.press('LEFT',4,16); E.press('A',5,60); segue(3000,[op]); E.run(0,160)
+        if mode()=='mundo': return av()
+    return 'nao subiu',mode(),pos()
+def compra_pos(x,y,lista):
+    """na loja: acha o balconista que fica em (x,y) (ou o mais perto) e compra"""
+    n=min((n for n in npcs() if n[0]>15),key=lambda n:abs(n[1]-x)+abs(n[2]-y)); return lojinha2(n[0],lista)
+S.G.update(decola_bj=decola_bj,compra_pos=compra_pos)
