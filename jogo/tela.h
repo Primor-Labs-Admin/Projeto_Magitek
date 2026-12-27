@@ -66,5 +66,8 @@ float arena_escala(void);
 float arena_x(float x);                    /* ponto da imagem do jogo (256x224) -> tela */
 float arena_y(float y);
 void recorte_original(const uint32_t* argb, SDL_Rect o, float x, float y, float l, float a, float opaco);
+/* o rosto pintado, ou o da ROM para quem ainda nao tem pintura */
 void retrato_desenha(int n, float x, float y, float lado, float opaco);
+bool retrato_pintado(int n);
+void rosto_desenha(int n, float x, float y, float l, float a, float opaco); /* so o pintado, cortado para encher a area */
 #endif

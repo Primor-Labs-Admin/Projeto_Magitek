@@ -624,14 +624,17 @@ static void doca(float op) {
       caixa(x + 30, y - sobe + 5, l - 60, 2, alfa(segundo == i ? COR_PM : 0xffecc987u, op));
     }
     float px = x + 12 + (p.atras ? 6 : 0);
-    retrato_desenha(p.retrato, px, y - sobe + a / 2 - ret_l / 2, ret_l, op * (p.estado & 0xc0 ? 0.45f : 1));
+    float op_r = op * (p.estado & 0xc0 ? 0.45f : 1);
+    if (retrato_pintado(p.retrato)) { px = x + 6; rosto_desenha(p.retrato, px, y - sobe + 6, ret_l + 13, a - 12, op_r); } /* enche a janela do cartao */
+    else retrato_desenha(p.retrato, px, y - sobe + a / 2 - ret_l / 2, ret_l, op_r);
     float bx = x + ret_l + 35, bl = l - ret_l - 48, by = y - sobe + 10;
     escreve(TITULO, 18, bx, by, ESQUERDA, alfa(CREME, op), p.nome);
     snprintf(t, sizeof t, "Nv %d", p.nivel);
     if (l < 200) { /* em tela 4:3 o nivel vai no canto do retrato */
-      float w = texto_largura(FORTE, 14, t) + 8, ry = y - sobe + a / 2 + ret_l / 2;
-      caixa(px + ret_l - w, ry - 18, w, 18, alfa(0xd0101330u, op));
-      escreve(FORTE, 14, px + ret_l - 4, ry - 18, DIREITA, alfa(SUAVE, op), t);
+      bool pintado = retrato_pintado(p.retrato);
+      float w = texto_largura(FORTE, 14, t) + 8, rx = px + ret_l + (pintado ? 13 : 0), ry = y - sobe + (pintado ? a - 6 : a / 2 + ret_l / 2);
+      caixa(rx - w, ry - 18, w, 18, alfa(0xd0101330u, op));
+      escreve(FORTE, 14, rx - 4, ry - 18, DIREITA, alfa(SUAVE, op), t);
     } else escreve(FORTE, 16, bx + bl, by + 2, DIREITA, alfa(SUAVE, op), t);
     for (int k = 0; k < 2; k++) {
       int v = k ? p.pm : p.pv, mx = k ? p.pmmax : p.pvmax;

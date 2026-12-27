@@ -13,6 +13,8 @@ pecas que esticam so onde ele e reto. Os cortes, repetidos em jogo/tela.c:
 emblema.png: limpa e corta a sobra.
 icones.png: folha de 3 x 2; vira uma fila de seis, na ordem do menu.
 pecas.png: idem, na ordem da folha: mao, seta, moeda, espada, escudo, pocao.
+retratos.png: folha de 5 x 4 com os rostos pintados, na ordem dos retratos do jogo. Le retratos/NN-nome.png, com NN de
+01 a 19; a casa de quem ainda nao tem pintura fica transparente, e o programa usa o retrato da ROM.
 fundo.png: a pintura do menu inicial, so sem os dados extras do arquivo.
 janela-texto.png, loja.png, batalha.png: molduras finas, remontadas como a grande (tabela LATOES, repetida em jogo/tela.c).
 Precisa de Pillow e numpy.
@@ -231,6 +233,17 @@ def fundo(origem, destino):
     print(destino, destino.stat().st_size, "bytes")
 
 
+def retratos(pasta, destino, lado=320):
+    folha = Image.new("RGBA", (5 * lado, 4 * lado))
+    for n in range(19):
+        achados = sorted(pasta.glob(f"{n + 1:02d}-*.png"))
+        if achados:
+            rosto = Image.open(achados[0]).convert("RGB").resize((lado, lado), Image.LANCZOS)
+            folha.paste(rosto, (n % 5 * lado, n // 5 * lado))
+    folha.save(destino, optimize=True)
+    print(destino, destino.stat().st_size, "bytes")
+
+
 # original, colunas e linhas das pecas (canto, centro, canto) e escala. Entre elas entram tiras de 4 pixels, que esticam.
 # Um centro vazio quer dizer que o lado e uma tira so.
 LATOES = {
@@ -293,3 +306,4 @@ if __name__ == "__main__":
         faz(de / f"{faz.__name__}-original.png", para / f"{faz.__name__}.png")
     for nome in LATOES:
         latao(nome, de, para)
+    retratos(de / "retratos", para / "retratos.png")

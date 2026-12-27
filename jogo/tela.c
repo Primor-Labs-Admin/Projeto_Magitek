@@ -30,6 +30,7 @@ EMBUTE(arte_loja, "arte/latao-loja.png")
 EMBUTE(arte_comando, "arte/latao-comando.png")
 EMBUTE(arte_cartao, "arte/latao-cartao.png")
 EMBUTE(arte_medidor, "arte/latao-medidor.png")
+EMBUTE(arte_retratos, "arte/retratos.png")
 
 #define PEQ_L 428 /* imagem pequena do mundo, para os desfoques; largura maxima (21:9) */
 #define PEQ_A 180
@@ -108,6 +109,13 @@ static Latao latoes[N_LATOES] = {
 static Figura f_pecas, f_fundo;
 static struct { int lado; SDL_Texture* t; } peca_t[N_TAMANHOS];
 
+/* rostos pintados: folha de 5 x 4; quem ainda nao tem pintura usa o retrato da ROM */
+#define ROSTO_COLUNAS 5
+#define ROSTO_LINHAS 4
+static Figura f_retratos;
+static struct { int n, l, a; unsigned uso; SDL_Texture* t; } rosto_t[24];
+static unsigned rosto_uso;
+
 static void le_figura(Figura* f, const uint8_t* d, const uint8_t* fim) { f->px = png_le(d, (size_t)(fim - d), &f->l, &f->a); }
 
 static void figura_inteira(Figura* f) {
@@ -116,20 +124,17 @@ static void figura_inteira(Figura* f) {
   f->px = NULL;
 }
 
-/* Figura que aparece bem menor que o original: reduzida aqui pela media da area, para nao serrilhar. */
-static void figura_reduz(Figura* f, int l, int a) {
-  if (f->t) SDL_DestroyTexture(f->t);
-  f->t = NULL;
-  if (!f->px) return;
-  if (a > f->a || l > f->l) { l = f->l; a = f->a; }
+/* Recorte de uma figura que aparece bem menor que o original: reduzido aqui pela media da area, para nao serrilhar. */
+static SDL_Texture* reduzida(const Figura* f, SDL_Rect o, int l, int a) {
+  if (a > o.h || l > o.w) { l = o.w; a = o.h; }
   uint32_t* p = malloc((size_t)l * (size_t)a * 4);
-  if (!p) return;
-  float passo = (float)f->a / a, passo_x = (float)f->l / l;
+  if (!p) return NULL;
+  float passo = (float)o.h / a, passo_x = (float)o.w / l;
   for (int y = 0; y < a; y++) for (int x = 0; x < l; x++) {
     float y0 = y * passo, y1 = y0 + passo, x0 = x * passo_x, x1 = x0 + passo_x, c[4] = { 0 }, area = 0;
-    for (int j = (int)y0; j < f->a && j < y1; j++) for (int i = (int)x0; i < f->l && i < x1; i++) {
+    for (int j = (int)y0; j < o.h && j < y1; j++) for (int i = (int)x0; i < o.w && i < x1; i++) {
       float w = (fminf(y1, j + 1) - fmaxf(y0, j)) * (fminf(x1, i + 1) - fmaxf(x0, i));
-      uint32_t q = f->px[j * f->l + i];
+      uint32_t q = f->px[(o.y + j) * f->l + o.x + i];
       float wa = w * (q >> 24);
       area += w; c[3] += wa;
       for (int k = 0; k < 3; k++) c[k] += wa * (q >> (8 * k) & 255);
@@ -138,8 +143,15 @@ static void figura_reduz(Figura* f, int l, int a) {
     if (c[3] > 0) for (int k = 0; k < 3; k++) v |= (uint32_t)(c[k] / c[3] + 0.5f) << (8 * k);
     p[y * l + x] = v;
   }
-  if ((f->t = textura(l, a, SDL_TEXTUREACCESS_STATIC, true))) SDL_UpdateTexture(f->t, NULL, p, l * 4);
+  SDL_Texture* t = textura(l, a, SDL_TEXTUREACCESS_STATIC, true);
+  if (t) SDL_UpdateTexture(t, NULL, p, l * 4);
   free(p);
+  return t;
+}
+
+static void figura_reduz(Figura* f, int l, int a) {
+  if (f->t) SDL_DestroyTexture(f->t);
+  f->t = f->px ? reduzida(f, (SDL_Rect){ 0, 0, f->l, f->a }, l, a) : NULL;
 }
 
 static void arte_escala(void) {
@@ -147,6 +159,7 @@ static void arte_escala(void) {
   if (f_cristal.px) figura_reduz(&f_cristal, f_cristal.l * a / f_cristal.a, a);
   figura_reduz(&f_icones, i * N_ICONES, i);
   for (int k = 0; k < N_TAMANHOS; k++) { if (peca_t[k].t) SDL_DestroyTexture(peca_t[k].t); peca_t[k].t = NULL; peca_t[k].lado = 0; }
+  for (size_t k = 0; k < SDL_arraysize(rosto_t); k++) { if (rosto_t[k].t) SDL_DestroyTexture(rosto_t[k].t); rosto_t[k].t = NULL; }
 }
 
 static void arte_inicia(void) {
@@ -157,6 +170,7 @@ static void arte_inicia(void) {
   le_figura(&f_cristal, arte_cristal, arte_cristal_fim);
   le_figura(&f_icones, arte_icones, arte_icones_fim);
   le_figura(&f_pecas, arte_pecas, arte_pecas_fim);
+  le_figura(&f_retratos, arte_retratos, arte_retratos_fim);
   le_figura(&f_fundo, arte_fundo, arte_fundo_fim);
   if (f_fundo.px && (f_fundo.t = textura(f_fundo.l, f_fundo.a, SDL_TEXTUREACCESS_STATIC, true))) SDL_UpdateTexture(f_fundo.t, NULL, f_fundo.px, f_fundo.l * 4);
   for (int k = 0; k < N_LATOES; k++) {
@@ -765,8 +779,37 @@ void tela_esquece_retratos(void) {
   for (size_t i = 0; i < SDL_arraysize(t_retrato); i++) { if (t_retrato[i]) SDL_DestroyTexture(t_retrato[i]); t_retrato[i] = NULL; }
 }
 
+bool retrato_pintado(int n) {
+  if (n < 0 || n > 18 || !f_retratos.px) return false;
+  int l = f_retratos.l / ROSTO_COLUNAS, a = f_retratos.a / ROSTO_LINHAS;
+  return f_retratos.px[(n / ROSTO_COLUNAS * a + a / 2) * f_retratos.l + n % ROSTO_COLUNAS * l + l / 2] >> 24;
+}
+
+void rosto_desenha(int n, float x, float y, float l, float a, float op) {
+  if (!retrato_pintado(n)) return;
+  SDL_FRect d = ret(x, y, l, a);
+  int dl = (int)d.w, da = (int)d.h, k = 0;
+  for (int i = 0; i < (int)SDL_arraysize(rosto_t); i++) {
+    if (rosto_t[i].t && rosto_t[i].n == n && rosto_t[i].l == dl && rosto_t[i].a == da) { k = i; break; }
+    if (!rosto_t[i].t || (rosto_t[k].t && rosto_t[i].uso < rosto_t[k].uso)) k = i;
+  }
+  if (!rosto_t[k].t || rosto_t[k].n != n || rosto_t[k].l != dl || rosto_t[k].a != da) {
+    /* o maior recorte do meio com a proporcao pedida */
+    int cl = f_retratos.l / ROSTO_COLUNAS, ca = f_retratos.a / ROSTO_LINHAS, ol = cl, oa = ca;
+    if ((float)dl / da < (float)cl / ca) ol = SDL_max(1, ca * dl / da); else oa = SDL_max(1, cl * da / dl);
+    if (rosto_t[k].t) SDL_DestroyTexture(rosto_t[k].t);
+    rosto_t[k].t = reduzida(&f_retratos, (SDL_Rect){ n % ROSTO_COLUNAS * cl + (cl - ol) / 2, n / ROSTO_COLUNAS * ca + (ca - oa) / 2, ol, oa }, dl, da);
+    rosto_t[k].n = n; rosto_t[k].l = dl; rosto_t[k].a = da;
+  }
+  if (!rosto_t[k].t) return;
+  rosto_t[k].uso = ++rosto_uso;
+  SDL_SetTextureAlphaMod(rosto_t[k].t, (uint8_t)(255 * op));
+  SDL_RenderCopyF(R, rosto_t[k].t, NULL, &d);
+}
+
 void retrato_desenha(int n, float x, float y, float lado, float op) {
   if (n < 0 || n > 18) return;
+  if (retrato_pintado(n)) { rosto_desenha(n, x, y, lado, lado, op); return; }
   if (!t_retrato[n]) {
     uint32_t p[1600];
     retrato(n, p);

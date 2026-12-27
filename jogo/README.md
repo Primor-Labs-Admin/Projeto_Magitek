@@ -86,6 +86,8 @@ Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à mem
 
 ## Arte e música
 
+`arte/retratos.png` tem os 19 rostos pintados (os 14 personagens, Leo, Banon, soldado, imp e fantasma), numa folha de 5 x 4 na ordem dos retratos do jogo. Aparecem no menu, na batalha, na loja e em Transferir. Quem ficar com a casa transparente usa o retrato da ROM. Originais: `retratos/NN-nome.png`, de 01 a 19, na pasta dos originais.
+
 As figuras de `arte/` entram no executável. São geradas por `tools/prepara_arte.py` a partir das imagens originais (fora do repositório): a pintura do fundo, o cristal, a moldura, a placa do título, os ícones, as molduras finas (texto, loja, comandos, cartão, medidor) e as peças soltas (mão, seta, moeda, espada, escudo, poção). Uso: `python3 tools/prepara_arte.py PASTA_DOS_ORIGINAIS jogo/arte`. A moldura é cortada em peças: cantos, coroa, pé e canos ficam sempre do mesmo tamanho, e só os trechos retos do latão esticam. O vidro do meio continua sendo o do programa, então a cor dos mods vale e o texto fica legível. Os textos são escritos pelo programa.
 
 `arte/musica.wav` sai de `tools/prepara_musica.py`, que acha o ponto de volta (32 compassos) e comprime em IMA ADPCM.
