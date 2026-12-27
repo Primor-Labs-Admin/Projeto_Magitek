@@ -38,6 +38,50 @@ def numeros(k):
 def poucas(k): numeros(k); k.y = k.r.randrange(1, 300)
 
 
+def formacao(k):
+    """Seis inimigos do jogo, ou menos, em um dos tipos de formacao."""
+    luta(k); r, w = k.r, k.w; w[0x2000] = r.randrange(13); w[0x201E] = w[0x61AB] = w[0xE9E6] = w[0x6191] = 0xFF; w[0x24] = r.randrange(64); w[0x8258] = k.v = r.randrange(6)
+    for i in range(6):
+        par(w, 0x2001 + 2 * i, 0xFFFF if r.random() < .2 else 0x106 if r.random() < .05 else r.randrange(416)); par(w, 0x8117 + 2 * i, r.choice((0xFFFF, r.randrange(4), r.randrange(800)))); par(w, 0x8123 + 2 * i, 0xFFFF); w[0x62C2 + i] = r.choice((0, 0, 0, 1))
+        w[0x812F + 2 * i], w[0x8130 + 2 * i] = r.randrange(1, 17), r.randrange(1, 17); w[0x80DB + 2 * i] = 2 * r.randrange(3)
+
+
+def desenho(k):
+    """Um inimigo ja escolhido, com a forma preparada pelo proprio C (conferido a parte)."""
+    formacao(k); r, w = k.r, k.w; n = r.randrange(416); par(w, 0x10, n)
+    import ctypes as C
+    m = (C.c_uint8 * len(w)).from_buffer(w); k.lib.mg_c1_foe_prepare_alone.argtypes = k.lib.mg_c1_foe_shape.argtypes = [C.c_void_p, C.c_char_p]
+    k.lib.mg_c1_foe_prepare_alone(m, k.rom); k.lib.mg_c1_foe_shape(m, k.rom)
+    del m; k.x = k.y = 0x20 * r.randrange(256)
+
+
+def recorte(k):
+    formacao(k); r, w = k.r, k.w; w[0x10], w[0x12], w[0x14], w[0x16] = r.randrange(1, 17), r.randrange(1, 17), r.randrange(32), r.randrange(0x13); k.x = 2 * r.randrange(6)
+
+
+def bonecos(k):
+    """Listas de pecas curtas em todos os enderecos possiveis e objetos ligados ou nao."""
+    luta(k); r, w = k.r, k.w; w[0x71] = r.randrange(64); w[0x60AA] = r.randrange(2); w[0x7B0D] = r.choice((0x80, 1, 2, 3, 4)); w[0x62D1] = r.randrange(2); w[0x7B] = r.randrange(10)
+    for t in (0xC3E4, 0xC424):
+        for i in range(32):
+            a = le(k.rom, 0x20000 + t + 2 * i)
+            if 0x2000 <= a < 0xFF00: w[a + 4 * r.randrange(1, 9)] = 0xFF
+    k.x = 0x10 * r.randrange(84)
+    for x in range(0, 0x600, 16): w[0x64DE + x] = r.choice((0, 1, 1)); w[0x64E7 + x] = r.choice((0, 0, 1)); w[0x64E3 + x] = r.randrange(32); w[0x6F86 + x] = r.choice((0, 0, r.randrange(256))); par(w, 0x64DF + x, r.choice((r.randrange(256), 0x100, 0xFFF0))); par(w, 0x64E1 + x, r.choice((r.randrange(224), 0xFFF0, 0x100)))
+    for i in range(512): w[0xA17F + i], w[0xA77F + i] = i >> 4, 1 << 2 * (i >> 2 & 3)
+    for i in range(10): w[0x6142 + i] = r.randrange(10)
+
+
+def saltos(k):
+    bonecos(k); r, w = k.r, k.w; quem = [0, 1, 2, 3, 4, 5, 0x80, 0x81, 0x82, 0x83]; k.v = w[0x3A] = r.choice(quem); w[0x7B3E] = r.choice((0, 1, 1)); k.x = r.randrange(4)
+    if r.random() < .8: w[0x201D] = w[0x61AC] = w[0x201E] = w[0x61AB] = 0xFF
+    for i in range(4): w[0x631A + i] = r.choice((0, 0x80, 1, 0x81)); w[0x631E + i] = r.randrange(10); w[0x6322 + i] = r.choice((0x40, r.randrange(64)))
+    for i in range(10): w[0x7B3F + i] = r.choice((0, 0x80, 1, 0x81)); w[0x7B49 + i] = r.choice((0x40, r.randrange(64)))
+
+
+def rastro(k): bonecos(k); w = k.w; w[0x71] = k.r.randrange(2, 100); w[0x62D3] = k.r.randrange(4); w[0x62D4] = k.r.choice((0, 1, 1)); w[0x62D5] = k.r.choice((0, 1, 3)); k.v = k.r.choice((w[0x62D3], k.r.randrange(256)))
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -56,3 +100,12 @@ def registra(K):
     R(0x196F, "video_queue"); R(0x1A09, "bit", "rv", lambda k: (luta(k), setattr(k, "v", k.r.randrange(8))), **c8); R(0x1A0F, "bit_index", "v", numeros, **c8)
     R(0x1A2B, "video_send", "wvou", numeros); R(0x1A51, "video_send_column", "wvo", numeros); R(0x1A8F, "digits_trim", prep=algarismos); R(0x1ABF, "digits_8", "wr", algarismos); R(0x1AFC, "digit_next", prep=algarismos); R(0x1B2B, "digits_4", "wo", numeros)
     R(0x6C02, "sine", "wr", onda, larg="01", db=0, ret=K.W, saida=K.A16)
+    # magitek_c1b.c
+    R(0x1E2F, "unpack_target"); R(0x1E3C, "foes_hidden"); R(0x287A, "foes_hidden_keep"); R(0x1FED, "foe_map_blank"); R(0x1FF6, "foe_map_clear"); R(0x1F36, "foe_clip", prep=recorte); R(0x1F83, "foe_map_draw", "wo", recorte)
+    R(0x1E95, "foes_draw", "wr", formacao); R(0x1E6B, "foes_draw_some", "wrv", formacao); R(0x1E63, "foes_draw_only", "wrv", formacao); R(0x1E79, "foes_draw_all", "wr", formacao)
+    R(0x2020, "canvas_clear", vezes=100); R(0x202F, "foe_center", "wr", com(formacao, w=lambda k: (k.w.__setitem__(0x81A7, k.r.randrange(6)), k.w)[1])); R(0x205A, "foe_prepare", "wrv", formacao); R(0x210B, "foe_art_base"); R(0x24F5, "foe_prepare_alone", "wr", com(formacao, w=lambda k: (par(k.w, 0x10, k.r.randrange(416)), k.w)[1]))
+    R(0x215F, "foe_shape", "wr", desenho); R(0x24E5, "foe_shape_alone", "wr", desenho); R(0x211F, "foe_size", "wr", desenho); R(0x2209, "shape_next", prep=desenho, ret=K.U, saida=K.CY)
+    R(0x22A5, "foe_unpack", "wr", desenho, vezes=1000); R(0x236F, "foe_unpack_map", "wru", com(desenho, y=0xC500), vezes=1000); R(0x22DD, "foes_colors", "wr", formacao); R(0x25D1, "canvas_send")
+    R(0x26AA, "object_draw", "wro", bonecos); R(0x2608, "objects_back", "wro", bonecos); R(0x2669, "objects_front", "wro", bonecos); R(0x25E1, "objects_owned_back", "wro", bonecos); R(0x2642, "objects_owned_front", "wro", bonecos)
+    R(0x2A27, "ally_step", "wrv", bonecos); R(0x2A4A, "ally_trail", "wv", rastro)
+    R(0x2BFC, "target_place", "wr", saltos, ret=K.U, saida=K.CY); R(0x2CC2, "hit_number", "wro", saltos); R(0x2C67, "hit_numbers", "wrv", saltos); R(0x2B2A, "target_numbers", "wrv", saltos)

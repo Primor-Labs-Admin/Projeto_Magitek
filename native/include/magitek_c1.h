@@ -76,6 +76,43 @@ void mg_c1_places_back(uint8_t *w);
 void mg_c1_places_pincer(uint8_t *w);
 void mg_c1_places_side(uint8_t *w);
 void mg_c1_places_setup(uint8_t *w, const uint8_t *rom);
+/* ---- magitek_c1b.c ---- */
+void mg_c1_unpack_target(uint8_t *w);
+void mg_c1_foes_hidden(uint8_t *w);
+void mg_c1_foes_hidden_keep(uint8_t *w);
+void mg_c1_foe_map_blank(uint8_t *w);
+void mg_c1_foe_map_clear(uint8_t *w);
+void mg_c1_foe_clip(uint8_t *w);
+void mg_c1_foe_map_draw(uint8_t *w, unsigned x);
+void mg_c1_foes_draw(uint8_t *w, const uint8_t *rom);
+void mg_c1_foes_draw_some(uint8_t *w, const uint8_t *rom, uint8_t which);
+void mg_c1_foes_draw_only(uint8_t *w, const uint8_t *rom, uint8_t which);
+void mg_c1_foes_draw_all(uint8_t *w, const uint8_t *rom);
+void mg_c1_canvas_clear(uint8_t *w);
+void mg_c1_foe_center(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_art_base(uint8_t *w);
+void mg_c1_foe_prepare(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_foe_prepare_alone(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_shape(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_shape_alone(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_size(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_shape_next(uint8_t *w);
+unsigned mg_c1_foe_tile(uint8_t *w, const uint8_t *rom, unsigned y);
+void mg_c1_foe_unpack(uint8_t *w, const uint8_t *rom);
+void mg_c1_foe_unpack_map(uint8_t *w, const uint8_t *rom, unsigned map);
+void mg_c1_foes_colors(uint8_t *w, const uint8_t *rom);
+void mg_c1_canvas_send(uint8_t *w);
+void mg_c1_object_draw(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_objects_back(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_objects_front(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_objects_owned_back(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_objects_owned_front(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_ally_step(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_ally_trail(uint8_t *w, uint8_t who);
+unsigned mg_c1_target_place(uint8_t *w, const uint8_t *rom);
+void mg_c1_hit_number(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_hit_numbers(uint8_t *w, const uint8_t *rom, uint8_t who);
+void mg_c1_target_numbers(uint8_t *w, const uint8_t *rom, uint8_t who);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

@@ -120,7 +120,7 @@ No C2 antes de 6800 sobram oito entradas sem o selo de conferida. Seis têm vers
 - Ao fim deste lote: 2.034 das 3.646 rotinas conferidas (107.786 de 233.545 bytes de instrucao, 46,2%). Pytest: 2.775 passaram, 33 pulados; `bancada/tests/page_test.py` ficou de fora por falta do Playwright para Python.
 
 ### Batalha na tela, em andamento (27/12/2026)
-`native/src/magitek_c1.c` (cabecalho `magitek_c1.h`): contas, algarismos, copias para o video, som, listas por linha, ordem dos alvos e lugar de cada inimigo. Testes em `tools/descomp/rotinas_luta.py`: 70, sem diferenca. Total: 2.103 de 3.646 rotinas (112.790 de 233.545 bytes, 48,3%). Do banco C1 faltam 711 rotinas; a proxima e a partida da luta (C1:102A) e a interrupcao de video (C1:0BA7), que chamam as rotinas graficas do C2 depois de A88F.
+`native/src/magitek_c1.c` (cabecalho `magitek_c1.h`): contas, algarismos, copias para o video, som, listas por linha, ordem dos alvos e lugar de cada inimigo. `magitek_c1b.c`: desenho e mapa dos inimigos, bonecos por listas de pecas, rastro e numeros sobre as cabecas. Testes em `tools/descomp/rotinas_luta.py`: 105, sem diferenca. Total: 2.140 de 3.646 rotinas (115.521 de 233.545 bytes, 49,5%). Do banco C1 faltam 674 rotinas. O proximo passo e a espera do quadro (C1:022A) com a interrupcao de video (C1:0BA7): dela dependem a copia grande (C1:198D) e a partida da luta (C1:102A).
 - O numero em `count_draw` apaga a dezena zero mesmo depois de centena (105 aparece como "1 5"), como no original.
 - `tools/descomp/desmonta.py` mostra um trecho da ROM para leitura (nao guardar a saida aqui) e `cabecalhos.py` refaz as listas de `magitek_c0.h` e `magitek_c1.h`.
 
