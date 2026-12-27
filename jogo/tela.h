@@ -1,0 +1,44 @@
+/* Desenho da interface: texto, vidro fosco, molduras e icones. Unidades: a tela tem sempre 720 de altura. */
+#ifndef JOGO_TELA_H
+#define JOGO_TELA_H
+#include <SDL.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+typedef uint32_t Cor; /* 0xAARRGGBB */
+enum { TITULO, CORPO, FORTE };
+enum { ESQUERDA, CENTRO, DIREITA };
+
+#define LATAO 0xffc9a25eu
+#define COBRE 0xff9a6a44u
+#define CREME 0xfff3ead6u
+#define SUAVE 0xffc8c4d6u
+#define APAGADO 0xff8e8ba2u
+#define COR_PV 0xff7fcf9au
+#define COR_PM 0xff7f9df0u
+#define COR_BAIXO 0xffe8a04cu
+#define COR_RUIM 0xffe0705cu
+
+extern float tela_l; /* largura atual, em unidades (1280 numa tela 16:9) */
+
+bool tela_inicia(SDL_Renderer* r);
+void tela_comeca(void);                    /* a cada quadro, antes de desenhar */
+Cor alfa(Cor c, float a);
+void caixa(float x, float y, float l, float a, Cor c);
+void degrade(float x, float y, float l, float a, Cor de, Cor ate, bool horizontal);
+float texto_largura(int fonte, float corpo, const char* s);
+/* y e o topo da linha; devolve a largura */
+float escreve(int fonte, float corpo, float x, float y, int alinha, Cor c, const char* s);
+void escreve_quebrado(int fonte, float corpo, float x, float y, float larg, Cor c, const char* s);
+void barra(float x, float y, float l, float a, float parte, Cor c);
+void anel(float cx, float cy, float raio, float parte, Cor c);
+void icone(const char* desenho, float x, float y, float lado, Cor c);
+void painel(float x, float y, float l, float a, float opaco); /* vidro + moldura de latao */
+void moldura(float x, float y, float l, float a, float opaco);
+
+/* mundo: recebe a imagem do jogo e desenha */
+void mundo_atualiza(const uint32_t* argb);
+void mundo_desenha(float desfoque, bool inteiro); /* desfoque 0 = jogo normal, 1 = fundo de menu; inteiro = sem cortar os lados */
+void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float opaco);
+void retrato_desenha(int n, float x, float y, float lado, float opaco);
+#endif

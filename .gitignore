@@ -9,6 +9,7 @@ __pycache__/
 .venv/
 
 /studio/local_assets/
+jogo/build/
 /build*/
 
 # Commercial input and generated/private data
