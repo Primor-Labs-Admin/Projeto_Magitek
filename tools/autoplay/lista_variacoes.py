@@ -22,7 +22,7 @@ for b in 'AutoCrossbow,Bio Blaster,Chain Saw,NoiseBlaster,Flash,Debilitator,Dril
 for i,l in enumerate(LORE): p('Lore',l,'Lore %02d'%i)
 for d in 'Wind Song,Forest Suite,Desert Aria,Love Sonata,Earth Blues,Water Rondo,Dusk Requiem,Snowman Jazz'.split(','): p('Danca',d)
 for i in range(255): p('Rage',MON[i],'Rage '+MON[i])
-for s in 'Joker Doom,Joker Doom do inimigo,Dive Bomb,H-Bomb,Chocobop,7-Flush,Lagomorph,Mega Flare (Bahamut),Esper sorteado'.split(','): p('Slot',s)
+for s,k in (('Joker Doom',None),('Joker Doom do inimigo',None),('H-Bomb','Slot Trinca de naves'),('Chocobop',None),('7-Flush',None),('Lagomorph',None),('Mega Flare (Bahamut)','Slot Trinca de dragoes'),('Esper sorteado','Slot Trinca de barras')): p('Slot',s,k)
 for k in 'Fight,Row,Defend,Steal,Capture,Runic,Runic absorvendo,Sketch,Control,Mimic,Morph,Revert,Leap,Jump,X Magic,GP Rain,Health,Shock,Possess,MagiTek,Fuga (L+R)'.split(','): p('Comando',k)
 for k in 'Terra Riot Blade,Locke Mirager,Cyan Back Blade,Shadow Shadow Fang,Edgar Royal Shock,Sabin Tiger Break,Celes Spin Edge,Strago Sabre Soul,Relm Star Prism,Setzer Red Card,Mog Moogle Rush,Gogo Punishing Meteor'.split(','): p('Ataque desesperado',k)
 for k in 'Bola de neve (Snowstorm),Charge,Arremesso de amigo'.split(','): p('Umaro',k)
@@ -38,7 +38,7 @@ for i in range(128):
     b=R[0x47AC0+9*i:0x47AC0+9*i+9]
     if b[0]&7 and any(x!=255 for x in b[1:]): p('Loja','%03d %s'%(i,', '.join(ITE[x] for x in b[1:] if x!=255)),'Loja %03d'%i)
 for k in ('Coliseu: luta ganha','Coliseu: luta perdida','Leilao: lance ganho','Leilao: lance recusado','Leilao: outro comprador','Salvar','Carregar','Tent no ponto de salvamento','Derrota (game over)'): p('Tela',k)
-for k in ('Cid salvo','Cid morre','Shadow perdido no Continente Flutuante','Shadow salvo','Cenario Locke primeiro','Cenario Sabin primeiro','Cenario Terra primeiro','Banquete pontuacao baixa','Banquete pontuacao media','Banquete pontuacao maxima','Opera: Celes erra a letra (3 vezes)','Opera: tempo esgotado','Vargas com grupo diferente','Final com todos os 14','Final com o grupo minimo (3)','Final sem Terra no grupo','Sonhos do Shadow'): p('Historia',k)
+for k in ('Cid salvo','Cid morre','Shadow perdido no Continente Flutuante','Shadow salvo','Cenario Locke primeiro','Cenario Sabin primeiro','Cenario Terra primeiro','Banquete pontuacao baixa','Banquete pontuacao media','Banquete pontuacao maxima','Opera: Celes erra a letra e e expulsa','Opera: tempo esgotado','Vargas com grupo diferente','Final com todos os 14','Final com o grupo minimo (3)','Final sem Terra no grupo','Sonhos do Shadow'): p('Historia',k)
 # escolhas: fala com marca de opcao + comando B6
 tr=[]
 for m in range(415):
