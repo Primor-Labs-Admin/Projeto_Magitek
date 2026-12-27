@@ -100,14 +100,14 @@ bool inicio_som(int16_t* a, int n) {
 /* ---- menu ---- */
 
 enum { T_CASA, T_MODS, T_AJUSTES };
-enum { C_VOLTAR, C_JOGAR, C_PONTO, C_MODS, C_AJUSTES, C_SAIR, N_CASA };
-static const struct { const char *nome, *icone, *desc; } casa[N_CASA] = {
-  { "Voltar ao jogo", "M9 4 L3 10 L9 16 M3 10 L15 10 L20 13 L20 18 L16 20 L9 20", "A partida está parada, exatamente onde você deixou." },
-  { "Jogar", "M7 4 L19 12 L7 20 L7 4", "Abre o Final Fantasy VI da sua ROM, com os mods ligados." },
-  { "Ponto guardado", "M6 3 L18 3 L18 21 L12 16 L6 21 L6 3", "Volta direto para o ponto que você guardou com F5." },
-  { "Mods", "M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 L12 2 M3 7 L12 12 L21 7 M12 12 L12 22", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
-  { "Ajustes", "C12 12 4 C12 12 8 M12 1 L12 4 M12 20 L12 23 M1 12 L4 12 M20 12 L23 12 M4 4 L6 6 M18 18 L20 20 M20 4 L18 6 M4 20 L6 18", "Interface, tela e gravações." },
-  { "Sair", "M10 3 L4 3 L4 21 L10 21 M9 12 L21 12 M16 7 L21 12 L16 17", "Fecha o programa." } };
+enum { C_VOLTAR, C_JOGAR, C_PONTO, C_MODS, C_AJUSTES, C_SAIR, N_CASA }; /* a ordem de arte/icones.png */
+static const struct { const char *nome, *desc; } casa[N_CASA] = {
+  { "Voltar ao jogo", "A partida está parada, exatamente onde você deixou." },
+  { "Jogar", "Abre o Final Fantasy VI da sua ROM, com os mods ligados." },
+  { "Ponto guardado", "Volta direto para o ponto que você guardou com F5." },
+  { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
+  { "Ajustes", "Interface, tela e gravações." },
+  { "Sair", "Fecha o programa." } };
 enum { A_INTERFACE, A_CHEIA, A_GRAVAR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
   { "Interface do jogo", "Esper Glass redesenha o menu e a batalha em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
@@ -202,18 +202,17 @@ static void realce(float x, float y, float l, float a, float op) {
 static float lateral_l(void) { float l = tela_l * 0.24f; return l < 270 ? 270 : l > 320 ? 320 : l; }
 
 static void lateral(const Situacao* s) {
-  float op = entra, l = lateral_l(), x = (op - 1) * l, y = 250;
+  float op = entra, l = lateral_l(), x = (op - 1) * l, y = 336;
   char t[40];
   painel(x - 12, -12, l + 12, 744, op);
-  /* esper de vidro: o emblema */
-  icone("M12 1 L17 8 L12 23 L7 8 L12 1 M7 8 L17 8 M12 1 L10 8 L12 23 L14 8 L12 1", x + l / 2 - 57, 62, 104, alfa(LATAO, op));
+  cristal(x + l / 2, 18, op);
   for (int i = 0; i < N_CASA; i++) {
     if (!existe(i, s)) continue;
     bool aqui = i == sel;
     float forca = tela == T_CASA ? 1 : 0.55f;
     if (aqui) realce(x + 12, y, l - 26, 46, op * forca);
-    icone(casa[i].icone, x + 28, y + 12, 22, alfa(aqui ? 0xffecc987u : LATAO, op));
-    escreve(TITULO, 22, x + 64, y + 10, ESQUERDA, alfa(aqui ? CREME : SUAVE, op), i == C_JOGAR && s->partida ? "Recomeçar" : casa[i].nome);
+    icone_menu(i, x + 24, y + 6, op * (aqui ? 1 : 0.8f));
+    escreve(TITULO, 22, x + 72, y + 10, ESQUERDA, alfa(aqui ? CREME : SUAVE, op), i == C_JOGAR && s->partida ? "Recomeçar" : casa[i].nome);
     if (i == C_MODS && mods_ligados()) {
       snprintf(t, sizeof t, "%d", mods_ligados());
       escreve(FORTE, 18, x + l - 28, y + 13, DIREITA, alfa(LATAO, op), t);
@@ -241,13 +240,14 @@ static void faixa(const char* s, float op, Cor c) { /* uma ou duas linhas no pe 
 
 typedef struct { float x, y, l, a, op; } Area;
 
+/* a area devolvida e a do vidro, por dentro do latao; o titulo fica no arco da moldura */
 static Area abre_gaveta(const char* titulo, const char* direita) {
-  float x = lateral_l() + 28;
-  Area v = { x + (1 - gaveta) * 60, 28, tela_l - x - 28, 720 - 28 - 96, gaveta * entra };
-  painel(v.x, v.y, v.l, v.a, v.op);
-  escreve(TITULO, 28, v.x + 28, v.y + 18, ESQUERDA, alfa(CREME, v.op), titulo);
-  escreve(CORPO, 18, v.x + v.l - 28, v.y + 26, DIREITA, alfa(0xffe3c68eu, v.op), direita);
-  degrade(v.x + 28, v.y + 58, v.l - 56, 1, alfa(LATAO, v.op), alfa(LATAO, 0.1f * v.op), true);
+  float x = lateral_l() + 22 + (1 - gaveta) * 60, l = tela_l - lateral_l() - 44, op = gaveta * entra;
+  painel_nobre(x, 60, l, 546, op);
+  Area v = { x + 41, 102, l - 82, 465, op };
+  escreve(TITULO, 27, v.x + v.l / 2, v.y - 16, CENTRO, alfa(CREME, op), titulo);
+  escreve(CORPO, 18, v.x + v.l - 34, v.y + 26, DIREITA, alfa(0xffe3c68eu, op), direita);
+  degrade(v.x + 34, v.y + 54, v.l - 68, 1, alfa(LATAO, op), alfa(LATAO, 0.1f * op), true);
   return v;
 }
 
@@ -337,15 +337,14 @@ static void desenha_ajustes(const Situacao* s) {
 }
 
 static void titulo(void) {
-  float x0 = lateral_l(), cx = (x0 + tela_l) / 2, op = entra * (1 - gaveta), corpo = 58;
+  float x0 = lateral_l(), cx = (x0 + tela_l) / 2, op = entra * (1 - gaveta);
   if (op <= 0.01f) return;
-  float larg = tela_l - x0 - 80, l = texto_largura(TITULO, corpo, "The Magitek Project");
-  if (l > larg) { corpo *= larg / l; l = larg; }
-  escreve(TITULO, corpo, cx + 2, 86, CENTRO, alfa(0xb0000008u, op), "The Magitek Project");
-  escreve(TITULO, corpo, cx, 84, CENTRO, alfa(CREME, op), "The Magitek Project");
-  degrade(cx - l / 2, 164, l / 2, 1.5f, alfa(LATAO, 0), alfa(LATAO, op), true);
-  degrade(cx, 164, l / 2, 1.5f, alfa(LATAO, op), alfa(LATAO, 0), true);
-  escreve(CORPO, 21, cx, 176, CENTRO, alfa(SUAVE, op), "Final Fantasy VI, a partir da sua ROM");
+  float larg = tela_l - x0 - 56;
+  if (larg > 820) larg = 820;
+  float alt = emblema(cx, 14, larg, op), corpo = 52 * larg / 900;
+  /* o vidro da placa: centro a 54,5% da altura */
+  escreve(TITULO, corpo, cx, 14 + alt * 0.545f - corpo * 0.53f, CENTRO, alfa(CREME, op), "The Magitek Project");
+  escreve(CORPO, 20, cx, 14 + alt + 2, CENTRO, alfa(SUAVE, op), "Final Fantasy VI, a partir da sua ROM");
 }
 
 void inicio_desenha(const uint32_t* partida, const Situacao* s) {
