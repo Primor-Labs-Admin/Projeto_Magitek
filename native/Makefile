@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -std=c99 -O2 -Wall -Wextra -Iinclude -fPIC
-SRCS = src/magitek_core.c src/magitek_field.c src/magitek_menu.c src/magitek_battle.c src/magitek_battle_init.c src/magitek_victory.c src/magitek_encounter.c src/magitek_event.c src/magitek_map.c src/magitek_object.c src/magitek_shared.c src/magitek_assets.c src/magitek_persistence.c src/magitek_render.c src/shared/external_pcm.c src/magitek_audio.c vendor/lakesnes/apu.c vendor/lakesnes/dsp.c vendor/lakesnes/spc.c vendor/lakesnes/statehandler.c src/magitek_gfx.c src/magitek_ai.c src/magitek_c2.c src/magitek_c2b.c
-OBJS = build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_battle_init.o build/magitek_victory.o build/magitek_encounter.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_render.o build/external_pcm.o build/magitek_audio.o build/lake_apu.o build/lake_dsp.o build/lake_spc.o build/lake_statehandler.o build/magitek_gfx.o build/magitek_ai.o build/magitek_c2.o build/magitek_c2b.o
+SRCS = src/magitek_core.c src/magitek_field.c src/magitek_menu.c src/magitek_battle.c src/magitek_battle_init.c src/magitek_victory.c src/magitek_encounter.c src/magitek_event.c src/magitek_map.c src/magitek_object.c src/magitek_shared.c src/magitek_assets.c src/magitek_persistence.c src/magitek_render.c src/shared/external_pcm.c src/magitek_audio.c vendor/lakesnes/apu.c vendor/lakesnes/dsp.c vendor/lakesnes/spc.c vendor/lakesnes/statehandler.c src/magitek_gfx.c src/magitek_ai.c src/magitek_c2.c src/magitek_c2b.c src/magitek_c2c.c
+OBJS = build/magitek_core.o build/magitek_field.o build/magitek_menu.o build/magitek_battle.o build/magitek_battle_init.o build/magitek_victory.o build/magitek_encounter.o build/magitek_event.o build/magitek_map.o build/magitek_object.o build/magitek_shared.o build/magitek_assets.o build/magitek_persistence.o build/magitek_render.o build/external_pcm.o build/magitek_audio.o build/lake_apu.o build/lake_dsp.o build/lake_spc.o build/lake_statehandler.o build/magitek_gfx.o build/magitek_ai.o build/magitek_c2.o build/magitek_c2b.o build/magitek_c2c.o
 
 all: build/libmagitek.so build/magitek_native
 
@@ -78,4 +78,7 @@ build/magitek_c2.o: src/magitek_c2.c include/magitek_c2.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build/magitek_c2b.o: src/magitek_c2b.c include/magitek_c2.h | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/magitek_c2c.o: src/magitek_c2c.c include/magitek_c2.h | build
 	$(CC) $(CFLAGS) -c $< -o $@
