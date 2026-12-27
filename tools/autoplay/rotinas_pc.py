@@ -2829,3 +2829,363 @@ def usa(nome,quem,vezes=1):
     for k in range(vezes): E.press('A',4,60)
     fecha(); return hp(quem)
 S.G['usa']=usa
+# ---- quarta parte: variacoes curtas a partir de um ponto-base no meio da luta
+VARDIR=_os.environ['MAGITEK']+'/ff6/variacoes/'
+def slug(t): return ''.join(ch.lower() if ch.isalnum() else '_' for ch in t).strip('_')
+def var_menu(c,maxf=3000):
+    """espera a vez do personagem c (os outros defendem). Devolve a casa dele ou None"""
+    f0=E.frames
+    while E.frames-f0<maxf:
+        if mode(4)!='batalha' and mode(6)!='batalha' and mode()!='batalha': return None
+        if menu_slot() is None: E.run(0,6); continue
+        s=E.r8(0x62CA)&3; d=E.r8(0x3ED8+2*s)
+        if d==c: return s
+        faz(d,s,('defende',)); E.run(0,16)
+    return None
+def var_corre(maxf=900,quer=None):
+    """deixa a acao acontecer; devolve os numeros de golpe vistos em $3410 (muda a cada golpe executado)"""
+    v=[]; f0=E.frames
+    while E.frames-f0<maxf:
+        E.run(0,4); x=E.r8(0x3410)
+        if x!=255 and (not v or v[-1]!=x): v.append(x)
+        if quer is not None and x==quer: E.run(0,300); return v
+    return v
+def var(nome,base,c,acao,quer=None,maxf=900,nota=''):
+    """grava uma variacao: base (em luta) -> menu de c -> acao -> efeito. Registra em ff6/variacoes/feitas.tsv"""
+    p='var_'+slug(nome)
+    if _os.path.exists(RUN+'/pontos/%s.zip'%p): return 'ja existe'
+    S.abre(base); refresh(); PEND.clear(); ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]
+    s=var_menu(c)
+    if s is None: return 'sem menu'
+    a0=(mhp()[:4],bhp(),bpm(s)); r=acao(c,s) if callable(acao) else faz(c,s,acao)
+    if r is False: return 'nao fez'
+    v=var_corre(maxf,quer); a1=(mhp()[:4],bhp(),bpm(s))
+    if quer is not None and quer not in v: return 'nao saiu',v,a0,a1
+    salva(p); g='ff6-var-%s.zip'%p[4:]; pacote(_os.environ['MAGITEK']+'/ff6/gravacoes/variacoes/'+g,base)
+    open(VARDIR+'feitas.tsv','a').write('%s\t%s\t%s\t%s\t%s\n'%(nome,base,p,g,nota or 'golpes %s'%v)); return 'ok',v,a0,a1
+S.G.update(VARDIR=VARDIR,slug=slug,var_menu=var_menu,var_corre=var_corre,var=var)
+def var_esper(n,c=0,base='var_c1'):
+    """grava a invocacao do esper n: equipa no mapa-mundi (var_c1), acha luta e invoca"""
+    nome='Esper '+ESPERS[n]; p='var_'+slug(nome)
+    if _os.path.exists(RUN+'/pontos/%s.zip'%p): return 'ja existe'
+    S.abre(base); refresh(); PEND.clear()
+    for d in ORDER:
+        if d!=c and E.r8(0x161E+37*d)==n:       # outro ja esta com ele: troca pelo de c
+            c=d
+    if E.r8(0x161E+37*c)!=n and esper(c,n) is not True: return 'nao equipou'
+    z=((134,33),(135,33)); E.run(0,30)
+    if not ate_luta(*z): return 'sem luta'
+    ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]; s=var_menu(c)
+    if s is None: return 'sem menu'
+    a0=(mhp()[:4],bhp(),bpm(s)); b_esper(s); v=var_corre(2400,54+n); a1=(mhp()[:4],bhp(),bpm(s))
+    if 54+n not in v: return 'nao saiu',v,a0,a1
+    E.run(0,500); a1=(mhp()[:4],bhp(),bpm(s)); salva(p); g='ff6-var-%s.zip'%p[4:]; pacote(_os.environ['MAGITEK']+'/ff6/gravacoes/variacoes/'+g,base)
+    open(VARDIR+'feitas.tsv','a').write('%s\t%s\t%s\t%s\tgolpes %s\n'%(nome,base,p,g,v)); return 'ok',v,a0,a1
+S.G['var_esper']=var_esper
+def ac_swd(n):
+    """SwdTech de nivel n (0-7): aperta A quando o medidor ($7B82, 32 por nivel) chega la"""
+    def f(c,s):
+        if not sel(s,1): return False
+        E.press('A',4,2)
+        for k in range(1300):
+            if E.r8(0x7B81) and E.r8(0x7B82)>>5==n and E.r8(0x7B82)&31>3: E.press('A',4,16); return True
+            E.run(0,1)
+        return False
+    return f
+def ac_pos(k,cmd=1,extra=1,por_linha=2):
+    """abre o comando da casa cmd e escolhe a posicao k da lista (por_linha colunas)"""
+    def f(c,s):
+        if not sel(s,cmd): return False
+        E.press('A',4,34)
+        for i in range(k//por_linha): E.press('DOWN',3,9)
+        for i in range(k%por_linha): E.press('RIGHT',3,9)
+        E.l.bench_skip(0); E.run(0,3); E.l.bench_skip(1); E.shot(RUN+'/pos.png')
+        E.press('A',4,24)
+        for i in range(extra): E.press('A',4,20)
+        return True
+    return f
+S.G.update(ac_swd=ac_swd,ac_pos=ac_pos)
+def var_corre(maxf=900,quer=None,cmd=None):
+    """deixa a acao acontecer; anota golpes ($3410), itens ($3411) e comandos ($3A7C). Com quer/cmd, para 300 quadros depois de ve-los"""
+    v=[]; f0=E.frames; S.G['vcmd']=C=[]; S.G['vitem']=I=[]; fim=None
+    while E.frames-f0<maxf:
+        E.run(0,2); x=E.r8(0x3410); y=E.r8(0x3A7C); i=E.r8(0x3411)
+        if x!=255 and (not v or v[-1]!=x): v.append(x)
+        if y not in C: C.append(y)
+        if i!=255 and i not in I: I.append(i)
+        if fim is None and (quer is not None or cmd is not None) and (quer is None or x==quer) and (cmd is None or y==cmd): fim=E.frames+400
+        if fim and E.frames>=fim: return v
+    return v
+def var(nome,base,c,acao,quer=None,maxf=1500,nota='',cmd=None,prova=None):
+    """grava uma variacao: base (em luta) -> menu de c -> acao -> efeito. So grava com prova: golpe 'quer', comando 'cmd' ou prova()"""
+    p='var_'+slug(nome)
+    if _os.path.exists(RUN+'/pontos/%s.zip'%p): return 'ja existe'
+    if quer is None and cmd is None and prova is None: return 'sem prova pedida'
+    S.abre(base); refresh(); PEND.clear(); ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]
+    s=var_menu(c)
+    if s is None: return 'sem menu'
+    a0=(mhp()[:4],bhp(),bpm(s)); r=acao(c,s) if callable(acao) else faz(c,s,acao)
+    if r is False: return 'nao fez'
+    v=var_corre(maxf,quer,cmd); a1=(mhp()[:4],bhp(),bpm(s)); C=S.G['vcmd']; I=S.G['vitem']
+    if (quer is not None and quer not in v) or (cmd is not None and cmd not in C) or (prova is not None and not prova(v,C,I)): return 'nao saiu',v,C,I,a0,a1
+    salva(p); g='ff6-var-%s.zip'%p[4:]; pacote(_os.environ['MAGITEK']+'/ff6/gravacoes/variacoes/'+g,base)
+    open(VARDIR+'feitas.tsv','a').write('%s\t%s\t%s\t%s\t%s\n'%(nome,base,p,g,nota+' golpes %s comandos %s itens %s'%(v,C,[ITEMS[i] for i in I]))); return 'ok',v,C,I,a0,a1
+S.G.update(var_corre=var_corre,var=var)
+def ac_slot(w,cmd=1):
+    """slots do Setzer: para as tres rodas com esperas w=(a,b,c)"""
+    def f(c,s):
+        if not sel(s,cmd): return False
+        E.press('A',4,20)
+        for x in w: E.run(0,x); E.press('A',4,12)
+        E.shot(RUN+'/slot.png'); return True
+    return f
+S.G['ac_slot']=ac_slot
+def segue_grafo(L,alvo,lim=40):
+    """anda ate alvo(m,x,y) pelo grafo L (varredura .ar), passo a passo; luta no caminho e recalcula a rota depois de cada desvio"""
+    for v in range(lim):
+        p=caminho_curto(L,alvo)
+        if p is None: return 'sem caminho',mapid(),pos()
+        if p=='': return 'ok',mapid(),pos()
+        for d in p:
+            m,a=mapid(),pos(); E.press(DIRS[d][2],6,10)
+            for w in range(120):
+                if idle(): break
+                if inbattle() or mode(6)=='batalha': break
+                E.run(0,8)
+            if not idle():
+                r=segue(30000); refresh()
+                if 'derrota' in str(r) or mapid() in (5,22): return 'derrota',mapid(),pos()
+                if any(hp(c)[0]<.5*hp(c)[1] for c in ORDER): cuida(0.75)
+                break
+            if (mapid(),pos())==(m,a): break
+    return 'limite',mapid(),pos()
+def inv_(): return {E.r8(0x1869+i):E.r8(0x1969+i) for i in range(256) if E.r8(0x1869+i)!=255}
+S.G.update(segue_grafo=segue_grafo,inv_=inv_)
+REEL=[[E.rom[0x2A800+32*k+2*i] for i in range(16)] for k in range(3)]   # 0 sete 1 dragao 2 barra 3 nave 4 chocobo 5 diamante
+def ac_slots(alvo,cmd=1,lim=30):
+    """slots do Setzer mirando alvo=(a,b,c). O sorteio e a tabela C0FD00[$72] lida ao parar a 1a roda; $72 anda a cada uso.
+    A trinca do simbolo k so fecha se sorteio & mascara[k]==0; ate la gasta usos com combinacao qualquer (Lagomorph)"""
+    masc=E.rom[0x17EE1:0x17EE7]
+    def roda(k,sim):
+        for w in range(140):
+            if REEL[k][((E.r8(0x7B8C+k)-9)&255)>>4]==sim: break
+            E.run(0,1)
+        E.press('A',2,38); return REEL[k][E.r8(0x7B8C+k)>>4]
+    def f(c,s):
+        for n in range(lim):
+            v=E.rom[0xFD00+E.r8(0x72)]; ok=len(set(alvo))>1 or v&masc[alvo[0]]==0; q=alvo if ok else (0,4,5)
+            if not sel(s,cmd): return False
+            E.press('A',4,20); r=tuple(roda(k,q[k]) for k in range(3)); E.press('A',4,2); S.G['rodas']=(n,hex(v),r)
+            if ok and r==tuple(alvo): return True
+            s=var_menu(c)
+            if s is None: return False
+        return False
+    return f
+S.G.update(REEL=REEL,ac_slots=ac_slots)
+def NOMEG(i):
+    """nome do golpe i (magia, esper, ou tabela de ataques)"""
+    t=lambda b:''.join(chr(65+v-0x80) if 0x80<=v<=0x99 else chr(97+v-0x9a) if 0x9a<=v<=0xb3 else chr(48+v-0xb4) if 0xb4<=v<=0xbd else {0xbf:'?',0xbe:'!',0xc4:'-',0xc5:'.',0xc3:"'"}.get(v,' ') for v in b).strip()
+    return SP[i] if i<54 else ESPERS[i-54] if i<81 else t(E.rom[0x26F7B9+10*(i-81):0x26F7B9+10*(i-81)+10])
+S.G['NOMEG']=NOMEG
+def var_rel(nome,base,c,rels,acao,cmd=None,quer=None,prova=None,maxf=2000,nota='',antes=None,guarda=True):
+    """variacao que comeca no mapa-mundi: veste rels [(casa,reliquia)] em c, acha luta e faz a acao. A base e o ponto do mapa-mundi"""
+    p='var_'+slug(nome)
+    if _os.path.exists(RUN+'/pontos/%s.zip'%p): return 'ja existe'
+    S.abre(base); refresh(); PEND.clear()
+    for q,(k,r) in enumerate(rels): 
+        x=reliquia(c,k,r)
+        if r not in str(x): return 'nao vestiu',r,x
+    if antes: antes()
+    if not ate_luta((134,33),(135,33)): return 'sem luta'
+    ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]; s=var_menu(c)
+    if s is None: return 'sem menu'
+    S.G['menu4']=[E.r8(0x202E+12*s+3*i) for i in range(4)]; a0=(mhp()[:4],bhp()); r=acao(c,s)
+    if r is False: return 'nao fez',S.G['menu4']
+    v=var_corre(maxf,quer,cmd); a1=(mhp()[:4],bhp()); C=S.G['vcmd']; I=S.G['vitem']
+    if (quer is not None and quer not in v) or (cmd is not None and cmd not in C) or (prova is not None and not prova(v,C,I)): E.draw(); E.shot(RUN+'/r0.png'); return 'nao saiu',v,C,I,a0,a1,S.G['menu4']
+    if guarda:
+        salva(p); g='ff6-var-%s.zip'%p[4:]; pacote(_os.environ['MAGITEK']+'/ff6/gravacoes/variacoes/'+g,base)
+        open(VARDIR+'feitas.tsv','a').write('%s\t%s\t%s\t%s\t%s\n'%(nome,base,p,g,nota+' golpes %s comandos %s'%(v,C)))
+    return 'ok',v,C,I,a0,a1
+S.G['var_rel']=var_rel
+def grava_var(nome,base,nota=''):
+    """fecha uma variacao feita a mao: ponto, pacote e linha em feitas.tsv"""
+    p='var_'+slug(nome); g='ff6-var-%s.zip'%p[4:]
+    if _os.path.exists(RUN+'/pontos/%s.zip'%p): return 'ja existe'
+    salva(p); pacote(_os.environ['MAGITEK']+'/ff6/gravacoes/variacoes/'+g,base); open(VARDIR+'feitas.tsv','a').write('%s\t%s\t%s\t%s\t%s\n'%(nome,base,p,g,nota)); return 'ok'
+def var_item(nome,base,quem):
+    """item no menu do campo: usa em 'quem'; prova = a quantidade caiu ou o estado do personagem mudou"""
+    if _os.path.exists(RUN+'/pontos/var_%s.zip'%slug('Item no menu '+nome)): return 'ja existe'
+    S.abre(base); refresh(); PEND.clear(); f=lambda:(hp(quem),mp(quem),E.r8(0x1614+37*quem)); j=islot(nome)
+    if j is None: return 'sem '+nome
+    a=f(); n=E.r8(0x1969+j); usa(nome,quem); E.run(0,60); j=islot(nome); d=0 if j is None else E.r8(0x1969+j); b=f()
+    if d==n and a==b: return 'nao mudou',a
+    return grava_var('Item no menu '+nome,base,'em %s: %s -> %s, restam %d'%(NM[quem],a,b,d)),a,b,n,d
+S.G.update(grava_var=grava_var,var_item=var_item)
+def var_lojas(rua,mundo_ruina=True,seg=250,prof=2):
+    """grava uma variacao por loja alcancavel a partir do ponto 'rua' (na rua da cidade): entra, percorre Buy e Sell, sai do menu"""
+    import lojas as _lj
+    t0=_time.time(); S.abre(rua); refresh(); PEND.clear(); m0=mapid(); tr={(x[2],x[5]) for x in _lj.alvos() if x[1]=='npc'}; out=[]
+    al=_lj.alvos(); K=[x[0] for x in al]; alvo=set()
+    for i in range(0xA0000,0xCE600):
+        if R[i]==0x9B and R[i+1]<87:
+            j=_bis.bisect_right(K,i-0xA0000)-1
+            for x in al:
+                if x[0]==K[j] and x[1]=='npc' and i-0xA0000-K[j]<210: alvo.add((x[2],x[5]))
+    LM={m for m,n in alvo}
+    def loja_aqui(n):
+        for k in range(3):
+            S.G['pare']=0; r=fala(n)
+            if mode()=='menu': break
+            if not idle(): segue(3000)
+        if mode()!='menu': return 'sem menu %s'%str(r)[:60]
+        E.run(0,40); k=E.r8(0x201); nome='Loja %03d'%k; l=[a for a,b in loja(k)]
+        if _os.path.exists(RUN+'/pontos/var_%s.zip'%slug(nome)): fecha(); return nome+' ja existe'
+        cur(0,3); E.press('A',4,60)
+        for i in range(len(l)): cur(i); E.run(0,40)
+        E.press('B',4,50); cur(1,3); E.press('A',4,60)
+        for i in range(6): E.press('DOWN',4,14)
+        E.press('B',4,50); fecha(); E.run(0,40)
+        return nome,grava_var(nome,rua,'mapa %d npc %d: %s'%(mapid(),n,', '.join(l)))
+    vistos=set(); fila=[()]
+    while fila and _time.time()-t0<seg:
+        cam=fila.pop(0); S.abre(rua); refresh(); PEND.clear(); ok=True
+        for x,y in cam:
+            m=mapid(); entra(x,y); E.run(0,40)
+            if mapid()==m: ok=False; break
+        if not ok or (mapid(),pos()) in vistos or mapid() in (0,1): continue
+        vistos.add((mapid(),pos())); st=foto_estado()
+        for m,n in sorted(alvo):
+            if m==mapid() and any(q[0]==n for q in npcs()):
+                volta_estado(st); refresh()
+                try: r=loja_aqui(n)
+                except Exception as e: r='erro '+repr(e)[:90]
+                out.append((cam,m,n,r)); print('  ',cam,m,n,r,flush=True)
+        volta_estado(st); refresh()
+        if len(cam)<prof: fila+=[cam+((e[0],e[1]),) for e in saidas() if e[2] not in (511,m0) and (e[2] in LM or prof>2) and (e[2]!=mapid() or prof>2)]
+    return len(out),int(_time.time()-t0)
+import bisect as _bis
+S.G['var_lojas']=var_lojas
+DES={0:(240,'Terra Riot Blade'),1:(241,'Locke Mirager'),2:(242,'Cyan Back Blade'),3:(243,'Shadow Shadow Fang'),4:(244,'Edgar Royal Shock'),5:(245,'Sabin Tiger Break'),6:(246,'Celes Spin Edge'),7:(247,'Strago Sabre Soul'),8:(248,'Relm Star Prism'),9:(249,'Setzer Red Card'),10:(250,'Mog Moogle Rush'),12:(251,'Gogo Punishing Meteor')}
+def desesperado(base,c,seg=100,cmd0=0,ajuda=None):
+    """ataque desesperado (codigo C2/15C8): $3A3F>=3 (luta ja durou), bit 2 de $3EE5 (vida<1/8), 1 em 16, uma vez por luta ($3F2F). So botoes.
+    'ajuda' lanca magias (Stop, Scan, Slow) entre as tentativas: mexe no sorteio e segura o inimigo"""
+    q,n=DES[c]; nome='Ataque desesperado '+n
+    if _os.path.exists(RUN+'/pontos/var_%s.zip'%slug(nome)): return 'ja existe'
+    t0=_time.time(); H=[]; S.abre(base); refresh(); PEND.clear(); ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]
+    i=ORDER.index(c); quase=lambda: E.r8(0x3EE5+2*i)&2 and bhp()[i]>0
+    if not quase(): return 'vida alta ou caiu',bhp(),E.r8(0x3A3F)
+    if ajuda is None: ajuda=max((d for d in ORDER if d<12 and d!=c),key=lambda d:bhp()[ORDER.index(d)])
+    st=foto_estado()
+    for k in range(400):
+        if _time.time()-t0>seg: break
+        volta_estado(st); E.run(0,1+7*(k%5)); ok=True
+        for j in range(k%13):
+            s=var_menu(ajuda,1500)
+            if s is None or not quase(): ok=False; break
+            faz(ajuda,s,('magia',('Stop','Slow','Scan','Stop')[(j+k)%4])); E.run(0,20)
+        s=var_menu(c,1500) if ok else None
+        if s is None or not quase(): H.append('x'); continue
+        sel(s,cmd0); E.press('A',4,20); E.press('A',4,2); ok=False
+        for z in range(400):
+            E.run(0,2)
+            if E.r8(0x3F2F)>>i&1: ok=True; break
+            if E.r8(0x3A7D)==2*i and E.r8(0x3A7C)==0 and z>120: break
+        if ok: g=var_corre(700); return grava_var(nome,base,'golpe %d, tentativa %d, vistos %s'%(q,k+1,g)),k,bhp(),mhp()[:3],g
+        H.append(E.r8(0x3410))
+    return 'nao saiu',len(H),H[-12:],bhp()
+S.G.update(DES=DES,desesperado=desesperado)
+def base_des(base,nome,ventou=6,para=None):
+    """na luta de 'base': para o inimigo com Stop, espera o relogio e lanca W Wind (vida de todos a 1/16); grava o ponto 'nome'"""
+    S.abre(base); refresh(); PEND.clear(); ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]; f0=E.frames
+    for c in (para or [d for d in ORDER if d<12 and E.r8(0x1A6E+54*d+SP.index('Stop'))==255][:3]):
+        s=var_menu(c)
+        if s is None: return 'sem menu'
+        faz(c,s,('magia','Stop')); var_corre(260)
+        if E.r8(0x3EF8+8)&0x10: break
+    while E.r8(0x3A3F)<3 and E.frames-f0<15000 and inbattle():
+        if menu_slot() is not None: s=E.r8(0x62CA)&3; faz(E.r8(0x3ED8+2*s),s,('defende',))
+        E.run(0,10)
+    s=var_menu(ventou)
+    if s is None: return 'sem menu do vento'
+    r=faz(ventou,s,('magia','W Wind')); var_corre(700,SP.index('W Wind')); return salva(nome),bhp(),mhp()[:3],E.r8(0x3A3F)
+S.G['base_des']=base_des
+def forma_mons(f):
+    b=E.rom[0xF6200+15*f:0xF6200+15*f+15]; return [b[2+i]|((b[14]>>i)&1)<<8 for i in range(6) if b[1]>>i&1 and b[2+i]!=255]
+def rages(): return {8*i+j for i in range(32) for j in range(8) if E.r8(0x1D2C+i)>>j&1}
+def salta_veldt(a,b,seg=100,maxl=9999):
+    """Veldt com o Gau: se a formacao tem rage novo, Leap; com o Gau e sem novidade, foge; sem o Gau, vence as lutas ate ele voltar. Derrota (rages somem) volta a foto de antes"""
+    t0=_time.time(); H=[]; k=0; n0=len(rages()); der=0
+    while _time.time()-t0<seg and k<maxl:
+        refresh(); tem=11 in ORDER; st=foto_estado(); r0=len(rages())
+        if not ate_luta(a,b): return 'sem luta',wpos(),H
+        k+=1; f=E.r16(0x11E0); novo=[m for m in forma_mons(f) if m<255 and m not in rages()]; ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]; tipo='.'
+        if tem and novo:
+            s=var_menu(11,6000); tipo='L'
+            if s is not None and sel(s,1):
+                E.press('A',4,20); E.press('A',4,20)
+                for i in range(200):
+                    if not inbattle(): break
+                    E.run(0,20)
+        elif tem or 'Cactrot' in mons() or der and k%2:
+            tipo='f'; f0=E.frames
+            while inbattle() and E.frames-f0<5000: E.run('L+R',30)
+        if inbattle():
+            with _cl.redirect_stdout(_io.StringIO()): S.G['bfight'](maxf=30000)
+        E.run(0,60)
+        if not idle() and mode(4)!='mundo': segue(3000)
+        refresh()
+        if len(rages())<r0 or mapid() not in (0,1) or abs(wpos()[0]-a[0])>4 or not any(hp(c)[0] for c in ORDER):
+            der+=1; volta_estado(st); refresh(); E.run(0,40+31*der); H.append((f,'X',r0)); k-=1
+            if der>12: return 'derrotas demais',H
+            continue
+        H.append((f,tipo,len(rages())))
+        if any(hp(c)[0]<.55*hp(c)[1] for c in ORDER):
+            with _cl.redirect_stdout(_io.StringIO()): cuida(.8)
+        if any(mp(c)<.25*(E.r16(0x160F+37*c)&0x3FFF) for c in ORDER if c<12) or any(hp(c)[0]==0 for c in ORDER):
+            with _cl.redirect_stdout(_io.StringIO()):
+                for c in ORDER:
+                    if hp(c)[0]==0: usa('Fenix Down',c)
+                descansa()
+    return k,len(rages())-n0,'novos; total',len(rages()),H,11 in ORDER,E.frames
+S.G.update(forma_mons=forma_mons,rages=rages,salta_veldt=salta_veldt)
+def var_escolha(d,k,base,lim=5000):
+    """responde a pergunta d (numero da fala) com a opcao k a partir do ponto 'base' (a pergunta ja na tela) e segue a cena ate a proxima pergunta, luta, menu ou controle"""
+    nome='Escolha %x.%d'%(d,k)
+    if _os.path.exists(RUN+'/pontos/var_%s.zip'%slug(nome)): return 'ja existe'
+    S.abre(base); refresh(); PEND.clear(); f0=E.frames
+    for i in range(60):
+        if E.r8(0x56F)>k and E.r8(0xBA): break
+        E.run(0,10)
+    E.run(0,40); n0=E.r8(0x56F)
+    if E.r16(0xD0)!=d or n0<=k: return 'pergunta fora da tela',hex(E.r16(0xD0)),n0
+    for q in range(4*n0):
+        if E.r8(0x56E)==k: break
+        E.press('DOWN' if q<2*n0 else 'RIGHT',3,12)
+    if E.r8(0x56E)!=k: return 'cursor nao chega',E.r8(0x56E)
+    fe=False
+    for q in range(10):
+        E.press('A',4,36)
+        if E.r8(0x56F)!=n0 or E.r16(0xD0)!=d or not E.r8(0xBA): fe=True; break
+    if not fe: return 'nao fechou'
+    b=_io.StringIO(); S.G['pare']=1
+    try:
+        with _cl.redirect_stdout(b): r=cena(lim)
+    finally: S.G['pare']=0
+    E.run(0,90); fl=re.findall(r'(?m)^  ([0-9a-f]+):',b.getvalue()); nota='mapa %d; depois: %s; falas %s'%(mapid(),str(r).replace('\t',' ').replace('\n',' ')[:80],' '.join(fl[:12]))
+    return grava_var(nome,base,nota),E.frames-f0,nota
+def todas_escolhas(seg=100):
+    """grava as respostas que faltam de todas as perguntas ja congeladas em escolhas.tsv"""
+    t0=_time.time(); vis={}
+    for l in open(VARDIR+'escolhas.tsv'):
+        x=l.rstrip('\n').split('\t'); vis.setdefault(int(x[0],16),(int(x[2]),x[5],int(x[3])))
+    for d,(n,b,fe) in sorted(vis.items()):
+        for k in range(n):
+            if _time.time()-t0>seg: return 'tempo'
+            if _os.path.exists(RUN+'/pontos/var_%s.zip'%slug('Escolha %x.%d'%(d,k))) or not _os.path.exists(RUN+'/pontos/%s.zip'%b): continue
+            try: r=var_escolha(d,k,b)
+            except Exception as e: r='ERRO '+repr(e)[:120]
+            print('%x.%d'%(d,k),b,str(r)[:230],flush=True)
+    return 'fim'
+import re
+S.G.update(var_escolha=var_escolha,todas_escolhas=todas_escolhas)
