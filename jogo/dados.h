@@ -19,6 +19,8 @@ const char* desc_item(int i);
 const char* desc_magia(int i);
 const char* desc_esper(int i);
 const char* bonus_esper(int i);
+int tipo_bonus(int i);                    /* 0 outro, 1 PV, 2 PM, 3 vigor, 4 velocidade, 5 resistencia, 6 magia */
+bool pode_usar(int ator, int item);
 int custo_magia(int i);
 /* k de 0 a 4: magia ensinada e velocidade; false se vazio */
 bool esper_ensina(int esper, int k, int* magia, int* velocidade);

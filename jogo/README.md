@@ -40,6 +40,8 @@ Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.stat
 O menu original continua rodando, escondido, e aplica todas as regras. O programa lê a memória do jogo para desenhar a tela nova e só aperta os botões que uma pessoa apertaria. Nada é escrito na memória, por isso as gravações se repetem em qualquer núcleo igual. O cenário atrás do menu é uma segunda cópia do jogo, sem botões apertados.
 
 - Redesenhados: barra lateral, dock da equipe, formação, itens, magia, espers, equipamento e relíquias.
+- Espers: Y filtra pelo bônus de nível (PV, PM, vigor, velocidade, resistência, magia). O anel mostra quanto a pessoa já aprendeu de cada esper.
+- Transferir: passa as relíquias e a esper de uma pessoa para outra da equipe (A), ou troca os dois conjuntos (Y). O programa percorre as telas originais mais depressa que o normal e confere a ficha a cada passo. O que a outra pessoa não pode usar fica onde estava. Quem está fora da equipe não entra, porque o menu original não o alcança.
 - Tela original dentro da moldura nova: técnicas, status, ajustes e salvar.
 - Sem mudança: lojas e título.
 
@@ -64,3 +66,5 @@ Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à mem
 ## Teste por roteiro
 
 `--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes).
+
+Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha termina igual nas duas interfaces. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
