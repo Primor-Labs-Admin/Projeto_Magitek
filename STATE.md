@@ -118,6 +118,12 @@ No C2 antes de 6800 sobram oito entradas sem o selo de conferida. Seis têm vers
 - Comportamentos do original mantidos: depois de encostar em alguem, a vez continua com o personagem tocado, mas alguns comandos de roteiro voltam ao dono da vez (`$DA`); o encontro para o objeto 0, nao o da frente.
 - O laco do campo e `mg_c0_field(w, rom)`: um quadro por volta (`mg_c0_field_frame`), conferido inteiro contra o original com estados sorteados. Faltam no campo o trecho C0:D397 a D57C e rotinas soltas. O laco ainda depende de partes sem C: graficos de batalha (C1), mapa-mundi (EE) e som (C5). Nada disso esta ligado a `jogo/`.
 - Ao fim deste lote: 2.034 das 3.646 rotinas conferidas (107.786 de 233.545 bytes de instrucao, 46,2%). Pytest: 2.775 passaram, 33 pulados; `bancada/tests/page_test.py` ficou de fora por falta do Playwright para Python.
+
+### Batalha na tela, em andamento (27/12/2026)
+`native/src/magitek_c1.c` (cabecalho `magitek_c1.h`): contas, algarismos, copias para o video, som, listas por linha, ordem dos alvos e lugar de cada inimigo. Testes em `tools/descomp/rotinas_luta.py`: 70, sem diferenca. Total: 2.103 de 3.646 rotinas (112.790 de 233.545 bytes, 48,3%). Do banco C1 faltam 711 rotinas; a proxima e a partida da luta (C1:102A) e a interrupcao de video (C1:0BA7), que chamam as rotinas graficas do C2 depois de A88F.
+- O numero em `count_draw` apaga a dezena zero mesmo depois de centena (105 aparece como "1 5"), como no original.
+- `tools/descomp/desmonta.py` mostra um trecho da ROM para leitura (nao guardar a saida aqui) e `cabecalhos.py` refaz as listas de `magitek_c0.h` e `magitek_c1.h`.
+
 `conferidor.py --so EXPRESSAO --grava` confere so as funcoes escolhidas e atualiza as linhas delas.
 
 Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor, rodar com `--grava` e depois `tools/descomp/estado.py`.

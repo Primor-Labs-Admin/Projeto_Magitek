@@ -26,7 +26,7 @@ static uint8_t rd(void *m, uint32_t a){
         if(b->reg && o == 0x2180){ uint8_t v = b->w[b->wm]; b->wm = (b->wm + 1) & 0x1ffff; return v; }
         if(b->reg && o >= 0x2140 && o < 0x2144) return b->porta[o & 3];          /* respostas do som */
         if(b->reg && (o == 0x4210 || o == 0x4211)) return 0x80;
-        if(b->reg && (o == 0x2137 || o == 0x213c || o == 0x213d)) return 0;     /* linha da tela em desenho: sempre a primeira */
+        if(b->reg && (o == 0x2137 || o == 0x213c || o == 0x213d || o == 0x213f)) return 0;     /* linha da tela em desenho: sempre a primeira */
         if(b->reg && o >= 0x4218 && o <= 0x421b) return (uint8_t)(b->pad[(o - 0x4218) >> 1] >> (8 * (o & 1)));
         if(b->reg && o == 0x4212) return 0x40;                             /* sempre no apagar da linha */
         if(o == 0x4214) return (uint8_t)b->quot;

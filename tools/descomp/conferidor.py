@@ -19,6 +19,7 @@ import rotinas_desenho
 import rotinas_efeitos
 import rotinas_janelas
 import rotinas_mapa
+import rotinas_luta
 import rotinas_menu
 import rotinas_movimento
 import rotinas_telas
@@ -26,8 +27,8 @@ import rotinas_telas
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC20000, 0xC26800), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
-PREFIXO = {0xC0: "mg_c0_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
+PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
 BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 
@@ -88,7 +89,7 @@ ROTINAS = []
 def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=(), db=0x7E, vezes=None, passos=2000000):
     """args: letras w r x y v(8 bits em A) h(parte alta de A) a(16 bits em A) o(X de 16 bits) u(Y de 16 bits) c(carry) k K(constante de 8 ou 16 bits); ret: tipo de retorno em C;
     saida: (registradores) -> valor equivalente ao retorno; k: constante passada ao C;
-    db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela); vezes: limite de casos das que nao dependem do sorteio;
+    db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela, que o banco C1 tambem usa); vezes: limite de casos das que nao dependem do sorteio;
     bloco: trecho da lista original que reune varias entradas de tabela (somadas em blocos());
     cobre: outros enderecos de entrada que este mesmo teste percorre, como {rotina da lista: entradas}."""
     ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre), db=db, vezes=vezes, passos=passos))
@@ -1334,6 +1335,7 @@ rotinas_movimento.registra(sys.modules[__name__])
 rotinas_desenho.registra(sys.modules[__name__])
 rotinas_efeitos.registra(sys.modules[__name__])
 rotinas_mapa.registra(sys.modules[__name__])
+rotinas_luta.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
@@ -1381,7 +1383,7 @@ class Conferidor:
         """Devolve dict com casos iguais e a primeira diferenca, se houver."""
         f = getattr(self.c, self.nome(t)); f.restype = t["ret"]
         cover = (C.c_uint8 * len(self.rom))()
-        n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t
+        n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t or t["end"] >> 16 == 0xC1
         nome = self.nome(t) + ("" if t["k"] is None else f"[{t['k']:02X}]")
         res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
         for i in range(n):
