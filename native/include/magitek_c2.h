@@ -267,6 +267,23 @@ void mg_c2_monster_load(uint8_t *w, const uint8_t *rom, uint16_t monster, uint8_
 void mg_c2_monsters_load(uint8_t *w, const uint8_t *rom);           /* C2:2EE1 */
 void mg_c2_formation_change(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:5072 */
 
+/* Laco principal da batalha (magitek_c2g.c). */
+uint16_t mg_c2_confused_choice(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:0420 */
+void mg_c2_action_choose(uint8_t *w, const uint8_t *rom, uint8_t x);/* C2:031C */
+void mg_c2_turn_prepare(uint8_t *w, const uint8_t *rom, uint8_t x); /* C2:2188 */
+void mg_c2_turn_run(uint8_t *w, const uint8_t *rom, uint8_t x);     /* C2:00F9 */
+void mg_c2_counter_run(uint8_t *w, const uint8_t *rom, uint8_t x);  /* C2:4B7B */
+void mg_c2_equip_changed(uint8_t *w, const uint8_t *rom);           /* C2:2095 */
+void mg_c2_enemy_list(uint8_t *w);                                  /* C2:5C73 */
+unsigned mg_c2_loop_before_end(uint8_t *w, const uint8_t *rom);     /* C2:0019-0080 */
+unsigned mg_c2_loop_after_end(uint8_t *w, const uint8_t *rom);      /* C2:0084-00C4 */
+uint16_t mg_c2_command_fix(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t command, uint8_t attack);/* C2:4D89 */
+void mg_c2_menu_orders(uint8_t *w, const uint8_t *rom);             /* C2:4D1F */
+void mg_c2_wait_tick(uint8_t *w, uint8_t x);                        /* C2:1193 */
+void mg_c2_counters_tick(uint8_t *w, const uint8_t *rom);           /* C2:5A83 */
+void mg_c2_gauges_copy(uint8_t *w);                                 /* C2:5C54 */
+void mg_c2_clock(uint8_t *w, const uint8_t *rom);                   /* C2:111B */
+
 #ifdef __cplusplus
 }
 #endif

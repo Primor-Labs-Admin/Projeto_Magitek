@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "cpu.h"
-typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; } Regs;
+typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[31]; uint16_t pc; } Regs;
 typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
@@ -70,11 +70,12 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             c->sp += 2;
             if(c->pc == 0xffff && c->sp == 0x1f1) break;
         }
+        if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081)) break;   /* recomeco do laco e teste de fim da luta */
         if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = 1;
         cpu_runOpcode(c);
         if(b.bad) break;
     }
-    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->bad = b.bad;
+    r->a = c->a; r->x = c->x; r->y = c->y; r->c = c->c; r->steps = n; r->pc = c->pc; r->bad = b.bad;
     cpu_free(c);
     return b.bad ? 2 : n >= limit ? 1 : 0;
 }
