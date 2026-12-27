@@ -17,6 +17,7 @@ void menu_depois(int brilho);
 /* Imagem que deve ficar atras da interface (NULL = a do proprio jogo) */
 const uint32_t* menu_cenario(void);
 float menu_abertura(void); /* 0 fechado, 1 aberto */
+int menu_pressa(void);     /* quantos quadros do jogo rodar para cada um da tela */
 void menu_desenha(const uint32_t* original);
 void menu_esquece(void);   /* depois de carregar um estado ou religar */
 extern bool menu_moderno;  /* false = menu de 1994 */

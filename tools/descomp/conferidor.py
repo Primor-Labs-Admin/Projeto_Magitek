@@ -15,7 +15,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rotinas_campo
+import rotinas_desenho
+import rotinas_efeitos
+import rotinas_janelas
+import rotinas_mapa
 import rotinas_menu
+import rotinas_movimento
 import rotinas_telas
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -1324,6 +1329,11 @@ rotina(0xC247ED, "battle_end", "wr", U, lambda q: {0x19: 1, 0xCA: 2, 0x16: 3}.ge
 rotinas_menu.registra(sys.modules[__name__])
 rotinas_telas.registra(sys.modules[__name__])
 rotinas_campo.registra(sys.modules[__name__])
+rotinas_janelas.registra(sys.modules[__name__])
+rotinas_movimento.registra(sys.modules[__name__])
+rotinas_desenho.registra(sys.modules[__name__])
+rotinas_efeitos.registra(sys.modules[__name__])
+rotinas_mapa.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
@@ -1390,7 +1400,7 @@ class Conferidor:
                 self.segue(k.roteiro, q)
             st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
             if st:
-                res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x})"; break
+                res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x}, em {q.pc:04X})"; self.ruim = k; break
             args, tipos, extra = [], [], []
             for l in t["args"]:
                 if l in "RIHXY":

@@ -559,6 +559,7 @@ int main(int argc, char** argv) {
         if (toca && !no_inicio) snes_setSamples(jogo, a, quer);
         if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
+      for (int i = n; !no_inicio && i < menu_pressa() * n; i++) um_quadro(b); /* a transferencia de conjunto passa por varias telas */
       devido = depressa ? 0 : devido - n;
       desenha();
       SDL_RenderPresent(r);

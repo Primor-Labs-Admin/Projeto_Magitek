@@ -112,7 +112,12 @@ No C2 antes de 6800 sobram oito entradas sem o selo de conferida. Seis têm vers
 - O teste `event_run` com `cena` pega cenas de verdade (pisos, pessoas e entradas dos mapas), anda ate 60 comandos e compara dali ate a proxima espera.
 - Mapa-mundi, finais e outros programas ainda sem versao em C saem por `mg_c0_set_module_hook`; as respostas do som chegam por `mg_hw_set_sound_ports`.
 - Defeitos do original mantidos: as saidas "volta por onde entrou" leem uma opcao de outra saida, e o bonus de 1/8 de MP desloca a tabela do comando 8C.
-- Faltam no campo: movimento dos objetos, texto das conversas, desenho e carga do mapa, encontros.
+### Campo, segunda parte (27/12/2026)
+`native/src/magitek_c0c.c` (conversas, janelas, titulos, cores e pisos animados, descompactador C0:046C), `c0d.c` (movimento, roteiros dos objetos, passo do jogador, portas, baus), `c0e.c` (desenho dos personagens), `c0f.c` (efeitos de tela), `c0g.c` (jogo novo, relogios, entradas, encontros, botao do menu), `c0h.c` (carga e desenho das tres camadas do mapa) e `c0i.c` (listas linha a linha: rolagem, janelas, luz, mosaico) e `c0j.c` (interrupcoes de video, carga completa do mapa, passagem para a batalha, o mapa-mundi e o menu, fim de jogo e o laco principal). Testes em `tools/descomp/rotinas_janelas.py`, `rotinas_movimento.py`, `rotinas_desenho.py`, `rotinas_efeitos.py` e `rotinas_mapa.py`.
+- As tres camadas usam as mesmas funcoes, com o numero da camada (0 a 2); no original cada uma tem a sua copia.
+- Comportamentos do original mantidos: depois de encostar em alguem, a vez continua com o personagem tocado, mas alguns comandos de roteiro voltam ao dono da vez (`$DA`); o encontro para o objeto 0, nao o da frente.
+- O laco do campo e `mg_c0_field(w, rom)`: um quadro por volta (`mg_c0_field_frame`), conferido inteiro contra o original com estados sorteados. Faltam no campo o trecho C0:D397 a D57C e rotinas soltas. O laco ainda depende de partes sem C: graficos de batalha (C1), mapa-mundi (EE) e som (C5). Nada disso esta ligado a `jogo/`.
+- Ao fim deste lote: 2.034 das 3.646 rotinas conferidas (107.786 de 233.545 bytes de instrucao, 46,2%). Pytest: 2.775 passaram, 33 pulados; `bancada/tests/page_test.py` ficou de fora por falta do Playwright para Python.
 `conferidor.py --so EXPRESSAO --grava` confere so as funcoes escolhidas e atualiza as linhas delas.
 
 Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor, rodar com `--grava` e depois `tools/descomp/estado.py`.

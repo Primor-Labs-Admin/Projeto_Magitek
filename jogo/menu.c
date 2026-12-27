@@ -19,9 +19,9 @@ bool menu_moderno = true;
 enum { E_MENU = 0x05, E_PESSOA = 0x06, E_ITENS = 0x08, E_TECNICAS = 0x0a, E_STATUS = 0x0c, E_AJUSTES = 0x0e, E_ORDEM = 0x0f,
        E_ORDEM2 = 0x10, E_ITEM_OPCAO = 0x17, E_ITEM_PEGO = 0x19, E_MAGIAS = 0x1a, E_ESPERS = 0x1e, E_EQUIP = 0x36,
        E_ALVO = 0x3b, E_ALVO_TODOS = 0x3d, E_ESPER = 0x4d, E_RECUSA = 0x34, E_EQUIP_VAGA = 0x55, E_EQUIP_LISTA = 0x57, E_RELIQ = 0x59,
-       E_RELIQ_VAGA = 0x5a, E_RELIQ_LISTA = 0x5b, E_ITEM_ALVO = 0x70 };
+       E_RELIQ_VAGA = 0x5a, E_RELIQ_LISTA = 0x5b, E_RELIQ_TIRA = 0x5c, E_ITEM_ALVO = 0x70 };
 
-enum { O_ITENS, O_MAGIA, O_ESPERS, O_TECNICAS, O_EQUIPAR, O_RELIQUIAS, O_FORMACAO, O_STATUS, O_AJUSTES, O_SALVAR, N_OPCOES };
+enum { O_ITENS, O_MAGIA, O_ESPERS, O_TECNICAS, O_EQUIPAR, O_RELIQUIAS, O_CONJUNTO, O_FORMACAO, O_STATUS, O_AJUSTES, O_SALVAR, N_OPCOES };
 static const struct { const char *nome, *icone; int original; } opcao[N_OPCOES] = {
   { "Itens", "M8 8 L7 4 L17 4 L16 8 M8 8 L4 14 L5 20 L19 20 L20 14 L16 8 L8 8 M9 14 L15 14", 0 },
   { "Magia", "M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 L12 2 M19 3 L19 7 M17 5 L21 5", 1 },
@@ -29,12 +29,13 @@ static const struct { const char *nome, *icone; int original; } opcao[N_OPCOES] 
   { "Técnicas", "M4 20 L16 8 M14 6 L18 10 M16 8 L21 3 M4 14 L4 20 L10 20 M5 4 L9 8 M3 8 L7 10 M9 2 L11 6", 1 },
   { "Equipar", "M12 2 L20 5 L20 12 L17 18 L12 22 L7 18 L4 12 L4 5 L12 2 M12 6 L12 18 M8 10 L16 10", 2 },
   { "Relíquias", "C12 15 6 M9 9 L7 4 L12 2 L17 4 L15 9 M7 4 L17 4", 3 },
+  { "Transferir", "M4 8 L19 8 M15 4 L19 8 L15 12 M20 16 L5 16 M9 12 L5 16 L9 20", -1 },
   { "Formação", "C8 7 3 C16 7 3 M3 20 L4 14 L8 12 L12 14 L12 20 M12 14 L16 12 L20 14 L21 20", -1 },
   { "Status", "M4 20 L4 12 L8 12 L8 20 M10 20 L10 4 L14 4 L14 20 M16 20 L16 9 L20 9 L20 20 M2 20 L22 20", 4 },
   { "Ajustes", "C12 12 4 C12 12 8 M12 1 L12 4 M12 20 L12 23 M1 12 L4 12 M20 12 L23 12 M4 4 L6 6 M18 18 L20 20 M20 4 L18 6 M4 20 L6 18", 5 },
   { "Salvar", "M4 3 L17 3 L21 7 L21 21 L4 21 L4 3 M8 3 L8 9 L15 9 L15 3 M7 21 L7 14 L18 14 L18 21", 6 } };
 
-enum { P_NADA, P_ITENS, P_MAGIAS, P_ESPERS, P_ESPER, P_EQUIP, P_RELIQ, P_ORIGINAL };
+enum { P_NADA, P_ITENS, P_MAGIAS, P_ESPERS, P_ESPER, P_EQUIP, P_RELIQ, P_CONJUNTO, P_ORIGINAL };
 enum { FECHADO, ABRINDO, ABERTO, FECHANDO };
 
 static Snes *jogo, *cenario;
@@ -113,6 +114,181 @@ static uint32_t fila_quadro(void) {
   return b;
 }
 
+/* ---- transferir reliquias e esper de uma pessoa para outra ----
+ *
+ * O pedido vira uma lista de tarefas. A cada quadro, conforme a tela em que o menu original esta, sai o botao que
+ * aproxima da tarefa atual; ela termina quando a ficha da pessoa mostra o resultado. */
+
+enum { C_NADA, C_DE, C_PARA, C_ANDANDO };
+enum { T_TIRA_RELIQ, T_TIRA_ESPER, T_POE_RELIQ, T_POE_ESPER };
+typedef struct { int tipo, vaga, qual, valor; } Tarefa; /* vaga: lugar na equipe; qual: 0 ou 1, a reliquia */
+static struct {
+  int modo, de, para, cursor;
+  Tarefa t[12];
+  int n, i, tempo, parado, estado, falhas;
+} conj;
+
+static int de_esper(const Tarefa* t) { return t->tipo == T_TIRA_ESPER || t->tipo == T_POE_ESPER; }
+
+static bool cumprida(const Tarefa* t) {
+  Pessoa p;
+  if (!pessoa(equipe[t->vaga], &p)) return true;
+  int tem = de_esper(t) ? p.esper : p.d[0x23 + t->qual];
+  return t->tipo == T_TIRA_RELIQ || t->tipo == T_TIRA_ESPER ? (de_esper(t) ? tem >= 27 : tem == 0xff) : tem == t->valor;
+}
+
+static void tarefa(int tipo, int vaga, int qual, int valor) { conj.t[conj.n++] = (Tarefa){ tipo, vaga, qual, valor }; }
+
+static bool passa_esper(const Pessoa* a, const Pessoa* b) { return a->esper < 27 && b->ator < 12; }
+
+/* troca = tambem leva o conjunto do segundo para o primeiro; sem ela, o que o segundo usava vai para a bolsa */
+static bool pede_conjunto(bool troca) {
+  Pessoa a, b;
+  conj.n = conj.i = conj.falhas = 0;
+  if (!pessoa(equipe[conj.de], &a) || !pessoa(equipe[conj.para], &b)) return false;
+  bool vai[2], volta[2], ea = passa_esper(&a, &b), eb = troca && passa_esper(&b, &a);
+  int ra[2], rb[2], esper_a = a.esper, esper_b = b.esper;
+  for (int k = 0; k < 2; k++) {
+    ra[k] = a.d[0x23 + k]; rb[k] = b.d[0x23 + k];
+    vai[k] = pode_usar(b.ator, ra[k]); volta[k] = troca && pode_usar(a.ator, rb[k]);
+  }
+  for (int k = 0; k < 2; k++) if (vai[k]) tarefa(T_TIRA_RELIQ, conj.de, k, 0);
+  for (int k = 0; k < 2; k++) if (volta[k]) tarefa(T_TIRA_RELIQ, conj.para, k, 0);
+  if (ea) tarefa(T_TIRA_ESPER, conj.de, 0, 0);
+  if (eb) tarefa(T_TIRA_ESPER, conj.para, 0, 0);
+  if (ea) tarefa(T_POE_ESPER, conj.para, 0, esper_a);
+  if (eb) tarefa(T_POE_ESPER, conj.de, 0, esper_b);
+  for (int k = 0; k < 2; k++) if (vai[k]) tarefa(T_POE_RELIQ, conj.para, k, ra[k]);
+  for (int k = 0; k < 2; k++) if (volta[k]) tarefa(T_POE_RELIQ, conj.de, k, rb[k]);
+  return conj.n > 0;
+}
+
+/* leva o cursor original ate alvo; colunas = largura da grade. 0 quando ja chegou */
+static uint32_t rumo(int alvo, int colunas) {
+  int c = CURSOR;
+  if (c / colunas != alvo / colunas) return c < alvo ? B_BAIXO : B_CIMA;
+  return c < alvo ? B_DIR : c > alvo ? B_ESQ : 0;
+}
+static uint32_t vai_e_aperta(int alvo, int colunas) {
+  uint32_t b = rumo(alvo, colunas);
+  return b ? b : B_A;
+}
+
+static uint32_t botao_da_tarefa(const Tarefa* t) {
+  int e = ESTADO;
+  bool esper = de_esper(t), certo = ESCOLHIDO == t->vaga;
+  switch (e) {
+    case E_MENU: return vai_e_aperta(opcao[esper ? O_ESPERS : O_RELIQUIAS].original, 1);
+    case E_PESSOA: return vai_e_aperta(t->vaga, 1);
+    case E_RELIQ:
+      if (esper || !certo) return B_B;
+      return vai_e_aperta(t->tipo == T_TIRA_RELIQ ? 1 : 0, 2);
+    case E_RELIQ_TIRA: return t->tipo == T_TIRA_RELIQ && certo ? vai_e_aperta(t->qual, 1) : B_B;
+    case E_RELIQ_VAGA: return t->tipo == T_POE_RELIQ && certo ? vai_e_aperta(t->qual, 1) : B_B;
+    case E_RELIQ_LISTA:
+      if (t->tipo == T_POE_RELIQ && certo)
+        for (int i = 0; i < LISTA[0]; i++) if (ram[0x1869 + LISTA[1 + i]] == t->valor) return vai_e_aperta(i, 1);
+      return B_B;
+    case E_TECNICAS: return esper && certo ? vai_e_aperta(0, 1) : B_B;
+    case E_ESPERS:
+      if (esper && certo)
+        for (int i = 0; i < 28; i++) if (t->tipo == T_TIRA_ESPER ? LISTA[i] == 0xff : LISTA[i] == t->valor) return vai_e_aperta(i, 2);
+      return B_B;
+    case E_ESPER: return t->tipo == T_POE_ESPER && certo && ram[0x99] == t->valor ? vai_e_aperta(0, 1) : B_B;
+    case E_EQUIP: case E_EQUIP_VAGA: case E_EQUIP_LISTA: case E_MAGIAS: return B_B;
+  }
+  return 0; /* tela de passagem: esperar */
+}
+
+static uint32_t conjunto_quadro(void) {
+  if (ESTADO != conj.estado) { conj.estado = ESTADO; conj.parado = 0; }
+  conj.parado++;
+  conj.tempo++;
+  while (conj.i < conj.n && (cumprida(&conj.t[conj.i]) || conj.tempo > 1500)) {
+    if (!cumprida(&conj.t[conj.i])) conj.falhas++;
+    conj.i++; conj.tempo = 0;
+  }
+  if (brilho < 15) return 0;
+  uint32_t b;
+  if (conj.i < conj.n) b = botao_da_tarefa(&conj.t[conj.i]);
+  else if (ESTADO == E_MENU) {
+    conj.modo = C_NADA;
+    avisa(conj.falhas ? "Parte do conjunto não pôde ser trocada" : "Conjunto transferido");
+    return 0;
+  } else {
+    Tarefa volta = { -1, -1, 0, 0 };
+    b = ESTADO == E_PESSOA ? B_B : botao_da_tarefa(&volta);
+  }
+  /* direcoes em toques curtos; confirmar e voltar esperam a tela responder */
+  int t = conj.parado;
+  if (b & (B_A | B_B)) return t >= 6 && t % 16 < 3 ? b : 0;
+  return t % 6 < 3 ? b : 0;
+}
+
+static int outra_vaga(int v, int d) { /* proxima pessoa presente; ao escolher o destino, pula a origem */
+  Pessoa p;
+  for (int i = 0; i < 4; i++) {
+    v = (v + d + 4) % 4;
+    if (pessoa(equipe[v], &p) && !(conj.modo == C_PARA && v == conj.de)) return v;
+  }
+  return -1;
+}
+
+static void conjunto_escolha(uint32_t novo) {
+  int d = novo & (B_DIR | B_BAIXO) ? 1 : novo & (B_ESQ | B_CIMA) ? -1 : 0, v;
+  if (d && (v = outra_vaga(conj.cursor, d)) >= 0) conj.cursor = v;
+  if (novo & B_B) {
+    if (conj.modo == C_PARA) { conj.modo = C_DE; conj.cursor = conj.de; } else conj.modo = C_NADA;
+  } else if (conj.modo == C_DE && novo & B_A) {
+    Pessoa p;
+    if (!pessoa(equipe[conj.cursor], &p)) return;
+    if (p.d[0x23] == 0xff && p.d[0x24] == 0xff && p.esper >= 27) { avisa("Sem relíquias nem esper para levar"); return; }
+    conj.de = conj.cursor; conj.modo = C_PARA;
+    if ((v = outra_vaga(conj.de, 1)) >= 0) conj.cursor = v; else { conj.modo = C_DE; avisa("Não há outra pessoa na equipe"); }
+  } else if (conj.modo == C_PARA && novo & (B_A | B_Y)) {
+    conj.para = conj.cursor;
+    if (pede_conjunto(novo & B_Y)) { conj.modo = C_ANDANDO; conj.tempo = conj.parado = 0; conj.estado = -1; }
+    else avisa("Esta pessoa não pode usar nada deste conjunto");
+  }
+}
+
+int menu_pressa(void) { return fase == ABERTO && conj.modo == C_ANDANDO ? 8 : 1; }
+
+/* ---- espers: so as que dao um certo bonus ---- */
+
+#define FILTROS 7
+static const char* const filtro_nome[FILTROS] = { "Todas", "PV", "PM", "Vigor", "Velocidade", "Resistência", "Magia" };
+static struct { int tipo, alvo, n, lista[28]; bool confirma; } filtro;
+
+static bool filtro_tem(int tipo) {
+  for (int k = 0; k < 28; k++) if (LISTA[k] < 27 && (!tipo || tipo_bonus(LISTA[k]) == tipo)) return true;
+  return false;
+}
+static void filtro_monta(void) { /* posicoes da lista original que aparecem; alvo e uma delas */
+  filtro.n = 0;
+  bool dentro = false;
+  for (int k = 0; k < 28; k++) if (LISTA[k] < 27 && tipo_bonus(LISTA[k]) == filtro.tipo) {
+    filtro.lista[filtro.n++] = k;
+    if (k == filtro.alvo) dentro = true;
+  }
+  if (!dentro && filtro.n) filtro.alvo = filtro.lista[0];
+}
+
+static uint32_t filtro_quadro(uint32_t b, uint32_t novo) {
+  static int t;
+  int d = b & B_DIR ? 1 : b & B_ESQ ? -1 : b & B_BAIXO ? 2 : b & B_CIMA ? -2 : 0, i = 0;
+  segura = d ? segura + 1 : 0;
+  while (i < filtro.n - 1 && filtro.lista[i] != filtro.alvo) i++;
+  if (d && (segura == 1 || (segura > 18 && segura % 6 == 0)) && i + d >= 0 && i + d < filtro.n) { filtro.alvo = filtro.lista[i + d]; filtro.confirma = false; }
+  if (novo & B_B) { filtro.confirma = false; passo(PA_ATE, B_B, E_TECNICAS); return 0; }
+  if (novo & B_A) filtro.confirma = true;
+  uint32_t r = rumo(filtro.alvo, 2);
+  if (r) return t++ % 6 < 3 ? r : 0;
+  t = 0;
+  if (filtro.confirma) { filtro.confirma = false; passo(PA_ATE, B_A, E_ESPER); }
+  return 0;
+}
+
 /* ---- abrir e fechar ---- */
 
 static int modulo(void) { return ram[0x1500] == 0x5c ? ram[0x1503] : 0; } /* banco da rotina de video em uso */
@@ -122,6 +298,7 @@ void menu_inicia(Snes* j, Snes* c) { jogo = j; cenario = c; menu_esquece(); }
 
 void menu_esquece(void) {
   fase = FECHADO; relogio = 0; abre = gaveta = 0; fila_n = fila_t = 0; painel_atual = P_NADA; tem_cenario = false;
+  conj.modo = C_NADA; filtro.tipo = 0; filtro.confirma = false;
   aviso_t = quadros_estranhos = 0; antes = ~0u;
   for (int i = 0; i < 4; i++) equipe[i] = -1;
   ficha = ram;
@@ -183,6 +360,8 @@ static uint32_t troca_eixo(uint32_t b) { /* a equipe fica deitada na tela nova e
 static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
   int e = ESTADO;
   if (fila_n) return fila_quadro();
+  if (conj.modo == C_ANDANDO) return conjunto_quadro();
+  if (conj.modo) { if (novo & B_X) conj.modo = C_NADA; else { conjunto_escolha(novo); return 0; } }
   if (e != E_MENU) segue = false;
   if (e == E_MENU) {
     if (brilho < 15) return 0;
@@ -195,6 +374,12 @@ static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
     }
     if (novo & (B_B | B_X)) { passo(PA_ATE, B_B, -1); return 0; }
     if (novo & (B_A | B_DIR)) {
+      if (sel == O_CONJUNTO) {
+        conj.modo = C_DE; conj.cursor = 3;
+        conj.cursor = outra_vaga(3, 1);
+        if (conj.cursor < 0) conj.modo = C_NADA;
+        return 0;
+      }
       if (sel == O_FORMACAO) { passo(PA_ATE, B_ESQ, E_ORDEM); return 0; }
       if (novo & B_DIR) return 0;
       passo(PA_CURSOR, B_BAIXO, opcao[sel].original);
@@ -243,6 +428,14 @@ static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
     passo(PA_ATE, B_B, tela_da_pessoa()); passo(PA_TOQUE, novo & (B_L | B_R), 40);
     da_tela_ate_lista();
     return 0;
+  }
+  if (e == E_ESPERS && brilho == 15) {
+    if (novo & B_Y) {
+      do filtro.tipo = (filtro.tipo + 1) % FILTROS; while (!filtro_tem(filtro.tipo) && filtro.tipo);
+      filtro.alvo = CURSOR; filtro.confirma = false;
+      return 0;
+    }
+    if (filtro.tipo) { filtro_monta(); if (filtro.n) return filtro_quadro(b, novo); }
   }
   return b;
 }
@@ -312,7 +505,7 @@ void menu_depois(int brilho_do_quadro) {
   if (aviso_t) aviso_t--;
   if (fase == FECHADO) return;
   relogio++;
-  roda_cenario();
+  if (relogio % menu_pressa() == 0) roda_cenario(); /* na pressa, a paisagem segue no passo da tela */
   bool claro = brilho == 15;
   if (fase == ABRINDO) {
     if (no_menu()) {
@@ -321,7 +514,7 @@ void menu_depois(int brilho_do_quadro) {
       if (ESTADO == E_MENU && claro) { abre = 1; fase = ABERTO; antes = ~0u; }
     } else if (relogio > 70 || (relogio > 32 && claro)) menu_esquece(); /* o X serviu para outra coisa */
   } else if (fase == ABERTO) {
-    if (!no_menu()) { fase = FECHANDO; relogio = 0; fila_n = fila_t = 0; }
+    if (!no_menu()) { fase = FECHANDO; relogio = 0; fila_n = fila_t = 0; conj.modo = C_NADA; }
     else {
       observa();
       int e = ESTADO, p = painel_do_estado(e), quer = objetivo_estado();
@@ -329,6 +522,7 @@ void menu_depois(int brilho_do_quadro) {
         for (int i = 0; i < 4; i++) equipe[i] = VAGA(i) < 16 ? VAGA(i) : -1;
       /* enquanto a original troca de tela, a nova fica como estava */
       quadros_estranhos = p < 0 && claro && !(fila_n && quer >= 0) ? quadros_estranhos + 1 : 0;
+      if (conj.modo) { p = P_CONJUNTO; quadros_estranhos = 0; }
       if (p < 0) p = quadros_estranhos > 3 ? P_ORIGINAL : painel_atual;
       if (p != painel_atual) { if (p != P_NADA) { gaveta = painel_atual == P_NADA ? 0 : 0.7f; painel_atual = p; } }
       float alvo = p == P_NADA ? 0 : 1;
@@ -359,10 +553,10 @@ static void lateral(float op) {
   if (l > 236) l = 236;
   painel(x - 12, -12, l + 12, 744, op);
   float y = 26;
-  float passo_y = 47;
+  float passo_y = 44;
   for (int i = 0; i < N_OPCOES; i++, y += passo_y) {
     bool aqui = i == sel;
-    if (aqui) realce(x + 10, y, l - 22, passo_y - 5, op, ESTADO == E_MENU);
+    if (aqui) realce(x + 10, y, l - 22, passo_y - 5, op, ESTADO == E_MENU && !conj.modo);
     Cor c = aqui ? CREME : SUAVE;
     if (i == O_SALVAR && !(ram[0x201] & 0x80)) c = aqui ? SUAVE : APAGADO;
     icone(opcao[i].icone, x + 22, y + 10, 22, alfa(aqui ? 0xffecc987u : LATAO, op * (c == APAGADO ? 0.45f : 1)));
@@ -397,6 +591,7 @@ static const char* nome_estado(int s) {
 static int marcado(int* segundo) {
   int e = ESTADO;
   *segundo = -1;
+  if (conj.modo) { if (conj.modo != C_DE) *segundo = conj.de; return conj.modo == C_ANDANDO ? conj.para : conj.cursor; }
   if (e == E_ORDEM2) { *segundo = ESCOLHIDO; return CURSOR; }
   if (e == E_PESSOA || e == E_ORDEM || e == E_ALVO || e == E_ITEM_ALVO) return CURSOR;
   if (e == E_ALVO_TODOS) return 4;
@@ -459,11 +654,14 @@ static void ajuda(float op) {
     case E_ITENS: s = "A  Usar ou mover     Y  Organizar     L R  Página"; break;
     case E_ITEM_PEGO: s = "A  no mesmo item: usar     A  em outro: trocar de lugar"; break;
     case E_MAGIAS: s = "A  Lançar     L R  Página"; break;
-    case E_ESPERS: s = "A  Ver     L R  Outra pessoa"; break;
+    case E_ESPERS: s = "A  Ver     Y  Filtrar por bônus     L R  Outra pessoa"; break;
     case E_ESPER: s = "A  no nome: equipar     B  Voltar"; break;
     case E_EQUIP_VAGA: s = "A  Trocar     Y  Melhor conjunto     Select  Tirar tudo     L R  Outra pessoa"; break;
     case E_RELIQ_VAGA: s = "A  Trocar     L R  Outra pessoa"; break;
   }
+  if (conj.modo == C_DE) s = "De quem sai o conjunto?";
+  if (conj.modo == C_PARA) s = "A  Transferir     Y  Trocar os dois conjuntos     B  Voltar";
+  if (conj.modo == C_ANDANDO) s = "Transferindo...";
   float lat = SDL_min(tela_l * 0.18f, 236);
   if (aviso_t) s = aviso;
   if (*s) {
@@ -589,29 +787,50 @@ static const char* com_quem(int esper) {
   return "";
 }
 
+/* quanto a pessoa ja aprendeu do que a esper ensina, 0 a 1 */
+static float aprendido(int esper, int ator) {
+  int magia, vel, n = 0, soma = 0;
+  for (int k = 0; k < 5 && esper_ensina(esper, k, &magia, &vel); k++, n++) soma += aprendizado(ator, magia);
+  return n ? soma / (100.0f * n) : 0;
+}
+
 static void desenha_espers(void) {
-  int topo = visto.esper_topo, cur = visto.esper;
   const uint8_t* lista = visto.espers;
+  int cur = visto.esper, topo = visto.esper_topo, total = 28, ator = ator_do_escolhido();
+  if (filtro.tipo) { cur = filtro.alvo; total = filtro.n; topo = 0; }
   Area v = abre_gaveta("Espers", nome_do_escolhido());
-  float y = v.y + 62, h = 34, m = (v.l - 40) / 2;
+  float y = v.y + 60, h = 34, m = (v.l - 40) / 2, x = v.x + 22;
+  for (int f = 0; f < FILTROS; f++) {
+    float w = texto_largura(CORPO, 16, filtro_nome[f]);
+    if (f == filtro.tipo) { caixa(x - 6, y, w + 12, 24, alfa(0x60c9a25eu, v.op)); caixa(x - 6, y + 23, w + 12, 2, alfa(LATAO, v.op)); }
+    escreve(CORPO, 16, x, y + 2, ESQUERDA, alfa(f == filtro.tipo ? CREME : SUAVE, v.op * (!f || ESTADO != E_ESPERS || filtro_tem(f) ? 1 : 0.4f)), filtro_nome[f]);
+    x += w + 17;
+  }
+  y += 34;
   for (int i = 0; i < 16; i++) {
     int k = topo * 2 + i;
-    if (k >= 28) break;
-    float x = v.x + 16 + (i & 1) * m, ly = y + i / 2 * h;
+    if (k >= total) break;
+    if (filtro.tipo) k = filtro.lista[k];
+    x = v.x + 16 + (i & 1) * m;
+    float ly = y + i / 2 * h;
     if (k == cur) realce(x, ly, m - 6, h - 3, v.op, true);
     if (lista[k] >= 27) continue;
     const char* dono = com_quem(lista[k]);
     escreve(CORPO, 20, x + 14, ly + 4, ESQUERDA, alfa(*dono ? SUAVE : CREME, v.op), nome_esper(lista[k]));
-    escreve(CORPO, 15, x + m - 18, ly + 7, DIREITA, alfa(0xffe3c68eu, v.op), dono);
+    float q = aprendido(lista[k], ator);
+    if (ator < 12) anel(x + m - 22, ly + h / 2 - 1, 7, q, alfa(q >= 1 ? COR_PV : LATAO, v.op));
+    const char* mais = strchr(bonus_esper(lista[k]), '+');
+    if (filtro.tipo && mais) escreve(FORTE, 17, x + m - 38, ly + 6, DIREITA, alfa(0xffe3c68eu, v.op), mais);
+    else escreve(CORPO, 15, x + m - 38, ly + 7, DIREITA, alfa(0xffe3c68eu, v.op), dono);
   }
-  rolagem(v, y, 8 * h - 4, topo, 8, 14);
+  if (!filtro.tipo) rolagem(v, y, 8 * h - 4, topo, 8, 14);
   int id = cur < 28 ? lista[cur] : 99;
   if (id >= 27) return;
   y += 8 * h + 4;
   degrade(v.x + 24, y, v.l - 48, 1, alfa(LATAO, 0.6f * v.op), alfa(LATAO, 0), true);
   /* o que ela ensina, em linha: um anel por magia */
-  int magia, vel, ator = ator_do_escolhido();
-  float x = v.x + 24;
+  int magia, vel;
+  x = v.x + 24;
   for (int k = 0; k < 5 && esper_ensina(id, k, &magia, &vel); k++) {
     int sabe = aprendizado(ator, magia);
     float cx = x + (k % 3) * ((v.l - 48) / 3), cy = y + 12 + k / 3 * 30;
@@ -698,6 +917,39 @@ static void desenha_equipamento(bool reliq) {
   descricao(v, base, cur_lista < total ? desc_item(ram[0x1869 + LISTA[1 + cur_lista]]) : "");
 }
 
+/* o conjunto de uma pessoa; destino: quem vai receber, para apagar o que ela nao pode usar */
+static float desenha_conjunto_de(Area v, float y, const Pessoa* p, const Pessoa* destino) {
+  retrato_desenha(p->retrato, v.x + 24, y, 62, v.op);
+  escreve(TITULO, 20, v.x + 102, y - 4, ESQUERDA, alfa(CREME, v.op), p->nome);
+  float ly = y + 24;
+  for (int k = 0; k < 3; k++, ly += 27) {
+    int id = k < 2 ? p->d[0x23 + k] : p->esper;
+    bool tem = k < 2 ? id != 0xff : id < 27, vai = !destino || (k < 2 ? pode_usar(destino->ator, id) : passa_esper(p, destino));
+    escreve(CORPO, 16, v.x + 102, ly + 2, ESQUERDA, alfa(LATAO, v.op), k < 2 ? "Relíquia" : "Esper");
+    escreve(CORPO, 20, v.x + 178, ly - 1, ESQUERDA, alfa(tem && vai ? CREME : APAGADO, v.op), !tem ? "nada" : k < 2 ? nome_item(id) : nome_esper(id));
+    if (tem && !vai) escreve(CORPO, 15, v.x + v.l - 26, ly + 3, DIREITA, alfa(COR_BAIXO, v.op), "não pode usar");
+  }
+  return ly;
+}
+
+static void desenha_conjunto(void) {
+  Area v = abre_gaveta("Transferir", "Relíquias e esper");
+  if (!conj.modo) return;
+  Pessoa a, b;
+  int de = conj.modo == C_DE ? conj.cursor : conj.de, para = conj.modo == C_PARA ? conj.cursor : conj.para;
+  if (de < 0 || !pessoa(equipe[de], &a)) return;
+  bool dois = conj.modo != C_DE && pessoa(equipe[para], &b);
+  float y = desenha_conjunto_de(v, v.y + 74, &a, dois ? &b : NULL) + 16;
+  if (!dois) { descricao(v, y, "Leva as duas relíquias e a esper desta pessoa para outra da equipe."); return; }
+  float meio = v.x + v.l / 2;
+  degrade(v.x + 24, y + 10, v.l / 2 - 50, 1, alfa(LATAO, 0), alfa(LATAO, v.op), true);
+  degrade(meio + 26, y + 10, v.l / 2 - 50, 1, alfa(LATAO, v.op), alfa(LATAO, 0), true);
+  icone("M12 3 L12 20 M5 13 L12 20 L19 13", meio - 13, y - 3, 26, alfa(0xffecc987u, v.op * (conj.modo == C_ANDANDO ? 0.5f + 0.5f * pisca() : 1)));
+  y = desenha_conjunto_de(v, y + 44, &b, NULL) + 16;
+  if (conj.modo == C_ANDANDO) { barra(v.x + 24, y + 12, v.l - 48, 4, conj.n ? (float)conj.i / conj.n : 0, alfa(LATAO, v.op)); return; }
+  descricao(v, y, "Ao transferir, o que for substituído vai para a bolsa. Ao trocar, os dois ficam com o conjunto um do outro.");
+}
+
 /* Telas que ainda usam o desenho original: tiramos o fundo azul das janelas e o vidro aparece no lugar. */
 static void desenha_original(const uint32_t* original) {
   static uint32_t px[TELA_L * TELA_A];
@@ -725,6 +977,7 @@ void menu_desenha(const uint32_t* original) {
     case P_ESPER: desenha_esper(); break;
     case P_EQUIP: desenha_equipamento(false); break;
     case P_RELIQ: desenha_equipamento(true); break;
+    case P_CONJUNTO: desenha_conjunto(); break;
     case P_ORIGINAL: desenha_original(original); break;
   }
   lateral(op);
