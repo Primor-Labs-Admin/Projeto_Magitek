@@ -1,4 +1,4 @@
-"""Cada rotina de magitek_c2*.c, e batalhas inteiras, contra o codigo original da ROM (precisa da ROM e de um compilador C)."""
+"""Cada rotina de magitek_c2*.c, magitek_c3*.c e magitek_d4.c, e batalhas inteiras, contra o codigo original da ROM (precisa da ROM e de um compilador C)."""
 import ctypes as C
 import os, random, sys
 from pathlib import Path
@@ -21,13 +21,19 @@ def conf():
 def test_igual_a_original(conf, t):
     s = conf.confere(t, 300)
     assert not s["erro"], s["erro"]
-    assert s["iguais"] == 300
+    assert s["iguais"] == min(300, t["vezes"] or 300)
 
 
 def test_conferidor_acusa_diferenca(conf):
     """Controle negativo: a funcao errada para o endereco tem de ser reprovada."""
     t = dict(next(t for t in K.ROTINAS if t["func"] == "love_release"), func="charm_release")
     assert conf.confere(t, 5)["erro"]
+
+
+def test_conferidor_acusa_escrita_no_console(conf):
+    """Controle negativo nos menus: o som errado nao muda a WRAM, so o registro de escritas."""
+    t = dict(next(t for t in K.ROTINAS if t["func"] == "sound_menu"), k=0x21)
+    assert "escritas no console" in conf.confere(t, 5)["erro"]
 
 
 @pytest.mark.parametrize("formacao", [0, 7, 58, 66, 101, 154, 213, 280, 333, 384, 391, 440, 473, 504, 511])

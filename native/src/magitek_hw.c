@@ -1,0 +1,21 @@
+#include <stddef.h>
+#include "magitek_hw.h"
+
+static struct { MgHwOut out; void *user; uint8_t *sram; uint32_t at; } hw;
+static uint8_t no_sram[MG_HW_SRAM_SIZE];
+
+void mg_hw_set_hook(MgHwOut out, void *user){ hw.out = out; hw.user = user; }
+void mg_hw_set_sram(uint8_t *sram){ hw.sram = sram; }
+uint8_t *mg_hw_sram(void){ return hw.sram ? hw.sram : no_sram; }
+void mg_hw_out(uint16_t reg, uint8_t value){ if(hw.out) hw.out(hw.user, reg, value); }
+void mg_hw_out16(uint16_t reg, unsigned value){
+    mg_hw_out(reg, (uint8_t)value);
+    mg_hw_out((uint16_t)(reg + 1), (uint8_t)(value >> 8));
+}
+void mg_hw_out_twice(uint16_t reg, unsigned value){
+    mg_hw_out(reg, (uint8_t)value);
+    mg_hw_out(reg, (uint8_t)(value >> 8));
+}
+void mg_hw_wram_seek(uint32_t at){ hw.at = at & 0x1ffffu; }
+uint32_t mg_hw_wram_tell(void){ return hw.at; }
+void mg_hw_wram_put(uint8_t *w, uint8_t value){ w[hw.at] = value; hw.at = (hw.at + 1) & 0x1ffffu; }
