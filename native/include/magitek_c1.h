@@ -232,6 +232,43 @@ void mg_c1_list_blank(uint8_t *w);
 void mg_c1_lines_slide(uint8_t *w, unsigned left, unsigned right);
 void mg_c1_lines_shade(uint8_t *w, uint8_t value);
 void mg_c1_window_step(uint8_t *w, const uint8_t *rom, uint8_t state);
+/* ---- magitek_c1f.c ---- */
+void mg_c1_menu_next(uint8_t *w);
+void mg_c1_menu_queue(uint8_t *w, const uint8_t *rom, uint8_t list);
+void mg_c1_row_send_scroll(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_rows_next(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_dance_at(const uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_magic_at(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_rage_at(uint8_t *w);
+unsigned mg_c1_tool_at(uint8_t *w);
+unsigned mg_c1_throw_at(uint8_t *w);
+unsigned mg_c1_armor_at(const uint8_t *w);
+unsigned mg_c1_lore_at(const uint8_t *w);
+unsigned mg_c1_item_at(uint8_t *w, unsigned n);
+unsigned mg_c1_command_at(uint8_t *w, const uint8_t *rom, unsigned carry);
+unsigned mg_c1_esper_none(const uint8_t *w, const uint8_t *rom);
+void mg_c1_list_bar(uint8_t *w, uint8_t line);
+void mg_c1_grid_move(uint8_t *w);
+void mg_c1_scroll_down(uint8_t *w, const uint8_t *rom, uint8_t line, uint8_t list);
+void mg_c1_scroll_up(uint8_t *w, const uint8_t *rom, uint8_t line, uint8_t list);
+void mg_c1_items_redraw(uint8_t *w);
+unsigned mg_c1_hands_refuse(uint8_t *w);
+unsigned mg_c1_item_choose(uint8_t *w, const uint8_t *rom, unsigned n);
+void mg_c1_item_to_hand(uint8_t *w, const uint8_t *rom, uint8_t right);
+unsigned mg_c1_hand_choose(uint8_t *w, const uint8_t *rom);
+unsigned mg_c1_order_at(const uint8_t *w);
+unsigned mg_c1_order_clear(uint8_t *w);
+void mg_c1_order_write(uint8_t *w, const uint8_t *rom);
+void mg_c1_target_nearest(uint8_t *w, const uint8_t *rom, uint8_t way);
+void mg_c1_target_vertical(uint8_t *w, const uint8_t *rom, uint8_t down);
+unsigned mg_c1_target_first(uint8_t *w, const uint8_t *rom, uint8_t which);
+void mg_c1_target_sideways(uint8_t *w, const uint8_t *rom, uint8_t right);
+void mg_c1_target_start(uint8_t *w, const uint8_t *rom, uint8_t state);
+unsigned mg_c1_buttons_match(uint8_t *w, const uint8_t *rom);
+void mg_c1_list_pick(uint8_t *w, unsigned end);
+unsigned mg_c1_reels_result(const uint8_t *w);
+void mg_c1_menu_state(uint8_t *w, const uint8_t *rom, uint8_t state);
+void mg_c1_menu_step(uint8_t *w, const uint8_t *rom);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

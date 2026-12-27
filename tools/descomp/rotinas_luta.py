@@ -182,6 +182,62 @@ def letras(k):
     par(w, 0x88D7, 0x56D5); par(w, 0x88D9, 0x5855); w[0x88DB] = r.choice((0x20, 0x10, 7)); w[0x88DC] = 0x21; par(w, 0x88DD, 0x5755); par(w, 0x88DF, 0x5E4D); w[0x88E1] = 0x20; w[0x88E2] = r.choice((0x21, 0x29))
 
 
+def cardapio(k):
+    """Um quadro do menu: controle, cursores, listas, itens, maos e alvos possiveis."""
+    textos(k); r, w = k.r, k.w; n = w[0x62CA]; vez = lambda *v: r.choice(v)
+    w[0x04] = vez(0, 0, 0x80, 0x80, 0x10, 0x20, 0x30, 0x40, r.randrange(256)); w[0x05] = vez(0, 1, 2, 4, 8, 1, 2, 4, 8, 0x40, r.randrange(256)); w[0x06] = vez(0, 0x10, 0x20, 0x30); w[0x09] = vez(0, 0, 0x80, 1, 2); par(w, 0x0A, vez(0, r.randrange(65536), 1 << r.randrange(16))); w[0x0E] = r.randrange(8)
+    w[0x7BCB] = vez(0, 0, 0, 0, 0, 0, 1); w[0x7B80] = r.randrange(256); w[0x7BC2] = r.randrange(64); w[0x7BF0] = vez(0, 1)
+    for i in range(7): w[0x7BC3 + i] = vez(0, 1, 2, 3)
+    w[0x7BA5] = vez(0, 0x80, 0x81, 0x82, 0x83); w[0x7BA6] = r.randrange(5); w[0x7BA8] = vez(0, 1, 2, 3); w[0x7AFD] = r.randrange(5); w[0x7B9E] = r.randrange(5); w[0x7BA4] = vez(0x20, 0x40); w[0x7BA3] = 64 * min(w[0x7B9E], 3)
+    par(w, 0x7B9F, 3 * r.randrange(1 + 64 * min(w[0x7B9E], 3))); par(w, 0x7BA1, 320 * min(w[0x7B9E], 3))
+    for topo, ultimo in ((0x8913, 0x17), (0x891F, 0x14), (0x892B, 0x7C), (0x8953, 0xFB), (0x895F, 0), (0x8947, 0xFB)):
+        for i in range(4): w[topo + i] = vez(0, 0, ultimo, r.randrange(ultimo + 1)) if ultimo else 0
+    for a in (0x8917, 0x892F, 0x8937, 0x893F, 0x8963, 0x894B, 0x8923, 0x8957):
+        for i in range(4): w[a + i] = r.randrange(2)
+    for a in (0x891B, 0x8927, 0x8933, 0x893B, 0x8943, 0x8967, 0x894F, 0x895B):
+        for i in range(4): w[a + i] = vez(0, 3, r.randrange(4))
+    for i in range(4): w[0x890F + i] = r.randrange(4); w[0x62CC + i] = vez(0, 0, 0, 1); w[0x6286 + i] = vez(0, 0, 1); w[0x2EAE + 32 * i] = vez(0, 1, 5)
+    w[0x7AE8] = vez(0, 0, 1); w[0x7AE9] = vez(0, 0, 1); w[0x7A1E] = r.randrange(2); w[0x7A83] = r.randrange(64); w[0x7A85] = r.randrange(256); w[0x2F47] = vez(0, r.randrange(256)); w[0x2F49] = vez(0, 4)
+    w[0x7A84] = vez(0, 1, 2, 3, 4, 8, 9, 0x0C, 0x10, 0x21, 0x29, 0x40, 0x41, 0x43, 0x48, 0x4C, 0x61, 0x69, 0x6A, 0x80, 0x81, r.randrange(256))
+    k.v = n
+    # alvos: quatro lados, so com quem esta de pe
+    for a in (0x201D, 0x61AC, 0x61AD, 0x6193): w[a] = vez(0xFF, 0xFF, 0xFF, r.randrange(256))
+    w[0x92] = r.randrange(64); vivos = w[0x201D] & w[0x61AC] & w[0x61AD] & w[0x6193] & 15
+    if not vivos: w[0x201D] = w[0x61AC] = w[0x61AD] = w[0x6193] = vivos = 15
+    for lado, (a, quem) in enumerate(((0x7A86, w[0x92]), (0x7A8C, vivos), (0x7A92, w[0x92]), (0x7A98, vivos))):
+        todos = [i for i in range(6) if quem >> i & 1]; r.shuffle(todos); w[0x7B79 + lado] = 0
+        if lado == 3 and r.random() < .5: todos = []
+        lugares = r.sample(range(4 if lado & 1 else 6), len(todos))
+        for i in range(6): w[a + i] = 0xFF
+        for i, x in zip(lugares, todos): w[a + i] = x; w[0x7B79 + lado] |= 1 << x
+    for i in range(0x7A9E, 0x7ACE): w[i] = vez(0xFF, r.randrange(6), r.randrange(6))
+    w[0x7ACE] = r.randrange(4); w[0x7ACF] = r.randrange(4 if w[0x7ACE] & 1 else 6); w[0x7B7D] = vez(0, r.randrange(16)); w[0x7B7E] = vez(0, r.randrange(64)); w[0x62B1] = vez(0, 0, 1); w[0x62B2] = vez(1, 2, r.randrange(256)); w[0x62B4] = vez(0, 0, 1); w[0x62B3] = r.randrange(256)
+    for i in range(6): par(w, 0x800F + 2 * i, r.randrange(256)); par(w, 0x801B + 2 * i, vez(8, 40, 80, r.randrange(160)))
+    for t in (0x202E, 0x205E):
+        for i in range(16): w[t + 3 * i] = vez(r.randrange(30), 1, 2, r.randrange(30)); w[t + 1 + 3 * i] = vez(0, 0, 0x80); w[t + 2 + 3 * i] = vez(1, 2, 0x43, r.randrange(256))
+        for i in range(4): w[t + 1 + k.rom[0x14B5B + i] + 3 * r.randrange(4)] = 0
+    # itens e maos
+    for i in range(256): w[0x2687 + 5 * i] = r.randrange(256); w[0x268A + 5 * i] = vez(0, 0, r.randrange(16)); w[0x2686 + 5 * i] = vez(0xFF, r.randrange(24), r.randrange(24), r.randrange(256))
+    cheio = r.random() < .1
+    if cheio: w[0x2686:0x2B86] = bytes(b if i % 5 or b != 0xFF else 7 for i, b in enumerate(w[0x2686:0x2B86]))
+    for a in (0x2B86, 0x2B9A):
+        for i in range(4): w[a + 5 * i:a + 5 * i + 5] = bytes((vez(0xFF, r.randrange(24), w[0x2686]), r.randrange(256), r.randrange(256), vez(0, 1, 2, 99), r.randrange(256)))
+    w[0x7B00] = r.randrange(3); w[0x7B02] = r.randrange(2); mao = k.rom[0x14B67 + n]; linha = w[0x8947 + n] + w[0x894F + n] & 255
+    par(w, 0x7B03, mao if w[0x7B00] else 5 * vez(linha, r.randrange(256))); par(w, 0x7B05, mao); w[0x2BB0 + 8 * (w[0x7B80] & 3)] = vez(w[0x2686], r.randrange(256)); w[0x7A85] = vez(w[0x7A85], w[0x2686 + 5 * r.randrange(256)])
+    for a in (0x4005, 0x208E, 0x216A): w[a:a + 0x300 if a == 0x4005 else a + 200] = bytes(r.choice((0xFF, r.randrange(256))) for _ in range(0x300 if a == 0x4005 else 200))
+    w[0x2020] = r.randrange(8); w[0x7B82] = vez(32 * (w[0x2020] + 1) - 1 & 255, r.randrange(32 * (w[0x2020] + 1)))
+    for i in range(3): w[0x7B8C + i] = 4 * r.randrange(64) if r.random() < .5 else 16 * r.randrange(16) + 4 & 255; w[0x7B8F + i] = r.randrange(2)
+    w[0x7B92] = r.randrange(2); w[0x7B93] = w[0x7B92] & r.randrange(2); w[0x7B94] = w[0x7B93] & r.randrange(2); w[0x6179] = r.randrange(256); w[0x617B] = vez(0xFF, r.randrange(7)); w[0x617C] = vez(0xFF, r.randrange(7), 0x80 | r.randrange(7)); w[0x617D] = vez(0, 4)
+    w[0x7B83] = vez(0, 4, 0x1C, 0x80); w[0x6268] = vez(0, 0, 0x80); w[0x6269] = vez(0, 0, 0x80); w[0xE9E4] = vez(1, r.randrange(256))
+    if r.random() < .5: par(w, 0xE9E2, le(w, 0x0A))
+    w[0x36], w[0x37], w[0x39] = r.randrange(2), r.randrange(4), r.randrange(2)
+    golpe = 0x47A40 + k.rom[0x16F88 + r.randrange(8)]
+    for i in range(32): w[0xE9FE + i] = r.randrange(256)
+    if r.random() < .6:
+        for i in range(10): par(w, 0xE9FE + 2 * i, le(k.rom, 0x16F6A + 2 * k.rom[golpe + i]))
+    w[0x1D4E] = vez(0, 0x40)
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -236,3 +292,19 @@ def registra(K):
     R(0x53A0, "frame_menu", "wrv", linha(15)); R(0x5397, "frame_dim", "wrv", linha(15)); R(0x538C, "frame_other", "wrv", linha(15)); R(0x5373, "frames_send", "wrv", linha(9)); R(0x5245, "frames_keep", "wr", vezes=100); R(0x529C, "frames_setup", "wr", vezes=100)
     R(0x50FB, "window_start", "wrv", linha(28)); R(0x5165, "window_text_start", "wrv", linha(10)); R(0x4E9F, "window_command", "wr", textos); R(0x4F77, "window_opening_wait"); R(0x4F7A, "window_opening"); R(0x4F89, "window_closing_wait"); R(0x4F8C, "window_closing"); R(0x50E9, "window_next"); R(0x50CE, "window_opened", prep=quadro); R(0x50DD, "window_closed", prep=quadro); R(0x523D, "window_slots")
     R(0x46A5, "scroll_copy"); R(0x500C, "scroll_reset"); R(0x4FD3, "lines_slide", "wou"); R(0x4EC2, "lines_shade", "wv", com(textos, v=lambda k: k.r.randrange(256))); [R(e, "window_step", "wrk", textos, k=i) for i, e in ((4, 0x4FF3), (6, 0x50AD), (7, 0x5088), (8, 0x50B6), (9, 0x4FB7), (10, 0x4FC4), (11, 0x5098), (13, 0x4F9B), (14, 0x4FA8))]
+    # magitek_c1f.c
+    M = lambda e, f, args="w", prep=cardapio, **o: R(e, f, args, prep, **o)
+    for i, e in ((0, 0x5A40), (1, 0x5A41), (2, 0x5A4A), (4, 0x59D6), (5, 0x7A92), (6, 0x59AE), (7, 0x56A0), (8, 0x7F08), (9, 0x5769), (10, 0x887D), (11, 0x5645), (12, 0x8D98), (13, 0x57A0), (14, 0x8145), (15, 0x5685), (16, 0x565B), (18, 0x56F2), (19, 0x5669), (20, 0x56E9), (21, 0x571F), (22, 0x82B3), (23, 0x5C91), (24, 0x5CF7), (25, 0x58ED), (26, 0x56FB), (27, 0x8308), (28, 0x5927), (29, 0x5704), (30, 0x84C6), (31, 0x5958), (32, 0x570D), (33, 0x85B4), (34, 0x5631), (35, 0x567C), (36, 0x7E73), (37, 0x563B), (38, 0x5673), (39, 0x7E05), (40, 0x5983), (41, 0x5716), (42, 0x8625), (43, 0x5875), (44, 0x56E0), (45, 0x86B5), (46, 0x58B1), (47, 0x5697), (48, 0x879D), (49, 0x8D3E), (50, 0x55C9), (51, 0x56D7), (52, 0x56B5), (53, 0x561B), (54, 0x5628), (55, 0x7D25), (56, 0x6D90), (57, 0x4268), (58, 0x42C8), (59, 0x5755), (60, 0x575F), (61, 0x6FF8), (62, 0x5B4C), (63, 0x55B0)): M(e, "menu_state", "wrk", k=i, cobre={43: {0xC1583A: [0xC1583A]}, 46: {0xC15836: [0xC15836]}}.get(i, ()))
+    M(0x5524, "menu_step", "wr"); M(0x5A4A, "menu_next"); M(0x5A2C, "menu_queue", "wrv", com(cardapio, v=lambda k: k.r.randrange(20)))
+    M(0x5729, "rows_next", "wr", ret=K.U, saida=K.CY); M(0x8269, "row_send_scroll", "wr"); M(0x7795, "target_start", "wrk", k=0x38)
+    c16 = dict(ret=K.W, saida=lambda q: q.x)
+    M(0x83F7, "dance_at", "wr", **c16); M(0x8414, "magic_at", "wr", **c16); M(0x8438, "rage_at", **c16); M(0x8454, "tool_at", **c16); M(0x8470, "throw_at", **c16); M(0x8491, "armor_at", **c16); M(0x849E, "lore_at", **c16); M(0x89BE, "item_at", "wy", com(cardapio, y=lambda k: k.w[0x62CA]), **c16); M(0x84AB, "command_at", "wrc", **c16)
+    M(0x829B, "esper_none", "wr", ret=K.U, saida=K.CY); M(0x898F, "list_bar", "wv", com(cardapio, v=lambda k: k.r.randrange(256))); M(0x80DB, "grid_move")
+    topo = lambda n: com(cardapio, v=lambda k: k.r.randrange(n))
+    for i, (e, f, n) in enumerate(((0x8228, 0x8246, 24), (0x83B6, 0x83D4, 21), (0x8573, 0x8591, 125), (0x875C, 0x877A, 252), (0x883C, 0x885A, 252), (0x8CE9, 0x8D11, 252))): M(e, "scroll_down", "wrvk", topo(n), k=i); M(f, "scroll_up", "wrvk", topo(n), k=i)
+    M(0x8D76, "items_redraw"); M(0x89D5, "hands_refuse", ret=K.U, saida=K.CY); M(0x8A24, "item_choose", "wry", com(cardapio, y=lambda k: k.w[0x62CA]), ret=K.U, saida=K.CY); M(0x8E51, "hand_choose", "wr", ret=K.U, saida=K.CY)
+    M(0x8F76, "item_to_hand", "wrk", k=0); M(0x903D, "item_to_hand", "wrk", k=1); M(0x6D56, "order_at", ret=K.U, saida=lambda q: q.y); M(0x7CA9, "order_clear", ret=K.U, saida=lambda q: q.y); M(0x7096, "order_write", "wr")
+    for i, e in enumerate((0x7258, 0x7292, 0x72CE, 0x7308)): M(e, "target_nearest", "wrk", k=i)
+    M(0x7384, "target_vertical", "wrk", k=0); M(0x73D6, "target_vertical", "wrk", k=1); M(0x7733, "target_sideways", "wrk", k=0); M(0x774A, "target_sideways", "wrk", k=1)
+    M(0x6F90, "buttons_match", "wr", **c8); K.rotina(0xC2B4A3, "reels_result", "w", K.U, K.A8, larg="80", prep=com(cardapio, a=0, w=lambda k: ([k.w.__setitem__(0x36 + i, k.r.choice((0, 0, 1, 2, 3))) for i in range(3)], k.w)[1]))
+    for i in range(16): M(0x7910 + 6 * i, "target_first", "wrk", ret=K.U, saida=lambda q: q.a & 255 | (q.x & 255) << 8 | q.c << 16, k=i)
