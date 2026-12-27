@@ -7,6 +7,8 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "batalha.h"
+#include "conversa.h"
+#include "loja.h"
 #include "dados.h"
 #include "gravador.h"
 #include "inicio.h"
@@ -27,7 +29,7 @@ static uint8_t save_visto[8192];
 static char recado[120];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
-static bool cheia = true;
+static bool cheia = true, pintura = true, musica = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
 
@@ -128,8 +130,8 @@ static void guarda_mods(void) {
 }
 
 static void guarda_ajustes(void) {
-  char s[80];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\n", menu_moderno, cheia, gravar);
+  char s[120];
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\n", menu_moderno, cheia, gravar, pintura, musica);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -141,6 +143,8 @@ static void le_ajustes(void) {
     if (sscanf(l, "moderna=%d", &v) == 1) menu_moderno = v;
     else if (sscanf(l, "cheia=%d", &v) == 1) cheia = v;
     else if (sscanf(l, "gravar=%d", &v) == 1) gravar = v;
+    else if (sscanf(l, "pintura=%d", &v) == 1) pintura = v;
+    else if (sscanf(l, "musica=%d", &v) == 1) musica = v;
   }
   if (f) fclose(f);
 }
@@ -169,6 +173,8 @@ static bool liga(void) {
   snes_saveBattery(jogo, save_visto);
   ram = jogo->ram;
   menu_inicia(jogo, cenario);
+  conversa_esquece();
+  loja_esquece();
   gravando = gravar;
   if (gravando) gravador_trecho(dir_grav, s ? "srm" : NULL, s, 8192);
   free(s);
@@ -190,6 +196,8 @@ static bool carrega_estado(const char* c) {
   bool ok = d && nucleo_carrega_estado(jogo, d, (int)n);
   if (ok) {
     menu_esquece();
+    conversa_esquece();
+    loja_esquece();
     if (gravando) gravador_trecho(dir_grav, "state", d, (int)n);
   }
   free(d);
@@ -210,7 +218,7 @@ static SDL_Window* janela;
 
 static Situacao situacao(void) {
   struct stat e;
-  return (Situacao){ .partida = jogo != NULL, .ponto = !stat(arq_estado, &e), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar };
+  return (Situacao){ .partida = jogo != NULL, .ponto = !stat(arq_estado, &e), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica };
 }
 
 static void vai_ao_inicio(void) {
@@ -242,6 +250,8 @@ static void faz(Acao a) {
     case I_TELA_CHEIA: muda_tela(); guarda_ajustes(); return;
     case I_INTERFACE: menu_moderno = !menu_moderno; guarda_ajustes(); return;
     case I_GRAVAR: gravar = !gravar; guarda_ajustes(); return;
+    case I_FUNDO: pintura = !pintura; guarda_ajustes(); return;
+    case I_MUSICA: musica = !musica; guarda_ajustes(); return;
     case I_RELER: le_mods(); return;
     case I_MODS: confere_mods(); guarda_mods(); return;
     case I_PASTA:
@@ -311,7 +321,11 @@ static void um_quadro(uint32_t jogador) {
   if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
   uint32_t b = menu_botoes(jogador);
   if (gravando) gravador_quadro(b);
-  menu_depois(nucleo_quadro(jogo, b));
+  conversa_antes();
+  int brilho = nucleo_quadro(jogo, b);
+  conversa_depois();
+  menu_depois(brilho);
+  loja_depois(brilho);
   batalha_depois(jogo);
   static int conta;
   if (++conta % 30 == 0) confere_save();
@@ -336,7 +350,10 @@ static void desenha(void) {
     return;
   }
   nucleo_imagem(jogo, imagem);
-  const uint32_t* fundo = menu_cenario();
+  conversa_cena(imagem);
+  loja_lembra(imagem);
+  const uint32_t* loja = loja_fundo();
+  const uint32_t* fundo = loja ? loja : menu_cenario();
   tela_comeca();
   if (batalha_ativa()) {
     arena_atualiza();
@@ -346,9 +363,10 @@ static void desenha(void) {
     return;
   }
   mundo_atualiza(fundo ? fundo : imagem);
-  /* nas telas proprias do jogo (loja, menu original) a mao do cursor usa a borda dos lados */
-  mundo_desenha(menu_abertura(), !menu_cenario() && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
-  menu_desenha(imagem);
+  /* nas telas proprias do jogo (menu original) a mao do cursor usa a borda dos lados */
+  mundo_desenha(loja ? loja_abertura() : menu_abertura(), !fundo && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
+  if (!fundo) conversa_desenha();
+  if (loja) loja_desenha(); else menu_desenha(imagem);
   desenha_recado();
 }
 
@@ -361,7 +379,7 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
@@ -384,7 +402,15 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       printf("emulacao %.2f ms por quadro, desenho %.2f ms\n", (double)(m - t) / q / 120, (double)(z - m) / q / 30);
       continue;
     }
-    if (!strcmp(linha, "texto")) { bat_mostra(); continue; }
+    if (!strncmp(linha, "som ", 4)) { /* 150 s do som do menu inicial, em amostras cruas */
+      FILE* o = fopen(linha + 4, "wb");
+      int16_t a[800 * 2];
+      Situacao s = situacao();
+      for (int i = 0; o && i < 150 * 60; i++) { bool toca = inicio_som(a, 800, TAXA, &s); if (!toca) memset(a, 0, sizeof a); fwrite(a, sizeof a, 1, o); }
+      if (o) fclose(o); else erros++;
+      continue;
+    }
+    if (!strcmp(linha, "texto")) { if (batalha_ativa()) bat_mostra(); else conversa_mostra(); continue; }
     if (!strncmp(linha, "poe ", 4)) { /* so nos testes: escreve na memoria do jogo, "poe ENDERECO BYTES" em hexadecimal */
       char* q = linha + 4;
       unsigned long e = strtoul(q, &q, 16);
@@ -556,7 +582,8 @@ int main(int argc, char** argv) {
         /* o tamanho de cada bloco compensa a diferenca entre os relogios do som e do video */
         int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0, quer = (int)(TAXA / QUADROS_POR_SEGUNDO) + (fila < 1800 ? 4 : fila > 3200 ? -4 : 0);
         int16_t a[1024 * 2];
-        bool toca = no_inicio ? inicio_som(a, quer) : jogo != NULL;
+        Situacao s = situacao();
+        bool toca = no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
         if (toca && !no_inicio) snes_setSamples(jogo, a, quer);
         if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
@@ -564,7 +591,7 @@ int main(int argc, char** argv) {
       devido = depressa ? 0 : devido - n;
       desenha();
       SDL_RenderPresent(r);
-      if (no_inicio) inicio_adianta(10);
+      if (no_inicio && !pintura) inicio_adianta(10);
     }
     if (som) SDL_CloseAudioDevice(som);
   }

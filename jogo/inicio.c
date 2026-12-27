@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "mods.h"
+#include "musica.h"
 #include "nucleo.h"
 #include "tela.h"
 
@@ -90,8 +91,9 @@ static void anda_cena(void) {
   cena_op = a < b ? a : b;
 }
 
-bool inicio_som(int16_t* a, int n) {
-  if (!cena || cena_fase != NEVE) return false;
+bool inicio_som(int16_t* a, int n, int taxa, const Situacao* s) {
+  if (s->musica && musica_som(a, n, taxa)) return true;
+  if (s->partida || s->pintura || !cena || cena_fase != NEVE) return false;
   snes_setSamples(cena, a, n);
   for (int i = 0; i < 2 * n && cena_op < 1; i++) a[i] = (int16_t)(a[i] * cena_op);
   return true;
@@ -108,9 +110,11 @@ static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
   { "Ajustes", "Interface, tela e gravações." },
   { "Sair", "Fecha o programa." } };
-enum { A_INTERFACE, A_CHEIA, A_GRAVAR, N_AJUSTES };
+enum { A_INTERFACE, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
-  { "Interface do jogo", "Esper Glass redesenha o menu e a batalha em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
+  { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
+  { "Fundo do menu inicial", "A pintura da neve ou a cena de abertura do jogo, ao vivo da sua ROM.", "Pintura", "Cena do jogo" },
+  { "Música do menu inicial", "Sem ela, a cena do jogo toca o som original da abertura.", "Sim", "Não" },
   { "Tela cheia", "F11 troca a qualquer momento.", "Sim", "Não" },
   { "Gravar partidas", "Guarda no computador os botões apertados, para repetir a partida depois. Nada é enviado. Vale na próxima vez que o jogo abrir.", "Sim", "Não" } };
 
@@ -128,7 +132,7 @@ void inicio_prepara(const uint8_t* rom, size_t n, const char* pasta) {
   snprintf(arq_abertura, sizeof arq_abertura, "%s/abertura.state", pasta);
 }
 
-void inicio_abre(void) { tela = T_CASA; entra = gaveta = 0; antes = ~0u; confirma = 0; sel = -1; aviso_t = 0; mudou = false; }
+void inicio_abre(void) { tela = T_CASA; entra = gaveta = 0; antes = ~0u; confirma = 0; sel = -1; aviso_t = 0; mudou = false; musica_recomeca(); }
 
 void inicio_fecha(void) { if (cena) snes_free(cena); cena = NULL; }
 
@@ -175,7 +179,7 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   uint32_t novo = b & ~antes;
   antes = b;
   if (sel < 0) sel = s->partida ? C_VOLTAR : C_JOGAR;
-  if (!s->partida) { abre_cena(); anda_cena(); }
+  if (!s->partida && !s->pintura) { abre_cena(); anda_cena(); }
   if (aviso_t) aviso_t--;
   entra += (1 - entra) * 0.12f;
   gaveta += ((tela != T_CASA) - gaveta) * 0.2f;
@@ -187,7 +191,11 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   if (tela == T_MODS) return nos_mods(novo, d, lado, s);
   if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
-  else if (lado || (novo & (B_A | B_START))) return sel_ajuste == A_INTERFACE ? I_INTERFACE : sel_ajuste == A_CHEIA ? I_TELA_CHEIA : I_GRAVAR;
+  else if (lado || (novo & (B_A | B_START))) {
+    static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
+    if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
+    return muda[sel_ajuste];
+  }
   return I_NADA;
 }
 
@@ -325,7 +333,7 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->moderna, s->cheia, s->gravar };
+  const bool liga[N_AJUSTES] = { s->moderna, s->pintura, s->musica, s->cheia, s->gravar };
   float y = v.y + 76;
   for (int i = 0; i < N_AJUSTES; i++, y += 50) {
     bool aqui = i == sel_ajuste;
@@ -349,22 +357,24 @@ static void titulo(void) {
 
 void inicio_desenha(const uint32_t* partida, const Situacao* s) {
   static uint32_t noite[TELA_L * TELA_A];
-  bool viva = !partida && cena && cena_fase == NEVE;
+  bool pintada = !partida && s->pintura, viva = !partida && !pintada && cena && cena_fase == NEVE;
   if (!noite[0]) for (int y = 0; y < TELA_A; y++) for (int x = 0; x < TELA_L; x++) {
     int k = y * 34 / TELA_A;
     noite[y * TELA_L + x] = 0xff000000u | (uint32_t)(10 + k) << 16 | (uint32_t)(12 + k) << 8 | (uint32_t)(34 + k * 3 / 2);
   }
   /* a abertura fica centrada no espaco livre ao lado da barra */
   float livre = tela_l - lateral_l();
-  mundo_desloca(!viva ? 0 : livre > 960 ? lateral_l() / 2 : (tela_l - 960) / 2);
-  mundo_atualiza(partida ? partida : viva ? img_cena : noite);
-  mundo_desenha(partida ? entra : 0.35f + 0.65f * gaveta, false);
-  mundo_desloca(0);
+  if (!pintada || !pintura_desenha(gaveta)) {
+    mundo_desloca(!viva ? 0 : livre > 960 ? lateral_l() / 2 : (tela_l - 960) / 2);
+    mundo_atualiza(partida ? partida : viva ? img_cena : noite);
+    mundo_desenha(partida ? entra : 0.35f + 0.65f * gaveta, false);
+    mundo_desloca(0);
+  }
   if (viva && cena_op < 1) caixa(0, 0, tela_l, 720, alfa(0xff070919u, 1 - cena_op));
   if (!partida) titulo();
   if (tela == T_MODS || gaveta > 0.05f) { if (tela == T_AJUSTES || (tela == T_CASA && sel == C_AJUSTES)) desenha_ajustes(s); else desenha_mods(); }
   lateral(s);
-  if (!partida && cena_fase == PREPARA && gaveta < 0.5f)
+  if (!partida && !pintada && cena_fase == PREPARA && gaveta < 0.5f)
     escreve(CORPO, 16, tela_l - 28, 24, DIREITA, alfa(APAGADO, entra), "Preparando a abertura, só nesta primeira vez…");
   if (aviso_t) faixa(aviso, aviso_t < 20 ? aviso_t / 20.0f : 1, 0xffecc987u);
   else if (tela == T_CASA) faixa(frase_da_casa(s), entra, confirma ? 0xffecc987u : CREME);

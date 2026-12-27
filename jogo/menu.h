@@ -21,4 +21,5 @@ int menu_pressa(void);     /* quantos quadros do jogo rodar para cada um da tela
 void menu_desenha(const uint32_t* original);
 void menu_esquece(void);   /* depois de carregar um estado ou religar */
 extern bool menu_moderno;  /* false = menu de 1994 */
+void icone_do_item(int id, float x, float y, float lado, float opaco); /* pelo tipo: arma, protecao, consumivel... */
 #endif

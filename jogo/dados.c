@@ -84,6 +84,9 @@ bool pode_usar(int ator, int item) {
   return ator < 14 && item != 0xff && (ROM(0xD85000)[30 * item + 1 + ator / 8] >> (ator & 7) & 1);
 }
 
+int classe_item(int i) { return ROM(0xD85000)[30 * i] & 7; }
+int forca_item(int i) { return ROM(0xD85000)[30 * i + 0x14]; }
+
 static int palavra(const uint8_t* p) { return p[0] | p[1] << 8; }
 
 /* os dois bits altos do maximo sao o bonus das reliquias (+25%, +50%, +12,5%) */

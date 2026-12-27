@@ -24,12 +24,19 @@ extern bool nucleo_sem_creditos; /* na abertura, os nomes no ceu sao a camada 2 
 #define CHAO_A 60
 #define BEIRA 64
 extern bool nucleo_quer_arena;
+extern bool nucleo_sem_mao; /* a arena sai sem o cursor em forma de mao */
+#define MAO 0x0e0 /* bloco dele */
 extern uint32_t nucleo_arena[TELA_A][TELA_L];
 extern uint32_t nucleo_chao[TELA_A][TELA_L]; /* so o cenario: BEIRA colunas de cada lado e as ultimas CHAO_A linhas */
 typedef struct { uint16_t mapa[3], h[3], v[3]; bool largo[3], alto[3], menu, apagada; } Linha;
 extern Linha nucleo_linha[TELA_A + 1]; /* registradores vistos em cada linha, de 1 a 224 */
 typedef struct { int x, y, l, a; } Aviso; /* em celulas de 8 pixels; l = 0 se nao ha */
 Aviso nucleo_aviso(const Ppu* ppu);
+
+/* campo: as linhas que a janela de texto cobre, desenhadas como o cenario seria sem ela */
+extern bool nucleo_quer_cena;
+extern bool nucleo_cena_tem[TELA_A];
+extern uint32_t nucleo_cena[TELA_A][TELA_L];
 
 Snes* nucleo_cria(const uint8_t* rom, size_t n);
 int nucleo_quadro(Snes* s, uint32_t botoes); /* devolve o maior brilho do quadro, 0 (apagado) a 15 */

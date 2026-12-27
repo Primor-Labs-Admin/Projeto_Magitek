@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Prepara a arte do menu a partir das imagens originais.
 
-  python3 tools/prepara_arte.py cristal.png moldura.png emblema.png icones.png jogo/arte
+  python3 tools/prepara_arte.py PASTA_DOS_ORIGINAIS jogo/arte
+
+A pasta tem cristal-original.png, moldura-original.png, emblema-original.png e assim por diante, um por funcao daqui.
 
 cristal.png: limpa o ruido do fundo, corta a sobra e reduz.
 moldura.png: tira o vidro desenhado (o do menu e ao vivo) e remonta o latao em
@@ -10,6 +12,9 @@ pecas que esticam so onde ele e reto. Os cortes, repetidos em jogo/tela.c:
   linhas   398 topo  | 4 estica |  95 meio   | 4 estica | 392 pe
 emblema.png: limpa e corta a sobra.
 icones.png: folha de 3 x 2; vira uma fila de seis, na ordem do menu.
+pecas.png: idem, na ordem da folha: mao, seta, moeda, espada, escudo, pocao.
+fundo.png: a pintura do menu inicial, so sem os dados extras do arquivo.
+janela-texto.png, loja.png, batalha.png: molduras finas, remontadas como a grande (tabela LATOES, repetida em jogo/tela.c).
 Precisa de Pillow e numpy.
 """
 import sys
@@ -208,10 +213,83 @@ def moldura(origem, destino):
     salva(estende_cor(r), destino)
 
 
+def pecas(origem, destino, lado=128):
+    p = limpa(Image.open(origem))
+    a, l = p.shape[0] // 2, p.shape[1] // 3
+    fila = np.zeros((lado, 6 * lado, 4), np.float32)
+    for i in range(6):
+        q = corta(p[i // 3 * a:(i // 3 + 1) * a, i % 3 * l:(i % 3 + 1) * l], 0)
+        e = (lado - 8) / max(q.shape[:2])
+        q = reduz(q, round(q.shape[1] * e), round(q.shape[0] * e))
+        y, x = (lado - q.shape[0]) // 2, i * lado + (lado - q.shape[1]) // 2
+        fila[y:y + q.shape[0], x:x + q.shape[1]] = q
+    salva(estende_cor(fila), destino)
+
+
+def fundo(origem, destino):
+    Image.open(origem).convert("RGB").save(destino, optimize=True)
+    print(destino, destino.stat().st_size, "bytes")
+
+
+# original, colunas e linhas das pecas (canto, centro, canto) e escala. Entre elas entram tiras de 4 pixels, que esticam.
+# Um centro vazio quer dizer que o lado e uma tira so.
+LATOES = {
+    "texto": ("janela-texto", [(54, 250), (548, 796), (1094, 1290)], [(38, 232), (264, 492), (524, 718)], .84),
+    "loja": ("loja", [(40, 184), (236, 628), (680, 824)], [(26, 250), None, (964, 1136)], .8),
+    "comando": ("batalha", [(284, 356), (380, 484), (508, 580)], [(450, 522), (596, 700), (774, 846)], .8),
+    "cartao": ("batalha", [(56, 130), (230, 328), (734, 808)], [(58, 132), None, (230, 304)], .8),
+    "medidor": ("batalha", [(36, 162), (380, 484), (702, 828)], [(994, 1094), None, None], .84),
+}
+
+
+def latao(nome, pasta, destino):
+    arquivo, colunas, linhas, escala = LATOES[nome]
+    p = limpa(Image.open(pasta / f"{arquivo}-original.png"))
+
+    def monta(q, partes):
+        """Corta as colunas pedidas e poe entre elas o trecho reto, com passagem suave para a peca nao mostrar a emenda."""
+        saida, n = [], len(partes)
+        for i, parte in enumerate(partes):
+            if parte is None:
+                continue
+            seguinte = next((r for r in partes[i + 1:] if r), None)
+            peca = reduz(q[:, parte[0]:parte[1]], round((parte[1] - parte[0]) * escala), q.shape[0])
+            if saida:
+                peca = funde(peca, saida[-1][:, -1:], False)
+            if seguinte:
+                vao = q[:, parte[1]:seguinte[0]]
+                meio = vao[:, vao.shape[1] // 4:max(vao.shape[1] * 3 // 4, 1)]
+                a = meio[..., 3:]
+                cor = (meio[..., :3] * a).sum(1) / np.maximum(a.sum(1), 1e-3)
+                reto = np.concatenate([cor, a.mean(1)], 1)[:, None]
+                peca = funde(peca, reto, True)
+                saida += [peca, np.repeat(reto, 4, 1)]
+            else:
+                saida.append(peca)
+        return np.concatenate(saida, 1)
+
+    def funde(peca, reto, fim, n=10):
+        t = np.linspace(0, 1, n)[None, :, None]
+        r, fatia = peca.copy(), slice(-n, None) if fim else slice(0, n)
+        t = t if fim else t[:, ::-1]
+        a = r[:, fatia, 3:] * (1 - t) + reto[..., 3:] * t
+        cor = r[:, fatia, :3] * r[:, fatia, 3:] * (1 - t) + reto[..., :3] * reto[..., 3:] * t
+        r[:, fatia] = np.concatenate([cor / np.maximum(a, 1e-3), a], 2)
+        return r
+
+    r = monta(p, colunas)
+    r = monta(r.transpose(1, 0, 2), linhas).transpose(1, 0, 2)
+    r[r[..., 3] < 3] = 0
+    salva(estende_cor(r), destino / f"latao-{nome}.png")
+    print("   colunas", [q and round((q[1] - q[0]) * escala) for q in colunas], "linhas", [q and round((q[1] - q[0]) * escala) for q in linhas])
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 6:
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
-    pasta = Path(sys.argv[5])
-    pasta.mkdir(parents=True, exist_ok=True)
-    for i, faz in enumerate((cristal, moldura, emblema, icones), 1):
-        faz(sys.argv[i], pasta / f"{faz.__name__}.png")
+    de, para = Path(sys.argv[1]), Path(sys.argv[2])
+    para.mkdir(parents=True, exist_ok=True)
+    for faz in (cristal, moldura, emblema, icones, pecas, fundo):
+        faz(de / f"{faz.__name__}-original.png", para / f"{faz.__name__}.png")
+    for nome in LATOES:
+        latao(nome, de, para)
