@@ -12,7 +12,7 @@ bool bat_aviso_curto, bat_aviso_cru;
 char bat_fala[4][64];
 int bat_falas; /* -1: ha uma fala, mas nao deu para ler */
 
-static uint16_t bloco(const Ppu* p, const Linha* l, int camada, int x, int y) {
+static uint16_t bloco(const Video* p, const Linha* l, int camada, int x, int y) {
   int a = l->mapa[camada] + (y >> 3 & 31) * 32 + (x >> 3 & 31);
   if (l->largo[camada] && x & 256) a += 0x400;
   if (l->alto[camada] && y & 256) a += l->largo[camada] ? 0x800 : 0x400;
@@ -25,7 +25,7 @@ static bool a_vista(int camada, int x, int y) {
   return false;
 }
 
-static void le_janelas(const Ppu* p) {
+static void le_janelas(const Video* p) {
   bat_linhas = 0;
   for (int c = 2; c >= 0; c -= 2) for (int l = ARENA_Y + ARENA_A + 1; l <= TELA_A - 7; l++) {
     const Linha* r = &nucleo_linha[l];
@@ -106,7 +106,7 @@ static int le_linha(uint8_t (*m)[256], int y, int x, int fim, char* s, int tam) 
 
 static int le_texto(uint8_t (*m)[256], int fim, char (*t)[64], int* linhas);
 
-static void le_aviso(const Ppu* p) {
+static void le_aviso(const Video* p) {
   static uint8_t m[80][256];
   bat_avisos = 0; bat_aviso_cru = false;
   Aviso v = nucleo_aviso(p);
@@ -115,7 +115,7 @@ static void le_aviso(const Ppu* p) {
   prepara_glifos();
   bat_aviso_curto = v.l < 28;
   memset(m, 0, sizeof m);
-  int blocos = p->bgLayer[2].tileAdr;
+  int blocos = p->fundo[2].letras;
   for (int c = 0; c < 9; c++) for (int k = 0; k < 32; k++) {
     uint16_t b = p->vram[r->mapa[2] + c * 32 + k];
     for (int y = 0; y < 8; y++) {
@@ -127,7 +127,7 @@ static void le_aviso(const Ppu* p) {
 }
 
 /* Conversa no meio da luta: ocupa a janela de baixo inteira, na cor 4 e com a mesma fonte de largura variavel. */
-static void le_fala(const Ppu* p) {
+static void le_fala(const Video* p) {
   static uint8_t m[80][256];
   enum { DE = ARENA_Y + ARENA_A + 1 };
   bat_falas = 0;
@@ -140,7 +140,7 @@ static void le_fala(const Ppu* p) {
       int ex = x + (r->h[2] & 0x3ff), ey = l + r->v[2];
       uint16_t b = bloco(p, r, 2, ex, ey);
       if ((b >> 10 & 7) != 4 || nucleo_camada[l - 1][x] != 2) continue;
-      m[l - DE][x] = p->vram[(p->bgLayer[2].tileAdr + (b & 0x3ff) * 8 + (ey & 7)) & 0x7fff] >> (15 - (ex & 7)) & 1;
+      m[l - DE][x] = p->vram[(p->fundo[2].letras + (b & 0x3ff) * 8 + (ey & 7)) & 0x7fff] >> (15 - (ex & 7)) & 1;
       tem |= m[l - DE][x];
     }
   }
@@ -170,7 +170,7 @@ static int le_texto(uint8_t (*m)[256], int fim, char (*t)[64], int* linhas) {
   return pior;
 }
 
-void bat_le(const Ppu* p) {
+void bat_le(const Video* p) {
   le_janelas(p);
   le_aviso(p);
   le_fala(p);

@@ -50,7 +50,6 @@ Apu* apu_init(Snes* snes) {
   apu->snes = snes;
   apu->spc = spc_init(apu, apu_spcRead, apu_spcWrite, apu_spcIdle);
   apu->dsp = dsp_init(apu);
-  apu->programa = NULL;
   ipl_create();
   return apu;
 }
@@ -101,11 +100,6 @@ void apu_runCycles(Apu* apu) {
   uint64_t sync_to = (uint64_t)apu->snes->cycles * (apu->snes->palTiming ? apuCyclesPerMasterPal : apuCyclesPerMaster);
 
   while (apu->cycles < sync_to) {
-    int cycles = apu->programa ? apu->programa(apu) : 0;
-    if (cycles) {
-      while (cycles--) apu_cycle(apu);
-      continue;
-    }
     spc_runOpcode(apu->spc);
   }
 }

@@ -27,22 +27,22 @@ static uint32_t botoes(int q) {
   return q % 48 < 32 ? lado[q / 48 % 4] : q % 48 >= 44 ? B_A : 0;
 }
 /* 15f0 a 15ff: a pilha do original, que so e escrita ao guardar e o C nunca le */
-static const char* difere(const Snes* a, const Snes* b) {
+static const char* difere(const Console* a, const Console* b) {
   static char s[80];
   for (unsigned i = 0; i < 0x20000; i++) if (a->ram[i] != b->ram[i] && (i < 0x15f0 || i > 0x15ff)) { snprintf(s, sizeof s, "WRAM %05x", i); return s; }
-  for (unsigned i = 0; i < 0x10000; i++) if (a->apu->ram[i] != b->apu->ram[i]) { snprintf(s, sizeof s, "som %04x", i); return s; }
-  if (memcmp(a->ppu->vram, b->ppu->vram, sizeof a->ppu->vram)) return "video";
-  if (memcmp(a->ppu->cgram, b->ppu->cgram, sizeof a->ppu->cgram)) return "cores";
-  if (memcmp(a->cart->ram, b->cart->ram, 8192)) return "save";
-  if (a->hPos != b->hPos || a->vPos != b->vPos) return "posicao na tela";
-  if (memcmp(a->apu->dsp->ram, b->apu->dsp->ram, 128)) return "registradores do audio";
+  for (unsigned i = 0; i < 0x10000; i++) if (a->som.ram[i] != b->som.ram[i]) { snprintf(s, sizeof s, "som %04x", i); return s; }
+  if (memcmp(a->video.vram, b->video.vram, sizeof a->video.vram)) return "video";
+  if (memcmp(a->video.cores, b->video.cores, sizeof a->video.cores)) return "cores";
+  if (memcmp(a->save, b->save, 8192)) return "save";
+  if (a->x != b->x || a->linha != b->linha) return "posicao na tela";
+  if (memcmp(a->som.reg, b->som.reg, 128)) return "registradores do audio";
   return NULL;
 }
 int main(int n, char** a) {
   if (n < 4) return 2;
   int t, total = atoi(a[2]), erros = 0, pontos = 0, cheios = 0, fora = 0, maior = 0;
   uint8_t* rom = le(a[1], &t);
-  Snes *c = nucleo_cria(rom, (size_t)t), *d = nucleo_cria(rom, (size_t)t);
+  Console *c = nucleo_cria(rom, (size_t)t), *d = nucleo_cria(rom, (size_t)t);
   if (!c || !d) return 1;
   double pior = 0, gasto = 0; long refeitos = 0;
   for (int i = 3; i < n; i++) {
@@ -55,7 +55,7 @@ int main(int n, char** a) {
     }
     for (int q = 0; q < total; q++) {
       nucleo_quadro(c, botoes(q));
-      if (q == 250) { uint8_t s[8192]; memcpy(s, c->cart->ram, 8192); s[0x1ff0] ^= 0x55; motor_c_troca_save(c, s); }
+      if (q == 250) { uint8_t s[8192]; memcpy(s, c->save, 8192); s[0x1ff0] ^= 0x55; motor_c_troca_save(c, s); }
       if (q % 97 != 96) continue;
       bool so = motor_c_descansa(c);
       uint8_t* p = nucleo_salva_estado(c, &t);

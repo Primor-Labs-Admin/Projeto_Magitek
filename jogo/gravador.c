@@ -70,7 +70,7 @@ void gravador_trecho(const char* pasta, const char* tipo, const uint8_t* d, int 
   f = fopen(c, "wb"); /* igual nos dois sistemas */
   if (!f) return;
   nota(nome);
-  fprintf(f, "# Final Fantasy III USA 1.0, LakeSnes, inicio=%s\n# quadro inicial, quadro final (fora), botoes\n", tipo ? tipo : "frio");
+  fprintf(f, "# Final Fantasy III USA 1.0, inicio=%s\n# quadro inicial, quadro final (fora), botoes\n", tipo ? tipo : "frio");
   if (*com_mods) fprintf(f, "# mods: %s\n", com_mods);
   fprintf(f, "# motor: C\n");
 }

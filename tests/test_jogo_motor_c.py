@@ -1,4 +1,4 @@
-"""O jogo em C dentro do programa (jogo/motor_c.c): monta sem os processadores emulados, anda como o original e guarda pontos."""
+"""O jogo em C dentro do programa (jogo/motor_c.c): monta sem nada do emulador, anda como o original e guarda pontos."""
 import os
 import re
 import shutil
@@ -35,23 +35,33 @@ def test_programa_sem_codigo_gpl():
         texto = f.read_text(encoding="utf-8", errors="replace")
         assert "GPL-3.0-only" not in texto, f
         for nome in re.findall(r'#include "([^"]+)"', texto):
-            for pasta in (f.parent, RAIZ / "native/include", RAIZ / "oracle/lakesnes"):
+            for pasta in (f.parent, RAIZ / "native/include"):
                 if (pasta / nome).exists():
                     fila.append((pasta / nome).resolve())
                     break
     assert {"magitek_c0.c", "magitek_game.c", "magitek_hw.h"} <= {f.name for f in vistos}
 
 
-def test_sem_processador_emulado(pronto):
-    """O interpretador do 65816 e o do SPC700 ficam so nas ferramentas de conferencia."""
+def test_sem_emulador(pronto):
+    """O LakeSnes fica so nas ferramentas de conferencia: nem os processadores, nem o video, nem o audio dele entram no programa."""
     seco = subprocess.run(["make", "-C", JOGO, "-n", "-B", "all"], check=True, capture_output=True, text=True).stdout
-    fontes = set(re.findall(r"lakesnes/(\w+\.c)\b", seco))
-    assert "dsp.c" in fontes and not fontes & {"cpu.c", "spc.c"}
+    assert "video.c" in seco and "chip_som.c" in seco and "lakesnes" not in seco
+    for f in [*JOGO.glob("*.c"), *JOGO.glob("*.h")]:
+        assert not re.search(r'#include "(snes|cpu|spc|ppu|apu|dsp|dma|cart)\.h"|lakesnes/', f.read_text(encoding="utf-8")), f
     if shutil.which("nm") is None:
         pytest.skip("precisa do nm")
     nomes = {n: subprocess.run(["nm", pronto / n], check=True, capture_output=True, text=True).stdout for n in ("magitek", "confere_motor")}
-    assert "cpu_doOpcode" in nomes["confere_motor"] and "spc_doOpcode" in nomes["confere_motor"]
-    assert "cpu_doOpcode" not in nomes["magitek"] and "spc_doOpcode" not in nomes["magitek"]
+    for funcao in ("cpu_doOpcode", "spc_doOpcode", "ppu_runLine", "dsp_cycle", "snes_runFrame"):
+        assert funcao in nomes["confere_motor"] and funcao not in nomes["magitek"]
+
+
+def test_video_e_som_iguais():
+    """Sem ROM: memorias e registradores sorteados, cada ponto da imagem e cada amostra iguais aos do LakeSnes."""
+    if shutil.which("make") is None or shutil.which("gcc") is None:
+        pytest.skip("precisa de make e gcc")
+    subprocess.run(["make", "-C", JOGO, "-j4", "SDL_CFLAGS=", "build/confere_maquina"], check=True, capture_output=True, text=True)
+    r = subprocess.run([JOGO / "build/confere_maquina", "60"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
 
 
 def roda(pronto, tmp_path, roteiro):

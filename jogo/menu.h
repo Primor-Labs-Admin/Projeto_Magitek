@@ -10,10 +10,10 @@
 #include "largo.h"
 #include "nucleo.h"
 
-void menu_inicia(Snes* jogo, Snes* cenario);
-/* Chamado antes de cada quadro emulado: recebe os botoes do jogador, devolve os que o jogo deve receber. */
+void menu_inicia(Console* jogo, Console* cenario);
+/* Chamado antes de cada quadro: recebe os botoes do jogador, devolve os que o jogo deve receber. */
 uint32_t menu_botoes(uint32_t jogador);
-/* Chamado depois de cada quadro emulado do jogo. */
+/* Chamado depois de cada quadro do jogo. */
 void menu_depois(int brilho);
 /* Imagem que deve ficar atras da interface (NULL = a do proprio jogo) */
 const Quadro* menu_cenario(void);

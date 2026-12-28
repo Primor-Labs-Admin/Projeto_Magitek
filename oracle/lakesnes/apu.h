@@ -31,8 +31,6 @@ struct Apu {
   uint8_t inPorts[6]; // includes 2 bytes of ram
   uint8_t outPorts[4];
   Timer timer[3];
-  // when set, stands in for the spc: does its work and returns the cycles it took, or 0 to let the spc run an opcode
-  int (*programa)(Apu* apu);
 };
 
 Apu* apu_init(Snes* snes);

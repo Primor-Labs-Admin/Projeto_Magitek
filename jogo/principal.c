@@ -1,5 +1,5 @@
 /* The Magitek Project: Final Fantasy VI com menu inicial, mods e a interface Esper Glass.
- * Roda a ROM do proprio jogador (Final Fantasy III, SNES USA 1.0) no LakeSnes. Nada do jogo vem neste programa. */
+ * Roda o jogo em C (native/) com a ROM do proprio jogador (Final Fantasy III, SNES USA 1.0). Nada do jogo vem neste programa. */
 #include <SDL.h>
 #include <dirent.h>
 #include <math.h>
@@ -31,7 +31,7 @@
 #define QUADROS_POR_SEGUNDO 60.0988
 
 static char dir_dados[900], arq_save[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000];
-static Snes *jogo, *cenario;
+static Console *jogo, *cenario;
 static uint8_t *rom_limpa, *rom_dados; /* a do jogador e a copia com os mods */
 static uint8_t save_visto[8192];
 static char recado[160];
@@ -197,10 +197,8 @@ static bool liga(void) {
   uint8_t* nova = mods_aplica(rom_limpa, ROM_TAM);
   if (!nova) return false;
   inicio_fecha();
-  motor_c_desliga(cenario);
-  motor_c_desliga(jogo);
-  if (cenario) snes_free(cenario);
-  if (jogo) snes_free(jogo);
+  nucleo_solta(cenario);
+  nucleo_solta(jogo);
   cenario = jogo = NULL;
   free(rom_dados);
   rom = rom_dados = nova;
@@ -214,8 +212,9 @@ static bool liga(void) {
   if (!jogo || !cenario || !motor_c_liga(cenario, rom_dados) || !motor_c_liga(jogo, rom_dados)) return false;
   long n;
   uint8_t* s = le_arquivo(arq_save, &n);
-  if (s && (n != 8192 || !snes_loadBattery(jogo, s, 8192))) { free(s); s = NULL; }
-  snes_saveBattery(jogo, save_visto);
+  if (s && n != 8192) { free(s); s = NULL; }
+  if (s) memcpy(jogo->save, s, 8192);
+  memcpy(save_visto, jogo->save, 8192);
   ram = jogo->ram;
   menu_inicia(jogo, cenario);
   conversa_esquece();
@@ -228,8 +227,7 @@ static bool liga(void) {
 
 static void confere_save(void) {
   uint8_t s[8192];
-  if (snes_saveBattery(jogo, NULL) != 8192) return;
-  snes_saveBattery(jogo, s);
+  memcpy(s, jogo->save, 8192);
   if (!memcmp(s, save_visto, 8192)) return;
   if (grava_arquivo(arq_save, s, 8192)) memcpy(save_visto, s, 8192);
   else diz("Não consegui gravar o save no disco");
@@ -258,7 +256,7 @@ static bool carrega_estado(const char* c) {
   uint8_t* d = le_arquivo(c, &n);
   uint8_t s[8192];
   confere_save();
-  snes_saveBattery(jogo, s);
+  memcpy(s, jogo->save, 8192);
   unsigned faltam = 0, total;
   abriu = d ? motor_c_abre(jogo, d, (int)n, &faltam) : MOTOR_C_NAO;
   total = faltam;
@@ -577,7 +575,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     if (sscanf(linha, "cores %d", &cores_atual) == 1) { cores_atual = SDL_clamp(cores_atual, 0, N_CORES - 1); continue; }
     int liga_larga;
     if (sscanf(linha, "larga %d", &liga_larga) == 1) { larga = liga_larga; continue; }
-    if (!strcmp(linha, "confere")) { /* 60 quadros com o meio refeito pela tela larga e comparado com o do emulador */
+    if (!strcmp(linha, "confere")) { /* 60 quadros com o meio refeito pela tela larga e comparado com o de video.c */
       largo_confere = true; largo_pontos = largo_erros = 0;
       for (int i = 0; i < 60; i++) um_quadro(0);
       largo_confere = false;
@@ -803,7 +801,7 @@ int main(int argc, char** argv) {
         int16_t a[1024 * 2];
         Situacao s = situacao();
         bool toca = pausa_aberta() && !no_inicio ? false : no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
-        if (toca && !no_inicio) snes_setSamples(jogo, a, quer);
+        if (toca && !no_inicio) chip_entrega(&jogo->som, a, quer);
         if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
       for (int i = n; !no_inicio && i < menu_pressa() * n; i++) um_quadro(b); /* a transferencia de conjunto passa por varias telas */
@@ -817,7 +815,7 @@ int main(int argc, char** argv) {
   if (jogo) {
     confere_save();
     uint8_t s[8192];
-    snes_saveBattery(jogo, s);
+    memcpy(s, jogo->save, 8192);
     gravador_fecha(s, 8192); /* nao faz nada se nenhuma partida foi gravada */
   }
   SDL_DestroyRenderer(r);

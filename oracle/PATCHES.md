@@ -11,7 +11,4 @@ O codigo em `lakesnes/` e o do upstream (MIT, ver LICENSE-LakeSnes-MIT.txt), com
    carregado num nucleo novo rodava em SlowROM e divergia (causa do achado de 2026-12-19 no README da Bancada). Nao muda
    nada em execucao sem carga de estado. Prova: `bancada/tests/core_test_nativo.py` com um estado de FastROM ligado.
 
-3. `apu.c` e `apu.h`, `programa`: um gancho por instancia que ocupa o lugar do SPC700, para o programa de som em C
-   (`native/src/magitek_spc.c`, ligado por `jogo/som_c.c`). Vazio de fabrica: sem ele nada muda.
-
 Qualquer outra alteracao precisa entrar nesta lista, com o motivo, antes de ser usada em um teste diferencial.

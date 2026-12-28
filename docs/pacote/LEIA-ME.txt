@@ -26,7 +26,7 @@ Ctrl+Q         sair
 Controles funcionam pela posição dos botões, como no Super Nintendo.
 
 O JOGO EM C
-O programa roda o jogo reescrito em C, sem emular o processador do console. A
+O programa roda o jogo reescrito em C, sem emulador. A
 ROM continua necessária: textos, mapas e músicas vêm dela. Pontos guardados no
 meio de luta ou menu por versões até a 0.10.0 não abrem; os saves abrem. Se
 algo sair errado, conte no endereço abaixo.

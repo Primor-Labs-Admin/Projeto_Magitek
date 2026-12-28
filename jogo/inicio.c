@@ -21,7 +21,7 @@ static char arq_abertura[1000];
 
 /* ---- a abertura ao vivo ---- */
 
-static Snes* cena;
+static Console* cena;
 static uint8_t* ponto_cena;
 static int ponto_n;
 static int cena_q;                 /* quadros: na preparacao, desde que ligou; depois, desde o ponto */
@@ -30,7 +30,7 @@ static enum { PREPARA, VOLTA, NEVE, SEM_CENA } cena_fase;
 static uint32_t img_cena[TELA_L * TELA_A];
 static float cena_op;
 
-static bool na_neve(void) { return cena->ppu->mode == 7 && nucleo_brilho == 15; }
+static bool na_neve(void) { return cena->video.modo == 7 && nucleo_brilho == 15; }
 
 static void grava_ponto(void) {
   char t[1010];
@@ -52,7 +52,7 @@ static void le_ponto(void) {
 
 static bool cria_cena(void) {
   if ((cena = nucleo_cria(rom_limpa, rom_n)) && motor_c_liga(cena, rom_limpa)) return true;
-  if (cena) snes_free(cena);
+  nucleo_solta(cena);
   cena = NULL;
   cena_fase = SEM_CENA;
   return false;
@@ -74,7 +74,7 @@ static void abre_cena(void) {
   if (ponto_cena) {
     if (!volta_ponto()) { /* ponto de outra versao: refaz */
       free(ponto_cena); ponto_cena = NULL;
-      motor_c_desliga(cena); snes_free(cena);
+      nucleo_solta(cena);
       cria_cena();
     }
   }
@@ -88,7 +88,7 @@ bool inicio_adianta(unsigned ms) {
     if (!cena_falta) {
       if (r == MOTOR_C_ABRIU) { cena_fase = NEVE; return false; }
       free(ponto_cena); ponto_cena = NULL; /* de outra versao do programa: refaz */
-      motor_c_desliga(cena); snes_free(cena);
+      nucleo_solta(cena);
       cena_q = 0;
       return cria_cena() ? (cena_fase = PREPARA, true) : false;
     }
@@ -97,7 +97,7 @@ bool inicio_adianta(unsigned ms) {
   do {
     nucleo_sem_imagem = true;
     /* A comeca um jogo novo e passa as falas; na neve, soltar tudo, porque um botao pula a cena */
-    nucleo_quadro(cena, cena_q > 200 && cena_q % 16 < 6 && cena->ppu->mode != 7 ? B_A : 0);
+    nucleo_quadro(cena, cena_q > 200 && cena_q % 16 < 6 && cena->video.modo != 7 ? B_A : 0);
     nucleo_sem_imagem = false;
     if (++cena_q > 800 && na_neve()) {
       ponto_cena = nucleo_salva_estado(cena, &ponto_n);
@@ -126,7 +126,7 @@ static void anda_cena(void) {
 bool inicio_som(int16_t* a, int n, int taxa, const Situacao* s) {
   if (s->musica && musica_som(a, n, taxa)) return true;
   if (s->partida || s->pintura || !cena || cena_fase != NEVE) return false;
-  snes_setSamples(cena, a, n);
+  chip_entrega(&cena->som, a, n);
   for (int i = 0; i < 2 * n && cena_op < 1; i++) a[i] = (int16_t)(a[i] * cena_op);
   return true;
 }
@@ -171,7 +171,7 @@ void inicio_prepara(const uint8_t* rom, size_t n, const char* pasta) {
 
 void inicio_abre(void) { tela = T_CASA; entra = gaveta = 0; antes = ~0u; confirma = 0; sel = -1; aviso_t = 0; mudou = false; musica_recomeca(); }
 
-void inicio_fecha(void) { if (cena) snes_free(cena); cena = NULL; }
+void inicio_fecha(void) { nucleo_solta(cena); cena = NULL; }
 
 static bool existe(int i, const Situacao* s) { return i == C_VOLTAR ? s->partida : i == C_PONTO ? s->ponto : true; }
 

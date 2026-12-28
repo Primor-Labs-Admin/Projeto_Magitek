@@ -40,7 +40,7 @@ static const struct { const char *nome, *icone; int original; } opcao[N_OPCOES] 
 enum { P_NADA, P_ITENS, P_MAGIAS, P_ESPERS, P_ESPER, P_EQUIP, P_RELIQ, P_CONJUNTO, P_ORIGINAL };
 enum { FECHADO, ABRINDO, ABERTO, FECHANDO };
 
-static Snes *jogo, *cenario;
+static Console *jogo, *cenario;
 static Quadro img_cenario;
 static bool tem_cenario, cenario_vivo;
 static int brilho;             /* do ultimo quadro do jogo, 0 a 15 */
@@ -296,7 +296,7 @@ static uint32_t filtro_quadro(uint32_t b, uint32_t novo) {
 static int modulo(void) { return ram[0x1500] == 0x5c ? ram[0x1503] : 0; } /* banco da rotina de video em uso */
 static bool no_menu(void) { return modulo() == 0xc3 && ram[0x200] == 0; }
 
-void menu_inicia(Snes* j, Snes* c) { jogo = j; cenario = c; menu_esquece(); }
+void menu_inicia(Console* j, Console* c) { jogo = j; cenario = c; menu_esquece(); }
 
 void menu_esquece(void) {
   fase = FECHADO; relogio = 0; abre = gaveta = 0; fila_n = fila_t = 0; painel_atual = P_NADA; tem_cenario = false;
@@ -315,7 +315,7 @@ void menu_retoma(const uint32_t* fundo) {
   fase = ABRINDO; relogio = 0; sel = 0; segue = false;
 }
 
-static void fotografa(Snes* s) {
+static void fotografa(const Console* s) {
   static uint32_t meio[TELA_L * TELA_A];
   nucleo_imagem(s, meio);
   largo_pega(s, &img_cenario, meio);

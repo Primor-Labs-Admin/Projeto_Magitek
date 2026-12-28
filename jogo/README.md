@@ -16,7 +16,7 @@ O programa do Windows é montado no Linux, com o mingw-w64: `make -C jogo window
 
 `tools/empacota.sh` monta os pacotes. O fluxo `.github/workflows/versao.yml` faz e testa os dois a cada mudança (o do Windows, num Windows de verdade) e, numa etiqueta `vX.Y.Z`, publica com o texto de `docs/versoes/X.Y.Z.md`. `tools/jogo/testa_pacote.py` é esse teste: usa uma ROM inventada (`rom_de_teste.py`), sem nada do jogo.
 
-O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por ele, `--mod id=opcao,id=opcao` escolhe mods só desta vez, `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
+O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por ele, `--mod id=opcao,id=opcao` escolhe mods só desta vez, `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um ponto guardado ou de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
 
 ## Teclas
 
@@ -67,7 +67,7 @@ O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colu
 
 ## O jogo em C
 
-O código do jogo e o programa de som são os reescritos em C (`native/`). Não há processador emulado; o chip de vídeo e o de áudio ainda são os do LakeSnes. A ROM continua necessária: textos, mapas, imagens e músicas são lidos dela.
+O código do jogo e o programa de som são os reescritos em C (`native/`). O vídeo, o chip de áudio e o resto da máquina também são código deste projeto (`video.c`, `chip_som.c`, `console.c`): não há emulador no programa. A ROM continua necessária: textos, mapas, imagens e músicas são lidos dela.
 
 - Dá para guardar ponto em qualquer lugar. Numa luta, menu ou cena, o ponto leva os botões apertados desde o último lugar parado, e abrir refaz esse trecho em um ou dois segundos.
 - Um ponto feito numa luta ou num menu pelas versões até a 0.10.0 não abre. Os feitos no mapa e os saves do jogo abrem.
@@ -97,7 +97,7 @@ O menu original continua rodando, escondido, e aplica todas as regras. O program
 
 ## Como a batalha funciona
 
-Na batalha os botões vão direto para o jogo; só o desenho muda. `nucleo_ppu.c` refaz, a cada quadro, a imagem da arena sem as janelas. `batalha_leitura.c` lê o texto das janelas escondidas, e `batalha.c` desenha por cima: cartões com PV, PM e ATB, comandos e listas ao lado de quem escolhe, nome do alvo junto da mão, nome do golpe perto de quem ataca, estados sobre cada um. A contagem do condenado e os números de dano são os do próprio jogo. Os rolos do caça-níqueis são um recorte da tela original. A conversa no meio da luta toma o lugar dos cartões, como no jogo. Texto com letras que a leitura não reconhece aparece como recorte também.
+Na batalha os botões vão direto para o jogo; só o desenho muda. `imagem.c` refaz, a cada quadro, a imagem da arena sem as janelas. `batalha_leitura.c` lê o texto das janelas escondidas, e `batalha.c` desenha por cima: cartões com PV, PM e ATB, comandos e listas ao lado de quem escolhe, nome do alvo junto da mão, nome do golpe perto de quem ataca, estados sobre cada um. A contagem do condenado e os números de dano são os do próprio jogo. Os rolos do caça-níqueis são um recorte da tela original. A conversa no meio da luta toma o lugar dos cartões, como no jogo. Texto com letras que a leitura não reconhece aparece como recorte também.
 
 F10 volta às janelas originais na hora.
 
@@ -114,7 +114,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 
 ## Conversas e lojas
 
-`conversa.c` acompanha o texto na memória, no mesmo passo do jogo, e o escreve em vidro: fala, escolhas com a mão, seta quando espera o A, nome de quem fala em dourado e nome do lugar ao entrar. `fala.c` distribui o texto pela caixa: junta as quebras feitas para a janela estreita do original, usa a maior letra que cabe e centraliza, contando com a página inteira para nada se mexer enquanto as letras aparecem. Atrás do vidro aparece a cena sem a janela original: `nucleo_ppu.c` redesenha aquelas linhas com os registros da última linha livre. Se o texto não bater com o que o jogo está escrevendo, volta a janela original.
+`conversa.c` acompanha o texto na memória, no mesmo passo do jogo, e o escreve em vidro: fala, escolhas com a mão, seta quando espera o A, nome de quem fala em dourado e nome do lugar ao entrar. `fala.c` distribui o texto pela caixa: junta as quebras feitas para a janela estreita do original, usa a maior letra que cabe e centraliza, contando com a página inteira para nada se mexer enquanto as letras aparecem. Atrás do vidro aparece a cena sem a janela original: `imagem.c` redesenha aquelas linhas com os registros da última linha livre. Se o texto não bater com o que o jogo está escrevendo, volta a janela original.
 
 `loja.c` desenha a loja por cima da última cena do campo: vitrine, bolsa, quantidade e total, o que já se tem e, para equipamento, quem pode usar e se é melhor, pior ou igual ao que veste. Essa comparação é a do próprio jogo. Os botões vão direto para a loja original, escondida.
 
@@ -138,12 +138,14 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `motor_c.c` | roda o jogo em C quadro a quadro; pontos guardados |
 | `som_c.c` | liga o programa de som em C ao chip de áudio |
-| `sem_processador.c` | o lugar dos dois processadores do LakeSnes, que não entram no programa |
-| `nucleo.c`, `nucleo_ppu.c` | ligação com o vídeo e o chip de áudio de `oracle/lakesnes` |
+| `video.c` | registradores do vídeo e o desenho das linhas |
+| `chip_som.c` | o chip que faz as ondas do som |
+| `console.c` | memórias, cópias em bloco, relógio da tela, arquivo de estado |
+| `nucleo.c`, `imagem.c` | uma cópia do jogo andando, e o que a interface tira da imagem dela |
 | `sistema.h`, `windows/` | diferenças do Windows, ícone, manifesto e escolha da ROM |
 | `gravador.c` | gravação da partida |
 
-Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à memória; `nucleo_carrega_estado` a refaz. Sem isso, uma gravação iniciada de um estado diverge um pouco num núcleo recém-aberto.
+O LakeSnes (`oracle/lakesnes`) não entra no programa. Ele serve de comparação: `make -C jogo build/confere_motor` roda o jogo em C e a ROM no emulador lado a lado, com memória e imagem.
 
 ## Arte e música
 
