@@ -664,6 +664,7 @@ void mg_c3_screen_off(uint8_t *w){
     mg_c3_tasks_reset(w);
     mg_hw_out(0x4200, 0);
     mg_hw_out(0x420b, 0);
+    mg_hw_wait_picture();
     mg_hw_out(0x420c, 0);
 }
 /* Enderecos das interrupcoes que o jogo chama durante o menu. */

@@ -63,8 +63,9 @@ void mg_c0_late_line(uint8_t *w){
  * depois do primeiro quadro; aqui, sempre. */
 void mg_c0_frame_wait(uint8_t *w, const uint8_t *rom){
     w[0x55] = 0;
-    mg_hw_wait();
+    mg_hw_wait_line();
     mg_c0_late_line(w);
+    mg_hw_wait();
     mg_c0_vblank(w, rom);
     w[0x55] = 0;
 }

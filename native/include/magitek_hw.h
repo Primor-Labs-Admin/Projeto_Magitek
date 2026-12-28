@@ -38,6 +38,13 @@ int mg_hw_sound_live(void);                                                /* ha
 typedef void (*MgHwWait)(void *user);
 void mg_hw_set_wait(MgHwWait wait, void *user);
 void mg_hw_wait(void);
+/* Espera a linha marcada em $4209-$420A, no meio do desenho do quadro: quem mostra a tela linha a linha para aqui. */
+void mg_hw_set_wait_line(MgHwWait wait, void *user);
+void mg_hw_wait_line(void);
+/* Espera a imagem ja ter comecado (umas 30 linhas). O menu desliga o HDMA nesse ponto, e o ultimo valor mandado
+ * por ele ($212C, as camadas ligadas) continua valendo na tela seguinte. */
+void mg_hw_set_wait_picture(MgHwWait wait, void *user);
+void mg_hw_wait_picture(void);
 /* O ultimo valor gravado em $4200: quais interrupcoes estao ligadas. */
 uint8_t mg_hw_interrupts(void);
 #ifdef __cplusplus

@@ -148,4 +148,11 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 
 `native/src/magitek_7e.c`: o titulo, os creditos da abertura na neve, a ilha que sobe e o mundo que se parte. `mg_c2_screen_title`, `_credits`, `_island` e `_ruin` abrem o programa e rodam a tela inteira. As cores, letras e roteiros continuam vindo da ROM, abertos na WRAM. O conferidor trata o programa aberto como um banco F0 (`modulo.tsv`), agora dentro dos totais; cada tela roda do comeco ao fim, com e sem o botao que a pula, e e igual em todas as escritas de video.
 
-Falta ligar os modulos entre si: `mg_c0_module` ainda so anota a chamada de batalha, mapa, menus e telas. E rodar o jogo inteiro assim, com video e som, o que estes testes nao provam.
+
+
+### O jogo ligado (28/12/2026)
+`native/src/magitek_game.c`: `mg_game(w, rom)` e o jogo inteiro, desde ligar o console, com campo, batalha, menus, mapa-mundi, titulo e final chamados uns pelos outros (`mg_game_link`). O programa que usa a biblioteca fornece o video, o som, o controle e as esperas por `magitek_hw.h` (quadro: `mg_hw_set_wait`; linha: `mg_hw_set_wait_line`; imagem comecada: `mg_hw_set_wait_picture`; som: `mg_hw_set_sound_reader`).
+- `tools/descomp/jogo_em_c.c` roda isso sobre o video e o som do LakeSnes, com o processador parado, e tambem roda a ROM normal para comparar as telas.
+- Ja visto em C, com as mesmas telas do original: titulo, creditos da neve, Narshe, conversas, varias batalhas e a volta ao campo; com saves carregados: todas as opcoes do menu principal, gravar, mapa-mundi a pe, luta no mapa e entrada numa cidade. A comparacao aqui e de imagem, a olho: o jogo em C carrega mais rapido, entao os quadros e os sorteios nao coincidem.
+- O menu precisa de `mg_hw_set_wait_picture`: o original desliga o HDMA com a imagem ja comecada, e $212C guarda o valor daquela linha. Sem a espera, Item, Skills, Equip e Relic ficam pretos.
+- Nada disto esta ligado a `jogo/` ainda.

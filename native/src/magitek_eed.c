@@ -208,11 +208,12 @@ static void one_frame(uint8_t *w, const uint8_t *rom){
     case 0xab4d: mg_ee_video_opening(w); break;
     }
     if(!(mg_hw_interrupts() & 0x30)) return;
+    mg_hw_wait_line();
     switch(rd16(w + 0x1505)){
     case 0xa6b7: mg_ee_line_flying(); break;
-    case 0xa6cf: mg_ee_line_riding(0); mg_ee_line_riding(0xa0); break;
+    case 0xa6cf: mg_ee_line_riding(0); mg_hw_wait_line(); mg_ee_line_riding(0xa0); break;
     case 0xa707: mg_ee_line_ending(); break;
-    case 0xaa35: mg_ee_line_trench(w); mg_ee_line_trench(w); break;
+    case 0xaa35: mg_ee_line_trench(w); mg_hw_wait_line(); mg_ee_line_trench(w); break;
     }
 }
 void mg_ee_wait(uint8_t *w, const uint8_t *rom){ mg_ee_wait_frames(w, rom, 1); }
