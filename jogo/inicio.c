@@ -6,7 +6,6 @@
 #include <string.h>
 #include "filtro.h"
 #include "mods.h"
-#include "motor_c.h"
 #include "musica.h"
 #include "nucleo.h"
 #include "sistema.h"
@@ -125,7 +124,6 @@ static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] =
   { "Tela cheia", "F11 troca a qualquer momento.", "Sim", "Não" },
   { "Gravar partidas", "Guarda no computador os botões apertados, para repetir a partida depois. Nada é enviado. Vale na próxima vez que o jogo abrir.", "Sim", "Não" },
   { "Motor do jogo (em teste)", "Em C, o jogo roda pelo código reescrito, sem o processador do Super Nintendo. Vale na próxima vez que o jogo abrir. Se algo sair errado, volte ao emulador.", "Em C", "Emulador" } };
-#define N_VISIVEIS (motor_c_existe ? N_AJUSTES : A_MOTOR)
 
 static int tela, sel, sel_mod, topo, sel_ajuste, segura, confirma;
 static uint32_t antes;
@@ -198,7 +196,7 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   int d = pulsa ? (b & B_BAIXO ? 1 : b & B_CIMA ? -1 : 0) : 0, lado = pulsa && !d ? (b & B_DIR ? 1 : b & B_ESQ ? -1 : 0) : 0;
   if (tela == T_CASA) return na_casa(novo, d, s);
   if (tela == T_MODS) return nos_mods(novo, d, lado, s);
-  if (d) anda(&sel_ajuste, d, N_VISIVEIS);
+  if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
     static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
@@ -346,7 +344,7 @@ static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
   const bool liga[N_AJUSTES] = { s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
   float y = v.y + 76;
-  for (int i = 0; i < N_VISIVEIS; i++, y += motor_c_existe ? 32 : 35) {
+  for (int i = 0; i < N_AJUSTES; i++, y += 32) {
     bool aqui = i == sel_ajuste;
     if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
     escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);

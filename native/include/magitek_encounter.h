@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only -- feito com a desmontagem everything8215/ff6: ver THIRD_PARTY_NOTICES.md */
 #ifndef MAGITEK_ENCOUNTER_H
 #define MAGITEK_ENCOUNTER_H
 #include "magitek_victory.h"

@@ -63,6 +63,14 @@ O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colu
 
 `largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; o meio é sempre o do emulador. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
 
+## Motor do jogo: emulador ou C
+
+De fábrica, a ROM roda no LakeSnes. Em *Ajustes*, "Motor do jogo" (ou `--motor-c`) troca o processador emulado pelo jogo reescrito em C (`native/`); vídeo e som continuam os do LakeSnes, e a ROM do jogador continua necessária. Está em teste.
+
+- Saves e pontos guardados valem nos dois motores. Um ponto feito numa luta ou num menu abre no emulador, e o C assume quando a cena volta ao mapa. Com o C, guardar ponto só no mapa ou no mapa-múndi.
+- Mods que trocam código do jogo (não dados) só funcionam no emulador; com um deles ligado, a partida usa o emulador e avisa.
+- As cargas ficam mais rápidas, porque o C não espera o processador do Super Nintendo. Por isso uma gravação feita no C só se repete nele.
+
 ## Filtros de imagem
 
 Em *Ajustes*, ou com F2 e F3 durante o jogo. A escolha fica guardada; de fábrica, a imagem sai como antes.

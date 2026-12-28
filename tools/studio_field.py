@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only -- feito com a desmontagem everything8215/ff6: ver THIRD_PARTY_NOTICES.md
 """Local-only static field reconstruction. No hardware timing or event execution.
 Offsets checked against ffvi-main notes/rom-map.txt and src/field/{map,obj,entrance,player}.asm.
 """

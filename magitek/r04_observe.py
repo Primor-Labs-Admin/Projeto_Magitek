@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only -- feito com a desmontagem everything8215/ff6: ver THIRD_PARTY_NOTICES.md
 """Read FF3 USA 1.0 WRAM with explicit, independently established phase.
 Offsets: upstream/ff6/notes/{field,battle}-ram.txt and field/reset.asm.
 This module decodes state; it does NOT simulate game logic or infer the phase.

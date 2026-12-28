@@ -152,7 +152,7 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 
 ### O motor em C no programa (28/12/2026)
 
-`make -C jogo MOTOR_C=1` monta `jogo/build/magitek-c`: o mesmo programa, com o jogo reescrito em C como opção (Ajustes, "Motor do jogo", ou `--motor-c`). O padrão continua o emulador, e `make -C jogo` e os pacotes não levam o C.
+O jogo reescrito em C é uma opção do programa (Ajustes, "Motor do jogo", ou `--motor-c`). O padrão continua o emulador. Por decisão do autor, entra nos pacotes para baixar; o núcleo antigo de `native/`, feito com a desmontagem GPL-3.0, foi marcado e fica fora (THIRD_PARTY_NOTICES.md).
 
 - `jogo/motor_c.c` roda `mg_game` numa pilha própria que para no fim de cada quadro. Vídeo e som são os do LakeSnes.
 - **Estados valem nos dois motores.** Parado no mapa, a pé no mapa-múndi ou na nave, tudo o que o jogo sabe está na WRAM e no vídeo (`mg_hw_resting`), e `mg_game_resume` continua dali. Um estado feito numa luta ou menu abre no emulador, e o C assume no primeiro quadro em que puder. Guardar no meio de luta, menu ou loja ainda não dá no C, e o programa avisa.
