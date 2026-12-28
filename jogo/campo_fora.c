@@ -11,7 +11,7 @@
 #define mg_hw_out16 fora_out16
 #define mg_c0_peek fora_peek
 #define mg_c0_sprites_draw fora_sprites_draw
-/* o resto do arquivo, que com MOTOR_C=1 tambem existe no motor */
+/* o resto do arquivo, que tambem existe no motor */
 #define mg_c0_sprites_none fora_sprites_none
 #define mg_c0_who_clear fora_who_clear
 #define mg_c0_sprite_vram_clear fora_sprite_vram_clear

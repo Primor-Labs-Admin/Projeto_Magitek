@@ -1,16 +1,5 @@
 #include "motor_c.h"
 
-#ifndef MOTOR_C
-const bool motor_c_existe = false;
-void motor_c_liga(Snes* s, const uint8_t* rom) { (void)s; (void)rom; }
-void motor_c_desliga(void) {}
-bool motor_c_dono(const Snes* s) { (void)s; return false; }
-void motor_c_quadro(void) {}
-void motor_c_espera(void) {}
-void motor_c_confere(Snes* s) { (void)s; }
-bool motor_c_prepara_estado(void) { return true; }
-long motor_c_troca_codigo(const uint8_t* limpa, const uint8_t* nova) { (void)limpa; (void)nova; return -1; }
-#else
 #include <stdlib.h>
 #include <string.h>
 #include "codigo_da_rom.h"
@@ -23,7 +12,6 @@ long motor_c_troca_codigo(const uint8_t* limpa, const uint8_t* nova) { (void)lim
 #include <ucontext.h>
 #endif
 
-const bool motor_c_existe = true;
 #define PILHA (4 << 20)
 
 static Snes* snes;          /* a copia do jogo que e do C, ou que vai ser */
@@ -152,4 +140,3 @@ long motor_c_troca_codigo(const uint8_t* limpa, const uint8_t* nova) {
     for (uint32_t a = codigo_da_rom[i].ini; a < codigo_da_rom[i].fim; a++) if (limpa[a] != nova[a]) return (long)a;
   return -1;
 }
-#endif

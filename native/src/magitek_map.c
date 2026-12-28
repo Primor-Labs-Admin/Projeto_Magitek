@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only -- feito com a desmontagem everything8215/ff6: ver THIRD_PARTY_NOTICES.md */
 #include "magitek.h"
 /* Decode original short/long entrance records; resolve only, never fake a map load. */
 int magitek_resolve_entrance(const uint8_t *records,size_t size,int is_long,uint8_t x,uint8_t y,MagitekEntrance *out){

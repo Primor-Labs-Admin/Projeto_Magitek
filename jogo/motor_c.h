@@ -1,11 +1,10 @@
 /* O motor em C: o codigo do jogo reescrito em native/, no lugar do processador do LakeSnes. Video e som continuam os do
- * LakeSnes. So existe quando o programa e montado com `make MOTOR_C=1`; sem isso, motor_c_existe e falso e nada muda. */
+ * LakeSnes. Quem escolhe e o jogador, em Ajustes; o de fabrica e o emulador. */
 #ifndef JOGO_MOTOR_C_H
 #define JOGO_MOTOR_C_H
 #include <stdbool.h>
 #include <stdint.h>
 #include "snes.h"
-extern const bool motor_c_existe;
 void motor_c_liga(Snes* s, const uint8_t* rom); /* do ligar o console; `rom` sao os 3 MB, sem cabecalho, e tem de continuar viva */
 void motor_c_desliga(void);
 bool motor_c_dono(const Snes* s);               /* e o C que esta rodando esta copia do jogo agora? */

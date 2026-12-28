@@ -36,7 +36,7 @@ static uint8_t save_visto[8192];
 static char recado[120];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
-static bool motor_em_c; /* so quando o programa foi montado com ele; o de fabrica e o emulador */
+static bool motor_em_c; /* o de fabrica e o emulador */
 static bool cheia = true, pintura = true, musica = true, start_pausa = true, larga = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
@@ -194,7 +194,7 @@ static bool liga(void) {
   if (s && (n != 8192 || !snes_loadBattery(jogo, s, 8192))) { free(s); s = NULL; }
   snes_saveBattery(jogo, save_visto);
   ram = jogo->ram;
-  bool em_c = motor_c_existe && motor_em_c;
+  bool em_c = motor_em_c;
   if (em_c && motor_c_troca_codigo(rom_limpa, rom_dados) >= 0) { em_c = false; diz("Um dos mods muda o código do jogo: esta partida usa o emulador"); }
   if (em_c) motor_c_liga(jogo, rom_dados);
   gravador_motor(em_c);
@@ -596,7 +596,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(a, "--sem-gravar")) sem_gravar = true;
     else if (!strcmp(a, "--menu-original")) original = true;
     else if (!strcmp(a, "--direto")) direto = true;
-    else if (!strcmp(a, "--motor-c") && motor_c_existe) pede_c = true;
+    else if (!strcmp(a, "--motor-c")) pede_c = true;
     else if (!strcmp(a, "--inicio")) pelo_inicio = true; /* para o roteiro, que sem isto vai direto ao jogo */
     else if (a[0] == '-') { ajuda_uso(); return 2; }
     else dado_rom = a;

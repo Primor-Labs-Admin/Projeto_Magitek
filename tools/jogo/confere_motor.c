@@ -3,7 +3,7 @@
  * Para cada estado: (1) roda no emulador ate o C poder entrar e, dali, os dois lado a lado com os mesmos botoes, comparando
  * a WRAM a cada quadro; (2) copia o estado do C, abre no emulador e segue mais um pouco, comparando os dois de novo.
  * Os dois se separam com o tempo quando o original perde quadros, porque o C nao gasta tempo de processador.
- * Montar: make -C jogo MOTOR_C=1 build/confere_motor */
+ * Montar: make -C jogo build/confere_motor */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,7 +49,7 @@ int main(int n, char** a) {
   int t, total = atoi(a[2]), iguais = 0, voltas = 0, entrou = 0, diferentes = 0;
   uint8_t* rom = le(a[1], &t);
   Snes *c = nucleo_cria(rom, (size_t)t), *e = nucleo_cria(rom, (size_t)t);
-  if (!c || !e || !motor_c_existe) return 1;
+  if (!c || !e) return 1;
   for (int i = 3; i < n; i++) {
     uint8_t* d = le(a[i], &t);
     unsigned onde = 0; int quantos = 0, q = 0;

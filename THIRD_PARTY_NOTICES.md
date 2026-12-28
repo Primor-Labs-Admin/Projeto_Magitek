@@ -19,6 +19,18 @@ Rainbow Shell commit 747b983c8b39c30310dab41d758bf27ef72ce1ad: `ct_hd_present.h`
 
 Adapted SPC700, S-DSP, APU and state handler from Rainbow Shell `motor/snes` (LakeSnes MIT). Original notice retained in `native/vendor/lakesnes/LICENSE.LakeSnes.txt`. No proprietary IPL or commercial sound driver included. See `docs/MGAS-INT-04.md` and `tools/mg04_dsp_reference.py`.
 
+## O que é GPL-3.0 e o que é MIT (decisão de 28/12/2026)
+
+O começo do núcleo em C (até 15/12/2026) foi feito com a desmontagem everything8215/ff6 à vista. Por isso estes arquivos ficam sob a GPL-3.0, não sob a MIT, e levam a marca `SPDX-License-Identifier: GPL-3.0-only`:
+
+- `native/src/magitek_{core,event,field,object,battle,battle_init,victory,menu,map,encounter}.c`
+- `native/include/magitek.h` e `magitek_{victory,battle_init,encounter}.h`
+- `magitek/r04_observe.py`, `tools/studio_field.py`, `tools/studio_animation.py`
+
+Quem monta a biblioteca `native/` inteira (`make -C native`, CMake) junta esses arquivos: o conjunto fica sob a GPL-3.0.
+
+O motor em C do jogo (`native/src/magitek_{c0,c1,c2,c3,c5,d4,e5,ee,7e,game,hw}*.c` e os cabeçalhos dele) foi escrito a partir da ROM, com o leitor `tools/descomp/desmonta.py`, e conferido rotina por rotina contra o original. Ele não usa nenhum dos arquivos acima (`tests/test_jogo_motor_c.py` confere) e fica sob a MIT. Da desmontagem vieram a lista de endereços e tamanhos das rotinas (`docs/descompilacao/rotinas.tsv`) e, em 15 nomes curtos, há coincidência. Só este motor entra no programa e nos pacotes.
+
 ## Jogo (`jogo/`)
 
 - LakeSnes (MIT), o mesmo código de `oracle/lakesnes/` (alterações em `oracle/PATCHES.md`), passa a fazer parte deste programa. Texto em `oracle/LICENSE-LakeSnes-MIT.txt`.
@@ -31,4 +43,4 @@ Adapted SPC700, S-DSP, APU and state handler from Rainbow Shell `motor/snes` (La
 
 ## Mapa da ROM (`docs/rommap/`, `tools/rommap/`)
 
-Nomes e limites de rotinas em `docs/rommap/rotinas.tsv` e a classificação em `tools/rommap/segmentos.tsv` vêm da desmontagem everything8215/ff6 e ficam sob a GPL-3.0 (`docs/LICENSE-UPSTREAM-GPL-3.0.txt`), não sob a licença MIT. Não entram no programa de `jogo/` nem nos pacotes para baixar.
+Nomes e limites de rotinas em `docs/rommap/rotinas.tsv` e a classificação em `tools/rommap/segmentos.tsv` vêm da desmontagem everything8215/ff6 e ficam sob a GPL-3.0 (`docs/LICENSE-UPSTREAM-GPL-3.0.txt`), não sob a licença MIT. Os nomes não entram no programa de `jogo/` nem nos pacotes; os endereços e tamanhos, sim (`docs/descompilacao/rotinas.tsv`).
