@@ -1364,7 +1364,7 @@ class Conferidor:
         self.uso = {int(l["endereco"], 16): int(l["tamanho_bytes"]) for l in
                     [*csv.DictReader(open(RAIZ / "docs/descompilacao/rotinas.tsv"), delimiter="\t"), *csv.DictReader(open(RAIZ / "docs/descompilacao/modulo.tsv"), delimiter="\t")]}
         w = (B * WRAM)(); self.c.mg_c1_extra_load(w, rom)            # o programa compactado, como um banco F0 depois da ROM
-        self.rom = rom + bytes(0x5000) + bytes(w[0x5000:0x7C63]) + bytes(0x10000 - 0x7C63)
+        self.codigo = rom + bytes(0x5000) + bytes(w[0x5000:0x7C63]) + bytes(0x10000 - 0x7C63)
         self.blocos, self.donos = {}, {}
         self.fundo = self.r.randbytes(WRAM * 4)
         self.borda = bytes(self.r.choice(BORDA) for _ in range(0x10000))
@@ -1394,7 +1394,7 @@ class Conferidor:
     def confere(self, t, n):
         """Devolve dict com casos iguais e a primeira diferenca, se houver."""
         f = getattr(self.c, self.nome(t)); f.restype = t["ret"]
-        cover = (C.c_uint8 * len(self.rom))()
+        cover = (C.c_uint8 * len(self.codigo))()
         n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t or t["end"] >> 16 == 0xC1 or desenho_c2(t["end"])
         nome = self.nome(t) + ("" if t["k"] is None else f"[{t['k']:02X}]")
         res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
@@ -1448,7 +1448,7 @@ class Conferidor:
         res["cover"] = {ini: bytes(cover[ini - 0xC00000:fim - 0xC00000]) for ini, fim in FAIXAS}
         ini = t["end"] - 0xC00000
         prox = min((e for e in self.uso if e > t["end"]), default=t["end"] + 1) - 0xC00000
-        mapa = self.trecho(ini, t["bloco"], t["larg"], cover) if t["bloco"] else instrucoes(self.rom, ini, prox, t["larg"], cover)
+        mapa = self.trecho(ini, t["bloco"], t["larg"], cover) if t["bloco"] else instrucoes(self.codigo, ini, prox, t["larg"], cover)
         res["instr"], res["vistas"] = len(mapa), sum(v for _n, v in mapa.values()); res["faltam"] = [o for o, (_n, v) in sorted(mapa.items()) if not v]
         for bloco, entradas in t["cobre"].items():
             for e in entradas: self.trecho((e if isinstance(e, int) else e[0]) & 0x3FFFFF, bloco, "88" if isinstance(e, int) else e[1], cover, t["func"])
@@ -1457,7 +1457,7 @@ class Conferidor:
 
     def trecho(self, ini, bloco, larg, cover, func=None):
         """Entrada de um bloco: segue ate a proxima rotina da lista e soma as instrucoes ao bloco."""
-        mapa = instrucoes(self.rom, ini, fim_da_faixa(ini), larg, cover, {e - 0xC00000 for e in self.uso if e != bloco})
+        mapa = instrucoes(self.codigo, ini, fim_da_faixa(ini), larg, cover, {e - 0xC00000 for e in self.uso if e != bloco})
         soma = self.blocos.setdefault(bloco, {})
         if func: self.donos[bloco] = func
         for o, (tam, viu) in mapa.items(): soma[o] = (tam, viu or soma.get(o, (0, False))[1])
@@ -1520,7 +1520,7 @@ def confere_parte(parte, partes, n, so):
                     larg = {o: c1[o] for o in range(e - ini, prox - ini) if c1[o]}
                     if larg:
                         p = pedacos.setdefault(e - 0xC00000, [(0, 0, ""), {}]); p[0] = max(p[0], (len(larg), -total, nome))
-                        for o, m in larg.items(): p[1][o + ini - 0xC00000] = (tamanho(c.rom[o + ini - 0xC00000], m & 2, m & 4), m)
+                        for o, m in larg.items(): p[1][o + ini - 0xC00000] = (tamanho(c.codigo[o + ini - 0xC00000], m & 2, m & 4), m)
         print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{s['casos']} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ' '.join(f'{e & 0xFFFF:04X}' for e in s['faltam'][:12])}", flush=True)
     return linhas, c.blocos, c.donos, pedacos
 
@@ -1539,7 +1539,7 @@ def main():
             for ini, mapa in blocos.items():
                 soma = c.blocos.setdefault(ini, {})
                 for e, (tam, viu) in mapa.items(): soma[e] = (tam, viu or soma.get(e, (0, False))[1])
-    linhas = [s for _i, s in sorted(linhas, key=lambda p: p[0])]; larguras = bytearray(len(c.rom)); falhas = sum(bool(s["erro"]) for s in linhas)
+    linhas = [s for _i, s in sorted(linhas, key=lambda p: p[0])]; larguras = bytearray(len(c.codigo)); falhas = sum(bool(s["erro"]) for s in linhas)
     print(f"{len(linhas)} rotinas, {falhas} com diferenca")
     for ini, mapa in c.blocos.items():               # trechos feitos de varias entradas de tabela
         tam, viu = sum(n for n, _v in mapa.values()), sum(v for _n, v in mapa.values())
@@ -1555,7 +1555,7 @@ def main():
         end = e + 0xC00000
         if end in feitas or not larguras[e]: continue
         if sum(tam for tam, _m in vistas.values()) < c.uso[end]:        # a rotina atravessa outras entradas da lista
-            mapa = instrucoes(c.rom, e, fim_da_faixa(e), "".join("8" if larguras[e] & b else "0" for b in (2, 4)), larguras)
+            mapa = instrucoes(c.codigo, e, fim_da_faixa(e), "".join("8" if larguras[e] & b else "0" for b in (2, 4)), larguras)
             # o que falta do tamanho tem de estar em outras entradas: daqui ate a proxima, tudo visto ou inalcancavel
             prox = min((i for i in c.uso if i > end), default=0xF07C63) - 0xC00000
             trecho = sum(tam for tam, _m in vistas.values()) + sum(o in MORTOS for o in range(e, prox))
