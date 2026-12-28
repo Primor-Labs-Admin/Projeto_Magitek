@@ -761,6 +761,26 @@ void mg_c1_target_alone(uint8_t *w, const uint8_t *rom);
 void mg_c1_actor_alone(uint8_t *w, const uint8_t *rom);
 void mg_c1_target_alone_once(uint8_t *w, const uint8_t *rom);
 void mg_c1_start(uint8_t *w, const uint8_t *rom, unsigned which);
+/* ---- magitek_c1m.c ---- */
+void mg_c1_piece_command(uint8_t *w, const uint8_t *rom, unsigned x, uint8_t what);
+unsigned mg_c1_piece_back(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_piece_front(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_blow_play(uint8_t *w, const uint8_t *rom);
+void mg_c1_point_end(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_point_start(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_piece_clear(uint8_t *w);
+void mg_c1_piece_build(uint8_t *w, const uint8_t *rom);
+void mg_c1_pieces_target(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_piece_actor(uint8_t *w, const uint8_t *rom, unsigned x);
+void mg_c1_pieces_layers(uint8_t *w, const uint8_t *rom);
+void mg_c1_blow_screen(uint8_t *w, const uint8_t *rom);
+void mg_c1_pieces_trim(uint8_t *w);
+void mg_c1_blow_build(uint8_t *w, const uint8_t *rom);
+void mg_c1_waves_slope(uint8_t *w);
+void mg_c1_foe_colors_fade(uint8_t *w);
+void mg_c1_foes_dissolve(uint8_t *w, const uint8_t *rom);
+void mg_c1_blow_finish(uint8_t *w, const uint8_t *rom);
+void mg_c1_blow(uint8_t *w, const uint8_t *rom);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include "cpu.h"
 typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[127]; uint16_t pc; uint8_t clock, tela; uint32_t wm; uint8_t *sram; struct Registro *reg; uint16_t pad[2]; const uint16_t *roteiro; uint32_t nrot; uint8_t porta[4]; } Regs;   /* roteiro: controle de cada quadro, em ciclo no fim */
-#define ESCRITAS 0x100000
+#define ESCRITAS 0x400000
 typedef struct Registro { uint32_t n; uint32_t v[ESCRITAS]; } Registro;
 void hw_anota(void *user, uint16_t reg, uint8_t v){ Registro *r = user; if(r->n < ESCRITAS) r->v[r->n] = (uint32_t)reg << 8 | v; r->n++; }
 typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad, pc; uint8_t *sram; Registro *reg; uint16_t m7a; uint8_t m7ant; int32_t m7; uint16_t pad[2]; uint8_t porta[4], batalha; } Bus;

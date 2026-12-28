@@ -388,7 +388,7 @@ static void screen(uint8_t *w, unsigned off, unsigned on){ w[0x896f] = (uint8_t)
 
 /* O preparo de numero `which`. */
 void mg_c1_start(uint8_t *w, const uint8_t *rom, unsigned which){
-    switch(which){
+    switch(which &= 0x7f){
     case 0x00: ripple(w, 0x302, 0x10); break;
     case 0x01: case 0x07: w[0x60ac]++; w[0x7b0f] = 2; ripple(w, 0x302, 0x10); break;
     case 0x02: speeds(w, 6, 6); ripple(w, 0x302, 0x10); break;
@@ -557,5 +557,10 @@ void mg_c1_start(uint8_t *w, const uint8_t *rom, unsigned which){
     case 0x7c: mg_c1_target_alone(w, rom); screen(w, 0, 8); break;
     case 0x7d: spread(w, 5, 2); ripple(w, 0x202, 0x10); break;
     case 0x7e: person_steps_in(w); break;
+    case 0x7f:                                                              /* golpe sem preparo: a tabela acaba no 7E e o original cai no meio do 59 */
+        w[0x8e5f]++;
+        w[0x6160] = (uint8_t)(w[0x6160] << 1);
+        if(w[0x201f] == 3){ w[FLIP + 0x100]++; w[FLIP + 0x180]++; }
+        break;
     }
 }

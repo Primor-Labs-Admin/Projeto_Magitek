@@ -37,7 +37,7 @@ BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 class Registro(C.Structure):
     """Escritas nos registradores do console, na ordem: registrador << 8 | valor."""
-    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x100000)]
+    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x400000)]
 
     def lista(self): return self.v[:self.n]
 

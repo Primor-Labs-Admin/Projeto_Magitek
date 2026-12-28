@@ -22,7 +22,7 @@ def luta(k):
 
 
 def algarismos(k):
-    luta(k); r, w = k.r, k.w; w[0x68] = r.choice((0, 0x54, 0xB4)); w[0x12] = r.randrange(0x98); par(w, 0x14, r.randrange(1, 65536)); w[0x16] = r.randrange(3)
+    luta(k); r, w = k.r, k.w; w[0x68] = r.choice((0, 0x54, 0xB4)); w[0x12] = r.randrange(0x98); par(w, 0x14, r.randrange(256, 65536)); w[0x16] = r.randrange(3)
     if r.random() < .5: w[0x16], w[0x12] = 0, r.randrange(4); par(w, 0x14, r.choice((100, 1000, 10000)))
     for i in range(3): w[0x69 + i] = r.choice((w[0x68], r.randrange(256)))
 
@@ -416,9 +416,40 @@ def partida(k):
     for x in range(0, 0x550, 16): w[0x6A2E + x] = r.randrange(2); w[0x6A38 + x], w[0x6A39 + x] = vez(r.randrange(4), 0x84 + r.randrange(6)), vez(r.randrange(4), 0x84 + r.randrange(6))
     w[0xE9E7] = r.randrange(5); w[0x961B] = r.randrange(9); w[0x26] = r.randrange(16); w[0x25] = 0; k.v = r.randrange(16); w[0x99] = w[0x2F47] = 0                 # ninguem do outro lado: o lugar 5 e mesmo de um inimigo
     if not (w[0x201D] & w[0x61AC] & w[0x61AD] & 15): w[0x201D] = w[0x61AC] = w[0x61AD] = 0xFF
-    if k.t["k"] == 0x2F: i = r.randrange(6); w[(le(w, 0x76) + 3) & 65535] = i; par(w, 0x2001 + 2 * i, r.randrange(416))
-    if k.t["k"] in (0x06, 0x62):                                              # so existem com um inimigo no papel principal
+    if not (w[0x201E] & w[0x61AB] & w[0xE9E6] & w[0x6191] & 63): w[0x201E] = w[0x61AB] = w[0xE9E6] = w[0x6191] = 0xFF        # sem ninguem de pe em lado nenhum o original procura para sempre
+    w[0x92] = w[0x201E] & w[0x61AB] & 63
+    papel(k, k.t["k"])
+
+
+def papel(k, n):
+    """Alguns preparos so existem com um inimigo no papel principal."""
+    r, w = k.r, k.w; p = le(w, 0x78)
+    if n == 0x2F: i = r.randrange(6); w[(le(w, 0x76) + 3) & 65535] = i; par(w, 0x2001 + 2 * i, r.randrange(416))
+    if n in (0x06, 0x62):
         i = r.randrange(6); w[0x2C6E], w[0x2C6F] = 0x80, 4 + i; w[p], w[p + 1], w[p + 14], w[p + 15] = 0x80, 4 + i, 0, 1 << i; w[0x613D], w[0x613E] = 0, 1 << i; w[0x62D1] = 0
+        w[p + 2], w[p + 3] = 0, 1 << i
+
+
+def montado(k):
+    """Um golpe do jogo ja carregado (pelo proprio C, conferido a parte), com quem acerta e quem erra."""
+    partida(k); r, w = k.r, k.w; p = le(w, 0x78); import ctypes as C
+    for i in range(6): w[0x80F3 + 2 * i] = r.randrange(4)
+    w[p + 2], w[p + 3] = w[0x613D], w[0x613E]
+    for q in (4, 6): w[p + q], w[p + q + 1] = r.choice(((0, 0), (w[p + 2], w[p + 3]), (w[p + 2] & r.randrange(16), w[p + 3] & r.randrange(64))))
+    for i in range(10, 14): w[p + i] = r.choice((0, 0, 0, 3, r.randrange(4)))
+    if r.random() < .8: w[0x62D0] = w[0x62D1] = 0
+    par(w, 0x6082, 0); w[0xE9EE] = w[0x60AA] = w[0x60AC] = w[0x60AD] = w[0x99] = w[0x62B0] = 0; w[0x7B0E] = w[0x7B0F] = 1
+    while 1:
+        v, base = r.randrange(256), r.choice((0, 0, 0xF50, 0x1022))
+        if fichas(k.rom, 0x107FB2 + 14 * v + base): break
+    par(w, 0x1E, base); m = (C.c_uint8 * len(w)).from_buffer(w); f = k.lib.mg_c1_blow_load; f.argtypes = [C.c_void_p, C.c_char_p, C.c_uint8]; f(m, k.rom, v); del m
+    papel(k, w[0x627D] & 0x7F)
+
+
+def uma_peca(k):
+    montado(k); r, w = k.r, k.w; k.x = 16 * r.randrange(85); par(w, 0x7AF6, k.x); w[0x613F] = r.randrange(10); w[0x6140] = w[0x10] = r.choice((r.randrange(4), 0x84 + r.randrange(6))); w[0x12] = r.choice((r.randrange(4), 0x84 + r.randrange(6)))
+    w[0x24] = r.randrange(256); w[0x25] = r.randrange(4); par(w, 0x22, 0x4000 + r.randrange(0x4000)); w[0x1C] = r.randrange(1, 9); w[0x1A] = 1
+    if k.t["func"] in ("point_end", "point_start"): w[0x24] = 0xD0; par(w, 0x7B22, r.randrange(256)); par(w, 0x7B24, r.randrange(256))
 
 
 def inimigo_so(k): partida(k); k.v = 0x84 + k.r.randrange(6)
@@ -598,8 +629,14 @@ def registra(K):
         (0xEA88, 0x7A), (0xEA71, 0x7B), (0xEA65, 0x7C), (0xEA43, 0x7D), (0xE9D7, 0x7E),
     ): C(e, 'start', 'wrk', k=n, vezes=250)
     X(0xAAA5, "target_now", "w", partida, vezes=1000)
+    C(0xE8D0, "start", "wrv", com(partida, v=lambda k: 0xFF), a=0xFF, vezes=20)
     C(0xC027, "art_dots", "wvo", pontos, vezes=40, a=lambda k: k.v)
     C(0xFA4F, "cut_open"); C(0xFA70, "art_colors_back", "wr", grande); C(0xFA87, "art_colors_sprites", "wr", grande); C(0xF098, "pieces_from_target"); C(0xF1CA, "pieces_last_copy"); C(0xF02D, "turning_clear", vezes=40)
     C(0xF322, "foe_alone", "wrv", inimigo_so, vezes=40, a=lambda k: k.v); C(0xF66F, "pieces_spread_fit", "wrv", a=lambda k: k.v)
     for e, f in ((0x2400, "turning"), (0x240A, "turning_wide"), (0x2452, "back"), (0x2480, "sprites"), (0x24D1, "whole")): X(e, "art_" + f, "wro", alvo_so, vezes=29)
     X(0xC3A7, "figures_below_line", "wo", numeros); X(0xC3F1, "figures_below_target", "w", partida); X(0xB07E, "foe_map_other_empty", "wr", partida); R(0xB10D, "map_other_clear", "wru", partida)
+    # magitek_c1m.c
+    X(0xB399, "piece_clear", "w", uma_peca); X(0xC48E, "point_end", "wro", uma_peca, vezes=1000); X(0xC499, "point_start", "wro", uma_peca, vezes=1000); X(0xB2A4, "piece_build", "wr", uma_peca, vezes=1000)
+    X(0xB23E, "pieces_target", "wro", uma_peca, vezes=1000); X(0xB208, "piece_actor", "wro", uma_peca, vezes=1000); X(0xAAEA, "pieces_layers", "wr", montado, vezes=1000); X(0xAE2F, "pieces_trim", "w", montado, vezes=1000)
+    X(0xB13C, "blow_screen", "wr", montado, vezes=100); X(0xAC6B, "blow_build", "wr", montado, vezes=1000); X(0xB085, "blow_finish", "wr", montado, vezes=300); X(0xAF5A, "foes_dissolve", "wr", montado, vezes=20)
+    R(0xB05F, "waves_slope", prep=numeros); R(0xB02D, "foe_colors_fade"); K.rotina(0xC1AC5B, "blow", "wr", larg="80", prep=com(montado, a=0), vezes=1000, passos=200000000)
