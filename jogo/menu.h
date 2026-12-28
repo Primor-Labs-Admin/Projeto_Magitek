@@ -7,6 +7,7 @@
 #define JOGO_MENU_H
 #include <stdbool.h>
 #include <stdint.h>
+#include "largo.h"
 #include "nucleo.h"
 
 void menu_inicia(Snes* jogo, Snes* cenario);
@@ -15,7 +16,7 @@ uint32_t menu_botoes(uint32_t jogador);
 /* Chamado depois de cada quadro emulado do jogo. */
 void menu_depois(int brilho);
 /* Imagem que deve ficar atras da interface (NULL = a do proprio jogo) */
-const uint32_t* menu_cenario(void);
+const Quadro* menu_cenario(void);
 float menu_abertura(void); /* 0 fechado, 1 aberto */
 int menu_pressa(void);     /* quantos quadros do jogo rodar para cada um da tela */
 void menu_desenha(const uint32_t* original);

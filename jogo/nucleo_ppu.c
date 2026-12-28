@@ -16,6 +16,7 @@ int nucleo_brilho; /* o jogo de campo apaga a tela no fim de cada quadro, entao 
 
 uint32_t nucleo_arena[TELA_A][TELA_L];
 uint32_t nucleo_chao[TELA_A][TELA_L];
+uint32_t nucleo_beira[TELA_A][2 * BEIRA];
 Linha nucleo_linha[TELA_A + 1];
 bool nucleo_quer_arena;
 bool nucleo_sem_mao;
@@ -37,6 +38,8 @@ static void copia_linha(Ppu* ppu, int linha, uint32_t* saida) {
   for (int x = 0; x < TELA_L; x++) saida[x] = 0xff000000u | (o[2 * x + 1] & 0xffffffu);
 }
 
+#include "largo.c"
+
 /* a janela de aviso cobre celulas inteiras da camada 1: canto 28b0, topo ate 28b3, pe em 28b8 */
 Aviso nucleo_aviso(const Ppu* ppu) {
   Aviso v = { 0, 0, 0, 0 };
@@ -51,6 +54,20 @@ Aviso nucleo_aviso(const Ppu* ppu) {
     return v;
   }
   return v;
+}
+
+/* Quem entra, sai ou ataca passando da borda da tela original: o pedaco que ficava cortado. */
+static void sprites_da_beira(const Ppu* ppu, int linha) {
+  uint16_t cor[TELA_L + 2 * BEIRA] = { 0 };
+  uint8_t prio[TELA_L + 2 * BEIRA];
+  uint32_t* d = nucleo_beira[linha - 1];
+  if (largo_quer && ppu->layer[4].mainScreenEnabled && !ppu->forcedBlank)
+    for (int i = 127; i >= 0; i--) tira_sprite(ppu, ppu->oam, ppu->highOam, 0, i, linha - 1, -BEIRA, TELA_L + 2 * BEIRA, cor, prio);
+  uint32_t luz = bright_lut[ppu->brightness & 15];
+  for (int k = 0; k < 2 * BEIRA; k++) {
+    int c = cor[k < BEIRA ? k : k + TELA_L], v = ppu->cgram[c & 255], r = v & 31, g = v >> 5 & 31, b = v >> 10 & 31;
+    d[k] = !c ? 0 : 0xff000000u | (((uint32_t)(r << 3 | r >> 2) * luz) >> 16) << 16 | (((uint32_t)(g << 3 | g >> 2) * luz) >> 16) << 8 | ((uint32_t)(b << 3 | b >> 2) * luz) >> 16;
+  }
 }
 
 static void linha_da_arena(Ppu* ppu, int linha) {
@@ -77,6 +94,7 @@ static void linha_da_arena(Ppu* ppu, int linha) {
     ppu->oam[2 * i] = 0xf000;
   }
   copia_linha(ppu, linha, nucleo_arena[linha - 1]);
+  sprites_da_beira(ppu, linha);
   for (int i = 0; i < maos; i++) ppu->oam[onde[i]] = some[i];
   /* so o cenario, para continuar a paisagem alem das bordas sem repetir personagens */
   ppu->layer[0].mainScreenEnabled = ppu->layer[2].mainScreenEnabled = ppu->layer[4].mainScreenEnabled = false;
@@ -96,33 +114,19 @@ static void linha_da_arena(Ppu* ppu, int linha) {
  * configuracao da ultima linha livre, que pode ser do quadro anterior quando a janela esta no alto. */
 static void linha_da_cena(Ppu* ppu, int linha) {
   static uint8_t antes[TAM_ESTADO];
-  static struct { BgLayer fundo[4]; Layer camada[5]; WindowLayer corte[6]; uint8_t j[4], clip, evita, cor[3], modo; bool soma, menos, meia, conta[6], bg3; } livre;
-  static bool tem;
+  static Livre livre;
   nucleo_cena_tem[linha - 1] = false;
   if (ppu->forcedBlank) return;
-  if (ppu->bgLayer[0].tilemapAdr != 0x4000 && ppu->bgLayer[2].tilemapAdr != 0x4400) {
-    if (linha < 9 || !ppu->layer[0].mainScreenEnabled) return;
-    memcpy(livre.fundo, ppu->bgLayer, sizeof livre.fundo); memcpy(livre.camada, ppu->layer, sizeof livre.camada);
-    memcpy(livre.corte, ppu->windowLayer, sizeof livre.corte); memcpy(livre.conta, ppu->mathEnabled, sizeof livre.conta);
-    livre.j[0] = ppu->window1left; livre.j[1] = ppu->window1right; livre.j[2] = ppu->window2left; livre.j[3] = ppu->window2right;
-    livre.clip = ppu->clipMode; livre.evita = ppu->preventMathMode; livre.modo = ppu->mode; livre.bg3 = ppu->bg3priority;
-    livre.cor[0] = ppu->fixedColorR; livre.cor[1] = ppu->fixedColorG; livre.cor[2] = ppu->fixedColorB;
-    livre.soma = ppu->addSubscreen; livre.menos = ppu->subtractColor; livre.meia = ppu->halfColor;
-    tem = true;
-    return;
-  }
-  if (!tem) return;
+  if (!linha_com_janela(ppu)) { if (linha_livre(ppu, linha)) livre_guarda(&livre, ppu); return; }
+  if (!livre.tem) return;
   memcpy(antes, (uint8_t*)ppu + INICIO_ESTADO, TAM_ESTADO);
-  memcpy(ppu->bgLayer, livre.fundo, sizeof livre.fundo); memcpy(ppu->layer, livre.camada, sizeof livre.camada);
-  memcpy(ppu->windowLayer, livre.corte, sizeof livre.corte); memcpy(ppu->mathEnabled, livre.conta, sizeof livre.conta);
-  ppu->window1left = livre.j[0]; ppu->window1right = livre.j[1]; ppu->window2left = livre.j[2]; ppu->window2right = livre.j[3];
-  ppu->clipMode = livre.clip; ppu->preventMathMode = livre.evita; ppu->mode = livre.modo; ppu->bg3priority = livre.bg3;
-  ppu->fixedColorR = livre.cor[0]; ppu->fixedColorG = livre.cor[1]; ppu->fixedColorB = livre.cor[2];
-  ppu->addSubscreen = livre.soma; ppu->subtractColor = livre.menos; ppu->halfColor = livre.meia;
+  livre_poe(&livre, ppu);
   copia_linha(ppu, linha, nucleo_cena[linha - 1]);
   memcpy((uint8_t*)ppu + INICIO_ESTADO, antes, TAM_ESTADO);
   nucleo_cena_tem[linha - 1] = true;
 }
+
+void nucleo_prepara_ppu(const Snes* s) { largo_prepara(s); }
 
 void ppu_runLine(Ppu* ppu, int linha) {
   bright_now = bright_lut[ppu->brightness & 15];
@@ -141,6 +145,7 @@ void ppu_runLine(Ppu* ppu, int linha) {
   bool creditos = ppu->layer[2].mainScreenEnabled;
   if (nucleo_sem_creditos) ppu->layer[2].mainScreenEnabled = false;
   ppu_runLine_original(ppu, linha);
+  largo_linha(ppu, linha, (const uint32_t*)&ppu->pixelBuffer[((linha - 1) + (ppu->evenFrame ? 0 : 239)) * 2048]);
   ppu->layer[2].mainScreenEnabled = creditos;
   if (!ppu->forcedBlank && ppu->brightness > nucleo_brilho) nucleo_brilho = ppu->brightness;
   if (linha < 1 || linha > TELA_A || !(nucleo_quer_camada || (nucleo_quer_arena && linha > ARENA_Y + ARENA_A))) return;

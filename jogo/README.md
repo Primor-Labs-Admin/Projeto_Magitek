@@ -32,6 +32,7 @@ O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por
 | Tab | acelerar |
 | F1 (ou botão central do controle) | menu inicial, com a partida parada |
 | F2, F3 | trocar o filtro de imagem, trocar as cores |
+| F4 | ligar e desligar a tela larga |
 | F5, F9 | guardar no ponto 1, voltar a ele, sem passar pela pausa |
 | F10 | alternar entre a interface moderna e a original |
 | F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
@@ -50,6 +51,17 @@ Atrás do menu fica uma pintura com neve caindo, com uma valsa em laço. Em *Aju
 *Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm cinco com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada e cor do vidro. Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
 
 O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
+
+## Tela larga
+
+O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colunas em vez de 240, e em 21:9, 420. Vem ligada; F4 ou *Ajustes* desliga. A largura segue a da janela.
+
+- Campo: os lados saem do mapa inteiro, que o jogo mantém na memória, e as pessoas que estão ali aparecem e andam. Perto da borda do mapa a imagem para, e é o grupo que anda até a beira. Um mapa mais estreito que a janela aparece inteiro, com as sobras desfocadas. Em interiores, uma sala vizinha pode aparecer, porque o jogo guarda várias no mesmo mapa.
+- Mapa-múndi e voo: o terreno, o céu e a névoa continuam, também com o horizonte inclinado. O mapinha fica onde estava.
+- Batalha: o cenário original só tem a largura da tela, então os lados continuam espelhados, como antes. Golpes e figuras que passavam da beira agora aparecem.
+- Telas próprias do jogo (título, abertura, menus originais) ficam no tamanho original.
+
+`largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; o meio é sempre o do emulador. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
 
 ## Filtros de imagem
 
@@ -107,6 +119,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `pausa.c` | pausa pelo Start e fichas dos pontos guardados |
 | `musica.c` | música do menu inicial |
 | `tela.c` | texto, painéis de vidro, ícones, desfoque, molduras e peças de arte |
+| `largo.c`, `campo_fora.c` | tela larga: cenário e pessoas dos lados |
 | `filtro.c` | cores e contornos da imagem do jogo |
 | `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
@@ -126,6 +139,6 @@ As figuras de `arte/` entram no executável. São geradas por `tools/prepara_art
 
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `larga 0` ou `larga 1`, `confere` (refaz o meio da tela pela tela larga por 60 quadros e conta os pontos diferentes do emulador), `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
-Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
+Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `confere_larga.sh ESTADO...` confere a tela larga: o meio igual ao do emulador e a memória igual com ela ligada e desligada. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.

@@ -7,11 +7,12 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "largo.h"
 
-typedef enum { I_NADA, I_JOGAR, I_PONTO, I_VOLTAR, I_SAIR, I_TELA_CHEIA, I_INTERFACE, I_GRAVAR, I_START, I_FUNDO, I_MUSICA, I_FILTRO, I_FILTRO_ANTES, I_CORES, I_CORES_ANTES, I_PASTA, I_RELER, I_MODS } Acao;
+typedef enum { I_NADA, I_JOGAR, I_PONTO, I_VOLTAR, I_SAIR, I_TELA_CHEIA, I_INTERFACE, I_GRAVAR, I_START, I_FUNDO, I_MUSICA, I_FILTRO, I_FILTRO_ANTES, I_CORES, I_CORES_ANTES, I_LARGA, I_PASTA, I_RELER, I_MODS } Acao;
 
 /* O que o menu mostra; quem muda e o programa principal, pela Acao devolvida. */
-typedef struct { bool partida, ponto, cheia, moderna, gravar, pintura, musica, start; } Situacao;
+typedef struct { bool partida, ponto, cheia, moderna, gravar, pintura, musica, start, larga; } Situacao;
 
 void inicio_prepara(const uint8_t* rom, size_t n, const char* pasta_dados);
 void inicio_abre(void);
@@ -21,6 +22,6 @@ Acao inicio_quadro(uint32_t botoes, const Situacao* s);
 /* Adianta a abertura escondida por alguns milissegundos; false se nao ha nada para adiantar. */
 bool inicio_adianta(unsigned ms);
 bool inicio_som(int16_t* a, int n, int taxa, const Situacao* s); /* a musica do menu ou o som da abertura; false se nada toca */
-void inicio_desenha(const uint32_t* partida, const Situacao* s); /* partida = imagem do jogo parado, ou NULL */
+void inicio_desenha(const Quadro* partida, const Situacao* s); /* partida = imagem do jogo parado, ou NULL */
 void inicio_avisa(const char* s);
 #endif
