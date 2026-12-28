@@ -1428,7 +1428,7 @@ class Conferidor:
             esp = esp if isinstance(esp, tuple) else (esp,)
             mo, mc = bytes(wo), bytes(wc)
             pedidos = list(q.gfx[:q.ngfx])
-            pilha = 0x1500 if t["end"] >> 16 == 0xC1 or desenho_c2(t["end"]) else 0x100
+            pilha = 0x1500 if t["end"] >> 16 == 0xC1 or t["end"] in (0xC00019, 0xC0FF00) or desenho_c2(t["end"]) else 0x100
             if pedidos != self.gfx or obt != esp or mo[:pilha] != mc[:pilha] or mo[pilha + 0x100:] != mc[pilha + 0x100:]:
                 dif = [f"{e:04X}:{mo[e]:02X}/{mc[e]:02X}" for e in range(WRAM) if mo[e] != mc[e] and not pilha <= e < pilha + 0x100][:8]
                 res["erro"] = f"caso {i} x={k.x} y={k.y} a={a:04X}: retorno original {esp} C {obt}; graficos {pedidos}/{self.gfx}; WRAM original/C {dif}"; break

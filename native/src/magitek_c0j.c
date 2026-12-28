@@ -361,11 +361,13 @@ unsigned mg_c0_field_frame(uint8_t *w, const uint8_t *rom){
     mg_c0_menu_button(w);
     return mg_c0_menu_visit(w, rom);
 }
+/* Pede que o mapa seja carregado de novo. */
+void mg_c0_map_again(uint8_t *w){ w[0x4a] = 0; w[0x84] = 1; }
 /* Joga ate o fim de jogo sem save; a cada quadro chama mg_hw_wait. */
 void mg_c0_field(uint8_t *w, const uint8_t *rom){
     unsigned end = 1;
     while(end != 2){
-        if(end){ w[0x4a] = 0; w[0x84] = 1; }
+        if(end) mg_c0_map_again(w);
         if(!w[0x4a] && w[0x84]){
             if((rd16(w + 0x1f64) & 0x3ff) < 3){ mg_c0_world(w); end = 1; continue; }
             mg_c0_map_load(w, rom);
@@ -373,4 +375,26 @@ void mg_c0_field(uint8_t *w, const uint8_t *rom){
         }
         end = mg_c0_field_frame(w, rom);
     }
+}
+
+/* ---- ligar o console ---- */
+static void low_memory_clear(uint8_t *w){ memset(w, 0, 0x1200); mg_hw_wram_seek(0x1200); }
+/* C0:FF00: do liga ao comeco do laco do campo, com um jogo novo. */
+void mg_c0_power_on(uint8_t *w, const uint8_t *rom){
+    mg_hw_out(0x420d, 1);
+    screen_black();
+    low_memory_clear(w);
+    wr16(w + 2, 0xffff);
+    mg_c0_vectors(w);
+    mg_hw_out(MG_HW_SOUND_START, 0);
+    mg_c3_pad_reset(w);
+    memcpy(w + 0x1fc0, rom + 6, 2);                                        /* mapa e lugar em que tudo comeca */
+    memcpy(w + 0x1f64, rom + 4, 2);
+    w[0x1159] = w[0x115a] = 0;
+    w[0x11fa] = 0x40;
+    mg_c0_new_game(w, rom);
+}
+/* O jogo inteiro: volta a tela inicial cada vez que se perde sem ter gravado. */
+void mg_c0_game(uint8_t *w, const uint8_t *rom){
+    for(;;){ mg_c0_power_on(w, rom); mg_c0_field(w, rom); }
 }

@@ -10,6 +10,8 @@ extern "C" {
 #endif
 /* Pedido ao modulo de som (C5:0004): os parametros estao em $1300-$1302 da WRAM. */
 #define MG_HW_SOUND 0xc504u
+/* Ligar o modulo de som (C5:0000), uma vez, ao ligar o console. */
+#define MG_HW_SOUND_START 0xc500u
 #define MG_HW_SRAM_SIZE 0x2000u                                            /* 8 KiB em 30:6000 */
 typedef void (*MgHwOut)(void *user, uint16_t reg, uint8_t value);
 void mg_hw_set_hook(MgHwOut out, void *user);

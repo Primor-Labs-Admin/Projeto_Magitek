@@ -272,7 +272,10 @@ void mg_c0_battle(uint8_t *w, const uint8_t *rom);
 void mg_c0_world(uint8_t *w);
 unsigned mg_c0_menu_visit(uint8_t *w, const uint8_t *rom);
 unsigned mg_c0_field_frame(uint8_t *w, const uint8_t *rom);
+void mg_c0_map_again(uint8_t *w);
 void mg_c0_field(uint8_t *w, const uint8_t *rom);
+void mg_c0_power_on(uint8_t *w, const uint8_t *rom);
+void mg_c0_game(uint8_t *w, const uint8_t *rom);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

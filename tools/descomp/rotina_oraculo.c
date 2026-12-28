@@ -117,7 +117,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     b.batalha = desenho != 0;
     c->sp = 0x01ef + desenho;
     w[desenho + 0x1f0] = 0xfe; w[desenho + 0x1f1] = 0xff; w[desenho + 0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
-    if(pc == 0xc00182 || pc == 0xc00262){ w[0x1f0] = 0x24; w[0x1f1] = w[0x1f2] = 0xff; w[0x1f3] = 0xc0; }   /* interrupcoes: voltam por RTI */
+    if(pc == 0xc00182 || pc == 0xc00262 || pc == 0xc0ff10 || pc == 0xc0ff14){ w[0x1f0] = 0x24; w[0x1f1] = w[0x1f2] = 0xff; w[0x1f3] = 0xc0; }   /* interrupcoes: voltam por RTI */
     if(pc == 0xc10ba7){ w[0x15f0] = 0x24; w[0x15f1] = w[0x15f2] = 0xff; w[0x15f3] = 0xc1; }
     if(mapa && (pc == 0xeea509 || pc == 0xeea728 || pc == 0xeea94d || pc == 0xeeab4d || (pc >= 0xeea6b7 && pc < 0xeea728) || pc == 0xeea93a || pc == 0xeeaa35)){ w[0x1f0] = 0x24; w[0x1f1] = w[0x1f2] = 0xff; w[0x1f3] = 0xee; }
     r->ngfx = 0;
@@ -137,6 +137,10 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1);
             c->sp += 2;
             if(c->pc == 0xffff && c->sp == 0x1f1) break;
+        }
+        if(r->tela && c->k == 0xc5 && c->pc == 0){
+            hw_anota(b.reg, 0xc500, 0);
+            c->k = w[c->sp + 3]; c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1); c->sp += 3;
         }
         if(r->tela && c->k == 0xc5 && c->pc == 4){
             hw_anota(b.reg, 0xc504, w[0x1300]);

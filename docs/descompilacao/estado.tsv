@@ -3,23 +3,23 @@ C00000	4	conferida	mg_ee_video_flying
 C00008	3	conferida	mg_ee_foot_frame
 C0000B	3	conferida	mg_ee_walk_frame
 C00015	4	conferida	mg_c0_timers
-C00019	338	falta	
-C0007F	6	falta	
-C00179	9	falta	
-C00182	221	conferida	mg_c0_field_frame
-C00262	55	conferida	mg_c0_field_frame
-C00299	58	falta	
+C00019	338	conferida	mg_c0_power_on
+C0007F	6	conferida	mg_c0_field_frame
+C00179	9	conferida	mg_c0_field_frame
+C00182	221	conferida	mg_c0_vblank
+C00262	55	conferida	mg_c0_late_line
+C00299	58	sem uso	
 C002D3	18	conferida	mg_c0_sound_effect
 C002E5	71	conferida	mg_c0_digits
 C0034E	38	conferida	mg_c0_map_music
 C00374	18	conferida	mg_c0_screen_off
 C00386	17	conferida	mg_c0_screen_on
-C00397	202	falta	
+C00397	202	conferida	mg_c0_world
 C0046C	137	conferida	mg_c0_unpack
 C004F8	13	conferida	mg_c0_page_clear
 C00505	16	conferida	mg_c0_page_keep
 C00515	16	conferida	mg_c0_page_restore
-C00525	63	falta	
+C00525	63	conferida	mg_c0_power_on
 C00564	9	conferida	mg_c0_field_frame
 C0056D	6	conferida	mg_c0_field_frame
 C00573	31	conferida	mg_c0_vectors
@@ -70,10 +70,10 @@ C0177F	104	conferida	mg_c0_map_camera
 C017E7	95	conferida	mg_c0_map_sizes
 C0185C	71	conferida	mg_c0_map_draw
 C018A3	65	conferida	mg_c0_doors_check
-C018E4	322	falta	
+C018E4	322	conferida	mg_c0_doors_long
 C01A2A	28	conferida	mg_c0_return_keep
 C01A46	41	conferida	mg_c0_return_step
-C01A77	256	falta	
+C01A77	256	conferida	mg_c0_doors_short
 C01B7B	250	conferida	mg_c0_map_place
 C01CAD	28	conferida	mg_c0_map_header
 C01CCE	37	conferida	mg_c0_map_floor
@@ -111,7 +111,7 @@ C026D8	135	conferida	mg_c0_map_tiles_send
 C0275F	119	conferida	mg_c0_map_tiles_top
 C027DA	167	conferida	mg_c0_map_cells
 C02883	250	conferida	mg_c0_map_grids
-C02980	199	falta	
+C02980	199	conferida	mg_c0_map_grids
 C02A47	49	conferida	mg_c0_map_row_send[00]
 C02A78	82	conferida	mg_c0_map_column_send[00]
 C02ACA	49	conferida	mg_c0_map_row_send[01]
@@ -506,9 +506,9 @@ C0BBF1	120	conferida	mg_c0_timer_scene
 C0BC6F	177	conferida	mg_c0_step_scene
 C0BD20	109	conferida	mg_c0_party_load
 C0BD8D	303	conferida	mg_c0_new_game
-C0BEBC	557	falta	
-C0C0EF	75	falta	
-C0C13E	56	conferida	mg_c0_field_frame
+C0BEBC	557	conferida	mg_c0_map_load
+C0C0EF	75	conferida	mg_c0_battle_flash
+C0C13E	56	conferida	mg_c0_battle
 C0C176	244	conferida	mg_c0_world_encounter
 C0C2DF	75	conferida	mg_c0_world_encounter
 C0C32D	317	conferida	mg_c0_encounter
@@ -518,7 +518,7 @@ C0C4B3	175	conferida	mg_c0_game_over
 C0C562	57	conferida	mg_c0_hp_grow
 C0C59B	57	conferida	mg_c0_mp_grow
 C0C5D4	87	conferida	mg_c0_menu_button
-C0C62B	136	falta	
+C0C62B	136	conferida	mg_c0_menu_visit
 C0C6B3	23	conferida	mg_c0_event_test
 C0C6CA	89	conferida	mg_c0_event_test
 C0C723	7	conferida	mg_c0_map_letters
@@ -527,21 +527,21 @@ C0C880	37	conferida	mg_c0_map_letters_load
 C0C8A5	926	conferida	mg_c0_overlay
 C0CC95	143	conferida	mg_c0_overlay_draw
 C0CD2C	14	conferida	mg_c0_timers_clear
-C0D397	71	falta	
-C0D3DE	112	falta	
-C0D44E	1	falta	
-C0D44F	80	falta	
-C0D49F	15	falta	
-C0D4AE	30	falta	
-C0D4CC	30	falta	
-C0D4EA	16	falta	
-C0D4FA	43	falta	
-C0D529	37	falta	
-C0D552	38	falta	
-C0D57C	145	falta	
-C0FF00	7	falta	
-C0FF10	4	falta	
-C0FF14	4	falta	
+C0D397	71	sem uso	
+C0D3DE	112	sem uso	
+C0D44E	1	sem uso	
+C0D44F	80	sem uso	
+C0D49F	15	sem uso	
+C0D4AE	30	sem uso	
+C0D4CC	30	sem uso	
+C0D4EA	16	sem uso	
+C0D4FA	43	sem uso	
+C0D529	37	sem uso	
+C0D552	38	sem uso	
+C0D57C	145	sem uso	
+C0FF00	7	conferida	mg_c0_power_on
+C0FF10	4	conferida	mg_c0_vblank
+C0FF14	4	conferida	mg_c0_late_line
 C10000	8	conferida	mg_c1_ask
 C10024	550	conferida	mg_c1_ready_first
 C10076	53	conferida	mg_c1_allies_reset
@@ -3327,7 +3327,7 @@ C3F023	16	conferida	mg_c3_ending_state
 C3F036	32	conferida	mg_c3_ending_state
 C3F056	28	conferida	mg_c3_ending_state
 C3F072	28	conferida	mg_c3_ending_state
-C50000	4	falta	
+C50000	4	parcial	magitek_hw.h
 C50004	4	parcial	magitek_hw.h
 C50008	4	falta	
 C5000C	4	falta	

@@ -1,4 +1,12 @@
 inicio	fim	motivo
+C0017C	C00182	desvio que nenhum codigo alcanca
+C00299	C002D3	conta dos bytes da ROM que nenhum codigo chama
+C0196C	C0196F	nenhuma porta comprida guarda o lugar de volta
+C019CC	C019D0	nenhuma porta comprida tem a marca 400
+C01AB3	C01AB6	so as portas do mapa-mundi guardam a volta, e la quem as abre e o banco EE
+C01B13	C01B17	nenhuma porta curta tem a marca 400
+C02998	C029A3	copia repetida de tres instrucoes que nenhum codigo alcanca
+C0D397	C0D613	telas de teste dos autores que nenhum codigo chama
 C1332C	C13335	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
 C1336E	C13376	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
 C1476D	C14771	tabela, nao codigo
