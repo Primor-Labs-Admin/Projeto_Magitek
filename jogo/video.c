@@ -1,3 +1,7 @@
+/* e aqui que o processador passa mais tempo: neste arquivo, varias colunas de cada vez */
+#ifdef __GNUC__
+#pragma GCC optimize("O3")
+#endif
 #include "video.h"
 
 #include <math.h>
@@ -290,49 +294,64 @@ static void na_janela(const Video* v, int camada, int x0, int n, const int* j, u
 }
 
 /* Por coluna, a camada da frente. Os bits de baixo sao a cor; os de cima, a camada. */
-static void frente(const Video* v, const Faixa* f, int n, uint8_t mostra, uint8_t corta, const uint8_t* janela, uint16_t* s) {
+static void frente(const Video* v, const Faixa* f, int n, uint8_t mostra, uint8_t corta, const uint8_t* restrict janela, uint16_t* restrict s) {
   int lugares;
   const Lugar* o = ordem(v, &lugares);
   for (int k = 0; k < n; k++) s[k] = C_ATRAS << 8;
   while (lugares--) { /* de tras para a frente: quem vem depois cobre */
     int c = o[lugares].camada, prio = o[lugares].prio;
     if (!(mostra >> c & 1)) continue;
-    const Faixa* q = &f[c];
+    const Faixa* restrict q = &f[c];
     uint8_t bit = corta & 1 << c;
-    for (int k = 0; k < n; k++) if (q->cor[k] && q->prio[k] == prio && !(janela[k] & bit)) s[k] = (uint16_t)(q->cor[k] | c << 8);
+    const uint16_t dela = (uint16_t)(c << 8);
+    /* escreve sempre, para o compilador fazer varias colunas por vez */
+    if (!bit) for (int k = 0; k < n; k++) s[k] = (q->cor[k] != 0) & (q->prio[k] == prio) ? q->cor[k] | dela : s[k];
+    else for (int k = 0; k < n; k++) s[k] = (q->cor[k] != 0) & (q->prio[k] == prio) & !(janela[k] & bit) ? q->cor[k] | dela : s[k];
   }
 }
 
-static int prende5(int x) { return x < 0 ? 0 : x > 31 ? 31 : x; }
+/* As tres partes de uma cor de 15 bits de uma vez: o bit logo acima de cada parte guarda o que passou de 31, ou de 0. */
+static unsigned junta_cor(unsigned a, unsigned b) {
+  unsigned s = a + b, passou = (s - ((a ^ b) & 0x0421)) & 0x8420;
+  return (s - passou) | (passou - (passou >> 5));
+}
+static unsigned media_cor(unsigned a, unsigned b) { return (a + b - ((a ^ b) & 0x0421)) >> 1; }
+static unsigned tira_cor(unsigned a, unsigned b) {
+  unsigned s = a - b + 0x8420, sobrou = (s - ((a ^ b) & 0x8420)) & 0x8420;
+  return (s - sobrou) & (sobrou - (sobrou >> 5));
+}
 
 void video_mistura(const Video* v, const Faixa* f, int x0, int n, const int j[4], uint32_t* argb, uint8_t* quem) {
   static const bool nas[4][2] = { { false, false }, { true, false }, { false, true }, { true, true } }; /* [regra][dentro da janela] */
   uint8_t janela[FAIXA_L];
   uint16_t a[FAIXA_L], b[FAIXA_L];
-  uint32_t luz = (uint32_t)v->brilho * 0x10000 / 15, claro[32];
-  for (int i = 0; i < 32; i++) claro[i] = (uint32_t)(i << 3 | i >> 2) * luz >> 16;
+  uint32_t luz = (uint32_t)v->brilho * 0x10000 / 15, claro[3][32];
+  for (int i = 0; i < 32; i++) {
+    uint32_t c = (uint32_t)(i << 3 | i >> 2) * luz >> 16;
+    claro[0][i] = 0xff000000u | c << 16; claro[1][i] = c << 8; claro[2][i] = c;
+  }
   memset(janela, 0, (size_t)n);
   for (int i = 0; i < 6; i++) if (i != 3) na_janela(v, i, x0, n, j, (uint8_t)(1 << i), janela);
   frente(v, f, n, v->tela, v->corta_tela, janela, a);
   bool duas = v->soma && v->soma_tela && v->nao_soma != 3;
   if (duas) frente(v, f, n, v->outra, v->corta_outra, janela, b);
+  const unsigned fixa = (unsigned)(v->cor_fixa[0] | v->cor_fixa[1] << 5 | v->cor_fixa[2] << 10);
+  bool soma[2][8]; /* [dentro da janela][camada] */
+  for (int d = 0; d < 2; d++) for (int i = 0; i < 8; i++) soma[d][i] = i < 6 && v->soma >> i & 1 && !nas[v->nao_soma][d];
   for (int k = 0; k < n; k++) {
-    int camada = a[k] >> 8, cor = v->cores[a[k] & 255], dentro = janela[k] >> 5 & 1;
+    int camada = a[k] >> 8, dentro = janela[k] >> 5 & 1;
+    unsigned cor = v->cores[a[k] & 255] & 0x7fff;
     if (camada == C_FIGURAS && (a[k] & 255) < 0xc0) camada = C_FIGURAS_SEM_SOMA; /* as quatro primeiras paletas nao entram na soma */
     if (quem) quem[k] = (uint8_t)camada;
     bool meia = v->meia;
     if (nas[v->apaga][dentro]) { cor = 0; if (v->apaga != 3) meia = false; }
-    int c[3] = { cor & 31, cor >> 5 & 31, cor >> 10 & 31 };
-    if (v->soma >> camada & 1 && !nas[v->nao_soma][dentro]) {
-      const bool fixa = !v->soma_tela || b[k] >> 8 == C_ATRAS;
-      int outra = fixa ? 0 : v->cores[b[k] & 255];
-      if (fixa && v->soma_tela) meia = false;
-      for (int i = 0; i < 3; i++) {
-        int m = fixa ? v->cor_fixa[i] : outra >> 5 * i & 31, r = v->tira ? c[i] - m : c[i] + m;
-        c[i] = prende5(meia ? r >> 1 : r);
-      }
+    if (soma[dentro][camada]) {
+      unsigned outra = fixa;
+      if (v->soma_tela) { if (b[k] >> 8 == C_ATRAS) meia = false; else outra = v->cores[b[k] & 255] & 0x7fff; }
+      if (v->tira) { cor = tira_cor(cor, outra); if (meia) cor = cor >> 1 & 0x3def; }
+      else cor = meia ? media_cor(cor, outra) : junta_cor(cor, outra);
     }
-    argb[k] = 0xff000000u | claro[c[0]] << 16 | claro[c[1]] << 8 | claro[c[2]];
+    argb[k] = claro[0][cor & 31] | claro[1][cor >> 5 & 31] | claro[2][cor >> 10];
   }
 }
 

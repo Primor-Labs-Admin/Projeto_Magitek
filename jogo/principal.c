@@ -19,6 +19,7 @@
 #include "motor_c.h"
 #include "nucleo.h"
 #include "pausa.h"
+#include "ritmo.h"
 #include "sistema.h"
 #include "sons.h"
 #include "tela.h"
@@ -28,8 +29,6 @@
 
 #define ROM_TAM 3145728
 #define ROM_CRC 0xA27F1C7Au
-#define TAXA 48000
-#define QUADROS_POR_SEGUNDO 60.0988
 
 static char dir_dados[900], arq_save[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000], dir_sons[1000];
 static Console *jogo, *cenario;
@@ -49,6 +48,27 @@ static void mostra_sons(void) { /* F6: que numero tem o som que toca; e le de no
   char s[120];
   int n = sons_quantos();
   if (ve_sons && n) { snprintf(s, sizeof s, n == 1 ? "1 som seu na pasta" : "%d sons seus na pasta", n); diz(s); } else diz(ve_sons ? sons_agora() : "Números dos sons escondidos");
+}
+
+/* F7: quem desenha e quanto custa. Serve para dizer onde esta um engasgo num computador que nao temos. */
+static struct { bool mostra; double jogo, desenho, pior; int quadros, atrasos; Uint64 desde; char texto[2][200]; } custo;
+static double milis(Uint64 t) { return (double)t * 1000 / (double)SDL_GetPerformanceFrequency(); }
+static void soma_custo(Uint64 jogo_, Uint64 desenho, int n, int secou) {
+  double a = milis(jogo_), b = milis(desenho);
+  custo.jogo += a; custo.desenho += b;
+  if (a + b > custo.pior) custo.pior = a + b;
+  custo.quadros += n;
+  if (n > 1) custo.atrasos++;
+  static int imagens;
+  imagens++;
+  Uint64 agora = SDL_GetPerformanceCounter();
+  double passou = milis(agora - custo.desde);
+  if (passou < 1000) return;
+  bool placa;
+  snprintf(custo.texto[0], sizeof custo.texto[0], "%s", tela_placa(&placa));
+  snprintf(custo.texto[1], sizeof custo.texto[1], "%.0f quadros por segundo · jogo %.1f ms · desenho %.1f ms · pior %.1f ms · imagens atrasadas %d · faltas de som %d",
+    custo.quadros * 1000 / passou, custo.jogo / imagens, custo.desenho / imagens, custo.pior, custo.atrasos, secou);
+  custo.jogo = custo.desenho = custo.pior = 0; custo.quadros = custo.atrasos = imagens = 0; custo.desde = agora;
 }
 
 static uint8_t* le_arquivo(const char* c, long* n) {
@@ -559,6 +579,9 @@ static void desenha(void) {
   desenha_jogo();
   pausa_desenha();
   if (!no_inicio) desenha_recado();
+  if (!custo.mostra) return;
+  caixa(8, 8, 26 + SDL_max(texto_largura(CORPO, 16, custo.texto[0]), texto_largura(CORPO, 16, custo.texto[1])), 48, 0xd0101230u);
+  for (int i = 0; i < 2; i++) escreve(CORPO, 16, 20, 12 + 20 * i, ESQUERDA, CREME, custo.texto[i]);
 }
 
 static bool foto(SDL_Renderer* r, const char* c) {
@@ -653,7 +676,7 @@ static void ajuda_uso(void) {
 
 int main(int argc, char** argv) {
   const char *dado_rom = NULL, *dado_save = NULL, *dado_estado = NULL, *roteiro = NULL, *pasta = NULL, *quais_mods = NULL;
-  bool direto = false, na_janela = false, sem_gravar = false, original = false, pelo_inicio = false;
+  bool direto = false, na_janela = false, sem_gravar = false, original = false, pelo_inicio = false, na_placa = false;
   int larg = 1280, alt = 720;
   for (int i = 1; i < argc; i++) {
     const char* a = argv[i];
@@ -668,6 +691,7 @@ int main(int argc, char** argv) {
     else if (!strcmp(a, "--menu-original")) original = true;
     else if (!strcmp(a, "--direto")) direto = true;
     else if (!strcmp(a, "--motor-c")) continue; /* era uma opcao; hoje e o unico */
+    else if (!strcmp(a, "--placa")) na_placa = true; /* roteiro com a placa de video, em vez de desenhar no processador */
     else if (!strcmp(a, "--inicio")) pelo_inicio = true; /* para o roteiro, que sem isto vai direto ao jogo */
     else if (a[0] == '-') { ajuda_uso(); return 2; }
     else dado_rom = a;
@@ -735,7 +759,8 @@ int main(int argc, char** argv) {
 
   SDL_Window* j = janela = SDL_CreateWindow("The Magitek Project", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, larg, alt,
     SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (cheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) | (roteiro ? SDL_WINDOW_HIDDEN : 0));
-  SDL_Renderer* r = j ? SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | (roteiro ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED)) : NULL;
+  SDL_Renderer* r = j ? SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | (roteiro && !na_placa ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC)) : NULL;
+  if (j && !r && !roteiro) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | SDL_RENDERER_ACCELERATED);
   if (j && !r) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_SOFTWARE);
   if (!r || !tela_inicia(r)) {
     char m[300];
@@ -774,8 +799,13 @@ int main(int argc, char** argv) {
     SDL_ShowCursor(cheia ? SDL_DISABLE : SDL_ENABLE);
     for (int i = 0; i < SDL_NumJoysticks() && !controle; i++) if (SDL_IsGameController(i)) controle = SDL_GameControllerOpen(i);
     double freq = (double)SDL_GetPerformanceFrequency(), devido = 0;
+    RitmoSom ritmo = { 0 };
     Uint64 ultimo = SDL_GetPerformanceCounter();
     bool volta = false; /* Esc no menu inicial */
+    bool placa;
+    const char* quem = tela_placa(&placa);
+    printf("Vídeo: %s\n", quem);
+    if (!placa) { snprintf(recado, sizeof recado, "Sem placa de vídeo: o processador desenha tudo, e pode engasgar (F7 mostra)"); recado_t = 600; }
     while (!sair) {
       SDL_Event e;
       while (SDL_PollEvent(&e)) {
@@ -797,6 +827,7 @@ int main(int argc, char** argv) {
           else if (k == SDLK_F11 || (k == SDLK_RETURN && alt_) || (k == SDLK_ESCAPE && cheia)) muda_tela();
           else if (k == SDLK_q && ctrl) sair = true;
           else if (k == SDLK_F1) { if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR); }
+          else if (k == SDLK_F7) custo.mostra = !custo.mostra;
           else if (no_inicio) continue;
           else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
           else if (k == SDLK_F2) { muda_filtro(1); snprintf(recado, sizeof recado, "Filtro de imagem: %s", filtro_nome[filtro_atual]); recado_t = 120; }
@@ -810,29 +841,36 @@ int main(int argc, char** argv) {
       }
       if (sair) break;
       Uint64 agora = SDL_GetPerformanceCounter();
-      devido += (double)(agora - ultimo) / freq * QUADROS_POR_SEGUNDO;
+      int n = ritmo_quadros(&devido, (double)(agora - ultimo) / freq);
       ultimo = agora;
       bool depressa = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB] && !no_inicio;
-      if (devido > 4) devido = 4; /* a janela ficou parada: nao tentar recuperar */
-      int n = depressa ? 4 : (int)devido;
+      if (depressa) { n = 4; devido = 0; }
       if (!n) { SDL_Delay(1); continue; }
       uint32_t b = le_botoes();
       if (volta) { b |= B_B; volta = false; }
       for (int i = 0; i < n && !sair; i++) {
         bool era = no_inicio;
         um_quadro(b);
-        if (som && era != no_inicio) SDL_ClearQueuedAudio(som);
+        if (som && era != no_inicio) { SDL_ClearQueuedAudio(som); ritmo.parou = 1; }
         /* o tamanho de cada bloco compensa a diferenca entre os relogios do som e do video */
-        int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0, quer = (int)(TAXA / QUADROS_POR_SEGUNDO) + (fila < 1800 ? 4 : fila > 3200 ? -4 : 0);
+        int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0;
         int16_t a[1024 * 2];
+        static const int16_t silencio[SOM_MAIOR * 2];
         Situacao s = situacao();
-        bool toca = pausa_aberta() && !no_inicio ? false : no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
-        if (toca && !no_inicio) { chip_entrega(&jogo->som, a, quer); sons_mistura(a, quer, TAXA); }
-        if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
+        bool toca = no_inicio || (!pausa_aberta() && jogo);
+        if (!toca) { ritmo.parou = 1; continue; }
+        int calado, quer = ritmo_som(&ritmo, fila, n - 1 - i, &calado);
+        bool soa = no_inicio ? inicio_som(a, quer, TAXA, &s) : true;
+        if (!no_inicio) { chip_entrega(&jogo->som, a, quer); sons_mistura(a, quer, TAXA); }
+        if (!soa) { ritmo.parou = 1; continue; }
+        if (!som || fila >= 2 * SOM_MAIOR) continue; /* so com Tab, que faz som demais */
+        SDL_QueueAudio(som, silencio, (Uint32)calado * 4);
+        SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
       for (int i = n; !no_inicio && i < menu_pressa() * n; i++) um_quadro(b); /* a transferencia de conjunto passa por varias telas */
-      devido = depressa ? 0 : devido - n;
+      Uint64 meio = SDL_GetPerformanceCounter();
       desenha();
+      soma_custo(meio - agora, SDL_GetPerformanceCounter() - meio, n, ritmo.secou);
       SDL_RenderPresent(r);
       if (no_inicio && !pintura) inicio_adianta(10);
     }

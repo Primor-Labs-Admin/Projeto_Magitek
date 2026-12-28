@@ -34,6 +34,7 @@ enum { ESQUERDA, CENTRO, DIREITA };
 extern float tela_l; /* largura atual, em unidades (1280 numa tela 16:9) */
 
 bool tela_inicia(SDL_Renderer* r);
+const char* tela_placa(bool* de_verdade);   /* o nome de quem desenha; de_verdade = false: e o processador */
 void tela_comeca(void);                    /* a cada quadro, antes de desenhar */
 Cor alfa(Cor c, float a);
 void caixa(float x, float y, float l, float a, Cor c);

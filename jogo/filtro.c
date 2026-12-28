@@ -15,12 +15,17 @@ static const int matriz[N_CORES][3][3] = {
   { { 101, 197, 48 }, { 89, 176, 43 }, { 70, 137, 34 } } };
 static const int ganho[N_FILTROS] = { 256, 256, 256, 292, 300 };
 
+bool filtro_muda_cores(void) { return cores_atual || ganho[filtro_atual] != 256; }
+void filtro_matriz(float m[9]) { /* por colunas, como o OpenGL quer */
+  for (int i = 0; i < 9; i++) m[i] = (float)(matriz[cores_atual][i % 3][i / 3] * ganho[filtro_atual]) / 65536;
+}
+
 static inline int limita(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 
 void filtro_cores(const uint32_t* o, uint32_t* d, int n) {
   int m[3][3];
   for (int i = 0; i < 9; i++) m[i / 3][i % 3] = matriz[cores_atual][i / 3][i % 3] * ganho[filtro_atual] / 256;
-  if (!cores_atual && ganho[filtro_atual] == 256) { if (d != o) memcpy(d, o, (size_t)n * 4); return; }
+  if (!filtro_muda_cores()) { if (d != o) memcpy(d, o, (size_t)n * 4); return; }
   for (int i = 0; i < n; i++) {
     int r = o[i] >> 16 & 255, g = o[i] >> 8 & 255, b = o[i] & 255;
     int x = limita((m[0][0] * r + m[0][1] * g + m[0][2] * b) >> 8), y = limita((m[1][0] * r + m[1][1] * g + m[1][2] * b) >> 8);

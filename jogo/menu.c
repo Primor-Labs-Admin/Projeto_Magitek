@@ -1059,6 +1059,27 @@ static void desenha_conjunto(void) {
   descricao(v, y, "Ao transferir, o que for substituído vai para a bolsa. Ao trocar, os dois ficam com o conjunto um do outro.");
 }
 
+/* Na tela de status original o retrato sao figuras de 40 x 40, mais para dentro se a pessoa luta atras. Tira-as da imagem
+ * e devolve que rosto pintado vai no lugar; -1: nao ha retrato ali, ou ainda nao foi pintado. */
+#define ROSTO 40
+#define ROSTO_Y 56
+static int rosto_x;
+static int rosto_da_tela(uint32_t* px) {
+  Pessoa p;
+  int pontos = 0;
+  if (sel != O_STATUS || ESCOLHIDO > 3 || !pessoa(equipe[ESCOLHIDO], &p) || !retrato_pintado(p.retrato)) return -1;
+  rosto_x = p.atras ? 26 : 14;
+  for (int passe = 0; passe < 2; passe++) {
+    for (int y = ROSTO_Y; y < ROSTO_Y + ROSTO; y++) for (int x = rosto_x; x < rosto_x + ROSTO; x++) {
+      int c = nucleo_camada[y][x];
+      if (c != C_FIGURAS && c != C_FIGURAS_SEM_SOMA) continue;
+      if (passe) px[y * TELA_L + x] = 0; else pontos++;
+    }
+    if (pontos < ROSTO * ROSTO / 4) return -1;
+  }
+  return p.retrato;
+}
+
 /* Telas que ainda usam o desenho original: tiramos o fundo azul das janelas e o vidro aparece no lugar. */
 static void desenha_original(const uint32_t* original) {
   static uint32_t px[TELA_L * TELA_A];
@@ -1072,8 +1093,16 @@ static void desenha_original(const uint32_t* original) {
     else if (camada == 1) c = r > 48 && r * 10 > azul * 7 ? 0xb0c9a25eu : 0;
     px[i] = c;
   }
+  int n = rosto_da_tela(px);
   latao(L_COMANDO, x, 22, l, a, -1, op);
   imagem_original(px, x + 6, 28, l - 12, a - 12, op);
+  if (n < 0) return;
+  /* imagem_original mostra as 256 colunas e as linhas de 8 a 215 */
+  float ex = (l - 12) / TELA_L, ey = (a - 12) / (TELA_A - 16), rx = x + 6 + rosto_x * ex, ry = 28 + (ROSTO_Y - 8) * ey, rl = ROSTO * ex, ra = ROSTO * ey;
+  op *= brilho / 15.0f;
+  Cor fio = alfa(LATAO, 0.85f * op);
+  rosto_desenha(n, rx, ry, rl, ra, op);
+  caixa(rx, ry, rl, 1.4f, fio); caixa(rx, ry + ra - 1.4f, rl, 1.4f, fio); caixa(rx, ry, 1.4f, ra, fio); caixa(rx + rl - 1.4f, ry, 1.4f, ra, fio);
 }
 
 void menu_desenha(const uint32_t* original) {

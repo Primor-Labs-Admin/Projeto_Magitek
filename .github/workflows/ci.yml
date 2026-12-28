@@ -36,6 +36,7 @@ jobs:
           tests/test_trs_av.py
           tests/test_jogo_mods.py
           tests/test_jogo_filtro.py
+          tests/test_jogo_ritmo.py
           tests/test_mgas_render.py
           tests/test_mgas_sprite_scheduler.py
           tests/test_mgas_audio.py

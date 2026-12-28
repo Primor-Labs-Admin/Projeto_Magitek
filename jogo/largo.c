@@ -120,7 +120,7 @@ static uint16_t celula(const void* mapa, int i, int x, int y) {
   return (uint16_t)(alto << 8 | ((c & 0x3f) * 4 + (k ^ c >> 6)));
 }
 
-static void fundo_do_campo(const Console* s, const Lados* l, int i, int y, int x0, Faixa* f) {
+static void fundo_do_campo(const Console* s, const Lados* l, int i, int y, int x0, int n, Faixa* f) {
   const Fundo* b = &s->video.fundo[i];
   static const uint16_t casa[3] = { 0x4800, 0x5000, 0x5800 };
   const Mapa mapa = { s->ram, l->grade };
@@ -130,12 +130,12 @@ static void fundo_do_campo(const Console* s, const Lados* l, int i, int y, int x
     h = l->h[i] + ((h - l->h[i] + 512) & 1023) - 512;
     v = l->v[i] + ((v - l->v[i] + 512) & 1023) - 512;
   }
-  video_fundo(&s->video, i, y, x0, LARGO_L, h, v, campo ? celula : NULL, &mapa, f);
+  video_fundo(&s->video, i, y, x0, n, h, v, campo ? celula : NULL, &mapa, f);
 }
 
 /* No voo, a nevoa do horizonte sao fileiras de 15 sprites iguais, de ponta a ponta. A fileira continua dos dois lados,
  * com a mesma inclinacao. */
-static void continua_nevoa(const Video* v, int i, int y, int x0, Faixa* f) {
+static void continua_nevoa(const Video* v, int i, int y, int x0, int n, Faixa* f) {
   const uint16_t* a = v->lista + 2 * i;
   if (i > 113) return;
   for (int k = 0; k < 15; k++) if ((a[2 * k] & 255) != 8 + 16 * k || (v->lista_alta[(i + k) >> 2] >> ((i + k) & 3) * 2 & 3) != 2) return;
@@ -145,33 +145,43 @@ static void continua_nevoa(const Video* v, int i, int y, int x0, Faixa* f) {
     int e = k < 0 ? 0 : 14, yk = y0 + (int)floor(d * k / 14.0 + 0.5);
     uint16_t um[2] = { (uint16_t)((yk & 255) << 8 | 8), a[2 * e + 1] };
     uint8_t alto = 2;
-    video_figura(v, um, &alto, 16 * k, 0, y, x0, LARGO_L, f);
+    video_figura(v, um, &alto, 16 * k, 0, y, x0, n, f);
   }
 }
 
 /* uma janela que cobre a tela de ponta a ponta cobre tambem os lados */
 static void borda(int* e, int* d) { if (*e <= 8 && *d >= 0xf7) { *e = -9999; *d = 9999; } }
 
-/* As LARGO_L colunas de uma linha. So as dos lados valem na imagem; as do meio, sem os limites do console, servem para conferir. */
-static void desenha_linha(const Console* s, const Lados* l, int linha, int x0, uint32_t* d) {
+/* n colunas de uma linha, a partir da coluna x0 da tela original. */
+static void desenha_trecho(const Console* s, const Lados* l, int linha, int x0, int n, uint32_t* d) {
   static Faixa f[5];
   const Video* v = &s->video;
   const int usa = v->tela | v->outra;
-  for (int i = 0; i < 3; i++) if (usa >> i & 1 && video_bits(v, i)) { if (v->modo == 7) video_giro(v, linha, x0, LARGO_L, &f[i]); else fundo_do_campo(s, l, i, linha, x0, &f[i]); }
+  for (int i = 0; i < 3; i++) if (usa >> i & 1 && video_bits(v, i)) { if (v->modo == 7) video_giro(v, linha, x0, n, &f[i]); else fundo_do_campo(s, l, i, linha, x0, n, &f[i]); }
   memset(f[4].cor, 0, sizeof f[4].cor);
   if (usa >> C_FIGURAS & 1) for (int i = 127; i >= 0; i--) {
-    if (l->parte == CAMPO) for (int k = 0; k < 2; k++) video_figura(v, l->fora[k].oam, l->fora[k].alto, l->fora[k].desvio, i, linha - 1, x0, LARGO_L, &f[4]);
-    if (l->parte == MUNDO) continua_nevoa(v, i, linha - 1, x0, &f[4]);
-    video_figura(v, v->lista, v->lista_alta, 0, i, linha - 1, x0, LARGO_L, &f[4]);
+    if (l->parte == CAMPO) for (int k = 0; k < 2; k++) video_figura(v, l->fora[k].oam, l->fora[k].alto, l->fora[k].desvio, i, linha - 1, x0, n, &f[4]);
+    if (l->parte == MUNDO) continua_nevoa(v, i, linha - 1, x0, n, &f[4]);
+    video_figura(v, v->lista, v->lista_alta, 0, i, linha - 1, x0, n, &f[4]);
   }
   int j[4] = { v->janela[0], v->janela[1], v->janela[2], v->janela[3] };
   int k = linha - 8;
   /* so quando a janela 2 desta linha e mesmo a da luz */
   if (l->luz && k >= 0 && k < LUZES && prende(l->luz_e[k], 0, 255) == j[2] && prende(l->luz_d[k], 0, 255) == j[3]) { j[2] = l->luz_e[k]; j[3] = l->luz_d[k]; }
   borda(&j[0], &j[1]); borda(&j[2], &j[3]);
-  video_mistura(v, f, x0, LARGO_L, j, d, NULL);
-  for (int x = x0; x < 8; x++) if (x < l->mapa_e) d[x - x0] = 0xff000000u;
-  for (int x = 248; x < x0 + LARGO_L; x++) if (x >= l->mapa_d) d[x - x0] = 0xff000000u;
+  video_mistura(v, f, x0, n, j, d, NULL);
+  for (int x = x0; x < 8 && x < x0 + n; x++) if (x < l->mapa_e) d[x - x0] = 0xff000000u;
+  for (int x = x0 > 248 ? x0 : 248; x < x0 + n; x++) if (x >= l->mapa_d) d[x - x0] = 0xff000000u;
+}
+
+/* Os dois lados da linha, so ate onde a janela mostra (e duas colunas a mais, que os filtros misturam). O meio e a imagem
+ * original, posta por largo_pega; para conferir, sai tudo, com o meio sem os limites do console. */
+static void desenha_linha(const Console* s, const Lados* l, int linha, int x0, uint32_t* d) {
+  if (largo_confere) { desenha_trecho(s, l, linha, x0, LARGO_L, d); return; }
+  int de = prende(LARGO_LADO - l->lado - 2, 0, LARGO_L), ate = prende(LARGO_LADO + LARGO_MEIO + l->lado + 2, 0, LARGO_L);
+  int meio = 8 - x0, fim = meio + LARGO_MEIO;
+  if (meio > de) desenha_trecho(s, l, linha, x0 + de, meio - de, d + de);
+  if (ate > fim) desenha_trecho(s, l, linha, x0 + fim, ate - fim, d + fim);
 }
 
 /* Chamada depois de a mesma linha ser desenhada; meio = as colunas originais. */

@@ -5,6 +5,7 @@
 #include "dados.h"
 #include "filtro.h"
 #include "nucleo.h"
+#include "placa.h"
 #include "png.h"
 #define STBTT_STATIC
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -41,8 +42,11 @@ float tela_l = 1280;
 static SDL_Renderer* R;
 static float esc = 1;
 static stbtt_fontinfo fonte[3];
-static SDL_Texture *t_jogo, *t_mundo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
+static SDL_Texture *t_jogo, *t_mundo, *t_nitido, *t_leve, *t_forte, *t_pequena, *t_passo, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
 static int peq_l = 320;
+static bool na_placa; /* ha placa de video para reduzir e borrar */
+static bool sombras;  /* e tambem para as cores e os contornos: placa.c */
+static SDL_Texture *t_tinta[2], *cena[2]; /* cena[0], o mundo, e cena[1], a arena, com as cores escolhidas */
 
 /* o jogo deixa uma borda preta de 8 pixels em volta, feita para sobrar fora das TVs de tubo: a imagem comeca depois dela */
 #define BORDA 8
@@ -128,21 +132,33 @@ static void figura_inteira(Figura* f) {
 static SDL_Texture* reduzida(const Figura* f, SDL_Rect o, int l, int a) {
   if (a > o.h || l > o.w) { l = o.w; a = o.h; }
   uint32_t* p = malloc((size_t)l * (size_t)a * 4);
-  if (!p) return NULL;
+  float* soma = malloc((size_t)l * 4 * sizeof *soma); /* azul, verde, vermelho e opacidade de cada ponto da linha que se forma */
+  if (!p || !soma) { free(p); free(soma); return NULL; }
+  /* roda no meio da luta, quando um rosto aparece: cada ponto do original e lido uma ou duas vezes e somado onde cai */
   float passo = (float)o.h / a, passo_x = (float)o.w / l;
-  for (int y = 0; y < a; y++) for (int x = 0; x < l; x++) {
-    float y0 = y * passo, y1 = y0 + passo, x0 = x * passo_x, x1 = x0 + passo_x, c[4] = { 0 }, area = 0;
-    for (int j = (int)y0; j < o.h && j < y1; j++) for (int i = (int)x0; i < o.w && i < x1; i++) {
-      float w = (fminf(y1, j + 1) - fmaxf(y0, j)) * (fminf(x1, i + 1) - fmaxf(x0, i));
-      uint32_t q = f->px[(o.y + j) * f->l + o.x + i];
-      float wa = w * (q >> 24);
-      area += w; c[3] += wa;
-      for (int k = 0; k < 3; k++) c[k] += wa * (q >> (8 * k) & 255);
+  for (int y = 0; y < a; y++) {
+    float y0 = y * passo, y1 = SDL_min(y0 + passo, o.h);
+    memset(soma, 0, (size_t)l * 4 * sizeof *soma);
+    for (int j = (int)y0; j < o.h && j < y1; j++) {
+      const uint32_t* q = f->px + (o.y + j) * f->l + o.x;
+      float wy = SDL_min(y1, j + 1) - SDL_max(y0, j);
+      for (int x = 0; x < l; x++) {
+        float x0 = x * passo_x, x1 = SDL_min(x0 + passo_x, o.w), *c = soma + 4 * x;
+        for (int i = (int)x0; i < o.w && i < x1; i++) {
+          uint32_t v = q[i];
+          float wa = wy * (SDL_min(x1, i + 1) - SDL_max(x0, i)) * (v >> 24);
+          c[0] += wa * (v & 255); c[1] += wa * (v >> 8 & 255); c[2] += wa * (v >> 16 & 255); c[3] += wa;
+        }
+      }
     }
-    uint32_t v = area > 0 ? (uint32_t)(c[3] / area + 0.5f) << 24 : 0;
-    if (c[3] > 0) for (int k = 0; k < 3; k++) v |= (uint32_t)(c[k] / c[3] + 0.5f) << (8 * k);
-    p[y * l + x] = v;
+    for (int x = 0; x < l; x++) {
+      const float *c = soma + 4 * x, area = (y1 - y0) * (SDL_min(x * passo_x + passo_x, o.w) - x * passo_x);
+      uint32_t v = SDL_min(255u, (uint32_t)(c[3] / area + 0.5f)) << 24;
+      if (c[3] > 0) for (int k = 0; k < 3; k++) v |= SDL_min(255u, (uint32_t)(c[k] / c[3] + 0.5f)) << (8 * k);
+      p[y * l + x] = v;
+    }
   }
+  free(soma);
   SDL_Texture* t = textura(l, a, SDL_TEXTUREACCESS_STATIC, true);
   if (t) SDL_UpdateTexture(t, NULL, p, l * 4);
   free(p);
@@ -191,6 +207,17 @@ static void arte_inicia(void) {
   arte_escala();
 }
 
+/* Quem desenha. No Linux, sem driver de video, o proprio OpenGL desenha no processador e o SDL nao percebe. */
+const char* tela_placa(bool* de_verdade) {
+  static char s[160];
+  SDL_RendererInfo i;
+  if (SDL_GetRendererInfo(R, &i)) { *de_verdade = false; return "?"; }
+  const char* nome = placa_nome(R);
+  *de_verdade = !(i.flags & SDL_RENDERER_SOFTWARE) && !(nome && (strstr(nome, "llvmpipe") || strstr(nome, "softpipe") || strstr(nome, "Software")));
+  SDL_snprintf(s, sizeof s, "%s%s%s%s", nome ? nome : "", nome ? ", " : "", i.name, i.flags & SDL_RENDERER_PRESENTVSYNC ? ", no passo da tela" : "");
+  return s;
+}
+
 bool tela_inicia(SDL_Renderer* r) {
   R = r;
   SDL_SetRenderDrawBlendMode(R, SDL_BLENDMODE_BLEND);
@@ -199,14 +226,25 @@ bool tela_inicia(SDL_Renderer* r) {
   t_jogo = textura(TELA_L, TELA_A, SDL_TEXTUREACCESS_STREAMING, false);
   t_mundo = textura(LARGO_L, TELA_A, SDL_TEXTUREACCESS_STREAMING, false);
   t_nitido = textura(LARGO_L * 4, VIS_A * 4, SDL_TEXTUREACCESS_TARGET, true);
-  t_leve = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_STREAMING, true);
-  t_forte = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_STREAMING, true);
+  SDL_RendererInfo i;
+  na_placa = !SDL_GetRendererInfo(R, &i) && !(i.flags & SDL_RENDERER_SOFTWARE) && i.flags & SDL_RENDERER_TARGETTEXTURE;
+  if (na_placa) {
+    t_pequena = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_TARGET, true);
+    t_passo = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_TARGET, true);
+    na_placa = t_pequena && t_passo;
+    t_tinta[0] = textura(LARGO_L, TELA_A, SDL_TEXTUREACCESS_TARGET, false);
+    t_tinta[1] = textura(COMP_L, COMP_A, SDL_TEXTUREACCESS_TARGET, false);
+    sombras = na_placa && t_tinta[0] && t_tinta[1] && placa_inicia(R);
+  }
+  t_leve = textura(PEQ_L, PEQ_A, na_placa ? SDL_TEXTUREACCESS_TARGET : SDL_TEXTUREACCESS_STREAMING, true);
+  t_forte = textura(PEQ_L, PEQ_A, na_placa ? SDL_TEXTUREACCESS_TARGET : SDL_TEXTUREACCESS_STREAMING, true);
   t_original = textura(TELA_L * 2, TELA_A * 2, SDL_TEXTUREACCESS_STREAMING, true);
   t_atlas = textura(ATLAS, ATLAS, SDL_TEXTUREACCESS_STATIC, true);
   t_vinheta = textura(64, 64, SDL_TEXTUREACCESS_STATIC, true);
   t_arena = textura(COMP_L, COMP_A, SDL_TEXTUREACCESS_STREAMING, false);
   t_arena_nitida = textura(COMP_L * 4, COMP_A * 4, SDL_TEXTUREACCESS_TARGET, true);
   if (!t_arena || !t_arena_nitida) return false;
+  cena[0] = t_mundo; cena[1] = t_arena;
   if (!t_jogo || !t_mundo || !t_nitido || !t_leve || !t_forte || !t_original || !t_atlas || !t_vinheta) return false;
   uint32_t v[64 * 64];
   for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
@@ -432,6 +470,132 @@ void moldura(float x, float y, float l, float a, float op) {
   }
 }
 
+/* ---- a imagem pequena por tras dos vidros ----
+ * Uma copia da cena com 180 de altura, em dois desfoques. So e feita quando alguem a usa no quadro: no campo, sem menu
+ * aberto, ninguem usa. Com placa de video, quem reduz e borra e ela; o processador so faz isso sem placa. */
+enum { DE_MUNDO, DE_ARENA, DE_PINTURA };
+static uint32_t cor_mundo[LARGO_L * TELA_A], pequena[PEQ_L * PEQ_A];
+static bool tem_pequena, tem_leve, tem_forte;
+static int pequena_de;
+static float desloca, pequena_desloca;
+static float mundo_vis = VIS_L;             /* colunas do jogo a mostrar */
+static SDL_FRect pintura_onde;              /* a pintura do menu inicial, em unidades da tela */
+
+static void cena_nova(int de) { pequena_de = de; pequena_desloca = desloca; tem_pequena = tem_leve = tem_forte = false; }
+
+static void desfoca(uint32_t* p, int l, int a, int raio) {
+  static uint32_t tmp[PEQ_L * PEQ_A];
+  for (int passe = 0; passe < 2; passe++) for (int eixo = 0; eixo < 2; eixo++) {
+    int n = eixo ? a : l, m = eixo ? l : a, passo = eixo ? l : 1, salto = eixo ? 1 : l, d = 2 * raio + 1;
+    for (int j = 0; j < m; j++) {
+      const uint32_t* o = p + j * salto;
+      uint32_t* s = tmp + j * salto;
+      int r = 0, g = 0, b = 0;
+      for (int i = -raio; i <= raio; i++) {
+        uint32_t c = o[(i < 0 ? 0 : i >= n ? n - 1 : i) * passo];
+        r += c >> 16 & 255; g += c >> 8 & 255; b += c & 255;
+      }
+      for (int i = 0; i < n; i++) {
+        s[i * passo] = 0xff000000u | (uint32_t)(r / d) << 16 | (uint32_t)(g / d) << 8 | (uint32_t)(b / d);
+        uint32_t e = o[(i + raio + 1 >= n ? n - 1 : i + raio + 1) * passo], f = o[(i - raio < 0 ? 0 : i - raio) * passo];
+        r += (int)(e >> 16 & 255) - (int)(f >> 16 & 255); g += (int)(e >> 8 & 255) - (int)(f >> 8 & 255); b += (int)(e & 255) - (int)(f & 255);
+      }
+    }
+    memcpy(p, tmp, (size_t)(l * a) * 4);
+  }
+}
+
+/* Media de 2 * raio + 1 pontos vizinhos, duas vezes em cada eixo, como desfoca(): copias deslocadas, cada uma com o peso
+ * que deixa todas iguais no fim. Meio ponto de desvio faz a placa misturar dois vizinhos numa copia so. */
+static void borra_na_placa(SDL_Texture* de, SDL_Texture* para, int raio) {
+  const SDL_Rect o = { 0, 0, peq_l, PEQ_A };
+  for (int passe = 0; passe < 4; passe++) {
+    SDL_Texture* alvo = passe & 1 ? para : t_passo;
+    float soma = 0;
+    SDL_SetRenderTarget(R, alvo);
+    SDL_SetTextureAlphaMod(de, 255);
+    SDL_RenderCopy(R, de, &o, &o); /* na beira, onde as deslocadas nao chegam */
+    for (int k = -raio; k <= raio; k += 2) {
+      float peso = k < raio ? 2 : 1, d = k < raio ? k + 0.5f : k;
+      soma += peso;
+      SDL_FRect f = { passe < 2 ? d : 0, passe < 2 ? 0 : d, peq_l, PEQ_A };
+      SDL_SetTextureAlphaMod(de, (uint8_t)(255 * peso / soma + 0.5f));
+      SDL_RenderCopyF(R, de, &o, &f);
+    }
+    SDL_SetTextureAlphaMod(de, 255);
+    de = alvo;
+  }
+  SDL_SetRenderTarget(R, NULL);
+}
+
+static void reduz_na_placa(void) {
+  SDL_Texture* t = pequena_de == DE_PINTURA ? f_fundo.t : cena[pequena_de == DE_ARENA];
+  float q = peq_l / tela_l;
+  SDL_SetRenderTarget(R, t_pequena);
+  SDL_SetTextureScaleMode(t, SDL_ScaleModeLinear);
+  SDL_SetTextureAlphaMod(t, 255);
+  if (pequena_de == DE_MUNDO) {
+    int e = (int)floorf(LARGO_L / 2 - mundo_vis / 2), l = LARGO_L - 2 * e; /* uma coluna do jogo por ponto */
+    SDL_Rect o = { e, BORDA, l, VIS_A };
+    SDL_FRect d = { peq_l / 2.0f + pequena_desloca / 4 - l / 2.0f, 0, l, PEQ_A };
+    SDL_RenderCopy(R, t, &o, NULL);
+    for (int k = -1; k <= 1; k++) { /* alem do que ha, espelha o cenario */
+      SDL_FRect f = { d.x + k * l, 0, l, PEQ_A };
+      SDL_RenderCopyExF(R, t, &o, &f, 0, NULL, k ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+    }
+  } else if (pequena_de == DE_ARENA) {
+    float e = arena_escala() * q;
+    SDL_FRect d = { peq_l / 2.0f - COMP_L * e / 2, 0, COMP_L * e, COMP_A * e };
+    SDL_RenderCopy(R, t, &(SDL_Rect){ 0, COMP_A - 1, COMP_L, 1 }, NULL);
+    SDL_RenderCopyF(R, t, NULL, &d);
+  } else SDL_RenderCopyF(R, t, NULL, &(SDL_FRect){ pintura_onde.x * q, pintura_onde.y * q, pintura_onde.w * q, pintura_onde.h * q });
+  SDL_SetTextureScaleMode(t, pequena_de == DE_PINTURA ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
+  SDL_SetRenderTarget(R, NULL);
+}
+
+static void reduz_no_processador(void) {
+  uint32_t* p = pequena;
+  if (pequena_de == DE_MUNDO) {
+    float meio = peq_l / 2.0f + pequena_desloca / 4; /* o jogo de 4:3 ocupa 960 de largura, 240 na imagem pequena */
+    int e = (int)floorf(LARGO_L / 2 - mundo_vis / 2), d = LARGO_L - e;
+    for (int x = 0; x < peq_l; x++) {
+      int gx = (int)floorf(LARGO_L / 2 + (x + 0.5f - meio) * VIS_L / 240);
+      if (gx < e) gx = 2 * e - 1 - gx; /* alem do que ha, espelha o cenario */
+      if (gx >= d) gx = 2 * d - 1 - gx;
+      gx = gx < e ? e : gx >= d ? d - 1 : gx;
+      for (int y = 0; y < PEQ_A; y++) p[y * peq_l + x] = cor_mundo[(BORDA + (y * 2 + 1) * VIS_A / (2 * PEQ_A)) * LARGO_L + gx];
+    }
+  } else if (pequena_de == DE_ARENA) {
+    float e = arena_escala();
+    for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
+      int x = (int)((i + 0.5f) * 4 / e + (COMP_L - tela_l / e) / 2), y = (int)((j + 0.5f) * 4 / e);
+      p[j * peq_l + i] = composta[(y >= COMP_A ? COMP_A - 1 : y) * COMP_L + (x < 0 ? 0 : x >= COMP_L ? COMP_L - 1 : x)];
+    }
+  } else {
+    float k = pintura_onde.w / f_fundo.l;
+    for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
+      int u = (int)((i * tela_l / peq_l - pintura_onde.x) / k), v = (int)((j * 4 + 2 - pintura_onde.y) / k);
+      p[j * peq_l + i] = f_fundo.px[(v < 0 ? 0 : v >= f_fundo.a ? f_fundo.a - 1 : v) * f_fundo.l + (u < 0 ? 0 : u >= f_fundo.l ? f_fundo.l - 1 : u)];
+    }
+  }
+}
+
+static void borra(SDL_Texture* para, int raio) {
+  if (!tem_pequena) { if (na_placa) reduz_na_placa(); else reduz_no_processador(); tem_pequena = true; }
+  if (na_placa) { borra_na_placa(tem_leve ? t_leve : t_pequena, para, raio); return; }
+  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
+  desfoca(pequena, peq_l, PEQ_A, raio);
+  SDL_UpdateTexture(para, &q, pequena, peq_l * 4);
+}
+/* chamar antes de usar t_leve e t_forte */
+static void pede_leve(void) { if (!tem_leve) { borra(t_leve, 1); tem_leve = true; } }
+static void pede_forte(void) {
+  if (tem_forte) return;
+  if (pequena_de != DE_ARENA) pede_leve();
+  borra(t_forte, 4);
+  tem_forte = true;
+}
+
 static Cor vidro_alto = 0xc6232a66u, vidro_baixo = 0xcc12152fu;
 void tela_vidro(uint32_t c) {
   vidro_alto = c ? 0xc6000000u | (c & 0xffffff) : 0xc6232a66u;
@@ -440,6 +604,7 @@ void tela_vidro(uint32_t c) {
 
 static void vidro(float x, float y, float l, float a, float op) {
   if (op <= 0) return;
+  pede_forte();
   SDL_FRect d = ret(x, y, l, a);
   float q = peq_l / tela_l;
   SDL_Rect o = { (int)(x * q), (int)(y * q), (int)(l * q) + 1, (int)(a * q) + 1 };
@@ -587,28 +752,6 @@ void mao(float x, float y, float lado, float op) { /* x, y: ponta do dedo, que f
 
 /* ---- mundo ---- */
 
-static void desfoca(uint32_t* p, int l, int a, int raio) {
-  static uint32_t tmp[PEQ_L * PEQ_A];
-  for (int passe = 0; passe < 2; passe++) for (int eixo = 0; eixo < 2; eixo++) {
-    int n = eixo ? a : l, m = eixo ? l : a, passo = eixo ? l : 1, salto = eixo ? 1 : l, d = 2 * raio + 1;
-    for (int j = 0; j < m; j++) {
-      const uint32_t* o = p + j * salto;
-      uint32_t* s = tmp + j * salto;
-      int r = 0, g = 0, b = 0;
-      for (int i = -raio; i <= raio; i++) {
-        uint32_t c = o[(i < 0 ? 0 : i >= n ? n - 1 : i) * passo];
-        r += c >> 16 & 255; g += c >> 8 & 255; b += c & 255;
-      }
-      for (int i = 0; i < n; i++) {
-        s[i * passo] = 0xff000000u | (uint32_t)(r / d) << 16 | (uint32_t)(g / d) << 8 | (uint32_t)(b / d);
-        uint32_t e = o[(i + raio + 1 >= n ? n - 1 : i + raio + 1) * passo], f = o[(i - raio < 0 ? 0 : i - raio) * passo];
-        r += (int)(e >> 16 & 255) - (int)(f >> 16 & 255); g += (int)(e >> 8 & 255) - (int)(f >> 8 & 255); b += (int)(e & 255) - (int)(f & 255);
-      }
-    }
-    memcpy(p, tmp, (size_t)(l * a) * 4);
-  }
-}
-
 /* Contornos lisos: a imagem ja ampliada 4 vezes; a textura so existe depois do primeiro uso */
 static void sobe_contorno(const uint32_t* p, int l, int a) {
   static uint32_t grande[LARGO_L * 4 * TELA_A * 4];
@@ -617,8 +760,18 @@ static void sobe_contorno(const uint32_t* p, int l, int a) {
   SDL_UpdateTexture(t_fino, &(SDL_Rect){ 0, 0, l * 4, a * 4 }, grande, l * 16);
 }
 
-/* amplia 4 vezes para a textura alvo: pixels nitidos, ou misturados com os vizinhos */
+/* a imagem de agora vai para a placa; as cores, ela mesma muda, ou o processador antes */
+static void sobe_cena(int qual, const uint32_t* px, int l, int a) {
+  SDL_Texture* t = qual ? t_arena : t_mundo;
+  if (filtro_atual == F_CONTORNO && !sombras) sobe_contorno(px, l, a);
+  if (filtro_atual != F_CONTORNO || na_placa) SDL_UpdateTexture(t, NULL, px, l * 4);
+  cena[qual] = t;
+  if (sombras && filtro_muda_cores()) placa_passa(S_CORES, t, NULL, cena[qual] = t_tinta[qual], NULL);
+}
+
+/* amplia 4 vezes para a textura alvo: pixels nitidos, misturados com os vizinhos, ou com os contornos refeitos */
 static void amplia(SDL_Texture* de, const SDL_Rect* o, SDL_Texture* alvo, const SDL_Rect* d) {
+  if (filtro_atual == F_CONTORNO && sombras) { placa_passa(S_CONTORNO, de, o, alvo, d); return; }
   bool mistura = filtro_atual == F_SUAVE || filtro_atual == F_TUBO;
   SDL_SetTextureScaleMode(de, mistura ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
   SDL_SetRenderTarget(R, alvo);
@@ -635,6 +788,7 @@ static void linhas_de_tv(SDL_FRect d, float linha) {
   if (filtro_atual != F_LINHAS && filtro_atual != F_TUBO) return;
   int l = (int)ceilf(d.w), a = (int)ceilf(d.h);
   if (l < 1 || a < 1) return;
+  if (filtro_atual == F_TUBO) pede_forte();
   if (!t_linhas || !t_grade || l != feita_l || a != feita_a || linha != feita_linha || filtro_atual != feito_filtro) {
     if (t_linhas) SDL_DestroyTexture(t_linhas);
     if (t_grade) SDL_DestroyTexture(t_grade);
@@ -672,37 +826,21 @@ static void linhas_de_tv(SDL_FRect d, float linha) {
   SDL_RenderSetClipRect(R, NULL);
 }
 
-static float desloca;
 void mundo_desloca(float dx) { desloca = dx; }
 
-static float mundo_vis = VIS_L;             /* colunas do jogo a mostrar */
 static bool mundo_largo;
 
 void mundo_atualiza(const Quadro* quadro) {
-  static uint32_t p[PEQ_L * PEQ_A], cor[LARGO_L * TELA_A];
+  uint32_t* cor = cor_mundo;
   mundo_largo = quadro->lado > 0;
   mundo_vis = VIS_L + 2 * quadro->lado;
   if (mundo_vis > tela_l * VIS_L / 960) mundo_vis = tela_l * VIS_L / 960;
-  filtro_cores(quadro->px[0], cor, LARGO_L * TELA_A);
+  if (sombras) memcpy(cor, quadro->px[0], sizeof cor_mundo); else filtro_cores(quadro->px[0], cor, LARGO_L * TELA_A);
   /* a mistura com os vizinhos nao pode puxar o preto da borda */
   memcpy(cor + (BORDA - 1) * LARGO_L, cor + BORDA * LARGO_L, LARGO_L * 4);
   memcpy(cor + (TELA_A - BORDA) * LARGO_L, cor + (TELA_A - BORDA - 1) * LARGO_L, LARGO_L * 4);
-  if (filtro_atual == F_CONTORNO) sobe_contorno(cor, LARGO_L, TELA_A);
-  else SDL_UpdateTexture(t_mundo, NULL, cor, LARGO_L * 4);
-  float meio = peq_l / 2.0f + desloca / 4; /* o jogo de 4:3 ocupa 960 de largura, 240 na imagem pequena */
-  int e = (int)floorf(LARGO_L / 2 - mundo_vis / 2), d = LARGO_L - e;
-  for (int x = 0; x < peq_l; x++) {
-    int gx = (int)floorf(LARGO_L / 2 + (x + 0.5f - meio) * VIS_L / 240);
-    if (gx < e) gx = 2 * e - 1 - gx; /* alem do que ha, espelha o cenario */
-    if (gx >= d) gx = 2 * d - 1 - gx;
-    gx = gx < e ? e : gx >= d ? d - 1 : gx;
-    for (int y = 0; y < PEQ_A; y++) p[y * peq_l + x] = cor[(BORDA + (y * 2 + 1) * VIS_A / (2 * PEQ_A)) * LARGO_L + gx];
-  }
-  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
-  desfoca(p, peq_l, PEQ_A, 1);
-  SDL_UpdateTexture(t_leve, &q, p, peq_l * 4);
-  desfoca(p, peq_l, PEQ_A, 4);
-  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
+  sobe_cena(0, cor, LARGO_L, TELA_A);
+  cena_nova(DE_MUNDO);
 }
 
 void mundo_desenha(float d, bool inteiro) {
@@ -713,13 +851,14 @@ void mundo_desenha(float d, bool inteiro) {
   int corte = 2 * (int)roundf(vis * 2);
   SDL_Rect visivel = { 0, BORDA, LARGO_L, VIS_A }, ampla = { 0, 0, LARGO_L * 4, VIS_A * 4 };
   SDL_Rect nitida = { (LARGO_L * 4 - corte) / 2, 0, corte, VIS_A * 4 }, fina = { nitida.x, BORDA * 4, corte, VIS_A * 4 };
-  bool lisa = filtro_atual == F_CONTORNO && t_fino;
+  bool lisa = filtro_atual == F_CONTORNO && !sombras && t_fino;
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
   SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf((lado + desloca) * esc), 0, roundf(larg * esc), roundf(720 * esc) };
   /* ampliacao inteira sem filtro e depois reducao suave: pixels nitidos e do mesmo tamanho */
-  if (!lisa) amplia(t_mundo, &visivel, t_nitido, &ampla);
-  SDL_SetTextureAlphaMod(t_forte, 255);
+  if (!lisa) amplia(cena[0], &visivel, t_nitido, &ampla);
   if (lado > 0 || desloca != 0) {
+    pede_forte();
+    SDL_SetTextureAlphaMod(t_forte, 255);
     SDL_RenderCopyF(R, t_forte, &q, &tudo);
     caixa(0, 0, lado + desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
     caixa(tela_l - lado + desloca, 0, lado - desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
@@ -727,6 +866,7 @@ void mundo_desenha(float d, bool inteiro) {
   SDL_RenderCopyF(R, lisa ? t_fino : t_nitido, lisa ? &fina : &nitida, &meio);
   linhas_de_tv(meio, 720 * esc / VIS_A);
   if (d <= 0) return;
+  pede_leve();
   SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
   SDL_RenderCopyF(R, t_leve, &q, &tudo);
   caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
@@ -758,21 +898,14 @@ static void neve(float t) {
 }
 
 bool pintura_desenha(float d) {
-  static uint32_t p[PEQ_L * PEQ_A];
   if (!f_fundo.t) return false;
   /* cobre a tela com uma sobra, por onde a imagem passeia devagar; o que nao cabe sai do ceu e da esquerda */
   float t = SDL_GetTicks() / 1000.0f, kx = tela_l / f_fundo.l, ky = 720.0f / f_fundo.a, k = (kx > ky ? kx : ky) * 1.035f;
   float l = f_fundo.l * k, a = f_fundo.a * k, folga = (tela_l < l / 1.034f ? l / 1.035f : tela_l) * 0.035f;
   float x = tela_l - l + folga * (0.5f - 0.5f * cosf(t * 0.07f)), y = (720 - a) * (0.7f + 0.3f * sinf(t * 0.05f));
-  for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
-    int u = (int)((i * tela_l / peq_l - x) / k), v = (int)((j * 4 + 2 - y) / k);
-    p[j * peq_l + i] = f_fundo.px[(v < 0 ? 0 : v >= f_fundo.a ? f_fundo.a - 1 : v) * f_fundo.l + (u < 0 ? 0 : u >= f_fundo.l ? f_fundo.l - 1 : u)];
-  }
+  pintura_onde = (SDL_FRect){ x, y, l, a };
+  cena_nova(DE_PINTURA);
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
-  desfoca(p, peq_l, PEQ_A, 1);
-  SDL_UpdateTexture(t_leve, &q, p, peq_l * 4);
-  desfoca(p, peq_l, PEQ_A, 4);
-  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
   SDL_FRect onde = { x * esc, y * esc, l * esc, a * esc }, tudo = { 0, 0, tela_l * esc, 720 * esc };
   SDL_RenderCopyF(R, f_fundo.t, NULL, &onde);
   /* o cristal da mina respira; farois e fornalhas tremem. Lugares em pixels da pintura */
@@ -783,6 +916,7 @@ bool pintura_desenha(float d) {
     luz(x + foco[i].x * k, y + foco[i].y * k, foco[i].raio * k, foco[i].r, foco[i].g, foco[i].b, 0.3f + 0.13f * sinf(t * foco[i].ritmo + i) + 0.07f * sinf(t * foco[i].ritmo * 2.7f + 2 * i));
   neve(t);
   if (d <= 0) return true;
+  pede_leve();
   SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
   SDL_RenderCopyF(R, t_leve, &q, &tudo);
   caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
@@ -804,30 +938,21 @@ float arena_escala(void) {
 static float comp_l(void) { float l = tela_l / arena_escala(); return l > COMP_L ? COMP_L : l; }
 
 void arena_atualiza(void) {
-  static uint32_t p[PEQ_L * PEQ_A];
   for (int y = 0; y < COMP_A; y++) {
     bool dentro = y < ARENA_A;
     int o = ARENA_Y + (dentro ? y : 2 * ARENA_A - 1 - y);
     uint32_t* d = composta + y * COMP_L;
     memcpy(d, dentro ? nucleo_arena[o] : nucleo_chao[o], COMP_L * 4);
   }
-  filtro_cores(composta, composta, COMP_L * COMP_A);
-  if (filtro_atual == F_CONTORNO) sobe_contorno(composta, COMP_L, COMP_A);
-  else SDL_UpdateTexture(t_arena, NULL, composta, COMP_L * 4);
-  float e = arena_escala();
-  for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
-    int x = (int)((i + 0.5f) * 4 / e + (COMP_L - tela_l / e) / 2), y = (int)((j + 0.5f) * 4 / e);
-    p[j * peq_l + i] = composta[(y >= COMP_A ? COMP_A - 1 : y) * COMP_L + (x < 0 ? 0 : x >= COMP_L ? COMP_L - 1 : x)];
-  }
-  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
-  desfoca(p, peq_l, PEQ_A, 4);
-  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
+  if (!sombras) filtro_cores(composta, composta, COMP_L * COMP_A);
+  sobe_cena(1, composta, COMP_L, COMP_A);
+  cena_nova(DE_ARENA);
 }
 
 void arena_desenha(void) {
   float e = arena_escala(), l = comp_l();
-  bool lisa = filtro_atual == F_CONTORNO && t_fino;
-  if (!lisa) amplia(t_arena, NULL, t_arena_nitida, NULL);
+  bool lisa = filtro_atual == F_CONTORNO && !sombras && t_fino;
+  if (!lisa) amplia(cena[1], NULL, t_arena_nitida, NULL);
   SDL_Rect o = { (int)roundf((COMP_L - l) / 2 * 4), 0, (int)roundf(l * 4), COMP_A * 4 };
   SDL_FRect d = ret((tela_l - l * e) / 2, 0, l * e, COMP_A * e);
   SDL_RenderCopyF(R, lisa ? t_fino : t_arena_nitida, &o, &d);
