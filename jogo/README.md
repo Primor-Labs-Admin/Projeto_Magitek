@@ -35,6 +35,7 @@ O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por
 | F4 | ligar e desligar a tela larga |
 | F5, F9 | guardar no ponto 1, voltar a ele, sem passar pela pausa |
 | F6 | mostrar o número da música e do efeito que tocam, e ler de novo a pasta `sons` |
+| F7 | mostrar que placa de vídeo desenha, o tempo de cada quadro e as faltas de som |
 | F10 | alternar entre a interface moderna e a original |
 | F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
 | Ctrl+R, Ctrl+Q | reiniciar, sair |

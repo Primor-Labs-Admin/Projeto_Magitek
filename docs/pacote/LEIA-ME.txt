@@ -21,6 +21,7 @@ F2, F3         filtro de imagem, cores
 F4             tela larga
 F5, F9         guardar no ponto 1, voltar a ele
 F6             mostrar o número da música e do efeito que tocam
+F7             mostrar que placa de vídeo desenha e quanto cada quadro custa
 F10            trocar entre a interface nova e a original
 F11            tela cheia
 Ctrl+Q         sair
