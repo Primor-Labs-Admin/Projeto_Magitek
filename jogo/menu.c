@@ -304,6 +304,15 @@ void menu_esquece(void) {
   ficha = ram;
 }
 
+bool menu_parado(void) { return fase == FECHADO || (fase == ABERTO && ESTADO == E_MENU && painel_atual == P_NADA && !fila_n && !conj.modo); }
+
+void menu_retoma(const uint32_t* fundo) {
+  if (!menu_moderno || !no_menu() || ESTADO != E_MENU) return;
+  memcpy(img_cenario, fundo, sizeof img_cenario);
+  tem_cenario = true; cenario_vivo = false;
+  fase = ABRINDO; relogio = 0; sel = 0; segue = false;
+}
+
 /* Guarda o instante anterior ao menu numa segunda copia do jogo, que segue sozinha e serve so de paisagem. */
 static void copia_cenario(void) {
   int n;

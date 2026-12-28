@@ -16,6 +16,7 @@
 #include "menu.h"
 #include "mods.h"
 #include "nucleo.h"
+#include "pausa.h"
 #include "tela.h"
 
 #define ROM_TAM 3145728
@@ -23,14 +24,14 @@
 #define TAXA 48000
 #define QUADROS_POR_SEGUNDO 60.0988
 
-static char dir_dados[900], arq_save[1000], arq_estado[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000];
+static char dir_dados[900], arq_save[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000];
 static Snes *jogo, *cenario;
 static uint8_t *rom_limpa, *rom_dados; /* a do jogador e a copia com os mods */
 static uint8_t save_visto[8192];
 static char recado[120];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
-static bool cheia = true, pintura = true, musica = true;
+static bool cheia = true, pintura = true, musica = true, start_pausa = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
 
@@ -132,7 +133,7 @@ static void guarda_mods(void) {
 
 static void guarda_ajustes(void) {
   char s[120];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual);
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -146,6 +147,7 @@ static void le_ajustes(void) {
     else if (sscanf(l, "gravar=%d", &v) == 1) gravar = v;
     else if (sscanf(l, "pintura=%d", &v) == 1) pintura = v;
     else if (sscanf(l, "musica=%d", &v) == 1) musica = v;
+    else if (sscanf(l, "start=%d", &v) == 1) start_pausa = v;
     else if (sscanf(l, "filtro=%d", &v) == 1 && v >= 0 && v < N_FILTROS) filtro_atual = v;
     else if (sscanf(l, "cores=%d", &v) == 1 && v >= 0 && v < N_CORES) cores_atual = v;
   }
@@ -196,36 +198,78 @@ static void confere_save(void) {
 static bool carrega_estado(const char* c) {
   long n;
   uint8_t* d = le_arquivo(c, &n);
+  uint8_t s[8192];
+  confere_save();
+  snes_saveBattery(jogo, s);
   bool ok = d && nucleo_carrega_estado(jogo, d, (int)n);
   if (ok) {
+    /* os saves do proprio jogo ficam como estao: voltar a um ponto antigo nao pode apagar um save mais novo */
+    int m;
+    snes_loadBattery(jogo, s, 8192);
+    free(d);
+    d = nucleo_salva_estado(jogo, &m);
+    n = m;
+    pausa_fecha();
     menu_esquece();
     conversa_esquece();
     loja_esquece();
-    if (gravando) gravador_trecho(dir_grav, "state", d, (int)n);
+    if (gravando && d) gravador_trecho(dir_grav, "state", d, (int)n);
   }
   free(d);
   return ok;
 }
 
-static void salva_estado(void) {
+/* a cena que o jogador ve, sem janelas onde da para tirar */
+static const uint32_t* cena_agora(void) {
+  static uint32_t foto[TELA_L * TELA_A];
+  const uint32_t* f = loja_fundo();
+  if (!f) f = menu_cenario();
+  if (f) return f;
+  nucleo_imagem(jogo, foto);
+  conversa_cena(foto);
+  return foto;
+}
+
+static bool salva_estado(int ponto) {
   int n;
+  const char* c = pausa_arquivo(ponto);
+  char velho[1100];
+  snprintf(velho, sizeof velho, "%s.anterior", c);
   uint8_t* d = nucleo_salva_estado(jogo, &n);
-  diz(d && grava_arquivo(arq_estado, d, n) ? "Ponto guardado (F9 volta para ele)" : "Não consegui guardar o ponto");
+  bool havia = d && !rename(c, velho), ok = d && grava_arquivo(c, d, n);
+  if (ok) pausa_ficha(ponto, crc32_de(d, (size_t)n), cena_agora(), ram[0x1500] == 0x5c && ram[0x1503] == 0xc1);
+  else if (havia) rename(velho, c);
   free(d);
+  if (ok) snprintf(recado, sizeof recado, "Guardado no ponto %d", ponto + 1), recado_t = 180;
+  else diz("Não consegui guardar o ponto");
+  return ok;
+}
+
+static void carrega_ponto(int ponto) {
+  char velho[1100];
+  snprintf(velho, sizeof velho, "%s.anterior", pausa_arquivo(ponto));
+  if (carrega_estado(pausa_arquivo(ponto))) {
+    const uint32_t* foto = pausa_foto(ponto);
+    if (foto) { loja_retoma(foto); menu_retoma(foto); }
+    snprintf(recado, sizeof recado, "De volta ao ponto %d", ponto + 1);
+  } else if (carrega_estado(velho)) snprintf(recado, sizeof recado, "O ponto %d não abriu; este é o que havia antes dele", ponto + 1);
+  else snprintf(recado, sizeof recado, "O ponto %d não abriu", ponto + 1);
+  recado_t = 180;
 }
 
 /* ---- menu inicial ---- */
 
-static bool no_inicio, sair, solta_antes; /* solta_antes: o botao que fechou o menu inicial nao chega ao jogo */
+static bool no_inicio, sair, solta_antes; /* solta_antes: o botao que fechou um menu nao chega ao que vem depois */
+static int start_original; /* quadros de Start a passar ao jogo */
 static SDL_Window* janela;
 
 static Situacao situacao(void) {
-  struct stat e;
-  return (Situacao){ .partida = jogo != NULL, .ponto = !stat(arq_estado, &e), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica };
+  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa };
 }
 
 static void vai_ao_inicio(void) {
   if (jogo) confere_save();
+  pausa_fecha();
   no_inicio = true;
   inicio_abre();
 }
@@ -244,18 +288,19 @@ static void faz(Acao a) {
   switch (a) {
     case I_NADA: return;
     case I_VOLTAR: no_inicio = false; solta_antes = true; return;
-    case I_JOGAR: case I_PONTO:
+    case I_PONTO: pausa_abre(true, jogo != NULL); return;
+    case I_JOGAR:
       if (jogo) confere_save();
       if (!liga()) { fprintf(stderr, "o emulador não aceitou a ROM\n"); sair = true; return; }
       no_inicio = false; solta_antes = true;
-      if (a == I_PONTO) diz(carrega_estado(arq_estado) ? "De volta ao ponto guardado" : "O ponto guardado não abriu");
-      else diz(menu_moderno ? "S (ou botão de cima do controle) abre o menu. F1 volta ao menu inicial" : "F1 volta ao menu inicial");
+      diz(menu_moderno ? "S (ou botão de cima do controle) abre o menu. F1 volta ao menu inicial" : "F1 volta ao menu inicial");
       for (int i = 0; i < mods_n; i++) if (mods[i].erro[0]) { snprintf(s, sizeof s, "%s ficou de fora: %s", mods[i].nome, mods[i].erro); diz(s); break; }
       return;
     case I_SAIR: sair = true; return;
     case I_TELA_CHEIA: muda_tela(); guarda_ajustes(); return;
     case I_INTERFACE: menu_moderno = !menu_moderno; guarda_ajustes(); return;
     case I_GRAVAR: gravar = !gravar; guarda_ajustes(); return;
+    case I_START: start_pausa = !start_pausa; guarda_ajustes(); return;
     case I_FUNDO: pintura = !pintura; guarda_ajustes(); return;
     case I_MUSICA: musica = !musica; guarda_ajustes(); return;
     case I_FILTRO: muda_filtro(1); return;
@@ -270,6 +315,26 @@ static void faz(Acao a) {
       if (SDL_OpenURL(s)) { snprintf(s, sizeof s, "Coloque os pacotes em %s", dir_mods); inicio_avisa(s); }
       return;
   }
+}
+
+/* ---- pausa ---- */
+
+static void atende_pausa(PedidoPausa p, int ponto) {
+  if (p == PA_NADA) return;
+  solta_antes = true;
+  switch (p) {
+    case PA_GUARDAR: if (salva_estado(ponto)) pausa_fecha(); return;
+    case PA_GUARDAR_E_SAIR: if (salva_estado(ponto)) sair = true; return;
+    case PA_CARREGAR:
+      if (no_inicio) { faz(I_JOGAR); if (sair) return; }
+      carrega_ponto(ponto);
+      pausa_fecha();
+      return;
+    case PA_INICIO: vai_ao_inicio(); return;
+    case PA_MAPA: start_original = 4; break;
+    default: break;
+  }
+  pausa_fecha();
 }
 
 static void solta_arquivo(const char* c) {
@@ -323,13 +388,27 @@ static uint32_t le_botoes(void) {
 static uint32_t imagem[TELA_L * TELA_A];
 
 static void um_quadro(uint32_t jogador) {
+  if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
+  if (pausa_aberta()) {
+    int ponto = 0;
+    PedidoPausa p = pausa_quadro(jogador, &ponto);
+    atende_pausa(p, ponto);
+    return;
+  }
   if (no_inicio) {
     Situacao s = situacao();
     faz(inicio_quadro(jogador, &s));
     return;
   }
-  if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
+  static bool start_antes;
+  bool start = jogador & B_START, aperta = start && !start_antes;
+  start_antes = start;
+  if (start_pausa && pausa_pode()) {
+    if (aperta) { pausa_abre(false, true); return; }
+    jogador &= ~(uint32_t)B_START;
+  }
   uint32_t b = menu_botoes(jogador);
+  if (start_original) { start_original--; b |= B_START; }
   if (gravando) gravador_quadro(b);
   conversa_antes();
   int brilho = nucleo_quadro(jogo, b);
@@ -351,7 +430,7 @@ static void desenha_recado(void) {
   }
 }
 
-static void desenha(void) {
+static void desenha_jogo(void) {
   if (no_inicio) {
     Situacao s = situacao();
     if (jogo) nucleo_imagem(jogo, imagem);
@@ -369,7 +448,6 @@ static void desenha(void) {
     arena_atualiza();
     arena_desenha();
     batalha_desenha(imagem);
-    desenha_recado();
     return;
   }
   mundo_atualiza(fundo ? fundo : imagem);
@@ -377,7 +455,12 @@ static void desenha(void) {
   mundo_desenha(loja ? loja_abertura() : menu_abertura(), !fundo && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
   if (!fundo) conversa_desenha();
   if (loja) loja_desenha(); else menu_desenha(imagem);
-  desenha_recado();
+}
+
+static void desenha(void) {
+  desenha_jogo();
+  pausa_desenha();
+  if (!no_inicio) desenha_recado();
 }
 
 static bool foto(SDL_Renderer* r, const char* c) {
@@ -480,7 +563,7 @@ int main(int argc, char** argv) {
   if (t > 1 && dir_dados[t - 1] == '/') dir_dados[t - 1] = 0;
   mkdir(dir_dados, 0755);
   snprintf(arq_save, sizeof arq_save, "%s/ff6.srm", dir_dados);
-  snprintf(arq_estado, sizeof arq_estado, "%s/ponto.state", dir_dados);
+  pausa_prepara(dir_dados);
   snprintf(dir_grav, sizeof dir_grav, "%s/gravacoes", dir_dados);
   snprintf(dir_mods, sizeof dir_mods, "%s/mods", dir_dados);
   snprintf(arq_mods, sizeof arq_mods, "%s/mods.txt", dir_dados);
@@ -566,7 +649,7 @@ int main(int argc, char** argv) {
         } else if (e.type == SDL_KEYDOWN && !e.key.repeat) {
           SDL_Keycode k = e.key.keysym.sym;
           bool ctrl = e.key.keysym.mod & KMOD_CTRL, alt_ = e.key.keysym.mod & KMOD_ALT;
-          if (k == SDLK_ESCAPE && no_inicio) volta = true;
+          if (k == SDLK_ESCAPE && (no_inicio || pausa_aberta())) volta = true;
           else if (k == SDLK_F11 || (k == SDLK_RETURN && alt_) || (k == SDLK_ESCAPE && cheia)) muda_tela();
           else if (k == SDLK_q && ctrl) sair = true;
           else if (k == SDLK_F1) { if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR); }
@@ -574,8 +657,8 @@ int main(int argc, char** argv) {
           else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
           else if (k == SDLK_F2) { muda_filtro(1); snprintf(recado, sizeof recado, "Filtro de imagem: %s", filtro_nome[filtro_atual]); recado_t = 120; }
           else if (k == SDLK_F3) { muda_cores(1); snprintf(recado, sizeof recado, "Cores: %s", cores_nome[cores_atual]); recado_t = 120; }
-          else if (k == SDLK_F5) salva_estado();
-          else if (k == SDLK_F9) diz(carrega_estado(arq_estado) ? "De volta ao ponto guardado" : "Nenhum ponto guardado ainda (F5 guarda)");
+          else if (k == SDLK_F5) salva_estado(0);
+          else if (k == SDLK_F9) { if (pausa_tem(0)) carrega_ponto(0); else diz("O ponto 1 está vazio (F5 guarda nele)"); }
           else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
         }
       }
@@ -597,7 +680,7 @@ int main(int argc, char** argv) {
         int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0, quer = (int)(TAXA / QUADROS_POR_SEGUNDO) + (fila < 1800 ? 4 : fila > 3200 ? -4 : 0);
         int16_t a[1024 * 2];
         Situacao s = situacao();
-        bool toca = no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
+        bool toca = pausa_aberta() && !no_inicio ? false : no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
         if (toca && !no_inicio) snes_setSamples(jogo, a, quer);
         if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }

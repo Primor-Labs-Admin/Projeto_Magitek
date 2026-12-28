@@ -22,11 +22,11 @@ O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por
 | S | X, abrir e fechar o menu |
 | A | Y |
 | Q, W | L, R |
-| Enter, Shift | Start, Select |
+| Enter, Shift | Start (pausa e pontos guardados), Select |
 | Tab | acelerar |
 | F1 (ou botão central do controle) | menu inicial, com a partida parada |
 | F2, F3 | trocar o filtro de imagem, trocar as cores |
-| F5, F9 | guardar um ponto, voltar a ele |
+| F5, F9 | guardar no ponto 1, voltar a ele, sem passar pela pausa |
 | F10 | alternar entre a interface moderna e a original |
 | F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
 | Ctrl+R, Ctrl+Q | reiniciar, sair |
@@ -35,7 +35,7 @@ Controles são reconhecidos pela posição dos botões, como no Super Nintendo.
 
 ## Onde ficam os dados
 
-Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state` (F5) `mods/` (pacotes instalados), `mods.txt` e `ajustes.txt` (escolhas), `abertura.state` (cena do menu inicial) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
+Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state`, `ponto-2.state` e `ponto-3.state` (os pontos guardados; cada um tem a `.ficha`, com foto, lugar e data, e o `.anterior`, que ele substituiu), `mods/` (pacotes instalados), `mods.txt` e `ajustes.txt` (escolhas), `abertura.state` (cena do menu inicial) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
 
 ## Menu inicial e mods
 
@@ -72,6 +72,17 @@ Na batalha os botões vão direto para o jogo; só o desenho muda. `nucleo_ppu.c
 
 F10 volta às janelas originais na hora.
 
+## Pausa e pontos guardados
+
+Como no The Rainbow Shell, o Start para o jogo e abre: continuar, guardar ponto, carregar ponto, guardar e sair, menu inicial. São três pontos, cada um com o estado completo da partida, e valem em qualquer lugar: campo, conversa, loja, batalha. Trocar um ponto já usado e voltar a um ponto pedem confirmação.
+
+- Os saves do próprio jogo são separados. Voltar a um ponto antigo não apaga um save mais novo.
+- Se o arquivo do ponto não abrir, o programa usa o anterior, que fica guardado ao lado.
+- No mapa-múndi, a função original do Start (mostrar o mapa pequeno) está na pausa. Nas telas de dar nome e escolher grupo, o Start continua sendo do jogo. Com uma gaveta do menu aberta, o Start não pausa.
+- Em *Ajustes*, "Botão Start: Original" desliga a pausa. No menu inicial, *Pontos guardados* abre os mesmos três.
+
+A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
+
 ## Conversas e lojas
 
 `conversa.c` acompanha o texto na memória, no mesmo passo do jogo, e o escreve em vidro: fala, escolhas com a mão, seta quando espera o A, nome de quem fala em dourado e nome do lugar ao entrar. Atrás do vidro aparece a cena sem a janela original: `nucleo_ppu.c` redesenha aquelas linhas com os registros da última linha livre. Se o texto não bater com o que o jogo está escrevendo, volta a janela original.
@@ -87,6 +98,7 @@ F10 volta às janelas originais na hora.
 | `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
 | `conversa.c` | janela de texto e nome do lugar |
 | `loja.c` | lojas |
+| `pausa.c` | pausa pelo Start e fichas dos pontos guardados |
 | `musica.c` | música do menu inicial |
 | `tela.c` | texto, painéis de vidro, ícones, desfoque, molduras e peças de arte |
 | `filtro.c` | cores e contornos da imagem do jogo |

@@ -11,4 +11,5 @@ const uint32_t* loja_fundo(void);           /* a cena lembrada, enquanto a loja 
 float loja_abertura(void);
 void loja_desenha(void);
 void loja_esquece(void);
+void loja_retoma(const uint32_t* fundo);     /* estado carregado: se for numa loja, esta e a cena de tras */
 #endif
