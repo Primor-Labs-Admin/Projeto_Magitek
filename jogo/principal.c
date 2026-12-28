@@ -762,7 +762,7 @@ int main(int argc, char** argv) {
   SDL_Renderer* r = j ? SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | (roteiro && !na_placa ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC)) : NULL;
   if (j && !r && !roteiro) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | SDL_RENDERER_ACCELERATED);
   if (j && !r) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_SOFTWARE);
-  if (!r || !tela_inicia(r)) {
+  if (!r || !tela_inicia(r, na_placa)) {
     char m[300];
     snprintf(m, sizeof m, "Não consegui abrir o vídeo: %s", SDL_GetError());
     fprintf(stderr, "%s\n", m);

@@ -218,7 +218,7 @@ const char* tela_placa(bool* de_verdade) {
   return s;
 }
 
-bool tela_inicia(SDL_Renderer* r) {
+bool tela_inicia(SDL_Renderer* r, bool sempre_na_placa) {
   R = r;
   SDL_SetRenderDrawBlendMode(R, SDL_BLENDMODE_BLEND);
   const uint8_t* f[3] = { fonte_cinzel, fonte_media, fonte_forte };
@@ -227,7 +227,9 @@ bool tela_inicia(SDL_Renderer* r) {
   t_mundo = textura(LARGO_L, TELA_A, SDL_TEXTUREACCESS_STREAMING, false);
   t_nitido = textura(LARGO_L * 4, VIS_A * 4, SDL_TEXTUREACCESS_TARGET, true);
   SDL_RendererInfo i;
-  na_placa = !SDL_GetRendererInfo(R, &i) && !(i.flags & SDL_RENDERER_SOFTWARE) && i.flags & SDL_RENDERER_TARGETTEXTURE;
+  bool de_verdade;
+  tela_placa(&de_verdade); /* um OpenGL que desenha no processador e mais lento que as contas daqui */
+  na_placa = (de_verdade || sempre_na_placa) && !SDL_GetRendererInfo(R, &i) && !(i.flags & SDL_RENDERER_SOFTWARE) && i.flags & SDL_RENDERER_TARGETTEXTURE;
   if (na_placa) {
     t_pequena = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_TARGET, true);
     t_passo = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_TARGET, true);
