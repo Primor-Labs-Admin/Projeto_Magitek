@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "motor_c.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -323,9 +324,9 @@ static void fotografa(Snes* s) {
 /* Guarda o instante anterior ao menu numa segunda copia do jogo, que segue sozinha e serve so de paisagem. */
 static void copia_cenario(void) {
   int n;
-  uint8_t* d = nucleo_salva_estado(jogo, &n);
-  cenario_vivo = d && nucleo_carrega_estado(cenario, d, n);
-  tem_cenario = cenario_vivo || !d; /* sem o estado (motor em C no meio de algo), a paisagem e uma foto */
+  uint8_t* d = motor_c_descansa(jogo) ? motor_c_guarda(jogo, &n) : NULL;
+  cenario_vivo = d && motor_c_abre(cenario, d, n, NULL) == MOTOR_C_ABRIU;
+  tem_cenario = cenario_vivo || !d; /* sem o estado (o jogo no meio de algo), a paisagem e uma foto */
   free(d);
   if (tem_cenario) fotografa(jogo);
 }

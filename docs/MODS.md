@@ -33,6 +33,8 @@ Exemplo.magimod
 - `requer`: ligar este liga os listados; desligar um deles desliga este.
 - `conflita`: ligar este desliga os listados, e vale nos dois sentidos.
 
+**Só dados.** O programa roda o jogo reescrito em C, então trocar código do Super Nintendo não tem efeito, e um mod que faça isso é recusado (os trechos de código estão em `docs/descompilacao/rotinas.tsv`). Os quatro mods do programa que mudam regras têm a parte deles em C, em `native/src/magitek_mods.c`.
+
 Um mod entra inteiro ou não entra. Se dois mexem no mesmo byte, o segundo fica de fora e a tela de mods diz por quê.
 
 Limites: 64 MiB, 2.000 arquivos, só `.json`, `.txt` e `.md`, nenhum caminho com `..`. **Ainda não há** troca de imagens ou música por arquivo, como no Rainbow Shell; pacotes `.trsmod` são de Chrono Trigger e são recusados.

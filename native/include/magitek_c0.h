@@ -26,7 +26,7 @@ uint8_t mg_c0_flag_1f00(const uint8_t *w, uint8_t n);
 uint8_t mg_c0_flag_1f20(const uint8_t *w, uint8_t n);
 uint8_t mg_c0_flag_1f40(const uint8_t *w, uint8_t n);
 void mg_c0_flags_clear(uint8_t *w);
-void mg_c0_chests_clear(uint8_t *w);
+void mg_c0_chests_clear(uint8_t *w, const uint8_t *rom);
 void mg_c0_flags_initial(uint8_t *w, const uint8_t *rom);
 void mg_c0_facing_flags(uint8_t *w, const uint8_t *rom);
 void mg_c0_page_keep(uint8_t *w);

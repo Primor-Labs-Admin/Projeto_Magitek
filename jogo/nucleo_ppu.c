@@ -12,6 +12,7 @@
 uint8_t nucleo_camada[TELA_A][TELA_L];
 bool nucleo_quer_camada;
 bool nucleo_sem_creditos;
+bool nucleo_sem_imagem;
 int nucleo_brilho; /* o jogo de campo apaga a tela no fim de cada quadro, entao so vale o que as linhas mostraram */
 
 uint32_t nucleo_arena[TELA_A][COMP_L];
@@ -110,6 +111,7 @@ static void linha_da_cena(Ppu* ppu, int linha) {
 void nucleo_prepara_ppu(const Snes* s) { largo_prepara(s); if (nucleo_quer_arena) luta_prepara(s); }
 
 void ppu_runLine(Ppu* ppu, int linha) {
+  if (nucleo_sem_imagem) { if (!ppu->forcedBlank && ppu->brightness > nucleo_brilho) nucleo_brilho = ppu->brightness; return; }
   bright_now = bright_lut[ppu->brightness & 15];
   if (nucleo_quer_arena && linha >= 1 && linha <= TELA_A) {
     Linha* l = &nucleo_linha[linha];

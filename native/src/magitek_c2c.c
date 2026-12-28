@@ -1,6 +1,7 @@
 /* Terceiro grupo de rotinas do banco C2: execucao do ataque, do golpe ao
  * efeito especial de cada arma ou magia. Ver magitek_c2.h. */
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c2.h"
 
 static unsigned rd16(const uint8_t *p){ return p[0] | ((unsigned)p[1] << 8); }
@@ -829,7 +830,7 @@ void mg_c2_attack_once(uint8_t *w, const uint8_t *rom, uint8_t x){
     if(!(w[0x3405] & 0x80)) return;                           /* golpes em sequencia: ver attack_bounce */
     for(y = 0x12; y >= 0; y -= 2){
         unsigned m = mask_of(w, (uint8_t)y);
-        if((m & rd16(w + 0xa4)) && mg_c2_hit_check(w, rom, (uint8_t)y)) and16(w + 0xa4, ~m);
+        if((m & rd16(w + 0xa4)) && mg_c2_hit_check(w, rom, x, (uint8_t)y)) and16(w + 0xa4, ~m);
     }
     if(!(w[0x341c] & 0x80) && !rd16(w + 0xa4)) w[0xb5] = 0x12;
     if(!(w[0x341d] & 0x80) && !rd16(w + 0xa2)) w[0xb5] = 0x12;
@@ -881,7 +882,7 @@ void mg_c2_attack_bounce(uint8_t *w, const uint8_t *rom, uint8_t x, uint16_t fro
             slot = who >> 1;
             if(!(w[0x3405] & 0x80)) slot = w[0x3405]--;
             w[0xa0 + slot] = target >> 1;
-            if(mg_c2_hit_check(w, rom, target)) continue;
+            if(mg_c2_hit_check(w, rom, who, target)) continue;
             wr16(w + 0x3a48, 0);
             mg_c2_record_attack(w, rom, who, target);
             mg_c2_status_attack(w, target);
@@ -927,6 +928,7 @@ static void attack_step(uint8_t *w, const uint8_t *rom, uint8_t x){
     mg_c2_air_anchor(w, x);
     mg_c2_damage_base(w, x);
     mg_c2_damage_relics(w, x);
+    if(mg_mod_espers(rom)) mg_mod_esper_damage(w, rom, x);
     mg_c2_attack_once(w, rom, x);
     if(!(w[0x11a2] & 1) && rd16(w + 0xa6)) mg_c2_attack_bounce(w, rom, x, (uint16_t)rd16(w + 0xa6));
     copy16(w, 0xb8, 0x3a30);

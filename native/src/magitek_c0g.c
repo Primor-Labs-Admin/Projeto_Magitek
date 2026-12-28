@@ -60,7 +60,7 @@ void mg_c0_new_game(uint8_t *w, const uint8_t *rom){
     w[0x58] = w[0x559] = 0;
     mg_c0_flags_clear(w);
     mg_c0_flags_initial(w, rom);
-    mg_c0_chests_clear(w);
+    mg_c0_chests_clear(w, rom);
     scene_at(w, 3, SCENES);
     w[0x87d] = 2;
     w[0x47] = 0;

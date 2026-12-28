@@ -1,6 +1,6 @@
 # The Magitek Project
 
-Final Fantasy VI com menu inicial, mods e a interface **Esper Glass**. Programa para Windows e Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo, as janelas da batalha, as conversas e as lojas por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
+Final Fantasy VI com menu inicial, mods e a interface **Esper Glass**. Programa para Windows e Linux que roda o jogo inteiro reescrito em C, com os dados da sua ROM (Final Fantasy III, SNES, USA 1.0), e troca o menu de campo, as janelas da batalha, as conversas e as lojas por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
 
 ## Rodar
 
@@ -63,15 +63,16 @@ O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colu
 - Batalha: a arena fica do tamanho do campo e ganha 32 colunas de cada lado em 16:9 (87 em 21:9). A equipe vai para um lado e os inimigos para o outro, até 64 colunas além do lugar original; quando os inimigos cercam a equipe, são eles que se abrem; quando a equipe cerca os inimigos, é ela. Golpes, magias, números, mãos e menus acompanham quem estiver perto, e as magias que tomam a tela crescem até as bordas novas. O cenário original só tem a largura da tela, então o fundo dos lados continua espelhado.
 - Telas próprias do jogo (título, abertura, menus originais) ficam no tamanho original.
 
-`largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; no campo, o meio é sempre o do emulador. Na batalha, `luta_larga.c` redesenha a arena toda: descobre de quem é cada sprite e muda só o lugar em que ele aparece. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
+`largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; no campo, o meio é sempre a imagem original. Na batalha, `luta_larga.c` redesenha a arena toda: descobre de quem é cada sprite e muda só o lugar em que ele aparece. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
 
-## Motor do jogo: emulador ou C
+## O jogo em C
 
-De fábrica, a ROM roda no LakeSnes. Em *Ajustes*, "Motor do jogo" (ou `--motor-c`) troca os dois processadores emulados (o do jogo e o do som) pelo que foi reescrito em C (`native/`); o chip de vídeo e o de áudio continuam os do LakeSnes, e a ROM do jogador continua necessária. Está em teste.
+O código do jogo e o programa de som são os reescritos em C (`native/`). Não há processador emulado; o chip de vídeo e o de áudio ainda são os do LakeSnes. A ROM continua necessária: textos, mapas, imagens e músicas são lidos dela.
 
-- Saves e pontos guardados valem nos dois motores. Um ponto feito numa luta ou num menu abre no emulador, e o C assume quando a cena volta ao mapa. Com o C, guardar ponto só no mapa ou no mapa-múndi.
-- Mods que trocam código do jogo (não dados) só funcionam no emulador; com um deles ligado, a partida usa o emulador e avisa.
-- As cargas ficam mais rápidas, porque o C não espera o processador do Super Nintendo. Por isso uma gravação feita no C só se repete nele.
+- Dá para guardar ponto em qualquer lugar. Numa luta, menu ou cena, o ponto leva os botões apertados desde o último lugar parado, e abrir refaz esse trecho em um ou dois segundos.
+- Um ponto feito numa luta ou num menu pelas versões até a 0.10.0 não abre. Os feitos no mapa e os saves do jogo abrem.
+- Mods de outras pessoas que trocam código do Super Nintendo são recusados. Os do programa e os que trocam dados funcionam ([docs/MODS.md](../docs/MODS.md)).
+- As cargas são mais rápidas que as do original, então uma gravação de partida não se repete num emulador.
 
 ## Filtros de imagem
 
@@ -135,7 +136,10 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `filtro.c` | cores e contornos da imagem do jogo |
 | `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
-| `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
+| `motor_c.c` | roda o jogo em C quadro a quadro; pontos guardados |
+| `som_c.c` | liga o programa de som em C ao chip de áudio |
+| `sem_processador.c` | o lugar dos dois processadores do LakeSnes, que não entram no programa |
+| `nucleo.c`, `nucleo_ppu.c` | ligação com o vídeo e o chip de áudio de `oracle/lakesnes` |
 | `sistema.h`, `windows/` | diferenças do Windows, ícone, manifesto e escolha da ROM |
 | `gravador.c` | gravação da partida |
 
@@ -151,6 +155,6 @@ As figuras de `arte/` entram no executável. São geradas por `tools/prepara_art
 
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `larga 0` ou `larga 1`, `confere` (refaz o meio da tela pela tela larga por 60 quadros e conta os pontos diferentes do emulador), `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `larga 0` ou `larga 1`, `confere` (refaz o meio da tela pela tela larga por 60 quadros e conta os pontos diferentes da imagem original), `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
-Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `confere_larga.sh ESTADO...` confere a tela larga: o meio igual ao do emulador e a memória igual com ela ligada e desligada. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
+Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `confere_larga.sh ESTADO...` confere a tela larga: o meio igual ao da imagem original e a memória igual com ela ligada e desligada. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.

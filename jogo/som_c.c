@@ -3,59 +3,70 @@
 #include <string.h>
 
 #define PASSO 16 /* ciclos do som (1 MHz) entre duas olhadas do programa */
-#define LACO 0x0272 /* onde o original espera o relogio */
 
-static Apu* apu;
-static bool nosso;
-static unsigned ocupado; /* ciclos que o original ainda estaria gastando no que o C ja fez */
-static MgSpc p;
-static MgSpcTell ouvinte;
-static void* de_quem;
+typedef struct {
+  Apu* apu;
+  unsigned ocupado; /* ciclos que o original ainda estaria gastando no que o C ja fez */
+  MgSpc p;
+  MgSpcTell ouvinte;
+  void* de_quem;
+} Som;
+static Som sons[SOM_C_COPIAS];
 
-static uint8_t le(void* u, uint16_t reg) { return apu_read(u, reg); }
-static void escreve(void* u, uint16_t reg, uint8_t v) { apu_write(u, reg, v); }
-static void avisa(void* u, MgSpcEvent o_que, unsigned a, unsigned b) { (void)u; if (ouvinte) ouvinte(de_quem, o_que, a, b); }
+static Som* de(const Apu* a) {
+  for (int i = 0; i < SOM_C_COPIAS; i++) if (sons[i].apu == a) return &sons[i];
+  return NULL;
+}
+static uint8_t le(void* u, uint16_t reg) { return apu_read(((Som*)u)->apu, reg); }
+static void escreve(void* u, uint16_t reg, uint8_t v) { apu_write(((Som*)u)->apu, reg, v); }
+static void avisa(void* u, MgSpcEvent o_que, unsigned a, unsigned b) { Som* s = u; if (s->ouvinte) s->ouvinte(s->de_quem, o_que, a, b); }
 
 static int roda(Apu* a) {
-  if (!nosso) {
-    const Spc* s = a->spc;
-    if (s->pc != LACO || s->step || s->sp != 0xff || s->p || s->resetWanted || s->stopped) return 0;
-    mg_spc_adopt(&p);
-    nosso = true;
-  }
+  Som* s = de(a);
   /* de pouco em pouco: passar da hora que o LakeSnes pediu estragaria a divisao do som em quadros */
-  if (ocupado > PASSO) { ocupado -= PASSO; return PASSO; }
-  ocupado = mg_spc_run(&p);
+  if (s->ocupado > PASSO) { s->ocupado -= PASSO; return PASSO; }
+  s->ocupado = mg_spc_run(&s->p);
   return PASSO;
 }
 
-void som_c_liga(Snes* s, bool novo) {
-  som_c_desliga();
-  apu = s->apu;
-  memset(&p, 0, sizeof p);
-  p.m = apu->ram; p.in = le; p.out = escreve; p.tell = avisa; p.user = apu;
-  nosso = novo;
-  ocupado = 0;
-  if (novo) mg_spc_power(&p);
-  apu->programa = roda;
+void som_c_liga(Snes* snes, bool novo) {
+  Som* s = de(snes->apu);
+  if (!s && !(s = de(NULL))) return;
+  uint8_t musica = s->p.mute_song, efeitos = s->p.mute_effects;
+  bool mesmo = s->apu != NULL;
+  s->apu = snes->apu;
+  s->ocupado = 0;
+  memset(&s->p, 0, sizeof s->p);
+  if (mesmo) { s->p.mute_song = musica; s->p.mute_effects = efeitos; }
+  s->p.m = s->apu->ram; s->p.in = le; s->p.out = escreve; s->p.tell = avisa; s->p.user = s;
+  /* Um estado antigo pode ter parado o original no meio de uma batida; ela se perde, e a musica segue na proxima. Se o
+   * programa de som ainda nem tinha chegado, o console acabou de ligar. */
+  if (novo || (snes->apu->spc->pc >= 0xffc0 && s->apu->romReadable)) mg_spc_power(&s->p); else mg_spc_adopt(&s->p);
+  s->apu->programa = roda;
 }
 
-void som_c_desliga(void) {
-  if (apu) apu->programa = NULL;
-  apu = NULL;
-  nosso = false;
+void som_c_desliga(Snes* snes) {
+  Som* s = de(snes->apu);
+  if (!s) return;
+  s->apu->programa = NULL;
+  memset(s, 0, sizeof *s);
 }
 
-bool som_c_prepara_estado(void) {
-  if (!apu || !nosso) return true;
+bool som_c_parado(const Snes* snes) {
+  const Som* s = de(snes->apu);
+  return s && s->ocupado <= PASSO && mg_spc_idle(&s->p);
+}
+
+bool som_c_prepara_estado(Snes* snes) {
+  Som* s = de(snes->apu);
   MgSpcPlace onde;
-  if (!mg_spc_place(&p, &onde)) return false;
-  Spc* s = apu->spc;
-  s->pc = onde.pc; s->sp = onde.sp; s->a = onde.a; s->x = onde.x; s->y = 0;
-  s->c = s->z = s->v = s->n = s->i = s->h = s->p = s->b = s->stopped = s->resetWanted = false;
-  s->step = s->bstep = 0;
+  if (!s || !mg_spc_place(&s->p, &onde)) return false;
+  Spc* c = s->apu->spc;
+  c->pc = onde.pc; c->sp = onde.sp; c->a = onde.a; c->x = onde.x; c->y = 0;
+  c->c = c->z = c->v = c->n = c->i = c->h = c->p = c->b = c->stopped = c->resetWanted = false;
+  c->step = c->bstep = 0;
   return true;
 }
 
-MgSpc* som_c(void) { return nosso ? &p : NULL; }
-void som_c_ouve(MgSpcTell tell, void* user) { ouvinte = tell; de_quem = user; }
+MgSpc* som_c(const Snes* snes) { Som* s = de(snes->apu); return s ? &s->p : NULL; }
+void som_c_ouve(const Snes* snes, MgSpcTell tell, void* user) { Som* s = de(snes->apu); if (s) { s->ouvinte = tell; s->de_quem = user; } }

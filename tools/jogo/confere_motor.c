@@ -53,17 +53,17 @@ int main(int n, char** a) {
   for (int i = 3; i < n; i++) {
     uint8_t* d = le(a[i], &t);
     unsigned onde = 0; int quantos = 0, q = 0;
-    motor_c_liga(c, rom);
-    motor_c_espera();
+    motor_c_desliga(c);
     if (!nucleo_carrega_estado(e, d, t) || !nucleo_carrega_estado(c, d, t)) { printf("%s: nao abre\n", a[i]); free(d); continue; }
     free(d);
-    while (q < 600 && !motor_c_dono(c)) { nucleo_quadro(c, 0); nucleo_quadro(e, 0); q++; }
+    while (q < 600 && !motor_c_assume(c, rom)) { nucleo_quadro(c, 0); nucleo_quadro(e, 0); q++; }
     printf("%s: modulo %02x mapa %d ", a[i], c->ram[0x1503], c->ram[0x1f64] | (c->ram[0x1f65] & 3) << 8);
     if (!motor_c_dono(c)) { printf("o C nao entrou em %d quadros\n", q); continue; }
     entrou++;
     int r = juntos(c, e, total, 0, &onde, &quantos, &q);
     if (r < 0) { iguais++; printf(r == -1 ? "igual em %d quadros" : "igual em %d quadros, ate o original atrasar", q); } else diferentes++, printf("difere no quadro %d: %d bytes, desde %05x", r, quantos, onde);
-    for (q = 0; q < 600 && !(d = nucleo_salva_estado(c, &t)); q++) nucleo_quadro(c, 0);
+    for (q = 0; q < 600 && !motor_c_descansa(c); q++) nucleo_quadro(c, 0);
+    d = motor_c_descansa(c) ? nucleo_salva_estado(c, &t) : NULL;
     if (!d) { printf("; sem lugar para guardar em %d quadros\n", q); continue; }
     if (!nucleo_carrega_estado(e, d, t)) { printf("; o estado do C nao abre\n"); return 1; }
     free(d);

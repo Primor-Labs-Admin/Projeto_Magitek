@@ -2,6 +2,7 @@
  * fichas dos personagens, cores, portas e a ponte com os outros modulos.
  * O motor das cenas fica em magitek_c0b.c. */
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c0.h"
 #include "magitek_c2.h"
 #include "magitek_c3.h"
@@ -35,7 +36,7 @@ uint8_t mg_c0_flag_1f00(const uint8_t *w, uint8_t n){ return mg_c0_bit(w, 0x1f00
 uint8_t mg_c0_flag_1f20(const uint8_t *w, uint8_t n){ return mg_c0_bit(w, 0x1f20, n); }
 uint8_t mg_c0_flag_1f40(const uint8_t *w, uint8_t n){ return mg_c0_bit(w, 0x1f40, n); }
 void mg_c0_flags_clear(uint8_t *w){ memset(w + 0x1e80, 0, 0x60); }
-void mg_c0_chests_clear(uint8_t *w){ memset(w + 0x1e40, 0, 0x30); }
+void mg_c0_chests_clear(uint8_t *w, const uint8_t *rom){ memset(w + 0x1e40, 0, mg_mod_espers(rom) ? 0x40 : 0x30); }
 void mg_c0_flags_initial(uint8_t *w, const uint8_t *rom){ memcpy(w + 0x1ee0, rom + 0xe0a0, 0x80); }
 /* $1EB6: para onde o personagem da frente olha (bits 0 a 3) e se A esta apertado (bit 4). */
 void mg_c0_facing_flags(uint8_t *w, const uint8_t *rom){

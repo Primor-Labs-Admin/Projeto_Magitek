@@ -25,7 +25,7 @@ O progresso fica em bytes que o jogo salva e não usa: 7E:1E1D a 7E:1E3F e 7E:1E
 
 ## Como mudar
 
-As árvores e os números estão em `tools/mods/evolucao_espers.py`, o código em `tools/mods/evolucao_espers.s`. Depois de mudar, com o `cc65` instalado:
+As árvores e os números estão em `tools/mods/evolucao_espers.py`, o código em `tools/mods/evolucao_espers.s`. O programa roda a versão em C (`native/src/magitek_mods.c`), que lê a tabela do mod; `tests/test_mods_em_c.py` compara as duas. Depois de mudar, com o `cc65` instalado:
 
 ```sh
 python3 tools/mods/evolucao_espers.py --rom SUA_ROM.sfc

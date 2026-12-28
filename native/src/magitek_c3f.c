@@ -1,5 +1,6 @@
 /* Sexto grupo do banco C3: menu principal, os estados de cada tela e o laco do menu. */
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c2.h"
 #include "magitek_c3.h"
 #include "magitek_hw.h"
@@ -613,6 +614,9 @@ static void state_espers(uint8_t *w, const uint8_t *rom){
 }
 static void state_esper(uint8_t *w, const uint8_t *rom){
     grid_move(w, rom, GRID_LESSONS);
+    if(mg_mod_espers(rom) && (w[0x09] & BUTTON_Y) && w[0x4b] && w[0x4b] < 4){ /* troca a casa do nivel 2, 3 ou 4 */
+        if(mg_mod_esper_choose(w, rom, w[0x99], w[0x4b])){ mg_c3_sound_confirm(); mg_c3_caster_equip(w, rom); } else mg_c3_sound_menu(0x22);
+    }
     mg_c3_lesson_describe(w, rom);
     if((w[0x08] & BUTTON_A) && !w[0x4b]){
         uint16_t who = mg_c3_esper_color(w, w[0x99]);

@@ -47,9 +47,10 @@ extern uint32_t nucleo_cena[TELA_A][TELA_L];
 Snes* nucleo_cria(const uint8_t* rom, size_t n);
 int nucleo_quadro(Snes* s, uint32_t botoes); /* devolve o maior brilho do quadro, 0 (apagado) a 15 */
 extern int nucleo_brilho;
+extern bool nucleo_sem_imagem; /* os quadros andam sem desenhar: para refazer depressa um pedaco da partida */
 void nucleo_prepara_ppu(const Snes* s);                  /* a tela larga olha a memoria antes de cada quadro */
 void nucleo_imagem(Snes* s, uint32_t* argb);            /* TELA_L x TELA_A */
-bool nucleo_carrega_estado(Snes* s, uint8_t* d, int n); /* corrige a tabela de tempos, que o estado nao guarda */
-uint8_t* nucleo_salva_estado(Snes* s, int* n);          /* devolve memoria de malloc; NULL onde o motor em C nao pode parar */
+bool nucleo_carrega_estado(Snes* s, uint8_t* d, int n); /* so o estado do console; quem tem motor abre por motor_c_abre */
+uint8_t* nucleo_salva_estado(Snes* s, int* n);          /* devolve memoria de malloc; NULL se nao da para guardar aqui */
 uint32_t crc32_de(const uint8_t* d, size_t n);
 #endif

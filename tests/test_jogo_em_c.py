@@ -7,7 +7,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 ROM = os.environ.get("MAGITEK_TEST_ROM")
-MODULOS = [f"magitek_{m}.c" for m in ("c5", "e5", "7e", "d4", "game", "hw", "spc")]
+MODULOS = [f"magitek_{m}.c" for m in ("c5", "e5", "7e", "d4", "game", "hw", "mods", "spc")]
 
 pytestmark = pytest.mark.skipif(not ROM, reason="defina MAGITEK_TEST_ROM")
 

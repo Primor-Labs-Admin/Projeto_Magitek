@@ -6,13 +6,14 @@
 #include <string.h>
 #include "filtro.h"
 #include "mods.h"
+#include "motor_c.h"
 #include "musica.h"
 #include "nucleo.h"
 #include "sistema.h"
 #include "tela.h"
 
 #define MARCHA 6900       /* quadros da cena da neve, ate pouco antes de ela acabar */
-#define DESISTE 12000     /* a ROM original chega la em 7779 quadros */
+#define DESISTE 12000
 
 static const uint8_t* rom_limpa;
 static size_t rom_n;
@@ -24,7 +25,8 @@ static Snes* cena;
 static uint8_t* ponto_cena;
 static int ponto_n;
 static int cena_q;                 /* quadros: na preparacao, desde que ligou; depois, desde o ponto */
-static enum { PREPARA, NEVE, SEM_CENA } cena_fase;
+static unsigned cena_falta;        /* quadros para o ponto voltar */
+static enum { PREPARA, VOLTA, NEVE, SEM_CENA } cena_fase;
 static uint32_t img_cena[TELA_L * TELA_A];
 static float cena_op;
 
@@ -48,27 +50,55 @@ static void le_ponto(void) {
   if (ponto_n < 1) { free(ponto_cena); ponto_cena = NULL; }
 }
 
+static bool cria_cena(void) {
+  if ((cena = nucleo_cria(rom_limpa, rom_n)) && motor_c_liga(cena, rom_limpa)) return true;
+  if (cena) snes_free(cena);
+  cena = NULL;
+  cena_fase = SEM_CENA;
+  return false;
+}
+
+/* de volta ao comeco da neve; os quadros que faltam andam em inicio_adianta */
+static bool volta_ponto(void) {
+  if (motor_c_abre(cena, ponto_cena, ponto_n, &cena_falta) != MOTOR_C_ABRIU) return false;
+  cena_fase = cena_falta ? VOLTA : NEVE;
+  cena_q = 0; cena_op = 0;
+  return true;
+}
+
 static void abre_cena(void) {
-  if (cena || !(cena = nucleo_cria(rom_limpa, rom_n))) { if (!cena) cena_fase = SEM_CENA; return; }
+  if (cena || !cria_cena()) return;
   cena_q = 0; cena_op = 0;
   if (!ponto_cena) le_ponto();
   cena_fase = PREPARA;
   if (ponto_cena) {
-    if (nucleo_carrega_estado(cena, ponto_cena, ponto_n)) cena_fase = NEVE;
-    else { /* ponto de outra versao: refaz */
+    if (!volta_ponto()) { /* ponto de outra versao: refaz */
       free(ponto_cena); ponto_cena = NULL;
-      snes_free(cena);
-      if (!(cena = nucleo_cria(rom_limpa, rom_n))) cena_fase = SEM_CENA;
+      motor_c_desliga(cena); snes_free(cena);
+      cria_cena();
     }
   }
 }
 
 bool inicio_adianta(unsigned ms) {
-  if (!cena || cena_fase != PREPARA) return false;
+  if (!cena || (cena_fase != PREPARA && cena_fase != VOLTA)) return false;
   Uint32 t = SDL_GetTicks();
+  while (cena_fase == VOLTA) {
+    MotorC_Abre r = motor_c_refaz(cena, 4, &cena_falta);
+    if (!cena_falta) {
+      if (r == MOTOR_C_ABRIU) { cena_fase = NEVE; return false; }
+      free(ponto_cena); ponto_cena = NULL; /* de outra versao do programa: refaz */
+      motor_c_desliga(cena); snes_free(cena);
+      cena_q = 0;
+      return cria_cena() ? (cena_fase = PREPARA, true) : false;
+    }
+    if (SDL_GetTicks() - t >= ms) return true;
+  }
   do {
+    nucleo_sem_imagem = true;
     /* A comeca um jogo novo e passa as falas; na neve, soltar tudo, porque um botao pula a cena */
     nucleo_quadro(cena, cena_q > 200 && cena_q % 16 < 6 && cena->ppu->mode != 7 ? B_A : 0);
+    nucleo_sem_imagem = false;
     if (++cena_q > 800 && na_neve()) {
       ponto_cena = nucleo_salva_estado(cena, &ponto_n);
       if (!ponto_cena) { cena_fase = SEM_CENA; return false; }
@@ -83,7 +113,7 @@ bool inicio_adianta(unsigned ms) {
 
 static void anda_cena(void) {
   if (!cena || cena_fase != NEVE) return;
-  if (cena_q >= MARCHA) { if (!nucleo_carrega_estado(cena, ponto_cena, ponto_n)) { cena_fase = SEM_CENA; return; } cena_q = 0; }
+  if (cena_q >= MARCHA) { if (!volta_ponto()) cena_fase = SEM_CENA; if (cena_fase != NEVE) return; }
   nucleo_sem_creditos = true; /* o titulo do programa fica no lugar deles */
   nucleo_quadro(cena, 0);
   nucleo_sem_creditos = false;
@@ -112,7 +142,7 @@ static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
   { "Ajustes", "Idioma, interface, tela e gravações." },
   { "Sair", "Fecha o programa." } };
-enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, A_MOTOR, N_AJUSTES };
+enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
   { "Idioma do jogo", "O idioma das conversas, dos menus, dos itens e das batalhas. A tradução é um pacote de mods à parte. Vale na próxima vez que o jogo abrir.", NULL, NULL },
   { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
@@ -123,8 +153,7 @@ static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] =
   { "Fundo do menu inicial", "A pintura da neve ou a cena de abertura do jogo, ao vivo da sua ROM.", "Pintura", "Cena do jogo" },
   { "Música do menu inicial", "Sem ela, a cena do jogo toca o som original da abertura.", "Sim", "Não" },
   { "Tela cheia", "F11 troca a qualquer momento.", "Sim", "Não" },
-  { "Gravar partidas", "Guarda no computador os botões apertados, para repetir a partida depois. Nada é enviado. Vale na próxima vez que o jogo abrir.", "Sim", "Não" },
-  { "Motor do jogo (em teste)", "Em C, o jogo roda pelo código reescrito, sem o processador do Super Nintendo. Vale na próxima vez que o jogo abrir. Se algo sair errado, volte ao emulador.", "Em C", "Emulador" } };
+  { "Gravar partidas", "Guarda no computador os botões apertados, para repetir a partida depois. Nada é enviado. Vale na próxima vez que o jogo abrir.", "Sim", "Não" } };
 
 static int tela, sel, sel_mod, topo, sel_ajuste, segura, confirma;
 static uint32_t antes;
@@ -200,7 +229,7 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
-    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
+    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
     if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
     if (lado < 0 && sel_ajuste == A_IDIOMA) return I_IDIOMA_ANTES;
     if (lado < 0 && sel_ajuste == A_FILTRO) return I_FILTRO_ANTES;
@@ -344,7 +373,7 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
+  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar };
   float y = v.y + 76;
   for (int i = 0; i < N_AJUSTES; i++, y += 29) {
     bool aqui = i == sel_ajuste;
@@ -370,7 +399,7 @@ static void titulo(void) {
 void inicio_desenha(const Quadro* partida, const Situacao* s) {
   static uint32_t noite[TELA_L * TELA_A];
   static Quadro sozinha;
-  bool pintada = !partida && s->pintura, viva = !partida && !pintada && cena && cena_fase == NEVE;
+  bool pintada = !partida && s->pintura, viva = !partida && !pintada && cena && (cena_fase == NEVE || cena_fase == VOLTA);
   if (!noite[0]) for (int y = 0; y < TELA_A; y++) for (int x = 0; x < TELA_L; x++) {
     int k = y * 34 / TELA_A;
     noite[y * TELA_L + x] = 0xff000000u | (uint32_t)(10 + k) << 16 | (uint32_t)(12 + k) << 8 | (uint32_t)(34 + k * 3 / 2);

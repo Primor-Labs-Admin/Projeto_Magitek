@@ -1,6 +1,6 @@
 #!/bin/sh
 # confere_larga.sh ESTADO...
-# Para cada estado guardado: 1) a tela larga refaz tambem as 240 colunas do meio, e elas tem de sair como as do emulador;
+# Para cada estado guardado: 1) a tela larga refaz tambem as 240 colunas do meio, e elas tem de sair como as da imagem original;
 # 2) a memoria do jogo, depois de andar um pouco, tem de ser a mesma com a tela larga ligada e desligada.
 # ROM em MAGITEK_TEST_ROM; compile antes com make -C jogo.
 set -eu

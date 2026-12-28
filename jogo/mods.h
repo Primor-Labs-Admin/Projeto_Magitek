@@ -39,6 +39,8 @@ bool mods_muda(int mod, int opcao, char* diz, size_t tam);
 void mods_relacoes(int mod, char* s, size_t tam);     /* "Precisa de: A. Conflita com: B." */
 /* ROM nova com os mods ligados; `rom` fica como esta. Um mod entra inteiro ou nao entra. */
 uint8_t* mods_aplica(const uint8_t* rom, size_t tam);
+/* Quem roda o jogo pode recusar um mod: recebe a ROM limpa e a com os mods ate aqui, e devolve onde esta o que nao serve, ou -1. */
+extern long (*mods_recusa)(const uint8_t* limpa, const uint8_t* nova);
 uint32_t mods_vidro(void);                            /* cor pedida para a interface, ou 0 */
 void mods_letras(char t[2][256][5]);                   /* letras novas dos mods que entraram; "" onde nada muda */
 #define MODS_IDIOMA "idioma"                          /* o mod com este id e a escolha de idioma em Ajustes */
