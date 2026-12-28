@@ -140,6 +140,7 @@ static char lugar[80];
 static int lidos, perdidos;
 
 static const char* texto_da_letra(int c) {
+  if (c >= 0 && c < 256 && *letra_nova[1][c]) return letra_nova[1][c];
   switch (c) {
     case 0x6e: return "~"; case 0x6f: return "*"; case 0x70: return "@"; case 0x72: return "=";
     case 0x62: return "”"; case 0x73: return "“"; case 0x63: return "’";
@@ -247,10 +248,15 @@ static float escreve_linha(const uint16_t* c, int n, int nomeado, float x, float
   return x - x0;
 }
 
+static bool maiuscula(int c) { /* com acento: C3 80 a C3 9E em UTF-8 */
+  const uint8_t* s = (const uint8_t*)letra_nova[1][c & 255];
+  return *s ? s[0] == 0xc3 && s[1] < 0x9f : c >= 0x20 && c < 0x3a;
+}
+
 /* "LOCKE: ...": quantas letras tem o nome de quem fala */
 static int quem_fala(const Pagina* p) {
   int i = 0;
-  while (i < p->n[0] && i < 14 && ((p->c[0][i] >= 0x20 && p->c[0][i] < 0x3a) || p->c[0][i] == VAZIO)) i++;
+  while (i < p->n[0] && i < 14 && (maiuscula(p->c[0][i]) || p->c[0][i] == VAZIO)) i++;
   if (i > 1 && i == p->n[0] && !p->n[1]) return i; /* o nome ainda esta sendo escrito */
   return i > 1 && i < p->n[0] && p->c[0][i] == 0x61 ? i + 1 : 0;
 }

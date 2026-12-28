@@ -76,11 +76,22 @@ def empacotar(pastas, saida, nome, versao):
                     poe(i + "/" + os.path.relpath(c, p).replace(os.sep, "/"), open(c, "rb").read())
 
 
+_pedacos = set()
+
+
 def trecho_da_rom(b, rom):
-    for i in range(len(b) - JANELA + 1):
-        j = b[i:i + JANELA]
-        if len(set(j)) >= 8 and j in rom:
-            return i
+    # metade de JANELA em cada posicao multipla de (metade + 1): todo trecho igual de 24 bytes contem uma delas
+    m = JANELA // 2
+    if not _pedacos:
+        _pedacos.update(rom[i:i + m] for i in range(0, len(rom) - m, m + 1))
+    ate = -1
+    for i in range(len(b) - m + 1):
+        if b[i:i + m] in _pedacos:
+            for k in range(max(ate, i - m, 0), min(i, len(b) - JANELA) + 1):
+                j = b[k:k + JANELA]
+                if len(set(j)) >= 8 and j in rom:
+                    return k
+            ate = i + 1
     return -1
 
 

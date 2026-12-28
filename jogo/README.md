@@ -50,6 +50,8 @@ Atrás do menu fica uma pintura com neve caindo, com uma valsa em laço. Em *Aju
 
 *Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm seis com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada, cor do vidro e evolução dos espers (protótipo, descrito em [docs/ESPERS.md](../docs/ESPERS.md)). Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
 
+Uma tradução é um mod com o id `idioma`: aparece em *Ajustes*, "Idioma do jogo", e vale nas janelas originais e na Esper Glass, com os acentos. A tradução em si não vem neste repositório; como montar uma: [docs/TRADUCAO.md](../docs/TRADUCAO.md).
+
 O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
 
 ## Tela larga
@@ -94,7 +96,7 @@ O menu original continua rodando, escondido, e aplica todas as regras. O program
 
 ## Como a batalha funciona
 
-Na batalha os botões vão direto para o jogo; só o desenho muda. `nucleo_ppu.c` refaz, a cada quadro, a imagem da arena sem as janelas. `batalha_leitura.c` lê o texto das janelas escondidas, e `batalha.c` desenha por cima: cartões com PV, PM e ATB, comandos e listas ao lado de quem escolhe, nome do alvo junto da mão, nome do golpe perto de quem ataca, estados sobre cada um. A contagem do condenado e os números de dano são os do próprio jogo. Os rolos do caça-níqueis são um recorte da tela original. Aviso de cima com letras que a leitura não reconhece aparece como recorte também.
+Na batalha os botões vão direto para o jogo; só o desenho muda. `nucleo_ppu.c` refaz, a cada quadro, a imagem da arena sem as janelas. `batalha_leitura.c` lê o texto das janelas escondidas, e `batalha.c` desenha por cima: cartões com PV, PM e ATB, comandos e listas ao lado de quem escolhe, nome do alvo junto da mão, nome do golpe perto de quem ataca, estados sobre cada um. A contagem do condenado e os números de dano são os do próprio jogo. Os rolos do caça-níqueis são um recorte da tela original. A conversa no meio da luta toma o lugar dos cartões, como no jogo. Texto com letras que a leitura não reconhece aparece como recorte também.
 
 F10 volta às janelas originais na hora.
 

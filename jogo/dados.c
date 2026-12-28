@@ -6,6 +6,8 @@ const uint8_t* rom;
 const uint8_t* ram;
 const uint8_t* ficha;
 
+Letras letra_nova;
+
 #define ROM(endereco) (rom + ((endereco) - 0xC00000))
 
 static char* rotativo(void) {
@@ -17,6 +19,7 @@ static char* rotativo(void) {
 /* fonte pequena do jogo -> UTF-8; os simbolos de tipo (espada, elmo...) ficam de fora */
 const char* letra_do_jogo(int c) {
   static char um[2];
+  if (*letra_nova[0][c & 255]) return letra_nova[0][c & 255];
   um[0] = c >= 0x80 && c <= 0x99 ? (char)('A' + c - 0x80) : c >= 0x9a && c <= 0xb3 ? (char)('a' + c - 0x9a)
         : c >= 0xb4 && c <= 0xbd ? (char)('0' + c - 0xb4) : 0;
   if (um[0]) return um;

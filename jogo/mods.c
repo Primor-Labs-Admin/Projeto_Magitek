@@ -252,6 +252,7 @@ static void mod_solta(Mod* m) {
   for (int i = 0; m->opcao && i < m->opcoes; i++) {
     for (int k = 0; k < m->opcao[i].trocas; k++) free(m->opcao[i].troca[k].novos);
     free(m->opcao[i].troca);
+    free(m->opcao[i].letras);
   }
   free(m->opcao);
   memset(m, 0, sizeof *m);
@@ -313,6 +314,21 @@ static bool tem(char l[][MODS_ID], int n, const char* id) {
   return false;
 }
 
+/* {"C8": "ç"}: codigo em hexadecimal e a letra em UTF-8, uma so */
+static const char* le_letras(const No* l, char t[256][5]) {
+  if (!l) return NULL;
+  if (l->tipo != '{') return "letras: use {\"código\": \"letra\"}";
+  for (const No* f = l->filho; f; f = f->irmao) {
+    uint8_t c;
+    size_t n = f->texto ? strlen(f->texto) : 0;
+    const uint8_t* s = (const uint8_t*)f->texto;
+    if (f->tipo != '"' || strlen(f->chave) != 2 || le_hexa(f->chave, &c, 1) != 1) return "letras: código inválido";
+    if (!n || n > 4 || n != (s[0] < 0x80 ? 1u : s[0] < 0xe0 ? 2u : s[0] < 0xf0 ? 3u : 4u) || s[0] < 0x21) return "letras: uma letra por código";
+    memcpy(t[c], f->texto, n + 1);
+  }
+  return NULL;
+}
+
 /* Preenche m a partir do mod.json. Devolve NULL se esta tudo certo. */
 static const char* le_mod(const char* s, size_t n, const char* pasta, Mod* m, const uint8_t* rom, size_t tam) {
   No* j = json_le(s, n);
@@ -345,11 +361,18 @@ static const char* le_mod(const char* s, size_t n, const char* pasta, Mod* m, co
       snprintf(p->id, sizeof p->id, "%s", oi);
       snprintf(p->nome, sizeof p->nome, "%s", on);
       if (campo(o, "interface", 0)) {
+        const No* i = campo(o, "interface", '{');
+        const No *menu = campo(i, "letras", 0), *fala = campo(i, "letras_falas", 0);
         uint8_t c[3];
-        if (!vidro || strlen(vidro) != 7 || *vidro != '#' || le_hexa(vidro + 1, c, 3) != 3) { ruim = "interface: só vidro, no formato #rrggbb"; break; }
-        p->vidro = 0xff000000u | (uint32_t)c[0] << 16 | (uint32_t)c[1] << 8 | c[2];
+        if (menu || fala) {
+          if (!(p->letras = calloc(2, sizeof *p->letras))) { ruim = "sem memória"; break; }
+          if ((ruim = le_letras(menu, p->letras[0])) || (ruim = le_letras(fala, p->letras[1]))) break;
+        }
+        bool cor = campo(i, "vidro", 0);
+        if (cor ? !vidro || strlen(vidro) != 7 || *vidro != '#' || le_hexa(vidro + 1, c, 3) != 3 : !p->letras) { ruim = "interface: vidro no formato #rrggbb, letras ou letras_falas"; break; }
+        if (cor) p->vidro = 0xff000000u | (uint32_t)c[0] << 16 | (uint32_t)c[1] << 8 | c[2];
       }
-      if (m->opcoes == 1 && (t->filho || p->vidro)) { ruim = "a primeira opção é a desligada e não muda nada"; break; }
+      if (m->opcoes == 1 && (t->filho || p->vidro || p->letras)) { ruim = "a primeira opção é a desligada e não muda nada"; break; }
       int k = 0;
       for (const No* f = t->filho; f; f = f->irmao) k++;
       if (k && !(p->troca = calloc((size_t)k, sizeof *p->troca))) ruim = "sem memória";
@@ -367,13 +390,13 @@ static void recusa(const char* quem, const char* por) {
   if (mods_recusados < MODS_RECUSADOS) snprintf(mods_recusado[mods_recusados++], sizeof mods_recusado[0], "%s: %s", quem, por);
 }
 
-static int acha(const char* id) {
+int mods_acha(const char* id) {
   for (int i = 0; i < mods_n; i++) if (!strcmp(mods[i].id, id)) return i;
   return -1;
 }
 
 static void guarda(Mod* m, const char* origem) {
-  if (acha(m->id) >= 0 || mods_n >= MAX_MODS) { recusa(origem, mods_n >= MAX_MODS ? "mods demais" : "já há um mod com este id"); mod_solta(m); return; }
+  if (mods_acha(m->id) >= 0 || mods_n >= MAX_MODS) { recusa(origem, mods_n >= MAX_MODS ? "mods demais" : "já há um mod com este id"); mod_solta(m); return; }
   snprintf(m->origem, sizeof m->origem, "%s", origem);
   mods[mods_n++] = *m;
 }
@@ -498,7 +521,7 @@ bool mods_muda(int alvo, int o, char* diz, size_t tam) {
       continue;
     }
     for (int r = 0; r < m->requeridos; r++) {
-      int i = acha(m->requer[r]);
+      int i = mods_acha(m->requer[r]);
       if (i < 0) {
         for (int k = 0; k < mods_n; k++) mods[k].escolha = antes[k];
         snprintf(diz, tam, "%s precisa do mod “%s”, que não está instalado.", m->nome, m->requer[r]);
@@ -534,7 +557,7 @@ void mods_escolhe(const char* s) {
       char* o = strchr(t, '=');
       if (o) {
         *o++ = 0;
-        int i = acha(t);
+        int i = mods_acha(t);
         /* pela regra normal, para um arquivo mexido a mao nao ligar dois mods que conflitam */
         for (int k = 0; i >= 0 && k < mods[i].opcoes; k++) if (!strcmp(mods[i].opcao[k].id, o)) mods_muda(i, k, diz, sizeof diz);
       }
@@ -562,7 +585,7 @@ int mods_ligados(void) {
 }
 
 static void junta(char* s, size_t tam, const char* rotulo, int* n, const char* id) {
-  int i = acha(id);
+  int i = mods_acha(id);
   size_t u = strlen(s);
   snprintf(s + u, tam - u, "%s%s", (*n)++ ? ", " : rotulo, i < 0 ? id : mods[i].nome);
 }
@@ -612,6 +635,14 @@ uint8_t* mods_aplica(const uint8_t* rom, size_t tam) {
 uint32_t mods_vidro(void) {
   for (int i = 0; i < mods_n; i++) if (mods[i].opcao[mods[i].escolha].vidro) return mods[i].opcao[mods[i].escolha].vidro;
   return 0;
+}
+
+void mods_letras(char t[2][256][5]) {
+  memset(t, 0, 2 * sizeof *t);
+  for (int i = 0; i < mods_n; i++) {
+    char (*l)[256][5] = mods[i].erro[0] ? NULL : mods[i].opcao[mods[i].escolha].letras;
+    for (int k = 0; l && k < 2; k++) for (int c = 0; c < 256; c++) if (*l[k][c]) memcpy(t[k][c], l[k][c], 5);
+  }
 }
 
 bool mods_instala(const char* pacote, const char* pasta, const uint8_t* rom, size_t tam, char* diz, size_t td) {

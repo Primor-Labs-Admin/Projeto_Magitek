@@ -26,6 +26,9 @@ int main(int c, char** v) {
   uint8_t* nova = mods_aplica(rom, N);
   for (int i = 0; i < N; i++) if (nova[i] != rom[i]) printf("byte %06x %02x\n", i, nova[i]);
   for (int i = 0; i < mods_n; i++) if (mods[i].erro[0]) printf("fora %s: %s\n", mods[i].id, mods[i].erro);
+  static char letras[2][256][5];
+  mods_letras(letras);
+  for (int k = 0; k < 2; k++) for (int i = 0; i < 256; i++) if (*letras[k][i]) printf("letra %d %02x %s\n", k, i, letras[k][i]);
   free(nova);
   free(rom);
   return 0;

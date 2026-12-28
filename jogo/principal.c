@@ -38,6 +38,7 @@ static char recado[120];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
 static bool motor_em_c; /* o de fabrica e o emulador */
+static bool idioma_visto; /* a traducao ja foi ligada sozinha uma vez */
 static bool cheia = true, pintura = true, musica = true, start_pausa = true, larga = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
@@ -147,8 +148,8 @@ static void guarda_mods(void) {
 }
 
 static void guarda_ajustes(void) {
-  char s[150];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\nlarga=%d\nmotor_c=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa, larga, motor_em_c);
+  char s[200];
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\nlarga=%d\nmotor_c=%d\nidioma_visto=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa, larga, motor_em_c, idioma_visto);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -165,10 +166,32 @@ static void le_ajustes(void) {
     else if (sscanf(l, "start=%d", &v) == 1) start_pausa = v;
     else if (sscanf(l, "larga=%d", &v) == 1) larga = v;
     else if (sscanf(l, "motor_c=%d", &v) == 1) motor_em_c = v;
+    else if (sscanf(l, "idioma_visto=%d", &v) == 1) idioma_visto = v;
     else if (sscanf(l, "filtro=%d", &v) == 1 && v >= 0 && v < N_FILTROS) filtro_atual = v;
     else if (sscanf(l, "cores=%d", &v) == 1 && v >= 0 && v < N_CORES) cores_atual = v;
   }
   if (f) fclose(f);
+}
+
+/* A traducao entra ligada na primeira vez que o programa a encontra; dali em diante vale o que a pessoa escolheu. */
+static void estreia_idioma(void) {
+  int i = mods_acha(MODS_IDIOMA);
+  char s[300];
+  if (i < 0 || idioma_visto) return;
+  idioma_visto = true;
+  if (!mods[i].escolha) mods_muda(i, 1, s, sizeof s);
+  confere_mods();
+  guarda_mods();
+  guarda_ajustes();
+}
+
+static void muda_idioma(int d) {
+  int i = mods_acha(MODS_IDIOMA);
+  char s[300] = "";
+  if (i < 0) { inicio_avisa("Nenhuma tradução instalada. Arraste o pacote .magimod para esta janela."); return; }
+  if (!mods_muda(i, (mods[i].escolha + mods[i].opcoes + d) % mods[i].opcoes, s, sizeof s) || *s) inicio_avisa(s);
+  confere_mods();
+  guarda_mods();
 }
 
 static bool liga(void) {
@@ -183,6 +206,7 @@ static bool liga(void) {
   free(rom_dados);
   rom = rom_dados = nova;
   tela_esquece_retratos();
+  mods_letras(letra_nova);
   tela_vidro(mods_vidro());
   mods_escolhas(quais, sizeof quais, ',');
   gravador_mods(quais);
@@ -288,7 +312,9 @@ static int start_original; /* quadros de Start a passar ao jogo */
 static SDL_Window* janela;
 
 static Situacao situacao(void) {
-  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa, .larga = larga, .motor_c = motor_em_c };
+  int i = mods_acha(MODS_IDIOMA);
+  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa, .larga = larga, .motor_c = motor_em_c,
+    .idioma = i < 0 ? "Inglês (original)" : mods[i].opcao[mods[i].escolha].nome, .traduzido = i >= 0 && mods[i].escolha };
 }
 
 static void vai_ao_inicio(void) {
@@ -333,7 +359,9 @@ static void faz(Acao a) {
     case I_FILTRO_ANTES: muda_filtro(-1); return;
     case I_CORES: muda_cores(1); return;
     case I_CORES_ANTES: muda_cores(-1); return;
-    case I_RELER: le_mods(); return;
+    case I_IDIOMA: muda_idioma(1); return;
+    case I_IDIOMA_ANTES: muda_idioma(-1); return;
+    case I_RELER: le_mods(); estreia_idioma(); return;
     case I_MODS: confere_mods(); guarda_mods(); return;
     case I_PASTA:
       cria_pasta(dir_mods);
@@ -375,7 +403,7 @@ static void solta_arquivo(const char* c) {
     else diz(carrega_estado(c) ? "Estado carregado" : "Este estado não abriu");
     return;
   }
-  if (mods_instala(c, dir_mods, rom_limpa, ROM_TAM, s, sizeof s)) le_mods();
+  if (mods_instala(c, dir_mods, rom_limpa, ROM_TAM, s, sizeof s)) { le_mods(); estreia_idioma(); }
   if (no_inicio) inicio_avisa(s); else diz(s);
 }
 
@@ -686,6 +714,7 @@ int main(int argc, char** argv) {
     free(escolhas);
   }
   if (quais_mods) mods_escolhe(quais_mods);
+  else if (!roteiro || pelo_inicio) estreia_idioma();
   confere_mods();
   for (int i = 0; i < mods_recusados; i++) fprintf(stderr, "mod recusado: %s\n", mods_recusado[i]);
   inicio_prepara(rom_limpa, ROM_TAM, dir_dados);
@@ -718,7 +747,7 @@ int main(int argc, char** argv) {
           solta_arquivo(e.drop.file);
           SDL_free(e.drop.file);
         } else if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
-          if (no_inicio) le_mods(); /* voltou da pasta de mods */
+          if (no_inicio) { le_mods(); estreia_idioma(); } /* voltou da pasta de mods */
         } else if (e.type == SDL_CONTROLLERBUTTONDOWN && e.cbutton.button == SDL_CONTROLLER_BUTTON_GUIDE) {
           if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR);
         } else if (e.type == SDL_KEYDOWN && !e.key.repeat) {

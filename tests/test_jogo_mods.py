@@ -78,3 +78,20 @@ def test_pacotes_estragados_nao_derrubam(prog, tmp_path):
             b[sorte.randrange(len(b))] = sorte.randrange(256)
         (tmp_path / ("%03d.magimod" % i)).write_bytes(b[:sorte.randrange(len(b))] if i % 9 == 0 else b)
     prog(tmp_path)
+
+
+def test_letras_de_um_mod_de_idioma(prog, tmp_path):
+    m = mod("a")
+    m["options"][1]["interface"] = {"letras": {"C9": "ã"}, "letras_falas": {"69": "ã", "6a": "漢"}}
+    pacote(tmp_path / "a.magimod", [m])
+    assert prog(tmp_path) == ["ligados "]
+    assert prog(tmp_path, "a=1")[-3:] == ["letra 0 c9 ã", "letra 1 69 ã", "letra 1 6a 漢"]
+
+
+@pytest.mark.parametrize("ruim", [{"letras": {"C9": "ab"}}, {"letras": {"9": "a"}}, {"letras": {"C9": ""}}, {"letras": {"C9": 1}}, {"letras": ["a"]}, {},
+                                  {"letras": {"C9": "a"}, "vidro": "azul"}])
+def test_letras_recusadas(prog, tmp_path, ruim):
+    m = mod("a")
+    m["options"][1]["interface"] = ruim
+    pacote(tmp_path / "a.magimod", [m])
+    assert prog(tmp_path)[0].startswith("recusado")
