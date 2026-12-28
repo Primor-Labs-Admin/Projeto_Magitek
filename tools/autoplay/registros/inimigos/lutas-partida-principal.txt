@@ -1,0 +1,1511 @@
+2000160	mapa 0	form 147	Ralph, Joker
+2020480	mapa 0	form 144	Ralph, Wyvern, Wyvern
+2329777	mapa 272	form 111	Mag Roader
+2332377	mapa 272	form 406	Mag Roader, Mag Roader
+2333857	mapa 272	form 111	Mag Roader
+2337577	mapa 272	form 406	Mag Roader, Mag Roader
+2342617	mapa 272	form 406	Mag Roader, Mag Roader
+2629137	mapa 272	form 111	Guard
+2693032	mapa 0	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+2711712	mapa 0	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+2720392	mapa 0	form 49	Stray Cat, Stray Cat, Stray Cat
+2735992	mapa 0	form 57	Beakor, Stray Cat, CrassHoppr, CrassHoppr
+2767952	mapa 0	form 49	Stray Cat, Stray Cat, Stray Cat
+2789992	mapa 0	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+2797072	mapa 0	form 57	Beakor, Stray Cat, CrassHoppr, CrassHoppr
+2831272	mapa 0	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+2883112	mapa 0	form 57	Beakor, Stray Cat, CrassHoppr, CrassHoppr
+2889672	mapa 0	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+2896632	mapa 0	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+2919352	mapa 0	form 57	Beakor, Stray Cat, CrassHoppr, CrassHoppr
+2947592	mapa 0	form 49	Stray Cat, Stray Cat, Stray Cat
+2982484	mapa 384	form 152	Ing, Ing, Ing
+3028644	mapa 384	form 152	Ing, Ing, Ing
+3036044	mapa 384	form 152	Ing, Ing, Ing
+3121164	mapa 384	form 152	Ing, Ing, Ing
+3183764	mapa 384	form 152	Ing, Ing, Ing
+3192364	mapa 384	form 152	Ing, Ing, Ing
+3201444	mapa 384	form 152	Ing, Ing, Ing
+3874291	mapa 351	form 449	FlameEater, Grenade, Balloon, Balloon, Balloon, Balloon
+3874611	mapa 351	form 449	FlameEater, Grenade, Balloon, Balloon, Balloon, Balloon
+4148223	mapa 375	form 165	Adamanchyt, Adamanchyt
+4166143	mapa 371	form 387	Ultros
+4197783	mapa 371	form 387	Ultros
+4198023	mapa 371	form 387	Ultros
+4213143	mapa 375	form 166	Slurm, Slurm, Slurm, Slurm, Slurm
+4225703	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4234103	mapa 375	form 166	Slurm, Slurm, Slurm, Slurm, Slurm
+4378903	mapa 374	form 169	Abolisher, Abolisher
+4446893	mapa 394	form 180	Ninja, Ninja
+4479453	mapa 375	form 166	Slurm, Slurm, Slurm, Slurm, Slurm
+4494213	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4507253	mapa 375	form 166	Slurm, Slurm, Slurm, Slurm, Slurm
+4550893	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4581133	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4650453	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4657733	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4688453	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4697613	mapa 375	form 164	Adamanchyt, Slurm, Slurm
+4844757	mapa 1	form 204	Osprey, Chitonid, Gigan Toad
+5147852	mapa 311	form 207	HermitCrab, HermitCrab, Pm Stalker
+5189892	mapa 394	form 182	Apokryphos, Apokryphos, Apokryphos
+5216572	mapa 394	form 178	Apokryphos, Misfit, Misfit
+5237812	mapa 394	form 178	Apokryphos, Misfit, Misfit
+5587274	mapa 1	form 236	Harpiai
+5603314	mapa 1	form 241	Deep Eye, Muus, Muus, Deep Eye
+5623714	mapa 1	form 241	Deep Eye, Muus, Muus, Deep Eye
+5639474	mapa 1	form 239	Bogy, Bogy
+5651994	mapa 1	form 243	Muus
+5695714	mapa 1	form 241	Deep Eye, Muus, Muus, Deep Eye
+5722314	mapa 1	form 239	Bogy, Bogy
+5745514	mapa 1	form 223	Sand Horse, Maliga, Maliga
+5763314	mapa 1	form 236	Harpiai
+5776914	mapa 1	form 239	Bogy, Bogy
+5797154	mapa 1	form 243	Muus
+5968594	mapa 1	form 138	Maliga, Maliga, Maliga
+6266243	mapa 1	form 239	Bogy, Bogy
+6562838	mapa 1	form 238	Harpiai, Deep Eye, Deep Eye
+6568118	mapa 1	form 236	Harpiai
+6570838	mapa 1	form 239	Bogy, Bogy
+6576838	mapa 1	form 239	Bogy, Bogy
+6584878	mapa 1	form 243	Muus
+6613558	mapa 1	form 240	Deep Eye, Deep Eye, Deep Eye, Deep Eye, Deep Eye, Deep Eye
+6756358	mapa 1	form 241	Deep Eye, Muus, Muus, Deep Eye
+6762838	mapa 1	form 239	Bogy, Bogy
+6773958	mapa 1	form 239	Bogy, Bogy
+6781958	mapa 1	form 240	Deep Eye, Deep Eye, Deep Eye, Deep Eye, Deep Eye, Deep Eye
+6785758	mapa 1	form 243	Muus
+6792358	mapa 1	form 239	Bogy, Bogy
+6821478	mapa 1	form 241	Deep Eye, Muus, Muus, Deep Eye
+6877005	mapa 225	form 107	Harvester
+6879445	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+6882805	mapa 225	form 107	Harvester
+6887325	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+6919005	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+6939045	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+6949765	mapa 221	form 110	HadesGigas, Harvester
+6966365	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+6987685	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+6994485	mapa 221	form 102	HadesGigas
+6997285	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7002165	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7007245	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7012725	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7021005	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7039885	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7049645	mapa 221	form 102	HadesGigas
+7057605	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7071925	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7080765	mapa 221	form 102	HadesGigas
+7083965	mapa 221	form 102	HadesGigas
+7099365	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7111045	mapa 221	form 102	HadesGigas
+7117565	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7151165	mapa 221	form 102	HadesGigas
+7155285	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7163445	mapa 221	form 102	HadesGigas
+7167965	mapa 221	form 102	HadesGigas
+7175365	mapa 221	form 102	HadesGigas
+7180845	mapa 221	form 102	HadesGigas
+7184645	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7189325	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7196205	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7204845	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7216285	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7223325	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7227205	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7230565	mapa 221	form 102	HadesGigas
+7237565	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7241205	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7246965	mapa 221	form 110	HadesGigas, Harvester
+7259045	mapa 221	form 102	HadesGigas
+7264045	mapa 221	form 110	HadesGigas, Harvester
+7272005	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7278885	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7284565	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7288165	mapa 221	form 102	HadesGigas
+7291445	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7303645	mapa 221	form 102	HadesGigas
+7311805	mapa 221	form 102	HadesGigas
+7322685	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7330325	mapa 221	form 102	HadesGigas
+7338965	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7342965	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7350325	mapa 221	form 102	HadesGigas
+7368005	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+7372725	mapa 221	form 102	HadesGigas
+7378325	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7381127	mapa 221	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+7386247	mapa 225	form 105	SlamDancer
+7401087	mapa 225	form 105	SlamDancer
+7420367	mapa 225	form 107	Harvester
+7430407	mapa 225	form 107	Harvester
+7440727	mapa 225	form 107	Harvester
+7463927	mapa 225	form 105	SlamDancer
+7484447	mapa 225	form 108	SlamDancer, Harvester, Harvester
+7508967	mapa 225	form 105	SlamDancer
+7521487	mapa 225	form 105	SlamDancer
+7570927	mapa 179	form 267	Ursus, Punisher
+7593407	mapa 179	form 263	Borras
+7598327	mapa 179	form 265	Ursus
+7626647	mapa 179	form 267	Ursus, Punisher
+7744668	mapa 32	form 274	Test Rider
+7773188	mapa 1	form 103	Crawler
+7802108	mapa 1	form 326	Geckorex, Geckorex, Reach Frog
+7826308	mapa 1	form 114	Crawler, Crawler, Crawler, Crawler
+8056328	mapa 209	form 288	Dahling, Dahling
+8365002	mapa 353	form 268	Toe Cutter
+8373642	mapa 353	form 424	SrBehemoth
+8374602	mapa 353	form 424	SrBehemoth
+8453322	mapa 315	form 338	Phase, Parasoul, Necromancr, Necromancr
+8458842	mapa 315	form 339	Trixter, Trixter, Necromancr
+8460682	mapa 315	form 339	Trixter, Trixter, Necromancr
+8465722	mapa 315	form 339	Trixter, Trixter, Necromancr
+8466042	mapa 315	form 339	Trixter, Trixter, Necromancr
+8471482	mapa 315	form 339	Trixter, Trixter, Necromancr
+8480162	mapa 313	form 340	Sea Flower, Sea Flower, Sea Flower, Sea Flower, Sea Flower
+8481122	mapa 313	form 342	Chaos Drgn, Uroburos, Sea Flower, Sea Flower
+8486562	mapa 313	form 342	Chaos Drgn, Uroburos, Sea Flower, Sea Flower
+8499762	mapa 315	form 343	Aquila, Chaos Drgn, Chaos Drgn
+8503242	mapa 315	form 343	Aquila, Chaos Drgn, Chaos Drgn
+8509322	mapa 315	form 339	Trixter, Trixter, Necromancr
+8519122	mapa 313	form 337	Trixter, Trixter, Trixter
+8529722	mapa 315	form 336	Phase, Phase
+8534722	mapa 313	form 337	Trixter, Trixter, Trixter
+8623882	mapa 1	form 221	Cactrot
+8633522	mapa 1	form 237	Hoover
+8647162	mapa 1	form 237	Hoover
+8658522	mapa 1	form 237	Hoover
+8684602	mapa 1	form 237	Hoover
+8689522	mapa 1	form 237	Hoover
+8692802	mapa 1	form 221	Cactrot
+8697710	mapa 1	form 237	Hoover
+8705150	mapa 1	form 221	Cactrot
+8709150	mapa 1	form 221	Cactrot
+8713350	mapa 1	form 221	Cactrot
+8717950	mapa 1	form 221	Cactrot
+8721630	mapa 1	form 221	Cactrot
+8725470	mapa 1	form 221	Cactrot
+8728790	mapa 1	form 221	Cactrot
+8733590	mapa 1	form 221	Cactrot
+8739190	mapa 1	form 237	Hoover
+8747190	mapa 1	form 221	Cactrot
+8754550	mapa 1	form 237	Hoover
+8900110	mapa 1	form 221	Cactrot
+8905750	mapa 1	form 319	Crawler, Crawler, Crawler
+8909310	mapa 1	form 237	Hoover
+8913390	mapa 1	form 237	Hoover
+8918870	mapa 1	form 237	Hoover
+8925990	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+8931110	mapa 1	form 237	Hoover
+8936750	mapa 1	form 221	Cactrot
+8942430	mapa 1	form 221	Cactrot
+8947110	mapa 1	form 221	Cactrot
+8951790	mapa 1	form 319	Crawler, Crawler, Crawler
+8954750	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+8959030	mapa 1	form 221	Cactrot
+8963590	mapa 1	form 319	Crawler, Crawler, Crawler
+8967590	mapa 1	form 237	Hoover
+8972270	mapa 1	form 237	Hoover
+8985910	mapa 1	form 237	Hoover
+8992990	mapa 1	form 221	Cactrot
+8997070	mapa 1	form 237	Hoover
+9001070	mapa 1	form 237	Hoover
+9006630	mapa 1	form 221	Cactrot
+9010550	mapa 1	form 319	Crawler, Crawler, Crawler
+9015350	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+9019590	mapa 1	form 221	Cactrot
+9024230	mapa 1	form 221	Cactrot
+9028550	mapa 1	form 221	Cactrot
+9033390	mapa 1	form 319	Crawler, Crawler, Crawler
+9036910	mapa 1	form 237	Hoover
+9042030	mapa 1	form 237	Hoover
+9048270	mapa 1	form 237	Hoover
+9053670	mapa 1	form 319	Crawler, Crawler, Crawler
+9058910	mapa 1	form 237	Hoover
+9064070	mapa 1	form 319	Crawler, Crawler, Crawler
+9067430	mapa 1	form 237	Hoover
+9073190	mapa 1	form 237	Hoover
+9076790	mapa 1	form 237	Hoover
+9081830	mapa 1	form 221	Cactrot
+9085750	mapa 1	form 237	Hoover
+9090150	mapa 1	form 237	Hoover
+9094790	mapa 1	form 237	Hoover
+9100470	mapa 1	form 221	Cactrot
+9105070	mapa 1	form 221	Cactrot
+9110150	mapa 1	form 221	Cactrot
+9115550	mapa 1	form 221	Cactrot
+9120750	mapa 1	form 221	Cactrot
+9125470	mapa 1	form 221	Cactrot
+9129590	mapa 1	form 237	Hoover
+9134030	mapa 1	form 237	Hoover
+9139830	mapa 1	form 237	Hoover
+9143350	mapa 1	form 237	Hoover
+9146790	mapa 1	form 237	Hoover
+9151550	mapa 1	form 221	Cactrot
+9155830	mapa 1	form 221	Cactrot
+9160710	mapa 1	form 221	Cactrot
+9165110	mapa 1	form 221	Cactrot
+9170070	mapa 1	form 221	Cactrot
+9174750	mapa 1	form 237	Hoover
+9179870	mapa 1	form 237	Hoover
+9185230	mapa 1	form 221	Cactrot
+9189550	mapa 1	form 237	Hoover
+9193230	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+9197270	mapa 1	form 221	Cactrot
+9201110	mapa 1	form 221	Cactrot
+9205710	mapa 1	form 237	Hoover
+9210390	mapa 1	form 237	Hoover
+9215070	mapa 1	form 237	Hoover
+9219630	mapa 1	form 221	Cactrot
+9222270	mapa 1	form 237	Hoover
+9226990	mapa 1	form 221	Cactrot
+9232030	mapa 1	form 319	Crawler, Crawler, Crawler
+9235190	mapa 1	form 237	Hoover
+9240110	mapa 1	form 221	Cactrot
+9245830	mapa 1	form 237	Hoover
+9249870	mapa 1	form 237	Hoover
+9255310	mapa 1	form 237	Hoover
+9260510	mapa 1	form 221	Cactrot
+9264110	mapa 1	form 237	Hoover
+9268270	mapa 1	form 237	Hoover
+9272790	mapa 1	form 221	Cactrot
+9276670	mapa 1	form 237	Hoover
+9280590	mapa 1	form 237	Hoover
+9350454	mapa 1	form 319	Crawler, Crawler, Crawler
+9411574	mapa 1	form 221	Cactrot
+9421574	mapa 1	form 221	Cactrot
+9427934	mapa 1	form 237	Hoover
+9499134	mapa 1	form 221	Cactrot
+9505254	mapa 1	form 237	Hoover
+9511414	mapa 1	form 221	Cactrot
+9515494	mapa 1	form 237	Hoover
+9520534	mapa 1	form 221	Cactrot
+9524854	mapa 1	form 221	Cactrot
+9529214	mapa 1	form 237	Hoover
+9533574	mapa 1	form 221	Cactrot
+9539574	mapa 1	form 237	Hoover
+9543374	mapa 1	form 237	Hoover
+9548454	mapa 1	form 221	Cactrot
+9551854	mapa 1	form 319	Crawler, Crawler, Crawler
+9556854	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+9563894	mapa 1	form 237	Hoover
+9569214	mapa 1	form 237	Hoover
+9574574	mapa 1	form 237	Hoover
+9580214	mapa 1	form 237	Hoover
+9585574	mapa 1	form 237	Hoover
+9591414	mapa 1	form 319	Crawler, Crawler, Crawler
+9595414	mapa 1	form 221	Cactrot
+9599694	mapa 1	form 237	Hoover
+9604054	mapa 1	form 221	Cactrot
+9607654	mapa 1	form 221	Cactrot
+9611054	mapa 1	form 237	Hoover
+9617054	mapa 1	form 319	Crawler, Crawler, Crawler
+9623534	mapa 1	form 319	Crawler, Crawler, Crawler
+9628934	mapa 1	form 319	Crawler, Crawler, Crawler
+9640454	mapa 1	form 237	Hoover
+9643934	mapa 1	form 319	Crawler, Crawler, Crawler
+9647254	mapa 1	form 319	Crawler, Crawler, Crawler
+9651134	mapa 1	form 237	Hoover
+9657614	mapa 1	form 221	Cactrot
+9660734	mapa 1	form 237	Hoover
+9665774	mapa 1	form 221	Cactrot
+9669454	mapa 1	form 319	Crawler, Crawler, Crawler
+9673054	mapa 1	form 221	Cactrot
+9677134	mapa 1	form 221	Cactrot
+9680974	mapa 1	form 237	Hoover
+9685374	mapa 1	form 237	Hoover
+9689694	mapa 1	form 237	Hoover
+9757815	mapa 1	form 221	Cactrot
+9763735	mapa 1	form 237	Hoover
+9768495	mapa 1	form 237	Hoover
+9775455	mapa 1	form 237	Hoover
+9781535	mapa 1	form 237	Hoover
+9789015	mapa 1	form 319	Crawler, Crawler, Crawler
+9793415	mapa 1	form 221	Cactrot
+9797775	mapa 1	form 237	Hoover
+9803855	mapa 1	form 237	Hoover
+9813295	mapa 1	form 237	Hoover
+9817455	mapa 1	form 221	Cactrot
+9822095	mapa 1	form 319	Crawler, Crawler, Crawler
+9825935	mapa 1	form 237	Hoover
+9833815	mapa 1	form 237	Hoover
+9840255	mapa 1	form 237	Hoover
+9846615	mapa 1	form 221	Cactrot
+9849015	mapa 1	form 221	Cactrot
+9852855	mapa 1	form 237	Hoover
+9859215	mapa 1	form 237	Hoover
+9866775	mapa 1	form 237	Hoover
+9874375	mapa 1	form 319	Crawler, Crawler, Crawler
+9879055	mapa 1	form 237	Hoover
+9882535	mapa 1	form 221	Cactrot
+9885975	mapa 1	form 237	Hoover
+9893055	mapa 1	form 237	Hoover
+9901255	mapa 1	form 237	Hoover
+9906335	mapa 1	form 237	Hoover
+9911695	mapa 1	form 221	Cactrot
+9913975	mapa 1	form 221	Cactrot
+9916415	mapa 1	form 221	Cactrot
+9918855	mapa 1	form 221	Cactrot
+9922655	mapa 1	form 237	Hoover
+9930175	mapa 1	form 237	Hoover
+9936695	mapa 1	form 237	Hoover
+9941655	mapa 1	form 237	Hoover
+9945695	mapa 1	form 237	Hoover
+9950695	mapa 1	form 237	Hoover
+9956255	mapa 1	form 237	Hoover
+9963415	mapa 1	form 319	Crawler, Crawler, Crawler
+9966735	mapa 1	form 237	Hoover
+10034688	mapa 1	form 237	Hoover
+10039768	mapa 1	form 237	Hoover
+10046208	mapa 1	form 221	Cactrot
+10055568	mapa 1	form 237	Hoover
+10062248	mapa 1	form 237	Hoover
+10068888	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+10072048	mapa 1	form 237	Hoover
+10076528	mapa 1	form 237	Hoover
+10081248	mapa 1	form 221	Cactrot
+10085728	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+10090928	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+10094848	mapa 1	form 319	Crawler, Crawler, Crawler
+10098408	mapa 1	form 221	Cactrot
+10103248	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+10106408	mapa 1	form 237	Hoover
+10111648	mapa 1	form 237	Hoover
+10117728	mapa 1	form 237	Hoover
+10124008	mapa 1	form 221	Cactrot
+10128368	mapa 1	form 221	Cactrot
+10132688	mapa 1	form 221	Cactrot
+10135768	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+10140088	mapa 1	form 237	Hoover
+10145968	mapa 1	form 221	Cactrot
+10150888	mapa 1	form 237	Hoover
+10155408	mapa 1	form 237	Hoover
+10160368	mapa 1	form 237	Hoover
+10166488	mapa 1	form 319	Crawler, Crawler, Crawler
+10169968	mapa 1	form 221	Cactrot
+10173808	mapa 1	form 237	Hoover
+10178208	mapa 1	form 237	Hoover
+10183048	mapa 1	form 319	Crawler, Crawler, Crawler
+10185408	mapa 1	form 237	Hoover
+10189888	mapa 1	form 319	Crawler, Crawler, Crawler
+10193208	mapa 1	form 221	Cactrot
+10197888	mapa 1	form 221	Cactrot
+10202528	mapa 1	form 237	Hoover
+10208008	mapa 1	form 237	Hoover
+10213728	mapa 1	form 221	Cactrot
+10217448	mapa 1	form 237	Hoover
+10224248	mapa 1	form 221	Cactrot
+10228608	mapa 1	form 326	Geckorex, Geckorex, Reach Frog
+10302488	mapa 32	form 128	Nastidon, Nastidon
+10316768	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+10320808	mapa 32	form 274	Test Rider
+10325848	mapa 38	form 276	Wizard, Wizard, Wizard
+10330448	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10333848	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10342888	mapa 37	form 276	Wizard, Wizard, Wizard
+10348408	mapa 37	form 278	Red Wolf, Red Wolf, Psychot, Psychot
+10353288	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10353928	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10357808	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10358368	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10365008	mapa 38	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10370408	mapa 38	form 276	Wizard, Wizard, Wizard
+10374568	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+10379008	mapa 36	form 281	Mag Roader, Mag Roader, Mag Roader
+10380048	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+10381608	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+10511482	mapa 32	form 274	Test Rider
+10513562	mapa 32	form 274	Test Rider
+10517282	mapa 33	form 274	Test Rider
+10518202	mapa 36	form 280	Mag Roader, Mag Roader, Mag Roader
+10522442	mapa 36	form 280	Mag Roader, Mag Roader, Mag Roader
+10528082	mapa 36	form 280	Mag Roader, Mag Roader, Mag Roader
+10530602	mapa 33	form 274	Test Rider
+10531082	mapa 33	form 274	Test Rider
+10532522	mapa 33	form 274	Test Rider
+10535242	mapa 33	form 274	Test Rider
+10540802	mapa 34	form 278	Red Wolf, Red Wolf, Psychot, Psychot
+10543722	mapa 35	form 278	Red Wolf, Red Wolf, Psychot, Psychot
+10564122	mapa 35	form 278	Red Wolf, Red Wolf, Psychot, Psychot
+10568722	mapa 35	form 487	Tritoch
+10570202	mapa 35	form 487	Tritoch
+10576402	mapa 35	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+10580322	mapa 34	form 276	Wizard, Wizard, Wizard
+10586042	mapa 34	form 276	Wizard, Wizard, Wizard
+10588802	mapa 34	form 366	Ice Dragon
+10589362	mapa 34	form 366	Ice Dragon
+10590362	mapa 33	form 275	Nastidon, Red Wolf, Red Wolf
+10592242	mapa 33	form 275	Nastidon, Red Wolf, Red Wolf
+10593882	mapa 33	form 275	Nastidon, Red Wolf, Red Wolf
+10595642	mapa 33	form 275	Nastidon, Red Wolf, Red Wolf
+10599002	mapa 36	form 280	Mag Roader, Mag Roader, Mag Roader
+10601642	mapa 36	form 281	Mag Roader, Mag Roader, Mag Roader
+10604242	mapa 33	form 275	Nastidon, Red Wolf, Red Wolf
+10605242	mapa 32	form 274	Test Rider
+10606602	mapa 32	form 274	Test Rider
+10608922	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+10813693	mapa 1	form 319	Crawler, Crawler, Crawler
+10816453	mapa 1	form 237	Hoover
+10820773	mapa 1	form 221	Cactrot
+10824333	mapa 1	form 319	Crawler, Crawler, Crawler
+10828213	mapa 1	form 221	Cactrot
+10832573	mapa 1	form 221	Cactrot
+10837053	mapa 1	form 221	Cactrot
+10840533	mapa 1	form 221	Cactrot
+10845093	mapa 1	form 221	Cactrot
+10848853	mapa 1	form 221	Cactrot
+10852933	mapa 1	form 237	Hoover
+10856533	mapa 1	form 237	Hoover
+10860293	mapa 1	form 237	Hoover
+10865013	mapa 1	form 221	Cactrot
+10871813	mapa 1	form 237	Hoover
+10875573	mapa 1	form 221	Cactrot
+10879653	mapa 1	form 237	Hoover
+10882853	mapa 1	form 237	Hoover
+10886413	mapa 1	form 237	Hoover
+10888893	mapa 1	form 237	Hoover
+10893613	mapa 1	form 221	Cactrot
+10897173	mapa 1	form 237	Hoover
+10903173	mapa 1	form 221	Cactrot
+10906773	mapa 1	form 237	Hoover
+10912013	mapa 1	form 319	Crawler, Crawler, Crawler
+10914733	mapa 1	form 237	Hoover
+10920533	mapa 1	form 221	Cactrot
+10923853	mapa 1	form 237	Hoover
+10926653	mapa 1	form 237	Hoover
+10931573	mapa 1	form 319	Crawler, Crawler, Crawler
+10933933	mapa 1	form 237	Hoover
+10937653	mapa 1	form 221	Cactrot
+10942813	mapa 1	form 237	Hoover
+10946253	mapa 1	form 237	Hoover
+10949853	mapa 1	form 221	Cactrot
+10954653	mapa 1	form 221	Cactrot
+10960413	mapa 1	form 221	Cactrot
+10967173	mapa 1	form 221	Cactrot
+10970613	mapa 1	form 221	Cactrot
+10974373	mapa 1	form 221	Cactrot
+10979133	mapa 1	form 221	Cactrot
+10983813	mapa 1	form 237	Hoover
+10988213	mapa 1	form 221	Cactrot
+10992533	mapa 1	form 237	Hoover
+10997093	mapa 1	form 319	Crawler, Crawler, Crawler
+11000293	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11002933	mapa 1	form 237	Hoover
+11006933	mapa 1	form 319	Crawler, Crawler, Crawler
+11010253	mapa 1	form 237	Hoover
+11015653	mapa 1	form 237	Hoover
+11020093	mapa 1	form 237	Hoover
+11025533	mapa 1	form 221	Cactrot
+11029893	mapa 1	form 237	Hoover
+11035173	mapa 1	form 221	Cactrot
+11040333	mapa 1	form 319	Crawler, Crawler, Crawler
+11044573	mapa 1	form 221	Cactrot
+11049533	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11052533	mapa 1	form 319	Crawler, Crawler, Crawler
+11055733	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11060253	mapa 1	form 221	Cactrot
+11064693	mapa 1	form 237	Hoover
+11067453	mapa 1	form 237	Hoover
+11072453	mapa 1	form 237	Hoover
+11076853	mapa 1	form 237	Hoover
+11081653	mapa 1	form 221	Cactrot
+11084853	mapa 1	form 237	Hoover
+11089093	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11093013	mapa 1	form 237	Hoover
+11096853	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11101653	mapa 1	form 221	Cactrot
+11106893	mapa 1	form 221	Cactrot
+11110333	mapa 1	form 237	Hoover
+11114493	mapa 1	form 237	Hoover
+11119173	mapa 1	form 221	Cactrot
+11124213	mapa 1	form 237	Hoover
+11128453	mapa 1	form 237	Hoover
+11132453	mapa 1	form 221	Cactrot
+11138333	mapa 1	form 221	Cactrot
+11142133	mapa 1	form 237	Hoover
+11146213	mapa 1	form 237	Hoover
+11151053	mapa 1	form 237	Hoover
+11222772	mapa 1	form 237	Hoover
+11230652	mapa 1	form 221	Cactrot
+11235452	mapa 1	form 221	Cactrot
+11240012	mapa 1	form 237	Hoover
+11246012	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11250572	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11255212	mapa 1	form 237	Hoover
+11262492	mapa 1	form 221	Cactrot
+11272012	mapa 1	form 237	Hoover
+11277132	mapa 1	form 237	Hoover
+11284172	mapa 1	form 221	Cactrot
+11288652	mapa 1	form 319	Crawler, Crawler, Crawler
+11291932	mapa 1	form 237	Hoover
+11299372	mapa 1	form 237	Hoover
+11304252	mapa 1	form 237	Hoover
+11309372	mapa 1	form 237	Hoover
+11316212	mapa 1	form 237	Hoover
+11321452	mapa 1	form 221	Cactrot
+11328292	mapa 1	form 221	Cactrot
+11333532	mapa 1	form 221	Cactrot
+11338932	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11342012	mapa 1	form 221	Cactrot
+11345612	mapa 1	form 221	Cactrot
+11350012	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11353892	mapa 1	form 237	Hoover
+11359892	mapa 1	form 319	Crawler, Crawler, Crawler
+11363212	mapa 1	form 237	Hoover
+11367692	mapa 1	form 237	Hoover
+11372572	mapa 1	form 237	Hoover
+11377092	mapa 1	form 237	Hoover
+11381892	mapa 1	form 237	Hoover
+11388372	mapa 1	form 237	Hoover
+11393732	mapa 1	form 237	Hoover
+11400612	mapa 1	form 237	Hoover
+11404852	mapa 1	form 221	Cactrot
+11411452	mapa 1	form 237	Hoover
+11417212	mapa 1	form 319	Crawler, Crawler, Crawler
+11420372	mapa 1	form 319	Crawler, Crawler, Crawler
+11423652	mapa 1	form 237	Hoover
+11429852	mapa 1	form 319	Crawler, Crawler, Crawler
+11434452	mapa 1	form 237	Hoover
+11440012	mapa 1	form 319	Crawler, Crawler, Crawler
+11444012	mapa 1	form 237	Hoover
+11448932	mapa 1	form 319	Crawler, Crawler, Crawler
+11453372	mapa 1	form 237	Hoover
+11457612	mapa 1	form 237	Hoover
+11463172	mapa 1	form 221	Cactrot
+11468932	mapa 1	form 237	Hoover
+11474692	mapa 1	form 221	Cactrot
+11477372	mapa 1	form 221	Cactrot
+11481252	mapa 1	form 221	Cactrot
+11485892	mapa 1	form 221	Cactrot
+11489772	mapa 1	form 237	Hoover
+11494452	mapa 1	form 221	Cactrot
+11499372	mapa 1	form 237	Hoover
+11572162	mapa 1	form 237	Hoover
+11576922	mapa 1	form 237	Hoover
+11583002	mapa 1	form 237	Hoover
+11589322	mapa 1	form 221	Cactrot
+11593562	mapa 1	form 237	Hoover
+11599602	mapa 1	form 319	Crawler, Crawler, Crawler
+11603842	mapa 1	form 237	Hoover
+11607882	mapa 1	form 237	Hoover
+11613482	mapa 1	form 237	Hoover
+11619282	mapa 1	form 221	Cactrot
+11622682	mapa 1	form 221	Cactrot
+11626922	mapa 1	form 221	Cactrot
+11631082	mapa 1	form 319	Crawler, Crawler, Crawler
+11634002	mapa 1	form 237	Hoover
+11639882	mapa 1	form 237	Hoover
+11647002	mapa 1	form 237	Hoover
+11652682	mapa 1	form 237	Hoover
+11656602	mapa 1	form 237	Hoover
+11661442	mapa 1	form 237	Hoover
+11666522	mapa 1	form 237	Hoover
+11673442	mapa 1	form 237	Hoover
+11679282	mapa 1	form 237	Hoover
+11688282	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11692642	mapa 1	form 221	Cactrot
+11697162	mapa 1	form 237	Hoover
+11704122	mapa 1	form 221	Cactrot
+11709362	mapa 1	form 237	Hoover
+11715122	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11718482	mapa 1	form 237	Hoover
+11722242	mapa 1	form 237	Hoover
+11727642	mapa 1	form 221	Cactrot
+11731642	mapa 1	form 221	Cactrot
+11735682	mapa 1	form 237	Hoover
+11741722	mapa 1	form 221	Cactrot
+11747722	mapa 1	form 237	Hoover
+11753042	mapa 1	form 237	Hoover
+11759162	mapa 1	form 319	Crawler, Crawler, Crawler
+11762162	mapa 1	form 237	Hoover
+11766442	mapa 1	form 237	Hoover
+11771882	mapa 1	form 237	Hoover
+11777562	mapa 1	form 221	Cactrot
+11780562	mapa 1	form 221	Cactrot
+11785042	mapa 1	form 237	Hoover
+11791082	mapa 1	form 221	Cactrot
+11794682	mapa 1	form 237	Hoover
+11798562	mapa 1	form 237	Hoover
+11803362	mapa 1	form 237	Hoover
+11806482	mapa 1	form 237	Hoover
+11811242	mapa 1	form 221	Cactrot
+11816162	mapa 1	form 237	Hoover
+11820402	mapa 1	form 221	Cactrot
+11824282	mapa 1	form 237	Hoover
+11828362	mapa 1	form 221	Cactrot
+11832442	mapa 1	form 221	Cactrot
+11835282	mapa 1	form 221	Cactrot
+11838122	mapa 1	form 237	Hoover
+11842762	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11845882	mapa 1	form 221	Cactrot
+11849882	mapa 1	form 237	Hoover
+11853842	mapa 1	form 237	Hoover
+11858362	mapa 1	form 221	Cactrot
+11925593	mapa 1	form 221	Cactrot
+11929473	mapa 1	form 221	Cactrot
+11934393	mapa 1	form 221	Cactrot
+11938673	mapa 1	form 237	Hoover
+11943273	mapa 1	form 221	Cactrot
+11947353	mapa 1	form 237	Hoover
+11951793	mapa 1	form 221	Cactrot
+11954713	mapa 1	form 237	Hoover
+11958473	mapa 1	form 221	Cactrot
+11962593	mapa 1	form 237	Hoover
+11967073	mapa 1	form 237	Hoover
+11971673	mapa 1	form 237	Hoover
+11977673	mapa 1	form 237	Hoover
+11982273	mapa 1	form 237	Hoover
+11987353	mapa 1	form 319	Crawler, Crawler, Crawler
+11990113	mapa 1	form 237	Hoover
+11994593	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+11999353	mapa 1	form 237	Hoover
+12005193	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12007513	mapa 1	form 237	Hoover
+12011353	mapa 1	form 237	Hoover
+12015473	mapa 1	form 237	Hoover
+12020273	mapa 1	form 221	Cactrot
+12026593	mapa 1	form 237	Hoover
+12033393	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12038433	mapa 1	form 237	Hoover
+12043273	mapa 1	form 319	Crawler, Crawler, Crawler
+12046833	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12051233	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12055793	mapa 1	form 221	Cactrot
+12059593	mapa 1	form 237	Hoover
+12063153	mapa 1	form 221	Cactrot
+12067113	mapa 1	form 221	Cactrot
+12071393	mapa 1	form 221	Cactrot
+12075633	mapa 1	form 237	Hoover
+12080953	mapa 1	form 237	Hoover
+12086793	mapa 1	form 319	Crawler, Crawler, Crawler
+12091393	mapa 1	form 237	Hoover
+12095113	mapa 1	form 319	Crawler, Crawler, Crawler
+12098193	mapa 1	form 237	Hoover
+12101953	mapa 1	form 237	Hoover
+12105913	mapa 1	form 237	Hoover
+12109713	mapa 1	form 221	Cactrot
+12113833	mapa 1	form 237	Hoover
+12117673	mapa 1	form 237	Hoover
+12120833	mapa 1	form 221	Cactrot
+12123993	mapa 1	form 237	Hoover
+12129833	mapa 1	form 237	Hoover
+12133553	mapa 1	form 221	Cactrot
+12137433	mapa 1	form 237	Hoover
+12141833	mapa 1	form 237	Hoover
+12147553	mapa 1	form 237	Hoover
+12151833	mapa 1	form 237	Hoover
+12156713	mapa 1	form 237	Hoover
+12160873	mapa 1	form 319	Crawler, Crawler, Crawler
+12164313	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12167953	mapa 1	form 221	Cactrot
+12172753	mapa 1	form 237	Hoover
+12176953	mapa 1	form 221	Cactrot
+12180753	mapa 1	form 237	Hoover
+12186073	mapa 1	form 221	Cactrot
+12254708	mapa 1	form 221	Cactrot
+12258468	mapa 1	form 237	Hoover
+12262628	mapa 1	form 237	Hoover
+12267548	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12270468	mapa 1	form 221	Cactrot
+12274308	mapa 1	form 237	Hoover
+12280468	mapa 1	form 237	Hoover
+12284908	mapa 1	form 237	Hoover
+12290748	mapa 1	form 319	Crawler, Crawler, Crawler
+12294028	mapa 1	form 237	Hoover
+12301228	mapa 1	form 237	Hoover
+12307428	mapa 1	form 319	Crawler, Crawler, Crawler
+12311468	mapa 1	form 237	Hoover
+12316948	mapa 1	form 237	Hoover
+12322508	mapa 1	form 319	Crawler, Crawler, Crawler
+12326548	mapa 1	form 221	Cactrot
+12330588	mapa 1	form 221	Cactrot
+12334348	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12339028	mapa 1	form 221	Cactrot
+12342508	mapa 1	form 237	Hoover
+12347108	mapa 1	form 221	Cactrot
+12350308	mapa 1	form 237	Hoover
+12356748	mapa 1	form 237	Hoover
+12362068	mapa 1	form 221	Cactrot
+12366788	mapa 1	form 221	Cactrot
+12371628	mapa 1	form 237	Hoover
+12376908	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12380028	mapa 1	form 237	Hoover
+12385948	mapa 1	form 319	Crawler, Crawler, Crawler
+12389788	mapa 1	form 237	Hoover
+12395628	mapa 1	form 319	Crawler, Crawler, Crawler
+12400668	mapa 1	form 237	Hoover
+12405268	mapa 1	form 221	Cactrot
+12410508	mapa 1	form 221	Cactrot
+12414148	mapa 1	form 237	Hoover
+12418548	mapa 1	form 221	Cactrot
+12421828	mapa 1	form 221	Cactrot
+12425588	mapa 1	form 221	Cactrot
+12429588	mapa 1	form 319	Crawler, Crawler, Crawler
+12433788	mapa 1	form 237	Hoover
+12440948	mapa 1	form 237	Hoover
+12446948	mapa 1	form 221	Cactrot
+12452748	mapa 1	form 221	Cactrot
+12457828	mapa 1	form 237	Hoover
+12462828	mapa 1	form 237	Hoover
+12468108	mapa 1	form 237	Hoover
+12471948	mapa 1	form 237	Hoover
+12478908	mapa 1	form 319	Crawler, Crawler, Crawler
+12482708	mapa 1	form 221	Cactrot
+12487308	mapa 1	form 237	Hoover
+12492948	mapa 1	form 237	Hoover
+12496508	mapa 1	form 237	Hoover
+12502108	mapa 1	form 237	Hoover
+12507788	mapa 1	form 221	Cactrot
+12513948	mapa 1	form 221	Cactrot
+12517668	mapa 1	form 237	Hoover
+12522428	mapa 1	form 221	Cactrot
+12527428	mapa 1	form 221	Cactrot
+12530388	mapa 1	form 237	Hoover
+12534068	mapa 1	form 237	Hoover
+12537508	mapa 1	form 221	Cactrot
+12541628	mapa 1	form 237	Hoover
+12547228	mapa 1	form 221	Cactrot
+12550988	mapa 1	form 319	Crawler, Crawler, Crawler
+12553948	mapa 1	form 237	Hoover
+12557468	mapa 1	form 237	Hoover
+12563588	mapa 1	form 237	Hoover
+12569068	mapa 1	form 221	Cactrot
+12574308	mapa 1	form 221	Cactrot
+12577068	mapa 1	form 237	Hoover
+12581948	mapa 1	form 319	Crawler, Crawler, Crawler
+12584788	mapa 1	form 237	Hoover
+12589108	mapa 1	form 221	Cactrot
+12592908	mapa 1	form 237	Hoover
+12596228	mapa 1	form 237	Hoover
+12600308	mapa 1	form 237	Hoover
+12603668	mapa 1	form 237	Hoover
+12608068	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+12612188	mapa 1	form 237	Hoover
+12615988	mapa 1	form 237	Hoover
+12623992	mapa 1	form 221	Cactrot
+12630472	mapa 1	form 319	Crawler, Crawler, Crawler
+12751512	mapa 1	form 335	Zone Eater
+12757632	mapa 1	form 335	Zone Eater
+12781832	mapa 277	form 349	Karkass, Karkass
+12784752	mapa 277	form 353	Wart Puck, Ogor
+12787352	mapa 277	form 350	Tap Dancer, Covert, Covert
+12789512	mapa 277	form 353	Wart Puck, Ogor
+12792712	mapa 277	form 349	Karkass, Karkass
+12795272	mapa 277	form 350	Tap Dancer, Covert, Covert
+12797792	mapa 277	form 349	Karkass, Karkass
+12799752	mapa 277	form 352	Woolly, Woolly, Karkass, Karkass
+12848632	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+12851312	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+12853432	mapa 33	form 274	Test Rider
+12854192	mapa 36	form 281	Mag Roader, Mag Roader, Mag Roader
+12856032	mapa 36	form 281	Mag Roader, Mag Roader, Mag Roader
+12859112	mapa 36	form 280	Mag Roader, Mag Roader, Mag Roader
+12861792	mapa 33	form 273	Red Wolf, Red Wolf, Red Wolf
+12864312	mapa 36	form 281	Mag Roader, Mag Roader, Mag Roader
+12868352	mapa 34	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+12868792	mapa 34	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+12871712	mapa 34	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+12874832	mapa 35	form 276	Wizard, Wizard, Wizard
+12878232	mapa 281	form 255	Kiwok, Ceritops
+12880352	mapa 281	form 256	Kiwok, Poppers, Poppers, Poppers
+12882272	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12884112	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12886112	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12888072	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12890112	mapa 281	form 256	Kiwok, Poppers, Poppers, Poppers
+12892272	mapa 281	form 256	Kiwok, Poppers, Poppers, Poppers
+12894192	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12896032	mapa 281	form 255	Kiwok, Ceritops
+12897952	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12902072	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12904392	mapa 281	form 255	Kiwok, Ceritops
+12907352	mapa 281	form 253	Pug
+12911752	mapa 282	form 258	Anemone, Anemone, Tomb Thumb
+12914352	mapa 282	form 260	Ceritops, Tomb Thumb, Tomb Thumb
+12919472	mapa 281	form 253	Pug
+12922992	mapa 281	form 256	Kiwok, Poppers, Poppers, Poppers
+12931609	mapa 281	form 254	Poppers, Poppers, Poppers, Poppers
+12936369	mapa 283	form 258	Anemone, Anemone, Tomb Thumb
+12940729	mapa 283	form 444	Umaro
+12940929	mapa 283	form 444	Umaro
+12991009	mapa 1	form 114	Crawler, Crawler, Crawler, Crawler
+12992929	mapa 1	form 114	Crawler, Crawler, Crawler, Crawler
+12995689	mapa 1	form 103	Crawler
+12998929	mapa 1	form 103	Crawler
+13002209	mapa 1	form 319	Crawler, Crawler, Crawler
+13005609	mapa 1	form 114	Crawler, Crawler, Crawler, Crawler
+13008769	mapa 1	form 319	Crawler, Crawler, Crawler
+13013369	mapa 1	form 319	Crawler, Crawler, Crawler
+13016409	mapa 1	form 319	Crawler, Crawler, Crawler
+13021409	mapa 1	form 114	Crawler, Crawler, Crawler, Crawler
+13031089	mapa 1	form 201	Chitonid, Gigan Toad, Gigan Toad
+13035489	mapa 1	form 201	Chitonid, Gigan Toad, Gigan Toad
+13038009	mapa 1	form 203	Lunaris, Lunaris
+13043409	mapa 1	form 201	Chitonid, Gigan Toad, Gigan Toad
+13048089	mapa 1	form 201	Chitonid, Gigan Toad, Gigan Toad
+13051329	mapa 1	form 203	Lunaris, Lunaris
+13054009	mapa 1	form 201	Chitonid, Gigan Toad, Gigan Toad
+13106729	mapa 1	form 328	Sprinter, Sprinter, Spek Tor, Spek Tor
+13109809	mapa 1	form 328	Sprinter, Sprinter, Spek Tor, Spek Tor
+13113689	mapa 1	form 328	Sprinter, Sprinter, Spek Tor, Spek Tor
+13117689	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+13121049	mapa 1	form 328	Sprinter, Sprinter, Spek Tor, Spek Tor
+13125449	mapa 1	form 327	TumbleWeed, TumbleWeed, TumbleWeed, TumbleWeed
+13133089	mapa 1	form 203	Lunaris, Lunaris
+13135849	mapa 1	form 201	Chitonid, Gigan Toad, Gigan Toad
+13138529	mapa 1	form 199	Gilomantis, Mesosaur
+13144409	mapa 1	form 194	EarthGuard, Peepers, Peepers
+13151449	mapa 1	form 214	Buffalax, Delta Bug, Delta Bug
+13155329	mapa 1	form 195	Black Drgn
+13162569	mapa 1	form 331	Harpy
+13168729	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+13174689	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+13178569	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+13181769	mapa 1	form 333	Prussian, GloomShell
+13189849	mapa 1	form 220	Maliga, Maliga, Nohrabbit, Nohrabbit
+13195969	mapa 1	form 225	Latimeria, Nohrabbit, Nohrabbit, Nohrabbit
+13202289	mapa 1	form 223	Sand Horse, Maliga, Maliga
+13210569	mapa 1	form 335	Zone Eater
+13219489	mapa 1	form 320	Tyranosaur, Tyranosaur
+13225489	mapa 1	form 320	Tyranosaur, Tyranosaur
+13229809	mapa 1	form 320	Tyranosaur, Tyranosaur
+13234409	mapa 1	form 321	Tyranosaur
+13237569	mapa 1	form 328	Sprinter, Sprinter, Spek Tor, Spek Tor
+13243689	mapa 1	form 321	Tyranosaur
+13247769	mapa 1	form 320	Tyranosaur, Tyranosaur
+13251569	mapa 1	form 321	Tyranosaur
+13259009	mapa 1	form 321	Tyranosaur
+13268194	mapa 1	form 321	Tyranosaur
+13272914	mapa 1	form 321	Tyranosaur
+13277874	mapa 1	form 321	Tyranosaur
+13283114	mapa 1	form 321	Tyranosaur
+13288714	mapa 1	form 322	Brachosaur
+13371434	mapa 317	form 314	Allosaurus, Parasite, Parasite, Parasite
+13377234	mapa 317	form 312	Barb-e, Critic
+13380434	mapa 317	form 312	Barb-e, Critic
+13383794	mapa 317	form 312	Barb-e, Critic
+13388434	mapa 317	form 314	Allosaurus, Parasite, Parasite, Parasite
+13400834	mapa 317	form 314	Allosaurus, Parasite, Parasite, Parasite
+13405034	mapa 317	form 312	Barb-e, Critic
+13408474	mapa 317	form 312	Barb-e, Critic
+13412474	mapa 317	form 312	Barb-e, Critic
+13416754	mapa 317	form 460	Curley, Larry, Moe
+13417634	mapa 317	form 460	Curley, Larry, Moe
+13420954	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13423274	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13425354	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13427874	mapa 322	form 317	Barb-e, Samurai, Suriander
+13430394	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13432954	mapa 322	form 317	Barb-e, Samurai, Suriander
+13435634	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13438114	mapa 322	form 309	Rain Man, Rain Man
+13440034	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13442594	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13444834	mapa 322	form 309	Rain Man, Rain Man
+13447394	mapa 322	form 317	Barb-e, Samurai, Suriander
+13449994	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13452234	mapa 322	form 317	Barb-e, Samurai, Suriander
+13454354	mapa 322	form 317	Barb-e, Samurai, Suriander
+13456634	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13459434	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13461474	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13463514	mapa 322	form 317	Barb-e, Samurai, Suriander
+13466034	mapa 322	form 309	Rain Man, Rain Man
+13468474	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13470914	mapa 322	form 310	Samurai, Rain Man, Rain Man
+13473234	mapa 322	form 317	Barb-e, Samurai, Suriander
+13475314	mapa 322	form 318	Suriander, Pan Dora, Parasite, Parasite
+13479114	mapa 322	form 309	Rain Man, Rain Man
+13487354	mapa 144	form 310	Samurai, Rain Man, Rain Man
+13492674	mapa 321	form 310	Samurai, Rain Man, Rain Man
+13494794	mapa 321	form 309	Rain Man, Rain Man
+13497354	mapa 321	form 309	Rain Man, Rain Man
+13500554	mapa 321	form 310	Samurai, Rain Man, Rain Man
+13503274	mapa 321	form 309	Rain Man, Rain Man
+13510634	mapa 320	form 311	PlutoArmor, PlutoArmor
+13511434	mapa 320	form 137	Io
+13512834	mapa 320	form 137	Io
+13515794	mapa 320	form 311	PlutoArmor, PlutoArmor
+13516874	mapa 320	form 311	PlutoArmor, PlutoArmor
+13518594	mapa 320	form 311	PlutoArmor, PlutoArmor
+13521234	mapa 320	form 313	PlutoArmor, Sky Cap
+13524474	mapa 319	form 311	PlutoArmor, PlutoArmor
+13527914	mapa 319	form 313	PlutoArmor, Sky Cap
+13536234	mapa 126	form 309	Rain Man, Rain Man
+13538034	mapa 126	form 309	Rain Man, Rain Man
+13554674	mapa 126	form 462	Wrexsoul, SoulSaver, SoulSaver
+13555954	mapa 126	form 462	Wrexsoul, SoulSaver, SoulSaver
+13689767	mapa 1	form 319	Crawler, Crawler, Crawler
+13697087	mapa 1	form 223	Sand Horse, Maliga, Maliga
+13701167	mapa 62	form 229	Cruller, Humpty, Humpty
+13704767	mapa 64	form 230	Humpty, Humpty, Humpty, Humpty
+13707167	mapa 64	form 233	Dante
+13710367	mapa 64	form 230	Humpty, Humpty, Humpty, Humpty
+13712447	mapa 64	form 230	Humpty, Humpty, Humpty, Humpty
+13714247	mapa 64	form 233	Dante
+13716607	mapa 64	form 230	Humpty, Humpty, Humpty, Humpty
+13718367	mapa 64	form 230	Humpty, Humpty, Humpty, Humpty
+13720367	mapa 64	form 234	Drop, Drop, Drop
+13723127	mapa 63	form 233	Dante
+13733487	mapa 401	form 307	Enuo, Goblin, Figaliz
+13735807	mapa 401	form 306	Enuo, Enuo
+13738927	mapa 401	form 307	Enuo, Goblin, Figaliz
+13740367	mapa 401	form 306	Enuo, Enuo
+13742567	mapa 401	form 306	Enuo, Enuo
+13745487	mapa 401	form 306	Enuo, Enuo
+13748527	mapa 401	form 307	Enuo, Goblin, Figaliz
+13752407	mapa 401	form 483	Master Pug
+13753527	mapa 401	form 483	Master Pug
+13757247	mapa 401	form 306	Enuo, Enuo
+13758407	mapa 401	form 306	Enuo, Enuo
+13761127	mapa 401	form 306	Enuo, Enuo
+13764367	mapa 401	form 307	Enuo, Goblin, Figaliz
+13769087	mapa 401	form 306	Enuo, Enuo
+13773167	mapa 401	form 306	Enuo, Enuo
+13777967	mapa 401	form 306	Enuo, Enuo
+13779447	mapa 401	form 306	Enuo, Enuo
+13782407	mapa 401	form 306	Enuo, Enuo
+13782967	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13784567	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13787727	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13791127	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13792887	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13795007	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13795887	mapa 401	form 307	Enuo, Goblin, Figaliz
+13798647	mapa 401	form 307	Enuo, Goblin, Figaliz
+13802847	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13806487	mapa 407	form 317	Barb-e, Samurai, Suriander
+13808927	mapa 407	form 317	Barb-e, Samurai, Suriander
+13816887	mapa 406	form 304	Boxed Set
+13818207	mapa 406	form 304	Boxed Set
+13820407	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13822327	mapa 406	form 304	Boxed Set
+13824687	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13827007	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13828927	mapa 406	form 304	Boxed Set
+13830967	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13833527	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13835767	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13838167	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13840607	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13842847	mapa 406	form 305	Lethal Wpn
+13847567	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13850127	mapa 406	form 308	Boxed Set, Boxed Set, Boxed Set, Boxed Set
+13853047	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13862047	mapa 406	form 305	Lethal Wpn
+13863767	mapa 406	form 304	Boxed Set
+13867247	mapa 407	form 301	Goblin, Goblin
+13872726	mapa 407	form 317	Barb-e, Samurai, Suriander
+13875206	mapa 407	form 317	Barb-e, Samurai, Suriander
+13880046	mapa 406	form 465	KatanaSoul
+13880366	mapa 406	form 465	KatanaSoul
+13885206	mapa 406	form 304	Boxed Set
+13887926	mapa 406	form 305	Lethal Wpn
+13896126	mapa 406	form 305	Lethal Wpn
+13901046	mapa 408	form 371	Blue Drgn
+13901326	mapa 408	form 371	Blue Drgn
+13939246	mapa 406	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+13941926	mapa 407	form 302	Goblin, Figaliz, Figaliz
+13945966	mapa 401	form 306	Enuo, Enuo
+13948806	mapa 401	form 302	Goblin, Figaliz, Figaliz
+13951726	mapa 401	form 306	Enuo, Enuo
+13953966	mapa 401	form 306	Enuo, Enuo
+13959726	mapa 1	form 239	Bogy, Bogy
+13978446	mapa 231	form 368	Dirt Drgn
+13987846	mapa 225	form 107	Harvester
+13989726	mapa 225	form 107	Harvester
+13993126	mapa 179	form 263	Borras
+13995286	mapa 179	form 267	Ursus, Punisher
+13997606	mapa 179	form 267	Ursus, Punisher
+13999726	mapa 179	form 267	Ursus, Punisher
+14001606	mapa 179	form 267	Ursus, Punisher
+14004326	mapa 176	form 262	Punisher, Scrapper, Punisher
+14009206	mapa 179	form 263	Borras
+14009766	mapa 179	form 367	Storm Drgn
+14014966	mapa 179	form 367	Storm Drgn
+14016566	mapa 179	form 367	Storm Drgn
+14021126	mapa 179	form 263	Borras
+14128126	mapa 405	form 296	Slatter, Warlock, Eland
+14130686	mapa 405	form 296	Slatter, Warlock, Eland
+14135566	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14142446	mapa 404	form 294	Hipocampus, Hipocampus, Hipocampus
+14145206	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14147806	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14155806	mapa 405	form 296	Slatter, Warlock, Eland
+14160086	mapa 404	form 291	Opinicus, Opinicus
+14163046	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14166606	mapa 404	form 294	Hipocampus, Hipocampus, Hipocampus
+14170326	mapa 405	form 296	Slatter, Warlock, Eland
+14173486	mapa 404	form 292	Displayer
+14177486	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14179166	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14181126	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14188763	mapa 404	form 291	Opinicus, Opinicus
+14193763	mapa 405	form 297	Slatter, Slatter
+14196443	mapa 404	form 292	Displayer
+14200683	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14204483	mapa 404	form 291	Opinicus, Opinicus
+14206323	mapa 404	form 291	Opinicus, Opinicus
+14210763	mapa 404	form 292	Displayer
+14213403	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14215843	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14219963	mapa 404	form 292	Displayer
+14224963	mapa 404	form 294	Hipocampus, Hipocampus, Hipocampus
+14231683	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14238523	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14242163	mapa 405	form 298	Warlock, Cluck, Cluck, Eland, Eland
+14244323	mapa 405	form 298	Warlock, Cluck, Cluck, Eland, Eland
+14250843	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14254123	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14260603	mapa 404	form 291	Opinicus, Opinicus
+14261603	mapa 404	form 294	Hipocampus, Hipocampus, Hipocampus
+14264043	mapa 404	form 294	Hipocampus, Hipocampus, Hipocampus
+14271683	mapa 404	form 293	Opinicus, Hipocampus, Eland
+14274843	mapa 404	form 291	Opinicus, Opinicus
+14297363	mapa 405	form 298	Warlock, Cluck, Cluck, Eland, Eland
+14298043	mapa 405	form 464	Hidon, Hidonite, Hidonite, Hidonite, Hidonite
+14306443	mapa 405	form 464	Hidon, Hidonite, Hidonite, Hidonite, Hidonite
+14307883	mapa 405	form 464	Hidon, Hidonite, Hidonite, Hidonite, Hidonite
+14333123	mapa 363	form 362	L.40 Magic, L.20 Magic, L.20 Magic
+14336123	mapa 363	form 362	L.40 Magic, L.20 Magic, L.20 Magic
+14339283	mapa 363	form 173	L.30 Magic, L.30 Magic, L.30 Magic
+14342003	mapa 363	form 355	Magic Urn, Magic Urn
+14344603	mapa 363	form 171	L.10 Magic, L.20 Magic
+14345803	mapa 363	form 173	L.30 Magic, L.30 Magic, L.30 Magic
+14347523	mapa 363	form 173	L.30 Magic, L.30 Magic, L.30 Magic
+14350643	mapa 363	form 362	L.40 Magic, L.20 Magic, L.20 Magic
+14352323	mapa 363	form 171	L.10 Magic, L.20 Magic
+14354563	mapa 363	form 171	L.10 Magic, L.20 Magic
+14358963	mapa 363	form 171	L.10 Magic, L.20 Magic
+14360883	mapa 363	form 171	L.10 Magic, L.20 Magic
+14363483	mapa 363	form 362	L.40 Magic, L.20 Magic, L.20 Magic
+14364563	mapa 363	form 171	L.10 Magic, L.20 Magic
+14366443	mapa 363	form 171	L.10 Magic, L.20 Magic
+14448883	mapa 361	form 480	L.80 Magic, L.80 Magic
+14453603	mapa 361	form 394	L.90 Magic, L.80 Magic
+14457203	mapa 361	form 472	L.90 Magic, L.60 Magic
+14461643	mapa 361	form 394	L.90 Magic, L.80 Magic
+14462603	mapa 361	form 394	L.90 Magic, L.80 Magic
+14464963	mapa 361	form 394	L.90 Magic, L.80 Magic
+14469283	mapa 361	form 394	L.90 Magic, L.80 Magic
+14475403	mapa 360	form 364	L.60 Magic, L.30 Magic, L.10 Magic, L.10 Magic
+14476403	mapa 360	form 355	Magic Urn, Magic Urn
+14478083	mapa 360	form 355	Magic Urn, Magic Urn
+14481443	mapa 360	form 466	L.70 Magic, L.70 Magic, L.50 Magic
+14484443	mapa 360	form 365	L.70 Magic, L.50 Magic, L.40 Magic
+14488723	mapa 360	form 466	L.70 Magic, L.70 Magic, L.50 Magic
+14489563	mapa 360	form 466	L.70 Magic, L.70 Magic, L.50 Magic
+14493243	mapa 360	form 466	L.70 Magic, L.70 Magic, L.50 Magic
+14493763	mapa 360	form 466	L.70 Magic, L.70 Magic, L.50 Magic
+14497643	mapa 360	form 466	L.70 Magic, L.70 Magic, L.50 Magic
+14518235	mapa 368	form 481	White Drgn
+14519315	mapa 368	form 481	White Drgn
+14558915	mapa 364	form 354	MagiMaster
+14559395	mapa 364	form 354	MagiMaster
+14586035	mapa 300	form 433	Presenter, Whelk Head
+14587715	mapa 300	form 433	Presenter, Whelk Head
+14616355	mapa 282	form 235	Pugs, Pugs, Pugs
+14676795	mapa 315	form 336	Phase, Phase
+14679835	mapa 315	form 336	Phase, Phase
+14683795	mapa 313	form 337	Trixter, Trixter, Trixter
+14690075	mapa 315	form 338	Phase, Parasoul, Necromancr, Necromancr
+14696115	mapa 315	form 338	Phase, Parasoul, Necromancr, Necromancr
+14698515	mapa 315	form 338	Phase, Parasoul, Necromancr, Necromancr
+14703795	mapa 315	form 372	Red Dragon
+14704915	mapa 315	form 372	Red Dragon
+14707515	mapa 315	form 339	Trixter, Trixter, Necromancr
+14710195	mapa 315	form 339	Trixter, Trixter, Necromancr
+14714595	mapa 315	form 336	Phase, Phase
+14720315	mapa 313	form 340	Sea Flower, Sea Flower, Sea Flower, Sea Flower, Sea Flower
+14778075	mapa 1	form 463	Doom Gaze
+14778955	mapa 1	form 463	Doom Gaze
+14827120	mapa 298	form 246	Osteosaur
+14828040	mapa 298	form 246	Osteosaur
+14829520	mapa 298	form 246	Osteosaur
+14831400	mapa 298	form 244	Orog, Orog
+14978400	mapa 334	form 272	Brontaur, Evil Oscar
+14983280	mapa 303	form 329	GtBehemoth, Evil Oscar, Vectaur
+14988360	mapa 304	form 425	Dark Force, Dark Force
+14993480	mapa 304	form 425	Dark Force, Dark Force
+14997320	mapa 304	form 425	Dark Force, Dark Force
+15001320	mapa 304	form 425	Dark Force, Dark Force
+15007400	mapa 304	form 428	Outsider, Outsider, Madam
+15013320	mapa 304	form 428	Outsider, Outsider, Madam
+15018160	mapa 304	form 428	Outsider, Outsider, Madam
+15028320	mapa 292	form 415	Dueller, Fortis
+15037560	mapa 292	form 415	Dueller, Fortis
+15042520	mapa 292	form 415	Dueller, Fortis
+15046920	mapa 292	form 401	Junk, Junk, Junk
+15070000	mapa 334	form 271	Vectaur, Vectaur, Vectaur, Vectaur
+15073000	mapa 334	form 329	GtBehemoth, Evil Oscar, Vectaur
+15076480	mapa 338	form 330	Evil Oscar, Evil Oscar, Evil Oscar
+15091800	mapa 331	form 427	Hemophyte, Retainer
+15092160	mapa 331	form 482	Atma
+15098720	mapa 331	form 482	Atma
+15098840	mapa 331	form 482	Atma
+15101920	mapa 331	form 427	Hemophyte, Retainer
+15104360	mapa 331	form 427	Hemophyte, Retainer
+15108520	mapa 331	form 427	Hemophyte, Retainer
+15112520	mapa 329	form 429	Mover, Mover, Mover
+15118240	mapa 334	form 272	Brontaur, Evil Oscar
+15141507	mapa 352	form 413	Sky Base, IronHitman, IronHitman, IronHitman, IronHitman
+15144507	mapa 352	form 397	Prometheus
+15148467	mapa 352	form 397	Prometheus
+15152187	mapa 352	form 395	Innoc, Fortis
+15156507	mapa 352	form 397	Prometheus
+15183227	mapa 352	form 395	Innoc, Fortis
+15189427	mapa 295	form 300	Doom Drgn
+15219867	mapa 410	form 484	Inferno, Striker, Rough
+15219987	mapa 410	form 484	Inferno, Striker, Rough
+15226387	mapa 293	form 227	Land Worm
+15229987	mapa 293	form 227	Land Worm
+15240387	mapa 354	form 370	Skull Drgn
+15244387	mapa 354	form 370	Skull Drgn
+15244547	mapa 354	form 370	Skull Drgn
+15250587	mapa 294	form 212	Vectagoyle, Vectagoyle
+15254787	mapa 294	form 212	Vectagoyle, Vectagoyle
+15261227	mapa 335	form 369	Gold Drgn
+15262107	mapa 335	form 369	Gold Drgn
+15320467	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+15332067	mapa 1	form 197	Mesosaur, Mesosaur
+15557178	mapa 1	form 220	Maliga, Maliga, Nohrabbit, Nohrabbit
+15686458	mapa 1	form 192	Peepers, Peepers
+15687498	mapa 1	form 192	Peepers, Peepers
+15775538	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+15777298	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+15778058	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15779858	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15783138	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+15791618	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15793098	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15794258	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15795778	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15797618	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15798738	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15804538	mapa 32	form 274	Test Rider
+15805978	mapa 32	form 274	Test Rider
+15810218	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15815498	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15818858	mapa 32	form 273	Red Wolf, Red Wolf, Red Wolf
+15826444	mapa 32	form 275	Nastidon, Red Wolf, Red Wolf
+15828284	mapa 32	form 274	Test Rider
+15828884	mapa 32	form 274	Test Rider
+15830804	mapa 32	form 274	Test Rider
+15907084	mapa 1	form 335	Zone Eater
+15911404	mapa 276	form 350	Tap Dancer, Covert, Covert
+15917604	mapa 276	form 350	Tap Dancer, Covert, Covert
+15924804	mapa 276	form 353	Wart Puck, Ogor
+15930884	mapa 276	form 352	Woolly, Woolly, Karkass, Karkass
+15935684	mapa 276	form 349	Karkass, Karkass
+15939204	mapa 276	form 349	Karkass, Karkass
+15946524	mapa 276	form 353	Wart Puck, Ogor
+15951204	mapa 276	form 349	Karkass, Karkass
+15964404	mapa 276	form 349	Karkass, Karkass
+15972564	mapa 276	form 349	Karkass, Karkass
+15979244	mapa 276	form 353	Wart Puck, Ogor
+15981804	mapa 276	form 353	Wart Puck, Ogor
+16030884	mapa 225	form 105	SlamDancer
+16034764	mapa 221	form 109	Harvester, Gabbldegak, Gabbldegak
+16037564	mapa 179	form 265	Ursus
+16039404	mapa 179	form 265	Ursus
+16041324	mapa 179	form 265	Ursus
+16043404	mapa 179	form 265	Ursus
+16045564	mapa 179	form 267	Ursus, Punisher
+16047844	mapa 179	form 267	Ursus, Punisher
+16049484	mapa 179	form 267	Ursus, Punisher
+16051324	mapa 179	form 265	Ursus
+16054844	mapa 176	form 266	Luridan, Luridan, Luridan, Luridan, Luridan, Luridan
+16056804	mapa 176	form 263	Borras
+16058964	mapa 176	form 263	Borras
+16062724	mapa 176	form 266	Luridan, Luridan, Luridan, Luridan, Luridan, Luridan
+16064724	mapa 176	form 262	Punisher, Scrapper, Punisher
+16115804	mapa 1	form 220	Maliga, Maliga, Nohrabbit, Nohrabbit
+16120404	mapa 87	form 125	Commander, Commander, Commander
+16121444	mapa 87	form 125	Commander, Commander, Commander
+16122644	mapa 87	form 125	Commander, Commander, Commander
+16125204	mapa 87	form 125	Commander, Commander, Commander
+16128804	mapa 87	form 373	Vector Pup, Vector Pup, Commander
+16132016	mapa 87	form 373	Vector Pup, Vector Pup, Commander
+16132456	mapa 87	form 125	Commander, Commander, Commander
+16134136	mapa 87	form 125	Commander, Commander, Commander
+16142096	mapa 1	form 222	Sand Horse, Sand Horse
+16151456	mapa 401	form 302	Goblin, Figaliz, Figaliz
+16156696	mapa 401	form 302	Goblin, Figaliz, Figaliz
+16164456	mapa 401	form 307	Enuo, Goblin, Figaliz
+16168776	mapa 401	form 307	Enuo, Goblin, Figaliz
+16173056	mapa 401	form 306	Enuo, Enuo
+16188376	mapa 407	form 317	Barb-e, Samurai, Suriander
+16200856	mapa 407	form 317	Barb-e, Samurai, Suriander
+16204536	mapa 406	form 304	Boxed Set
+16205776	mapa 406	form 304	Boxed Set
+16228616	mapa 406	form 305	Lethal Wpn
+16249136	mapa 406	form 305	Lethal Wpn
+16253616	mapa 407	form 302	Goblin, Figaliz, Figaliz
+16258816	mapa 401	form 306	Enuo, Enuo
+16259856	mapa 401	form 306	Enuo, Enuo
+16262656	mapa 401	form 306	Enuo, Enuo
+16265656	mapa 401	form 307	Enuo, Goblin, Figaliz
+16268296	mapa 401	form 302	Goblin, Figaliz, Figaliz
+16281336	mapa 1	form 41	Lobo, Guard, Guard
+16284056	mapa 1	form 51	CrassHoppr, CrassHoppr, CrassHoppr
+16286336	mapa 1	form 62	Doberman, Doberman, Doberman
+16289536	mapa 1	form 64	HeavyArmor
+16292616	mapa 1	form 74	Whisper, Whisper, Whisper, Whisper
+16294496	mapa 1	form 82	Guard
+16297136	mapa 1	form 88	HeavyArmor, Trooper, Trooper
+16299456	mapa 1	form 99	Vulture, Vulture
+16301976	mapa 1	form 110	HadesGigas, Harvester
+16305816	mapa 1	form 116	Garm, Garm, Commando
+16308656	mapa 1	form 120	General, Pipsqueak, Pipsqueak
+16311296	mapa 1	form 128	Nastidon, Nastidon
+16313616	mapa 1	form 143	Ralph, Ralph
+16315776	mapa 1	form 148	Joker, Joker, Joker
+16320976	mapa 1	form 159	Balloon, Balloon, Balloon, Balloon, Balloon, Balloon
+16324056	mapa 1	form 167	Mandrake, Mandrake, Mandrake
+16327096	mapa 1	form 175	Sky Armor, Sky Armor, Spit Fire
+16330096	mapa 1	form 176	Sky Armor, Spit Fire
+16332496	mapa 1	form 191	Baskervor, Baskervor
+16334656	mapa 1	form 197	Mesosaur, Mesosaur
+16337256	mapa 1	form 203	Lunaris, Lunaris
+16342416	mapa 1	form 212	Vectagoyle, Vectagoyle
+16345016	mapa 1	form 223	Sand Horse, Maliga, Maliga
+16347736	mapa 1	form 229	Cruller, Humpty, Humpty
+16349936	mapa 1	form 239	Bogy, Bogy
+16352336	mapa 1	form 247	PowerDemon
+16355256	mapa 1	form 255	Kiwok, Ceritops
+16358656	mapa 1	form 262	Punisher, Scrapper, Punisher
+16362176	mapa 1	form 271	Vectaur, Vectaur, Vectaur, Vectaur
+16368776	mapa 1	form 272	Brontaur, Evil Oscar
+16371976	mapa 1	form 281	Mag Roader, Mag Roader, Mag Roader
+16375496	mapa 1	form 288	Dahling, Dahling
+16380096	mapa 1	form 303	Boxed Set, Boxed Set, Figaliz, Figaliz
+16383576	mapa 1	form 311	PlutoArmor, PlutoArmor
+16389416	mapa 1	form 318	Suriander, Pan Dora, Parasite, Parasite
+16393216	mapa 1	form 321	Tyranosaur
+16397736	mapa 1	form 328	Guard, Guard, Guard, Guard
+16404816	mapa 1	form 343	Aquila, Chaos Drgn, Chaos Drgn
+16408696	mapa 1	form 349	Karkass, Karkass
+16411096	mapa 1	form 355	Guard, Guard
+16414096	mapa 1	form 360	Rhinox, Rhinox
+16416536	mapa 1	form 373	Vector Pup, Vector Pup, Commander
+16419176	mapa 1	form 376	Gold Bear, Primordite
+16422496	mapa 1	form 395	Innoc, Fortis
+16425016	mapa 1	form 404	ProtoArmor, Pipsqueak, Pipsqueak
+16430256	mapa 1	form 415	Dueller, Fortis
+16434096	mapa 1	form 416	Commando, Commando, Commando, Commando
+16436976	mapa 1	form 425	Dark Force, Dark Force
+16441256	mapa 1	form 424	SrBehemoth
+16447896	mapa 1	form 481	White Drgn
+16451176	mapa 1	form 2	Guard, Guard
+16454176	mapa 1	form 14	Were-Rat, Were-Rat, Were-Rat
+16456776	mapa 1	form 23	GreaseMonk, GreaseMonk
+16459016	mapa 1	form 26	Repo Man, Vaporite
+16461456	mapa 1	form 35	Pterodon, Pterodon
+16464016	mapa 1	form 44	Were-Rat, Repo Man
+16466496	mapa 1	form 55	Beakor, Rhobite, Rhobite
+16468656	mapa 1	form 62	Doberman, Doberman, Doberman
+16471176	mapa 1	form 70	Whisper, Whisper, Hazer
+16474216	mapa 1	form 77	Bomb
+16476936	mapa 1	form 81	Whisper, Hazer, Hazer, Hazer
+16479416	mapa 1	form 88	HeavyArmor, Trooper, Trooper
+16481416	mapa 1	form 102	HadesGigas
+16483776	mapa 1	form 104	Gabbldegak, Gabbldegak, Gabbldegak, Gabbldegak
+16486136	mapa 1	form 116	Garm, Garm, Commando
+16488616	mapa 1	form 123	Chaser, Pipsqueak, Pipsqueak, Pipsqueak
+16491216	mapa 1	form 128	Nastidon, Nastidon
+16494816	mapa 1	form 137	Io
+16497056	mapa 1	form 146	WeedFeeder, WeedFeeder, WeedFeeder
+16499696	mapa 1	form 156	Lich, Lich, Lich
+16502576	mapa 1	form 162	Cephaler, Baskervor
+16506656	mapa 1	form 175	Guard, Guard, Guard
+16508776	mapa 1	form 182	Apokryphos, Apokryphos, Apokryphos
+16511296	mapa 1	form 191	Baskervor, Baskervor
+16513656	mapa 1	form 199	Guard, Guard
+16516616	mapa 1	form 207	HermitCrab, HermitCrab, Pm Stalker
+16519376	mapa 1	form 214	Buffalax, Delta Bug, Delta Bug
+16523496	mapa 1	form 221	Cactrot
+16526056	mapa 1	form 229	Cruller, Humpty, Humpty
+16528616	mapa 1	form 238	Harpiai, Deep Eye, Deep Eye
+16531056	mapa 1	form 244	Guard, Guard
+16533856	mapa 1	form 250	Guard, Guard
+16537576	mapa 1	form 261	Luridan, Luridan, Luridan
+16541736	mapa 1	form 270	Rhyos
+16546776	mapa 1	form 277	Wizard, Wizard, Psychot, Psychot, Psychot
+16551776	mapa 1	form 285	Vindr, Vindr, Wild Cat, Crusher, Crusher
+16553896	mapa 1	form 292	Displayer
+16559456	mapa 1	form 301	Goblin, Goblin
+16561696	mapa 1	form 309	Rain Man, Rain Man
+16565776	mapa 1	form 317	Barb-e, Samurai, Suriander
+16571936	mapa 1	form 323	Mantodea, Sprinter, Spek Tor, Spek Tor
+16574976	mapa 1	form 333	Prussian, GloomShell
+16579216	mapa 1	form 338	Phase, Parasoul, Necromancr, Necromancr
+16583616	mapa 1	form 349	Karkass, Karkass
+16587616	mapa 1	form 353	Wart Puck, Ogor
+16594416	mapa 1	form 360	Guard, Guard
+16597096	mapa 1	form 373	Vector Pup, Vector Pup, Commander
+16599856	mapa 1	form 376	Gold Bear, Primordite
+16604776	mapa 1	form 395	Innoc, Fortis
+16608576	mapa 1	form 401	Junk, Junk, Junk
+16611456	mapa 1	form 413	Sky Base, IronHitman, IronHitman, IronHitman, IronHitman
+16614056	mapa 1	form 416	Commando, Commando, Commando, Commando
+16617456	mapa 1	form 429	Mover, Mover, Mover
+16622736	mapa 1	form 424	SrBehemoth
+16629456	mapa 1	form 481	White Drgn
+16632496	mapa 1	form 0	Lobo
+16634856	mapa 1	form 11	Areneid, Areneid, Areneid
+16637496	mapa 1	form 23	GreaseMonk, GreaseMonk
+16640296	mapa 1	form 28	Trilium, Tusker, Cirpius, Cirpius
+16642816	mapa 1	form 38	Nautiloid, Exocite
+16644976	mapa 1	form 44	Were-Rat, Repo Man
+16647296	mapa 1	form 53	Beakor
+16649559	mapa 1	form 62	Doberman, Doberman, Doberman
+16651959	mapa 1	form 68	Ghost, Poplium, Poplium
+16654999	mapa 1	form 74	Whisper, Whisper, Whisper, Whisper
+16657839	mapa 1	form 85	StillGoing, StillGoing, StillGoing
+16660319	mapa 1	form 92	Bounty Man, Trooper, Trooper
+16663359	mapa 1	form 100	Vulture, Iron Fist
+16670879	mapa 1	form 216	Bloompire, Bloompire
+16673119	mapa 1	form 213	Buffalax
+16675879	mapa 1	form 213	Buffalax
+16679279	mapa 1	form 215	Bloompire, Bloompire, Lizard
+16689359	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+16694079	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+16697439	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+16701759	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+16706479	mapa 1	form 334	GloomShell, GloomShell, GloomShell
+16711999	mapa 1	form 333	Prussian, GloomShell
+16812239	mapa 413	form 575	Scullion
+16813999	mapa 413	form 575	Woolly
+16815999	mapa 413	form 575	Woolly
+16818199	mapa 413	form 575	Chupon
+16819999	mapa 413	form 575	Rhyos
+16823399	mapa 413	form 575	Rhyos
+16826759	mapa 413	form 575	Allosaurus
+16827159	mapa 413	form 575	Chupon
+16828039	mapa 413	form 575	Chupon
+16835279	mapa 413	form 575	Rhyos
+16841359	mapa 413	form 575	Dark Force
+16843839	mapa 413	form 575	Sky Base
+16848799	mapa 413	form 575	Madam
+16867399	mapa 413	form 575	Steroidite
+16867799	mapa 413	form 575	Chupon
+16868239	mapa 413	form 575	Chupon
+16870839	mapa 413	form 575	Hoover
+16873359	mapa 413	form 575	Hoover
+16874199	mapa 413	form 575	Chupon
+16878639	mapa 413	form 575	Opinicus
+16882759	mapa 413	form 575	Borras
+16883599	mapa 413	form 575	Chupon
+16889599	mapa 413	form 575	SrBehemoth
+16901439	mapa 413	form 575	Covert
+16902279	mapa 413	form 575	Chupon
+16907359	mapa 413	form 575	Doom Drgn
+16908199	mapa 413	form 575	Chupon
+16913039	mapa 1	form 241	Deep Eye, Muus, Muus, Deep Eye
+16919839	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16922119	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16924559	mapa 1	form 195	Black Drgn
+16926839	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16929479	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16931839	mapa 1	form 195	Black Drgn
+16934879	mapa 1	form 195	Black Drgn
+16937239	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16939759	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16942399	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16945639	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16947679	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16950119	mapa 1	form 194	EarthGuard, Peepers, Peepers
+16957079	mapa 1	form 192	Peepers, Peepers
+16959839	mapa 1	form 193	Peepers, Peepers, Peepers
+16962079	mapa 1	form 193	Peepers, Peepers, Peepers
+16964599	mapa 1	form 193	Peepers, Peepers, Peepers
+16966759	mapa 1	form 193	Peepers, Peepers, Peepers
+16968959	mapa 1	form 193	Peepers, Peepers, Peepers
+16971239	mapa 1	form 192	Peepers, Peepers
+16973519	mapa 1	form 192	Peepers, Peepers
+16975879	mapa 1	form 193	Peepers, Peepers, Peepers
+16978159	mapa 1	form 192	Peepers, Peepers
+16980799	mapa 1	form 192	Peepers, Peepers
+16983319	mapa 1	form 193	Peepers, Peepers, Peepers
+16985519	mapa 1	form 192	Peepers, Peepers
+16988039	mapa 1	form 193	Peepers, Peepers, Peepers
+16990759	mapa 1	form 192	Peepers, Peepers
+16993399	mapa 1	form 192	Peepers, Peepers
+16996359	mapa 1	form 192	Peepers, Peepers
+16998879	mapa 1	form 193	Peepers, Peepers, Peepers
+17001239	mapa 1	form 193	Peepers, Peepers, Peepers
+17003919	mapa 1	form 193	Peepers, Peepers, Peepers
+17006399	mapa 1	form 192	Peepers, Peepers
+17008759	mapa 1	form 193	Peepers, Peepers, Peepers
+17011359	mapa 1	form 193	Peepers, Peepers, Peepers
+17013879	mapa 1	form 193	Peepers, Peepers, Peepers
+17016239	mapa 1	form 193	Peepers, Peepers, Peepers
+17018719	mapa 1	form 193	Peepers, Peepers, Peepers
+17020959	mapa 1	form 192	Peepers, Peepers
+17022999	mapa 1	form 192	Peepers, Peepers
+17025599	mapa 1	form 192	Peepers, Peepers
+17027839	mapa 1	form 193	Peepers, Peepers, Peepers
+17030359	mapa 1	form 192	Peepers, Peepers
+17032719	mapa 1	form 192	Peepers, Peepers
+17035079	mapa 1	form 192	Peepers, Peepers
+17037359	mapa 1	form 192	Peepers, Peepers
+17039719	mapa 1	form 192	Peepers, Peepers
+17041719	mapa 1	form 192	Peepers, Peepers
+17044279	mapa 1	form 193	Peepers, Peepers, Peepers
+17046519	mapa 1	form 192	Peepers, Peepers
+17049199	mapa 1	form 193	Peepers, Peepers, Peepers
+17051319	mapa 1	form 192	Peepers, Peepers
+17053919	mapa 1	form 193	Peepers, Peepers, Peepers
+17056159	mapa 1	form 192	Peepers, Peepers
+17058599	mapa 1	form 192	Peepers, Peepers
+17061399	mapa 1	form 193	Peepers, Peepers, Peepers
+17063519	mapa 1	form 192	Peepers, Peepers
+17065639	mapa 1	form 193	Peepers, Peepers, Peepers
+17068279	mapa 1	form 192	Peepers, Peepers
+17070999	mapa 1	form 192	Peepers, Peepers
+17073759	mapa 1	form 193	Peepers, Peepers, Peepers
+17075999	mapa 1	form 192	Peepers, Peepers
+17078319	mapa 1	form 193	Peepers, Peepers, Peepers
+17081199	mapa 1	form 193	Peepers, Peepers, Peepers
+17083839	mapa 1	form 193	Peepers, Peepers, Peepers
+17086439	mapa 1	form 192	Peepers, Peepers
+17088919	mapa 1	form 192	Peepers, Peepers
+17091719	mapa 1	form 193	Peepers, Peepers, Peepers
+17094399	mapa 1	form 193	Peepers, Peepers, Peepers
+17096839	mapa 1	form 192	Peepers, Peepers
+17099279	mapa 1	form 193	Peepers, Peepers, Peepers
+17101599	mapa 1	form 192	Peepers, Peepers
+17104279	mapa 1	form 193	Peepers, Peepers, Peepers
+17106359	mapa 1	form 193	Peepers, Peepers, Peepers
+17108799	mapa 1	form 192	Peepers, Peepers
+17111359	mapa 1	form 192	Peepers, Peepers
+17113679	mapa 1	form 193	Peepers, Peepers, Peepers
+17116079	mapa 1	form 192	Peepers, Peepers
+17235139	mapa 334	form 272	Brontaur, Evil Oscar
+17239539	mapa 304	form 428	Outsider, Outsider, Madam
+17243379	mapa 334	form 272	Brontaur, Evil Oscar
+17250339	mapa 338	form 282	Brontaur, Brontaur
+17254459	mapa 331	form 427	Hemophyte, Retainer
+17259099	mapa 329	form 430	Steroidite
+17261699	mapa 329	form 429	Mover, Mover, Mover
+17267019	mapa 334	form 272	Brontaur, Evil Oscar
+17271259	mapa 292	form 414	IronHitman, IronHitman, IronHitman
+17278099	mapa 352	form 397	Prometheus
+17282939	mapa 352	form 397	Prometheus
+17288219	mapa 294	form 282	Brontaur, Brontaur
+17318979	mapa 334	form 271	Vectaur, Vectaur, Vectaur, Vectaur
+17339619	mapa 355	form 400	Innoc, Innoc, Innoc
+17351699	mapa 355	form 399	Scullion
+17368059	mapa 291	form 446	Guardian
+17368979	mapa 291	form 446	Guardian
+17376819	mapa 355	form 400	Innoc, Innoc, Innoc
+17392979	mapa 355	form 468	Doom
+17393299	mapa 355	form 468	Doom
+17396259	mapa 355	form 399	Scullion
+17399619	mapa 355	form 399	Scullion
+17403859	mapa 354	form 427	Hemophyte, Retainer
+17409979	mapa 354	form 469	Goddess
+17410219	mapa 354	form 469	Goddess
+17426058	mapa 334	form 470	Poltrgeist
+17427618	mapa 334	form 470	Poltrgeist

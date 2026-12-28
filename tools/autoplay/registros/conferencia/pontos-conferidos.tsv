@@ -1,0 +1,530 @@
+itens-1	itens_maranda quadro 7219: WRAM difere em 0, estado inteiro em 6
+itens-1	itens_tzen1 quadro 22995: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_sraphim quadro 23678: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_albrook quadro 30952: WRAM difere em 0, estado inteiro em 6
+itens-1	itens_thamasa quadro 204001: WRAM difere em 0, estado inteiro em 3
+itens-1	itens_kohlingen quadro 216116: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_nikeah quadro 226641: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_sfigaro quadro 235481: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_figaro quadro 248136: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_jidoor1 quadro 260966: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_leilao quadro 282074: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_palidor quadro 289819: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_vA1 quadro 307247: WRAM difere em 0, estado inteiro em 5
+itens-1	itens_vA2 quadro 324383: WRAM difere em 0, estado inteiro em 5
+itens-1	FIM opc_b_gravado -> itens_vA2 pontos diferentes 0 1513 s
+itens-2	itens_vA3 quadro 337611: WRAM difere em 0, estado inteiro em 0
+itens-2	itens_vA4 quadro 350355: WRAM difere em 0, estado inteiro em 0
+itens-2	itens_vA5 quadro 362275: WRAM difere em 0, estado inteiro em 0
+itens-2	itens_vA6 quadro 368947: WRAM difere em 0, estado inteiro em 0
+itens-2	itens_vB1 quadro 385580: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vB2 quadro 392472: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vB3 quadro 397760: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vB4 quadro 400016: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vB5 quadro 401412: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vB6 quadro 402128: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vC1 quadro 407448: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vC2 quadro 409560: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vC3 quadro 410992: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vC4 quadro 412484: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vC5 quadro 413176: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_vestidos1 quadro 413176: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_narshe1 quadro 474232: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_cursed quadro 504267: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_grupo2 quadro 515219: WRAM difere em 0, estado inteiro em 6
+itens-2	itens_grupo3 quadro 538288: WRAM difere em 0, estado inteiro em 6
+itens-2	itens_ze0 quadro 583766: WRAM difere em 0, estado inteiro em 4
+itens-2	itens_zc0 quadro 590652: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_zc1 quadro 614330: WRAM difere em 0, estado inteiro em 5
+itens-2	itens_zc2 quadro 665241: WRAM difere em 0, estado inteiro em 5
+itens-2	FIM itens_vA2 -> itens_zc2 pontos diferentes 0 1774 s
+itens-3	itens_zz1 quadro 729215: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_zz2 quadro 748498: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_porao quadro 813239: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_antigo0 quadro 828892: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_antigo1 quadro 886439: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_antigo2 quadro 915476: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_vD1 quadro 920804: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_vD2 quadro 923348: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_vD3 quadro 924160: WRAM difere em 0, estado inteiro em 5
+itens-3	itens_veldt0 quadro 962689: WRAM difere em 0, estado inteiro em 2
+itens-3	FIM itens_zc2 -> itens_veldt0 pontos diferentes 0 1604 s
+itens-4	itens_veldt16330993 quadro 1014224: WRAM difere em 0, estado inteiro em 3
+itens-4	itens_veldt16385597 quadro 1068828: WRAM difere em 0, estado inteiro em 2
+itens-4	itens_veldt16648191 quadro 1331422: WRAM difere em 0, estado inteiro em 4
+itens-4	FIM itens_veldt0 -> itens_veldt16648191 pontos diferentes 0 1744 s
+itens-5	itens_veldt16664255 quadro 1347486: WRAM difere em 0, estado inteiro em 4
+itens-5	itens_lizard quadro 1363372: WRAM difere em 0, estado inteiro em 4
+itens-5	itens_prussian quadro 1396095: WRAM difere em 0, estado inteiro em 4
+itens-5	itens_vE1 quadro 1408055: WRAM difere em 0, estado inteiro em 4
+itens-5	itens_col0 quadro 1439277: WRAM difere em 0, estado inteiro em 6
+itens-5	itens_col1 quadro 1488618: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col2 quadro 1495640: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16818382 quadro 1501613: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16823564 quadro 1506795: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16828241 quadro 1511472: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16835434 quadro 1518665: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16841506 quadro 1524737: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16844006 quadro 1527237: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16848971 quadro 1532202: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_vF1 quadro 1537594: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_vF2 quadro 1538310: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col3 quadro 1539814: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16868392 quadro 1551623: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16874364 quadro 1557595: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16878795 quadro 1562026: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16883781 quadro 1567012: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16889751 quadro 1572982: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_vG1 quadro 1576502: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col4 quadro 1580122: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16902462 quadro 1585693: WRAM difere em 0, estado inteiro em 5
+itens-5	itens_col_16908378 quadro 1591609: WRAM difere em 0, estado inteiro em 2
+itens-5	itens_vH1 quadro 1592585: WRAM difere em 0, estado inteiro em 2
+itens-5	itens_col5 quadro 1592585: WRAM difere em 0, estado inteiro em 2
+itens-5	FIM itens_veldt16648191 -> itens_vH1 pontos diferentes 0 1379 s
+itens-6	itens_paladin17116931 quadro 1800162: WRAM difere em 0, estado inteiro em 4
+itens-6	itens_vJ1 quadro 1825197: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_vJ2 quadro 1825913: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_pretorre0 quadro 1825913: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_torre0 quadro 1911275: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_torre1 quadro 1920256: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_torre2 quadro 1927152: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_torre3 quadro 1928354: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_torre4 quadro 1938294: WRAM difere em 0, estado inteiro em 6
+itens-6	itens_torre5 quadro 1950783: WRAM difere em 0, estado inteiro em 6
+itens-6	FIM itens_vH1 -> itens_torre5 pontos diferentes 0 1685 s
+itens-7	itens_torre6 quadro 1951124: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre7 quadro 1967365: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre8 quadro 1972621: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre9 quadro 1990778: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre10 quadro 1991166: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre11 quadro 1993076: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre12 quadro 1993911: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre13 quadro 1995353: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre14 quadro 1997785: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre15 quadro 1998511: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre20 quadro 1999684: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre21 quadro 2002864: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre22 quadro 2005495: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre23 quadro 2019868: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre24 quadro 2023616: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre25 quadro 2030064: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre26 quadro 2035873: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre27 quadro 2041586: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre28 quadro 2044038: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre29 quadro 2045024: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre30 quadro 2052374: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre31 quadro 2053778: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre32 quadro 2056162: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre33 quadro 2062896: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre34 quadro 2068619: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre35 quadro 2077210: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre36 quadro 2079135: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre37 quadro 2087338: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre38 quadro 2094758: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre39 quadro 2096045: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre40 quadro 2097883: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre41 quadro 2098575: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre43 quadro 2102561: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre44 quadro 2112334: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_torre45 quadro 2116423: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_final0 quadro 2121145: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_salvo3 quadro 2123461: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_final1 quadro 2123778: WRAM difere em 0, estado inteiro em 0
+itens-7	itens_final2 quadro 2135001: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_kefka1 quadro 2135301: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_kefka2 quadro 2141825: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_kefka3 quadro 2158592: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_ragnarok quadro 2160481: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_kefka4 quadro 2166704: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_ragnarok_na_mao quadro 2169339: WRAM difere em 0, estado inteiro em 5
+itens-7	itens_kefka_vencido quadro 2175154: WRAM difere em 0, estado inteiro em 5
+itens-7	FIM itens_torre5 -> itens_kefka_vencido pontos diferentes 0 1189 s
+locke-1	treino_k0 quadro 7912: WRAM difere em 0, estado inteiro em 5
+locke-1	deserto0 quadro 60301: WRAM difere em 0, estado inteiro em 5
+locke-1	deserto1 quadro 137334: WRAM difere em 0, estado inteiro em 3
+locke-1	jidoor_c0 quadro 213604: WRAM difere em 0, estado inteiro em 0
+locke-1	grupo_b0 quadro 261153: WRAM difere em 0, estado inteiro em 6
+locke-1	deserto3 quadro 283696: WRAM difere em 0, estado inteiro em 6
+locke-1	deserto4 quadro 340885: WRAM difere em 0, estado inteiro em 4
+locke-1	treinoB1 quadro 726198: WRAM difere em 0, estado inteiro em 4
+locke-1	FIM locke2 -> treinoB1 pontos diferentes 0 4205 s
+locke-2	treinoC0 quadro 789923: WRAM difere em 0, estado inteiro em 4
+locke-2	treinoD0 quadro 855330: WRAM difere em 0, estado inteiro em 4
+locke-2	treinoD1 quadro 878532: WRAM difere em 0, estado inteiro em 4
+locke-2	treinoE0 quadro 940117: WRAM difere em 0, estado inteiro em 4
+locke-2	treinoE1 quadro 1136279: WRAM difere em 0, estado inteiro em 4
+locke-2	treinoF0 quadro 1199837: WRAM difere em 0, estado inteiro em 4
+locke-2	FIM treinoB1 -> treinoF0 pontos diferentes 0 2982 s
+locke-3	treinoF1 quadro 1412321: WRAM difere em 0, estado inteiro em 4
+locke-3	treinoG0 quadro 1475832: WRAM difere em 0, estado inteiro em 4
+locke-3	treinoG1 quadro 1669680: WRAM difere em 0, estado inteiro em 4
+locke-3	narshe_v0 quadro 1744407: WRAM difere em 0, estado inteiro em 5
+locke-3	ragnarok0 quadro 1753855: WRAM difere em 0, estado inteiro em 5
+locke-3	FIM treinoF0 -> ragnarok0 pontos diferentes 0 3437 s
+locke-4	narshe_v1 quadro 1908066: WRAM difere em 0, estado inteiro em 6
+locke-4	narshe_v2 quadro 1954472: WRAM difere em 0, estado inteiro em 4
+locke-4	tritoch0 quadro 1985794: WRAM difere em 0, estado inteiro em 5
+locke-4	tritoch1 quadro 2015784: WRAM difere em 0, estado inteiro em 5
+locke-4	forceshld0 quadro 2055575: WRAM difere em 0, estado inteiro em 4
+locke-4	albrook_c0 quadro 2068634: WRAM difere em 0, estado inteiro em 5
+locke-4	compras1 quadro 2074595: WRAM difere em 0, estado inteiro em 6
+locke-4	treinoH0 quadro 2253677: WRAM difere em 0, estado inteiro em 4
+locke-4	treinoH1 quadro 2429275: WRAM difere em 0, estado inteiro em 4
+locke-4	FIM ragnarok0 -> treinoH1 pontos diferentes 0 4005 s
+locke-5	treinoH2 quadro 2597156: WRAM difere em 0, estado inteiro em 4
+locke-5	treinoI0 quadro 2661971: WRAM difere em 0, estado inteiro em 4
+locke-5	treinoI1 quadro 2946026: WRAM difere em 0, estado inteiro em 4
+locke-5	FIM treinoH1 -> treinoI1 pontos diferentes 0 3229 s
+locke-6	treinoJ0 quadro 3012677: WRAM difere em 0, estado inteiro em 4
+locke-6	treinoJ1 quadro 3302897: WRAM difere em 0, estado inteiro em 4
+locke-6	treinoK0 quadro 3366068: WRAM difere em 0, estado inteiro em 4
+locke-6	treinoK1 quadro 3630612: WRAM difere em 0, estado inteiro em 4
+locke-6	FIM treinoI1 -> treinoK1 pontos diferentes 0 3999 s
+locke-7	treinoL0 quadro 3695774: WRAM difere em 0, estado inteiro em 4
+locke-7	treinoL1 quadro 4061656: WRAM difere em 0, estado inteiro em 4
+locke-7	compras2 quadro 4080582: WRAM difere em 0, estado inteiro em 0
+locke-7	pre_torre0 quadro 4146915: WRAM difere em 0, estado inteiro em 6
+locke-7	FIM treinoK1 -> pre_torre0 pontos diferentes 0 3217 s
+locke-8	torre_k0 quadro 4210521: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k1 quadro 4222326: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k2 quadro 4237364: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k3 quadro 4242122: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k4 quadro 4251931: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k5 quadro 4258845: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k6 quadro 4274111: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k7 quadro 4282554: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k8 quadro 4283210: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k9 quadro 4291455: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k10 quadro 4295378: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k11 quadro 4296571: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k12 quadro 4304281: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k13 quadro 4312766: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k14 quadro 4321909: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k15 quadro 4336771: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k16 quadro 4338066: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k17 quadro 4351453: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k18 quadro 4363932: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k19 quadro 4374586: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k20 quadro 4375284: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k21 quadro 4386428: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k22 quadro 4388840: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k25 quadro 4448553: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k26 quadro 4455517: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k27 quadro 4463678: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k28 quadro 4470558: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k29 quadro 4478935: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k30 quadro 4486285: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k31 quadro 4492053: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k32 quadro 4493812: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k33 quadro 4501903: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k34 quadro 4505098: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k35 quadro 4520652: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k36 quadro 4522718: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k37 quadro 4525971: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k38 quadro 4533508: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k39 quadro 4540266: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k40 quadro 4546738: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k41 quadro 4560766: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k42 quadro 4560910: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k43 quadro 4567641: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k44 quadro 4572591: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k45 quadro 4579111: WRAM difere em 0, estado inteiro em 5
+locke-8	torre_k46 quadro 4581774: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka0 quadro 4582617: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka1 quadro 4593987: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka2 quadro 4594283: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka3 quadro 4599511: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka4 quadro 4610146: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka5 quadro 4618561: WRAM difere em 0, estado inteiro em 5
+locke-8	kefka_vencido quadro 4627622: WRAM difere em 0, estado inteiro em 5
+locke-8	fim quadro 4720966: WRAM difere em 0, estado inteiro em 7
+locke-8	save do pacote igual True
+locke-8	FIM pre_torre0 -> fim pontos diferentes 0 3428 s
+t1	opc_b_voo2 quadro 281914: WRAM difere em 0, estado inteiro em 4
+t1	opc_b_mundo13057040 quadro 354477: WRAM difere em 0, estado inteiro em 5
+t1	opc_b_mundo13058057 quadro 355494: WRAM difere em 0, estado inteiro em 5
+t1	opc_b_mundo13139758 quadro 437195: WRAM difere em 0, estado inteiro em 3
+t1	opc_b_mundo13203548 quadro 500985: WRAM difere em 0, estado inteiro em 4
+t1	opc_b_mundo13203572 quadro 501009: WRAM difere em 0, estado inteiro em 4
+t1	opc_b_mundo13261866 quadro 559303: WRAM difere em 0, estado inteiro em 4
+t1	opc_b_mundo13290001 quadro 587438: WRAM difere em 0, estado inteiro em 4
+t1	opc_b_mundo13290025 quadro 587462: WRAM difere em 0, estado inteiro em 4
+t1	opc_b_mundo13290049 quadro 587486: WRAM difere em 0, estado inteiro em 4
+t1	FIM opc_b_umaro7 -> opc_b_mundo13290049 pontos diferentes 0 1783 s
+t2	opc_b_doma0 quadro 636109: WRAM difere em 0, estado inteiro em 5
+t2	opc_b_doma1 quadro 640411: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho0 quadro 656228: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho1 quadro 660085: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho2 quadro 682944: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho3 quadro 694160: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho4 quadro 707848: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho5 quadro 715240: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho6 quadro 717872: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho7 quadro 774600: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_trem1 quadro 782533: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_trem2 quadro 786199: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_trem3 quadro 786551: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_trem4 quadro 790751: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_trem5 quadro 795423: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_trem6 quadro 802543: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_mina1 quadro 803280: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_mina2 quadro 805935: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_mina4 quadro 818868: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_sonho8 quadro 831219: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_wrex0 quadro 839648: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_wrex2 quadro 840861: WRAM difere em 0, estado inteiro em 6
+t2	opc_b_cyan quadro 860956: WRAM difere em 0, estado inteiro em 6
+t2	FIM opc_b_mundo13290049 -> opc_b_cyan pontos diferentes 0 1462 s
+t3	opc_b_mundo2 quadro 981461: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_figaro1 quadro 995126: WRAM difere em 0, estado inteiro em 5
+t3	opc_b_figaro2 quadro 1000303: WRAM difere em 0, estado inteiro em 5
+t3	opc_b_figaro3 quadro 1018167: WRAM difere em 0, estado inteiro em 5
+t3	opc_b_figaro4 quadro 1025680: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_figaro5 quadro 1027008: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo0 quadro 1028651: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo1 quadro 1101748: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo2 quadro 1103282: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo3 quadro 1113050: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo4 quadro 1113606: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo5 quadro 1141421: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo6 quadro 1145798: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo7 quadro 1148145: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo8 quadro 1153915: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo9 quadro 1154077: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo10 quadro 1167195: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo11 quadro 1173090: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo12 quadro 1178218: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo13 quadro 1187534: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo14 quadro 1194893: WRAM difere em 0, estado inteiro em 6
+t3	opc_b_antigo15 quadro 1233560: WRAM difere em 0, estado inteiro em 6
+t3	FIM opc_b_cyan -> opc_b_antigo15 pontos diferentes 0 1875 s
+t4	opc_b_volta1 quadro 1240639: WRAM difere em 0, estado inteiro em 0
+t4	opc_b_volta2 quadro 1254676: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera0 quadro 1263074: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera1 quadro 1266406: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera2 quadro 1268007: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera3 quadro 1268475: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera4 quadro 1269306: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera5 quadro 1271521: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_opera6 quadro 1277099: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_zozo1 quadro 1283658: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_zozo6 quadro 1288251: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_zozo7 quadro 1303939: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_zozo8 quadro 1304420: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_zozo9 quadro 1304570: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_zozo10 quadro 1318881: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_nave1 quadro 1367333: WRAM difere em 0, estado inteiro em 4
+t4	opc_b_tha1 quadro 1412432: WRAM difere em 0, estado inteiro em 5
+t4	opc_b_ebot1 quadro 1422602: WRAM difere em 0, estado inteiro em 6
+t4	opc_b_ebot1b quadro 1425390: WRAM difere em 0, estado inteiro em 3
+t4	opc_b_ebot2 quadro 1482752: WRAM difere em 0, estado inteiro em 3
+t4	opc_b_ebot3 quadro 1576255: WRAM difere em 0, estado inteiro em 3
+t4	opc_b_ebot4 quadro 1577737: WRAM difere em 0, estado inteiro em 3
+t4	opc_b_ebot5 quadro 1592799: WRAM difere em 0, estado inteiro em 3
+t4	opc_b_ebot6 quadro 1611458: WRAM difere em 0, estado inteiro em 4
+t4	FIM opc_b_antigo15 -> opc_b_ebot6 pontos diferentes 0 1873 s
+t5	opc_b_fan0 quadro 1619452: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan1 quadro 1624962: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan2 quadro 1628476: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan4 quadro 1628476: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan5 quadro 1645388: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan6 quadro 1649233: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan7 quadro 1653538: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan11 quadro 1665630: WRAM difere em 0, estado inteiro em 4
+t5	opc_b_nave2 quadro 1677511: WRAM difere em 0, estado inteiro em 6
+t5	opc_b_fan12 quadro 1730602: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fand0 quadro 1731075: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fand1 quadro 1735732: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fand2 quadro 1738870: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fand3 quadro 1742008: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan16 quadro 1768240: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan18 quadro 1801984: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan19 quadro 1826859: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan20 quadro 1845692: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan21 quadro 1860054: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_fan22 quadro 1870735: WRAM difere em 0, estado inteiro em 4
+t5	opc_b_tumba0 quadro 1877546: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_tumba1 quadro 1880236: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_tumba2 quadro 1885590: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_nar1 quadro 1897043: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_nar2 quadro 1903364: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_nar3 quadro 1904894: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_nar7 quadro 1905386: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_nar9 quadro 1914191: WRAM difere em 0, estado inteiro em 5
+t5	opc_b_voo3 quadro 1956521: WRAM difere em 0, estado inteiro em 6
+t5	FIM opc_b_ebot6 -> opc_b_voo3 pontos diferentes 0 1820 s
+t6	opc_b_fen0 quadro 1965554: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen1 quadro 1967626: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen2 quadro 1968046: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen3 quadro 1969117: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen4 quadro 1969895: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen5 quadro 1969895: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen8 quadro 1972822: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen9 quadro 1973536: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen13 quadro 1978007: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen22 quadro 1983080: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen23 quadro 1983446: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen26 quadro 1991543: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen27 quadro 1991759: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen28 quadro 1992689: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen29 quadro 1993050: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen30 quadro 2003682: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_fen31 quadro 2004783: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_nave1b quadro 2022846: WRAM difere em 0, estado inteiro em 4
+t6	opc_b_gaze0 quadro 2070271: WRAM difere em 0, estado inteiro em 5
+t6	opc_b_gaze1 quadro 2116589: WRAM difere em 0, estado inteiro em 6
+t6	opc_b_dar20 quadro 2121625: WRAM difere em 0, estado inteiro em 6
+t6	opc_b_dar21 quadro 2129470: WRAM difere em 0, estado inteiro em 6
+t6	opc_b_voo4 quadro 2172189: WRAM difere em 0, estado inteiro em 6
+t6	opc_b_jid1 quadro 2176972: WRAM difere em 0, estado inteiro em 5
+t6	opc_b_loj1 quadro 2178705: WRAM difere em 0, estado inteiro em 5
+t6	opc_b_loj2 quadro 2181140: WRAM difere em 0, estado inteiro em 5
+t6	opc_b_loj3 quadro 2182399: WRAM difere em 0, estado inteiro em 5
+t6	opc_b_alb0 quadro 2187149: WRAM difere em 0, estado inteiro em 6
+t6	FIM opc_b_voo3 -> opc_b_alb0 pontos diferentes 0 1207 s
+t7	opc_b_alb1 quadro 2189331: WRAM difere em 0, estado inteiro em 0
+t7	opc_b_ku1 quadro 2222142: WRAM difere em 0, estado inteiro em 0
+t7	opc_b_ku2 quadro 2240632: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku3 quadro 2272228: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku4 quadro 2281740: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku5 quadro 2287211: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku6 quadro 2307072: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku7 quadro 2317047: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku8 quadro 2345296: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku9 quadro 2370949: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku10 quadro 2377509: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku11 quadro 2385645: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku12 quadro 2397523: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku13 quadro 2398887: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku14 quadro 2402714: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku15 quadro 2406532: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku16 quadro 2411045: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku19 quadro 2416064: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku20 quadro 2416518: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku21 quadro 2417376: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku22 quadro 2435172: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku23 quadro 2459383: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku24 quadro 2481528: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku25 quadro 2487379: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku26 quadro 2505575: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku27 quadro 2510245: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku28 quadro 2511187: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku29 quadro 2511966: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku30 quadro 2518091: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku31 quadro 2520297: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku32 quadro 2521615: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku33 quadro 2528599: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku34 quadro 2528899: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku35 quadro 2537431: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku36 quadro 2542949: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku37 quadro 2543741: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku38 quadro 2544153: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku39 quadro 2548428: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku40 quadro 2552776: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_ku41 quadro 2560233: WRAM difere em 0, estado inteiro em 6
+t7	opc_b_fim quadro 2560245: WRAM difere em 0, estado inteiro em 6
+t7	save do pacote igual True
+t7	FIM opc_b_alb0 -> opc_b_fim pontos diferentes 0 1836 s
+t8	opc_b_grava0 quadro 2562597: WRAM difere em 0, estado inteiro em 0
+t8	opc_b_gravado quadro 2614206: WRAM difere em 0, estado inteiro em 5
+t8	save do pacote igual True
+t8	FIM opc_b_fim -> opc_b_gravado pontos diferentes 0 307 s
+umaro	opc_gogo0 quadro 55318: WRAM difere em 0, estado inteiro em 5
+umaro	opc_b_gogo1 quadro 60368: WRAM difere em 0, estado inteiro em 5
+umaro	opc_b_gogo2 quadro 63969: WRAM difere em 0, estado inteiro em 5
+umaro	opc_b_gogo3 quadro 75302: WRAM difere em 0, estado inteiro em 5
+umaro	opc_b_gogo4 quadro 97430: WRAM difere em 0, estado inteiro em 5
+umaro	opc_b_voo1 quadro 139252: WRAM difere em 0, estado inteiro em 4
+umaro	opc_b_umaro1 quadro 169656: WRAM difere em 0, estado inteiro em 6
+umaro	opc_b_umaro2 quadro 173495: WRAM difere em 0, estado inteiro em 6
+umaro	opc_b_umaro3 quadro 209434: WRAM difere em 0, estado inteiro em 6
+umaro	opc_b_umaro4 quadro 226918: WRAM difere em 0, estado inteiro em 6
+umaro	opc_b_umaro5 quadro 229763: WRAM difere em 0, estado inteiro em 6
+umaro	opc_b_umaro6 quadro 238542: WRAM difere em 0, estado inteiro em 6
+umaro	opc_b_umaro7 quadro 240422: WRAM difere em 0, estado inteiro em 6
+umaro	save do pacote igual True
+umaro	FIM pre_torre0 -> opc_b_umaro7 pontos diferentes 0 1380 s
+albrook-relm0	FIM 216 de 221
+hist-fabrica	hist_remedy 2053730 wram difere em 0 [] sram igual True
+hist-fabrica	hist_fabrica5 2055994 wram difere em 0 [] sram igual True
+hist-selado	hist_selado2a 2722571 wram difere em 0 [] sram igual True
+hist-selado	hist_selado3 2722949 wram difere em 0 [] sram igual True
+hist-selado	hist_selado4 2724126 wram difere em 0 [] sram igual True
+hist-selado	hist_selado6 2725212 wram difere em 0 [] sram igual True
+itens-1	itens_leilao 15598843 wram difere em 0 [] sram igual True
+itens-1	itens_vestidos1 15729945 wram difere em 0 [] sram igual True
+itens-2	itens_zc2 15982010 wram difere em 0 [] sram igual True
+itens-2	itens_vD3 16240929 wram difere em 0 [] sram igual True
+itens-2	itens_veldt0 16279458 wram difere em 0 [] sram igual True
+itens-2	itens_col0 16756046 wram difere em 0 [] sram igual True
+itens-2	itens_col5 16909354 wram difere em 0 [] sram igual True
+itens-3	itens_paladin17116931 17116931 wram difere em 0 [] sram igual True
+itens-3	itens_torre15 17315280 wram difere em 0 [] sram igual True
+itens-3	itens_salvo3 17440230 wram difere em 0 [] sram igual True
+itens-3	itens_ragnarok_na_mao 17486108 wram difere em 0 [] sram igual True
+itens-3	itens_kefka_vencido 17491923 wram difere em 0 [] sram igual True
+itens-3	itens_fim 17585479 wram difere em 0 [] sram igual True
+opc_b-cyan	opc_b_sonho6 13420435 wram difere em 0 [] sram igual True
+opc_b-cyan	opc_b_mina4 13521431 wram difere em 0 [] sram igual True
+opc_b-cyan	opc_b_wrex2 13543424 wram difere em 0 [] sram igual True
+opc_b-cyan	opc_b_cyan 13563519 wram difere em 0 [] sram igual True
+opc_b-gaze	opc_b_fan21 14562617 wram difere em 0 [] sram igual True
+opc_b-gaze	opc_b_nar9 14616754 wram difere em 0 [] sram igual True
+opc_b-gaze	opc_b_fen31 14707346 wram difere em 0 [] sram igual True
+opc_b-gaze	opc_b_gaze1 14819152 wram difere em 0 [] sram igual True
+opc_b-gaze	opc_b_voo4 14874752 wram difere em 0 [] sram igual True
+opc_b-hidon	opc_b_antigo15 13936123 wram difere em 0 [] sram igual True
+opc_b-hidon	opc_b_opera6 13979662 wram difere em 0 [] sram igual True
+opc_b-hidon	opc_b_zozo10 14021444 wram difere em 0 [] sram igual True
+opc_b-hidon	opc_b_ebot6 14314021 wram difere em 0 [] sram igual True
+opc_b-pontos	opc_b_gogo1 12762931 wram difere em 0 [] sram igual True
+opc_b-pontos	opc_b_gogo2 12766532 wram difere em 0 [] sram igual True
+opc_b-pontos	opc_b_gogo3 12777865 wram difere em 0 [] sram igual True
+opc_b-torre-kefka	opc_b_ku3 14974791 wram difere em 0 [] sram igual True
+opc_b-torre-kefka	opc_b_ku13 15101450 wram difere em 0 [] sram igual True
+opc_b-torre-kefka	opc_b_ku25 15189942 wram difere em 0 [] sram igual True
+opc_b-torre-kefka	opc_b_ku36 15245512 wram difere em 0 [] sram igual True
+opc_b-torre-kefka	opc_b_fim 15262808 wram difere em 0 [] sram igual True
+opc_b-umaro	opc_b_gogo4 12799993 wram difere em 0 [] sram igual True
+opc_b-umaro	opc_b_voo1 12841815 wram difere em 0 [] sram igual True
+opc_b-umaro	opc_b_umaro1 12872219 wram difere em 0 [] sram igual True
+opc_b-umaro	opc_b_umaro3 12911997 wram difere em 0 [] sram igual True
+opc_b-umaro	opc_b_umaro5 12932326 wram difere em 0 [] sram igual True
+opc_b-umaro	opc_b_umaro7 12942985 wram difere em 0 [] sram igual True
+opc-pontos	opc_gogo0 12757881 wram difere em 0 [] sram igual True
+opc-pontos	opc_gogo1 12941296 wram difere em 60475 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x18', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x20', '0x21', '0x22'] sram igual True
+opc-pontos	opc_gogo2 12942112 wram difere em 60536 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x18', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x20', '0x21', '0x22'] sram igual True
+opc-pontos	opc_gogo3 12944290 wram difere em 68420 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x21', '0x22', '0x24', '0x26', '0x28'] sram igual True
+opc-pontos	opc_gogo5 12950274 wram difere em 71033 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x18', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x21', '0x22', '0x24'] sram igual True
+opc-pontos	opc_gogo6 12950699 wram difere em 70994 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x18', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x21', '0x22', '0x24'] sram igual True
+opc-pontos	opc_gogo7 12952502 wram difere em 70971 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x18', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x21', '0x22', '0x24'] sram igual True
+opc-pontos	opc_gogo8 12954034 wram difere em 71087 ['0x2', '0x3', '0xe', '0xf', '0x10', '0x11', '0x12', '0x14', '0x16', '0x17', '0x18', '0x1a', '0x1b', '0x1c', '0x1d', '0x1e', '0x1f', '0x21', '0x22', '0x24'] sram igual True
+refaz_lutas	FIM 1511
+voltas-inimigos	volta_ini_gobbler 2286912 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_trapper 2289044 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_abolisher 4265076 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_minas48 19899 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_hornet 56288 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_tritoch 77589 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_nightshade 8061133 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_coelecite 2718136 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_telstar 36293 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_gigantos 4556356 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_chickenlip 4507230 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_fossilfang 4497271 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_grenade 4542741 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_overgrunk 4486093 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_rhodox 4478327 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_intangir 4664999 wram difere em 0 [] sram igual True
+voltas-inimigos	FIM
+voltas-inimigos	volta_ini_siegfried 358130 wram difere em 0 [] sram igual True
+voltas-inimigos	volta_ini_trilobiter 4672486 wram difere em 0 [] sram igual True
+voltas-itens	volta_anel_1 16916685 wram difere em 0 [] sram igual True
+voltas-itens	volta_ragnarok_1 10313491 wram difere em 0 [] sram igual True
+voltas-itens	volta_ragnarok_4 10332428 wram difere em 0 [] sram igual True
+voltas-itens	volta_roupas_0 2498363 wram difere em 0 [] sram igual True
+voltas-itens	volta_lojas_v3 4463625 wram difere em 0 [] sram igual True
+voltas-itens	volta_lojas_shadow2 4526959 wram difere em 0 [] sram igual True
+voltas-itens	volta_coin_0 2990631 wram difere em 0 [] sram igual True
+voltas-itens	FIM

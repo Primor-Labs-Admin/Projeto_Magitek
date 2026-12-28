@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <sys/stat.h>
 #include <zlib.h>
+#include "sistema.h"
 #include "../native/include/shared/ct_te_sha256.h"
 
 #define FORMATO "magimod/1"
@@ -615,9 +615,8 @@ uint32_t mods_vidro(void) {
 }
 
 bool mods_instala(const char* pacote, const char* pasta, const uint8_t* rom, size_t tam, char* diz, size_t td) {
-  const char *b = strrchr(pacote, '/'), *x = strrchr(pacote, '.');
+  const char *b = nome_do_arquivo(pacote), *x = strrchr(pacote, '.');
   char nome[128], erro[160], c[1400], t[1420];
-  b = b ? b + 1 : pacote;
   if (!x || strcasecmp(x, EXT)) { snprintf(diz, td, "Um pacote de mods termina em %s", EXT); return false; }
   Mod* d = calloc(MAX_MODS, sizeof *d);
   int q = d ? le_pacote(pacote, d, nome, sizeof nome, erro, sizeof erro, rom, tam) : -1;
@@ -627,13 +626,13 @@ bool mods_instala(const char* pacote, const char* pasta, const uint8_t* rom, siz
   if (q < 0) { snprintf(diz, td, "Pacote recusado: %s", erro); return false; }
   size_t n;
   char* s = le_tudo(pacote, MAX_PACOTE, &n);
-  mkdir(pasta, 0755);
+  cria_pasta(pasta);
   snprintf(c, sizeof c, "%s/%s", pasta, b);
   snprintf(t, sizeof t, "%s.novo", c);
   FILE* f = s ? fopen(t, "wb") : NULL;
   bool ok = f && fwrite(s, 1, n, f) == n;
   if (f) ok = !fclose(f) && ok;
-  ok = ok && !rename(t, c);
+  ok = ok && !troca_arquivo(t, c);
   free(s);
   if (ok) snprintf(diz, td, "%s instalado: %d %s", nome, q, q == 1 ? "mod" : "mods");
   else snprintf(diz, td, "Não consegui copiar o pacote para %s", pasta);

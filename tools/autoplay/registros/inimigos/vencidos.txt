@@ -1,0 +1,39 @@
+# id nome - por que consideramos vencido (a marca do jogo nao cobre chefes). Fonte: DIARIO.md ou etapa obrigatoria da historia
+256 Whelk - obrigatorio, antes de Albrook
+308 Head - parte do Whelk
+259 Vargas - obrigatorio, monte Koltz
+333 Ipooh - vem com o Vargas
+265 Ifrit - diario 23/12 11:56
+266 Number 024 - diario 23/12 12:10
+267 Number 128 - diario 23/12
+319 RightBlade - parte do Number 128
+320 Left Blade - parte do Number 128
+275 Air Force - diario 23/12 14:15
+325 Laser Gun - parte do Air Force
+327 MissileBay - parte do Air Force
+278 FlameEater - diario 23/12 13:50
+279 AtmaWeapon - diario 23/12 14:24
+280 Nerapa - obrigatorio, fuga do Continente Flutuante (14:26)
+361 Naughty - fuga do Continente Flutuante (mapa 393)
+302 Ultros - diario 23/12 14:12 (montanha dos espers)
+360 Ultros - diario 23/12 14:15 (com o Chupon)
+283 Tentacle - diario 23/12 14:51
+316 Tentacle - diario 23/12 14:51
+317 Tentacle - diario 23/12 14:51
+318 Tentacle - diario 23/12 14:51
+284 Dullahan - diario 23/12 15:21
+362 Phunbaba - diario 23/12 15:57
+363 Phunbaba - diario 23/12 15:57
+364 Phunbaba - diario 23/12 15:57
+365 Phunbaba - diario 23/12 15:57
+286 Chadarnook - diario 23/12 16:24
+324 Tritoch - diario 24/12 11:51 (penhasco de Narshe)
+329 Ice Dragon - diario 24/12 11:51
+268 Inferno - diario 24/12 12:40 (linha da torre, ponto fim)
+321 Rough - parte do Inferno
+322 Striker - parte do Inferno
+274 Guardian - diario 24/12 12:44 (linha da torre, ponto fim)
+295 Doom - diario 24/12 12:46 (linha da torre, ponto fim)
+296 Goddess - diario 24/12 12:46 (linha da torre, ponto fim)
+297 Poltrgeist - diario 24/12 12:48 (linha da torre, ponto fim)
+282 Kefka - diario 24/12 12:49 (linha da torre, ponto fim)

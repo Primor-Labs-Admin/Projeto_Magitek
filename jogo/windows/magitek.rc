@@ -1,0 +1,17 @@
+#include <winver.h>
+1 ICON "magitek.ico"
+1 24 "magitek.manifest"
+1 VERSIONINFO
+FILEVERSION VERSAO_NUM,0
+PRODUCTVERSION VERSAO_NUM,0
+FILEOS 0x4
+FILETYPE 0x1
+{
+  BLOCK "StringFileInfo" { BLOCK "040904B0" {
+    VALUE "CompanyName", "Primor Labs"
+    VALUE "FileDescription", "The Magitek Project"
+    VALUE "ProductName", "The Magitek Project"
+    VALUE "OriginalFilename", "Magitek.exe"
+  } }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 0x4B0 }
+}

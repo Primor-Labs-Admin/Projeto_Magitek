@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
 #include "nucleo.h"
+#include "sistema.h"
 
 static char base[1024]; /* pasta/ff6-gravacao-AAAAMMDD-HHMM */
 static FILE* f;
@@ -54,8 +54,8 @@ void gravador_trecho(const char* pasta, const char* tipo, const uint8_t* d, int 
     char quando[32];
     strftime(quando, sizeof quando, "%Y%m%d-%H%M%S", localtime(&t));
     snprintf(base, sizeof base, "%s/ff6-gravacao-%s", pasta, quando);
-    mkdir(pasta, 0755);
-    if (mkdir(base, 0755)) { fprintf(stderr, "gravador: nao consegui criar %s\n", base); base[0] = 0; }
+    cria_pasta(pasta);
+    if (cria_pasta(base)) { fprintf(stderr, "gravador: nao consegui criar %s\n", base); base[0] = 0; }
   }
   trecho++;
   quadro = desde = 0;
@@ -67,7 +67,7 @@ void gravador_trecho(const char* pasta, const char* tipo, const uint8_t* d, int 
   }
   snprintf(nome, sizeof nome, "trecho-%03d.txt", trecho);
   snprintf(c, sizeof c, "%s/%s", base, nome);
-  f = fopen(c, "w");
+  f = fopen(c, "wb"); /* igual nos dois sistemas */
   if (!f) return;
   nota(nome);
   fprintf(f, "# Final Fantasy III USA 1.0, LakeSnes, inicio=%s\n# quadro inicial, quadro final (fora), botoes\n", tipo ? tipo : "frio");
@@ -126,6 +126,10 @@ void gravador_fecha(const uint8_t* save, int n) {
   if (!ok) { remove(c); fprintf(stderr, "gravador: o pacote falhou; os arquivos soltos estao em %s\n", base); return; }
   /* o .zip tem tudo: os arquivos soltos so existiam para uma queda no meio nao perder a partida */
   for (int i = 0; i < arquivos; i++) { snprintf(c, sizeof c, "%s/%s", base, arquivo[i]); remove(c); }
+#ifdef _WIN32
+  _rmdir(base);
+#else
   remove(base);
+#endif
   printf("Gravacao: %s.zip\n", base);
 }

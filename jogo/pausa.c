@@ -3,12 +3,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
 #include "conversa.h"
 #include "dados.h"
 #include "menu.h"
 #include "nucleo.h"
+#include "sistema.h"
 #include "tela.h"
 
 /* ---- fichas ---- */
@@ -106,7 +106,7 @@ void pausa_ficha(int i, uint32_t crc, const uint32_t* foto, bool batalha) {
   FILE* f = fopen(t, "wb");
   if (f) {
     bool ok = fwrite(&d, sizeof d, 1, f) == 1;
-    if (!fclose(f) && ok) rename(t, arq_ficha[i]); /* sem ela o ponto continua valendo, so sem foto */
+    if (!fclose(f) && ok) troca_arquivo(t, arq_ficha[i]); /* sem ela o ponto continua valendo, so sem foto */
   }
   pausa_rele();
 }

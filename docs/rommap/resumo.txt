@@ -1,0 +1,19 @@
+registros: 223 de jogo real, 18 de injecao
+classes: executado_jogo=163515, lido_jogo=1630133, executado_injecao=50027, lido_injecao=999249, deduzido_codigo=27415, deduzido_dado=232482, sem_uso=24080, repetido=18827
+provado jogando: 1793648 (57.0%); com injecao: 2842924 (90.4%); so deduzido: 259897 (8.3%); sem uso: 24080; repetido (provavel sobra): 18827
+instrucoes conhecidas: 233545 bytes; executadas jogando 68.0%, com injecao 88.9%
+rotinas: 3646; sem nenhuma execucao: 364
+divergencias (bytes): {'codigo_sem_linha_resolvido': 5427, 'instrucao_lida_como_dado': 23326, 'sem_uso_mas_usado': 591}
+programa em RAM (cenas descomprimidas), enderecos com instrucao executada: jogo 1471, so injecao 1817
+chip de som: programa em C50710-C51EC6 (copiado para 0200-19B6 da RAM do som); instrucoes executadas dentro dele: jogo 2137, so injecao 103; fora dele: 0
+pares leitor/pagina: jogo 37489, injecao novos 25668
+
+LEGENDA (cada byte entra em uma so classe; executado vale mais que lido; instrucao apenas lida continua 'deduzido_codigo')
+executado_jogo / lido_jogo: PROVA. O nucleo registrou o byte sendo executado / lido (CPU ou DMA) num trecho jogado so com botoes.
+executado_injecao / lido_injecao: PROVA MAIS FRACA. O codigo do jogo usou o byte, mas a situacao foi criada escrevendo na memoria de uma copia (tools/rommap/injeta.py).
+deduzido_codigo / deduzido_dado: DEDUCAO. So a desmontagem everything8215/ff6 @238a310 (GPL-3.0) diz o que e; ela remonta a ROM com 8 bytes diferentes.
+sem_uso: fora de todos os segmentos da desmontagem e nunca tocado.
+repetido: dentro de um segmento de dado, nunca tocado, 64 ou mais bytes iguais seguidos; provavel sobra, mas pode ser area vazia de um desenho.
+Um byte lido por DMA pode ser sobra de uma copia de tamanho fixo; por isso 'lido' prova o uso do bloco, nao o formato.
+ARQUIVOS: por_banco, por_segmento, por_uso (tabelas); rotulos.tsv (todos os rotulos, com tipo e origem); ff6-usa10.mlb (os mesmos rotulos no formato do depurador Mesen);
+rotinas.tsv (cada rotina e quanto dela executou); sem_prova.tsv (maiores blocos so deduzidos); divergencias.tsv (onde o jogo e a desmontagem discordam). ROM: FF3 USA 1.0, 3 MB, enderecos C00000-EFFFFF.
