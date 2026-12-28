@@ -161,7 +161,7 @@ class Montagem:
     # tabela de nomes de tamanho fixo
     def nomes(self, sec, textos, base, quantos, tam, icone):
         for k, t in textos.items():
-            b = self.pequeno(t, sec + ' %d' % k)
+            b = self.pequeno(t, sec + ' %d' % k).replace(b'\xff', b'\xfe')  # FF termina o nome; entre palavras o jogo usa FE
             if k >= quantos: self.erro(sec, k, "não existe"); continue
             if len(b) > tam - icone: self.erro(sec, k, "passa de", tam - icone, "letras:", t); continue
             a = base + tam * k
