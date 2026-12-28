@@ -1,5 +1,5 @@
 [Unit]
-Description=FF6 autoplay: emulador
+Description=FF6 autoplay: jogo
 [Service]
 ExecStart=%h/magitek/ff6/jogo.sh
 Restart=always

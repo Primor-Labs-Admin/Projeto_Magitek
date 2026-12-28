@@ -249,7 +249,7 @@ static uint32_t passa(Arquivo* a, uint32_t v, int n) {
 #define I16(v) ((v) = (int16_t)passa(a, (uint16_t)(v), 2))
 #define N32(v) ((v) = passa(a, (v), 4))
 #define BIT(v, b) ((v) = (uint8_t)(passa(a, ((v) & (b)) != 0, 1) ? (v) | (b) : (v) & ~(b)))
-static void fixo(Arquivo* a, uint32_t v, int n) { (void)passa(a, v, n); } /* o que so o emulador usa */
+static void fixo(Arquivo* a, uint32_t v, int n) { (void)passa(a, v, n); } /* lugares do formato que aqui nao servem para nada */
 static void n64(Arquivo* a, uint64_t* v) { uint32_t b = passa(a, (uint32_t)*v, 4), c = passa(a, (uint32_t)(*v >> 32), 4); *v = b | (uint64_t)c << 32; }
 static void octetos(Arquivo* a, uint8_t* v, size_t n) { if (a->de) memcpy(v, a->de + a->i, n); else if (a->d) memcpy(a->d + a->i, v, n); a->i += n; }
 static void pares(Arquivo* a, uint16_t* v, int n) { for (int i = 0; i < n; i++) N16(v[i]); }

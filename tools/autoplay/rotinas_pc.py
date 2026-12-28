@@ -1265,13 +1265,13 @@ S.G['troca']=troca
 
 # ---- gravacao em trechos (24/12): cada pacote comeca num estado conferido, entao a conferencia custa so o trecho novo
 def _txt_log(log,ini,titulo):
-    o=['# '+titulo]; f=0
+    o=['# '+titulo,'# motor: C']; f=0
     for m,n in log:
         a=max(f,ini); b=f+n; f=b
         if b>a and m: o.append('%d %d %s'%(a-ini,b-ini,' '.join(k for i,k in enumerate(['B','Y','SELECT','START','UP','DOWN','LEFT','RIGHT','A','X','L','R']) if m>>i&1)))
     o.append('# fim quadros=%d'%(f-ini)); return '\n'.join(o)+'\n'
 def pacote(caminho,base):
-    """pacote da Bancada com 2 trechos: 001 = 3000 quadros desde o console ligado (liga o FastROM); 002 = do ponto 'base' ate agora"""
+    """pacote com 2 trechos: 001 = 3000 quadros desde o console ligado (passa do titulo); 002 = do ponto 'base' ate agora"""
     if _os.path.exists(caminho): return 'JA EXISTE'
     assert log_ok(),'LOG TORTO'
     b=zipfile.ZipFile(RUN+'/pontos/%s.zip'%base); lb=json.loads(b.read('log.json')); ini=sum(n for _,n in lb); k=len(lb)
@@ -1283,7 +1283,7 @@ def pacote(caminho,base):
     z=zipfile.ZipFile(caminho,'w',zipfile.ZIP_DEFLATED)
     z.writestr('trecho-001-inicio.srm',E.srm0); z.writestr('trecho-001.txt',_txt_log(c,0,'trecho 1: console ligado do zero, so para ligar o FastROM'))
     z.writestr('trecho-002-inicio.state',b.read('estado.state')); z.writestr('trecho-002.txt',_txt_log(E.log,ini,'trecho 2: do ponto %s (quadro %d da campanha)'%(base,ini)))
-    z.writestr('save-atual.srm',E.sram()); z.writestr('LEIA-ME.txt','Pacote da Bancada FF6 (jogador automatico). Trecho 2 comeca no estado do ponto %s. Nao contem a ROM.\n'%base); z.close()
+    z.writestr('save-atual.srm',E.sram()); z.writestr('LEIA-ME.txt','Gravacao de partida (jogador automatico). Trecho 2 comeca no estado do ponto %s. Nao contem a ROM.\n'%base); z.close()
     return E.frames-ini
 def pack(caminho): return 'use pacote(caminho, ponto_base)'
 _estado0=estado

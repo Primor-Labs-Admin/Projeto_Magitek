@@ -1,4 +1,4 @@
-"""Os mods que mudam regras, em C (native/src/magitek_mods.c), contra o codigo original com o mod aplicado na ROM."""
+"""Os mods que mudam regras, em C (native/src/magitek_mods.c), contra o que o codigo original deixou com o mod aplicado na ROM, gravado em tests/gabaritos/rotinas.tsv."""
 import json
 import os
 import random
@@ -57,10 +57,7 @@ CASOS = [("correr_sempre", "sim", "step_try", 600), ("esquiva", "sim", "hit_chec
 
 def monta(mod, opcao):
     import conferidor as K
-    c = K.Conferidor(K.le_rom_uma())
-    limpa = c.rom
-    c.rom = com_mod(limpa, mod, opcao)
-    c.codigo = c.rom[:0x300000] + c.codigo[len(limpa):] if len(c.codigo) > len(limpa) else c.rom
+    c = K.Conferidor(com_mod(K.le_rom_uma(), mod, opcao), marca=f"{mod}/{opcao} ")
     c.fora = [(0x1E38, 0x1E40)] if mod == "evolucao_espers" else []
     return K, c
 
@@ -88,7 +85,7 @@ def test_igual_ao_original_com_o_mod(mod, opcao, func, n):
     t["vezes"] = None
     s = c.confere(t, n)
     assert not s["erro"], s["erro"]
-    assert s["iguais"] == n
+    assert s["casos"] == n
 
 
 @pytest.mark.parametrize("mod, opcao, func, n", [c for c in CASOS if c[2] not in ("chests_clear")], ids=lambda v: str(v))
@@ -98,4 +95,4 @@ def test_o_mod_faz_diferenca(mod, opcao, func, n):
     t = rotina(K, func, mod)
     t["vezes"] = None
     c.rom_c = K.le_rom_uma()
-    assert c.confere(t, n)["erro"]
+    assert "resultado diferente" in c.confere(t, n)["erro"]

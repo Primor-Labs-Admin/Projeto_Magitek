@@ -46,8 +46,8 @@ def main():
                 "Cada celula: rotinas (bytes de instrucao).\n\n| Banco | Conferidas | Parciais | Faltam | Sem uso |\n|---|---|---|---|---|\n")
         for k in [k for k in nomes if k in soma]:
             f.write(f"| {nomes[k]} | " + " | ".join("{} ({})".format(*soma[k].get(e, (0, 0))) for e in ("conferida", "parcial", "falta", "sem uso")) + " |\n")
-        f.write("\n" + __doc__.split("\n\n", 1)[1].strip() + "\n\nA conferencia sorteia a memoria e compara com a rotina original "
-                "no nucleo LakeSnes, sem video, som ou interrupcoes. Nao prova o jogo integrado.\n"
+        f.write("\n" + __doc__.split("\n\n", 1)[1].strip() + "\n\nA conferencia sorteia a memoria e compara com o que a rotina original "
+                "fez (tests/gabaritos/rotinas.tsv), sem video, som ou interrupcoes. Nao prova o jogo integrado.\n"
                 "`rotinas.tsv` traz enderecos, tamanhos e uso medidos pelo mapa da ROM (branch claude/autoplay-pc, commit e3703c1).\n"
                 "`modulo.tsv` traz as rotinas do programa compactado em C2:686C: F0xxxx e o endereco 7E:xxxx depois de aberto.\n")
     print(open(DOC / "resumo.md").read())

@@ -5,7 +5,7 @@ R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R))
 @pytest.fixture(scope='module')
 def f():
  p=R/'fixtures/r04/manifest.json'
- if not p.exists():pytest.skip('Private reference bank unavailable; run tools/r04_replay.py')
+ if not p.exists():pytest.skip('Private reference bank unavailable')
  m=json.loads(p.read_text());return {x['id']:x for x in m['fixtures']}
 def obs(f,id):return f[id]['observation']
 def terra(f,id):return next(x for x in obs(f,id)['saved_characters'] if x['slot']==0)

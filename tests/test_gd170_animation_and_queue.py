@@ -3,7 +3,7 @@ import ctypes as c
 import os
 from pathlib import Path
 import pytest
-from gd35_extend_bank import read_rom
+from studio_import import read_rom
 from gd150_reference import setup
 from test_gd130_hit import state,step,synthetic_rom
 from test_gd100_clock import put,get

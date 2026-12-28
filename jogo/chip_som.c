@@ -181,7 +181,7 @@ void chip_anda(ChipSom* c, unsigned n) {
   }
 }
 
-static void poe(ChipSom* c, uint8_t qual, uint8_t v) {
+void chip_registrador(ChipSom* c, uint8_t qual, uint8_t v) {
   int i = qual >> 4;
   Voz* z = &c->voz[i & 7];
   if (qual == 0x7c) v = 0; /* escrever apaga os avisos de fim */
@@ -235,7 +235,7 @@ void chip_escreve(ChipSom* c, uint16_t onde, uint8_t v) {
     c->rom_inicial = v & 0x80;
   }
   else if (onde == 0xf2) c->qual = v;
-  else if (onde == 0xf3) { if (c->qual < 128) poe(c, c->qual, v); }
+  else if (onde == 0xf3) { if (c->qual < 128) chip_registrador(c, c->qual, v); }
   else if (onde >= 0xf4 && onde <= 0xf7) c->sai[onde - 0xf4] = v;
   else if (onde == 0xf8 || onde == 0xf9) c->entra[onde - 0xf4] = v;
   else if (onde >= 0xfa && onde <= 0xfc) c->relogio[onde - 0xfa].alvo = v;

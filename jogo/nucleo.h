@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include "console.h"
 
-/* mesma ordem de bits da Bancada FF6 e de tools/bancada_replay.py */
+/* mesma ordem de bits de tools/bancada_replay.py */
 enum { B_B = 1, B_Y = 2, B_SELECT = 4, B_START = 8, B_CIMA = 16, B_BAIXO = 32, B_ESQ = 64, B_DIR = 128,
        B_A = 256, B_X = 512, B_L = 1024, B_R = 2048 };
 

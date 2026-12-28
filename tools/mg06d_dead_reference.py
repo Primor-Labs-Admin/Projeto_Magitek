@@ -6,7 +6,7 @@ import argparse, ctypes as c, hashlib, json, sys, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from mg06b_victory_reference import raw_wram, CORE_SHA
-from gd210_reference import ANCHOR_SHA, ANCHOR_WRAM
+from mg06b_victory_reference import ANCHOR_SHA, ANCHOR_WRAM
 from studio_import import read_rom, SHA
 from magitek.native_host import MagitekNativeHost
 SCOPE=(0x2f4e,0x2f4f,0x3a42,*range(0x3a74,0x3a7a))

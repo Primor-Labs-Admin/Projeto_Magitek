@@ -46,21 +46,14 @@ enum { DSP_FLAGS = 0x6c, DSP_KEY_OFF = 0x5c, DSP_ECHO_AT = 0x6d, DSP_ECHO_SIZE =
 #define BIT M(VOICE_BIT)
 #define BORROWED ((uint8_t)(M(EFFECT_VOICES) | M(SYSTEM_VOICES)))          /* vozes do chip que estao com os efeitos */
 
-/* Ciclos que o original leva em cada coisa: medidos rodando os dois lado a lado (tools/descomp/confere_som.c, com -DMG_SPC_MEASURE). */
+/* Ciclos que o original leva em cada coisa: medidos rodando os dois lado a lado. */
 #define COSTS(X) X(STEP) X(REGS) X(METERS) X(GAME) X(BEAT) X(VOICE) X(FADE) X(SLIDE) X(SWING) X(SONG_FADE) X(MIX) X(TURN) X(SHAKE) X(BENT) \
     X(LOUD) X(TUNED) X(NOTE) X(COMMAND) X(PEEK) X(SAMPLE) X(SLIDE_NEW) X(REQUEST) X(EFFECT) X(STOP)
 #define NAME(k) COST_##k,
 enum { COSTS(NAME) COST_KINDS };
 #undef NAME
-#ifdef MG_SPC_MEASURE
-unsigned mg_spc_counts[COST_KINDS]; const unsigned mg_spc_kinds = COST_KINDS;
-#define NAME(k) #k,
-const char *const mg_spc_names[] = { COSTS(NAME) };
-#define SPEND(k) mg_spc_counts[COST_##k]++
-#else
 static const uint16_t cost[COST_KINDS] = { 228, 28, 462, 51, 70, 155, 58, 67, 23, 23, 74, 119, 119, 141, 272, 166, 497, 172, 108, 138, 396, 311, 475, 230 };
 #define SPEND(k) s->spent += cost[COST_##k]
-#endif
 
 static unsigned word(const MgSpc *s, unsigned a){ return M(a) | (unsigned)M(a + 1) << 8; }
 static void put(MgSpc *s, unsigned a, unsigned v){ M(a) = (uint8_t)v; M(a + 1) = (uint8_t)(v >> 8); }

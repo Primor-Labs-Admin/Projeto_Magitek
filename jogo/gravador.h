@@ -1,5 +1,5 @@
-/* Gravador de partidas: guarda so os botoes de cada quadro e o ponto de partida, no formato dos pacotes da Bancada FF6
- * (tools/bancada_replay.py le o .zip). Tudo fica no computador do jogador; nada e enviado. */
+/* Gravador de partidas: guarda so os botoes de cada quadro e o ponto de partida, num .zip que
+ * tools/bancada_replay.py repete no jogo em C. Tudo fica no computador do jogador; nada e enviado. */
 #ifndef JOGO_GRAVADOR_H
 #define JOGO_GRAVADOR_H
 #include <stdbool.h>

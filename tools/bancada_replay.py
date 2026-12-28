@@ -1,7 +1,7 @@
-"""Reproduz um pacote da Bancada FF6 no mesmo nucleo LakeSnes da pagina (compilado nativo) e levanta,
+"""Repete uma gravacao do programa no jogo em C e levanta,
 quadro a quadro, mapas, batalhas e inimigos. Nao grava nem publica nada do jogo: so ids, enderecos e contagens.
 
-Construir o nucleo:  gcc -O2 -shared -fPIC -I oracle/lakesnes -o bancada/build/libbench.so bancada/bench_ff6.c oracle/lakesnes/*.c
+Montar a biblioteca:  make -C jogo build/jogador.so
 Uso:  python3 -I tools/bancada_replay.py LIB ROM PACOTE.zip [--trecho N] [--json SAIDA] [--png-dir DIR --png-every Q]
 
 Fontes dos enderecos (USA 1.0): 1F64 mapa (9 bits); 11E0 formacao pedida; 2001+2*slot id do monstro em batalha e
@@ -56,9 +56,9 @@ class Core:
 
 def parse_trecho(txt):
     ev, frames = [], None
+    if "# motor: C" not in txt.splitlines(): sys.exit("Esta partida foi jogada no tempo do jogo original, que carrega mais devagar: ela nao se repete no jogo em C.")
     for l in txt.splitlines():
         if l.startswith("# mods: "): print("AVISO: partida com mods (%s); so se repete na ROM com os mesmos mods" % l[8:], file=sys.stderr)
-        if l == "# motor: C": sys.exit("Esta partida foi jogada no jogo em C, que carrega mais rapido que o original: ela nao se repete no emulador.")
         m = re.match(r"# fim quadros=(\d+)", l)
         if m: frames = int(m.group(1))
         if not l or l[0] == "#": continue
@@ -94,8 +94,7 @@ def main():
     items_rom = [ff6_text(rom[0x12B300 + 13 * i + 1:0x12B300 + 13 * i + 13]) for i in range(256)]
     png_at = {int(x) for x in a.png_at.split(",") if x}
     report = {"pacote": a.pacote.split("/")[-1], "trechos": []}
-    # Um so nucleo para o pacote inteiro, como na pagina: o estado do LakeSnes nao guarda tudo, e carregar um
-    # estado num nucleo novo diverge (visto em 2026-12-19). Os trechos rodam em ordem; --trecho so filtra o relatorio.
+    # Os trechos rodam em ordem; --trecho so filtra o relatorio.
     core = Core(a.lib, rom)
     all_names = sorted(n for n in z.namelist() if re.fullmatch(r"trecho-\d{3}\.txt", n))
     for n in all_names:

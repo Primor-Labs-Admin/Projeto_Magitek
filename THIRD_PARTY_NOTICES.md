@@ -2,22 +2,19 @@
 
 - The Rainbow Shell / The BelthasarProject: MIT source headers under `native/include/shared/`, with the complete original notice in `LICENSE.BelthasarProject.txt` in that directory. Reference commit `747b983c8b39c30310dab41d758bf27ef72ce1ad`, https://github.com/Primor-Labs-Admin/The_Rainbow_Shell . Adapted code and notices are preserved.
 - everything8215/ff6: GPL-3.0 disassembly reference, commit `238a31097678b0f9154460f588d763323804259e`, https://github.com/everything8215/ff6 . License text: `docs/LICENSE-UPSTREAM-GPL-3.0.txt`. Maintain applicable GPL obligations for derivative portions; do not relicense without rights review. No original game ROM or upstream asset dump included.
-- Snes9x: reference oracle only, not bundled. Consult its own noncommercial license before redistribution.
+- Snes9x: produced some of the archived reference observations; never bundled, and no longer used.
 - Python, pytest, NumPy, Pillow, GCC, CMake and optional dependencies retain their respective licenses. No vendor binaries included.
 - Final Fantasy VI belongs to its respective rightsholders. The original assets, music, dialogue, ROM and derived data containers are not licensed by these notices and must not be redistributed through this repository.
 
 No new blanket project license is asserted here. Distribution of derived code requires review of applicable licenses and rights.
 
-## LakeSnes (oráculo diferencial secundário)
-Código em `oracle/lakesnes/`, commit upstream 048a0d72568668f74e0cdf371dcd9e8efd614965 (github.com/angelo-wf/LakeSnes), licença MIT (texto em `oracle/LICENSE-LakeSnes-MIT.txt`). Alterações: ver `oracle/PATCHES.md`. Não faz parte do produto.
+## LakeSnes
+
+O projeto usou o LakeSnes (github.com/angelo-wf/LakeSnes, commit 048a0d72568668f74e0cdf371dcd9e8efd614965, MIT) para comparar o C com o jogo original. Nenhum arquivo dele está mais no repositório nem no programa. O aviso continua porque `jogo/video.c`, `jogo/chip_som.c` e `jogo/console.c` foram escritos com ele como referência, o arquivo de estado segue o formato dele, e o leitor de amostras de `native/src/magitek_shared.c` foi adaptado dele. Texto em `jogo/LICENCA-LakeSnes-MIT.txt`, que vai nos pacotes.
 
 ## MGAS-INT-02 audiovisual reuse
 
 Rainbow Shell commit 747b983c8b39c30310dab41d758bf27ef72ce1ad: `ct_hd_present.h`, `external_pcm.h`, `external_pcm.c` copied exactly; `magitek_brr_decode_block` adapted from `motor/src/sound/mixer.c` and LakeSnes `motor/snes/dsp.c`. MIT notices preserved under `native/include/shared/`, including LICENSE.LakeSnes.txt (angelo_wf and contributors). Exact source blob IDs and scope in docs/MGAS-INT-02.md. No commercial audio, graphics or other resources included.
-
-## MGAS-INT-04 LakeSnes
-
-Adapted SPC700, S-DSP, APU and state handler from Rainbow Shell `motor/snes` (LakeSnes MIT). Original notice retained in `native/vendor/lakesnes/LICENSE.LakeSnes.txt`. No proprietary IPL or commercial sound driver included. See `docs/MGAS-INT-04.md` and `tools/mg04_dsp_reference.py`.
 
 ## O que é GPL-3.0 e o que é MIT (decisão de 28/12/2026)
 
@@ -33,7 +30,7 @@ O motor em C do jogo (`native/src/magitek_{c0,c1,c2,c3,c5,d4,e5,ee,7e,game,hw}*.
 
 ## Jogo (`jogo/`)
 
-- LakeSnes (MIT): nenhum arquivo dele entra no programa desde 28/12/2026, mas `video.c`, `chip_som.c` e `console.c` foram escritos com ele como referência, e o arquivo de estado segue o formato dele. O aviso continua nos pacotes. Texto em `oracle/LICENSE-LakeSnes-MIT.txt`.
+- LakeSnes (MIT): veja a seção acima.
 - `jogo/externo/stb_truetype.h`: Sean Barrett, domínio público ou MIT (texto no fim do arquivo).
 - `jogo/externo/stb_vorbis.c` (Sean Barrett), `dr_mp3.h` e `dr_wav.h` (David Reid; o de MP3 parte do minimp3, de Lieff): domínio público, ou MIT e MIT-0 (texto no fim de cada arquivo).
 - `jogo/fontes/Cinzel.ttf`: SIL Open Font License 1.1 (`OFL-Cinzel.txt`); instância de peso 620 gerada da fonte variável.

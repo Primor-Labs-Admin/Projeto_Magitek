@@ -69,7 +69,7 @@ class Emu:
     def press(self, b, hold=4, wait=8):
         self.run(b, hold); self.run(0, wait)
 
-    def pcbank(self): return self.l.bench_pc()>>16
+    def pcbank(self): return self.l.bench_module()   # C0 mapa, C1 luta, C3 menu, EE mapa-mundi
     def r8(self, a): return self.ram[a]
     def r16(self, a): return self.ram[a] | self.ram[a + 1] << 8
     def mem(self, a, n): return bytes(self.ram[a:a + n])
@@ -97,7 +97,7 @@ class Emu:
         n = self.l.bench_sram_size(); return C.string_at(self.l.bench_sram_dump(), n)
 
     def trecho_txt(self):
-        out = ["# trecho 1: começa %s" % ("no estado trecho-001-inicio.state" if self.state0 else "com o console ligado do zero e o save de trecho-001-inicio.srm")]
+        out = ["# trecho 1: começa %s" % ("no estado trecho-001-inicio.state" if self.state0 else "com o console ligado do zero e o save de trecho-001-inicio.srm"), "# motor: C"]
         f = 0
         for mask, n in self.log:
             if mask: out.append("%d %d %s" % (f, f + n, " ".join(b for i, b in enumerate(BTN) if mask >> i & 1)))

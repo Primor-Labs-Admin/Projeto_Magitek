@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Compara cada rotina em C com a rotina original da ROM, lado a lado.
+"""Confere cada rotina em C com o resultado que a rotina original da ROM deu.
 
-Para cada rotina: sorteia uma WRAM, roda a original (65816, rotina_oraculo.c) e a
-versao em C sobre copias iguais e compara a WRAM inteira (menos a pilha,
-$0100-$01FF) e os valores devolvidos. Mede tambem quantas instrucoes da rotina
-original o sorteio exercitou.
+Para cada rotina: sorteia uma WRAM, sempre a mesma para o mesmo caso, roda a versao em C e resume num numero tudo o que
+ela deixou: a WRAM inteira (menos a pilha, $0100-$01FF), os valores devolvidos, as escritas nos registradores do console,
+o save e os pedidos ao modulo grafico. O numero tem de ser o de tests/gabaritos/rotinas.tsv, gravado em 28/12/2026
+enquanto o codigo original ainda rodava aqui, num emulador que ja saiu do projeto.
 
-  MAGITEK_TEST_ROM=rom.sfc python tools/descomp/conferidor.py [--n 3000] [--grava]
+  MAGITEK_TEST_ROM=rom.sfc python tools/descomp/conferidor.py [--n 300] [--so EXPRESSAO]
 
---grava escreve docs/descompilacao/conferidas.tsv (so enderecos, nomes e contagens).
+O gabarito so diz se esta igual. Para ver onde uma rotina mudou, --contra COMMIT monta o C daquele commit, que passava, e
+compara os dois byte a byte. Com --contra, --grava reescreve as linhas do gabarito: e para quando o sorteio dos casos muda.
 """
-import argparse, csv, ctypes as C, multiprocessing, os, random, re, subprocess, sys, tempfile, zipfile
+import argparse, ctypes as C, hashlib, multiprocessing, os, random, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,7 +31,6 @@ import rotinas_telas
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC2686C), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xC50000, 0xC506B9), (0xD4CA00, 0xD4CF5B), (0xE5F400, 0xE5FE16), (0xEE0000, 0xEEB200), (0xF05000, 0xF07C63))  # codigo que ja tem versao em C, em parte
 PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xC5: "mg_c5_", 0xD4: "mg_d4_", 0xE5: "mg_e5_", 0xEE: "mg_ee_", 0xF0: "mg_7e_"}
 def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF or end in (0xC26411, 0xC26828)                    # desenho da batalha guardado no banco C2
 
@@ -69,19 +69,23 @@ def le_rom_uma():
     return ROM_LIDA[0]
 
 
-def compila_oraculo():
+def compila_registro():
+    so = Path(tempfile.mkdtemp(prefix="descomp_")) / "registro.so"
+    subprocess.run([os.environ.get("CC", "cc"), "-O2", "-shared", "-fPIC", str(RAIZ / "tools/descomp/registro.c"), "-o", str(so)], check=True)
+    return C.CDLL(str(so))
+
+
+def monta(commit):
+    """libmagitek.so de outro commit deste repositorio."""
     d = Path(tempfile.mkdtemp(prefix="descomp_"))
-    so, ls = d / "oraculo.so", RAIZ / "oracle/lakesnes"
-    subprocess.run([os.environ.get("CC", "cc"), "-O2", "-shared", "-fPIC", f"-I{ls}",
-                    str(RAIZ / "tools/descomp/rotina_oraculo.c"), str(ls / "cpu.c"),
-                    str(ls / "statehandler.c"), "-o", str(so)], check=True)
-    lib = C.CDLL(str(so))
-    lib.rotina_run.argtypes = [P, C.c_void_p, C.c_uint32, C.POINTER(Regs), C.c_void_p, C.c_uint32]
-    return lib
+    pacote = subprocess.run(["git", "-C", str(RAIZ), "archive", commit, "native"], check=True, capture_output=True).stdout
+    subprocess.run(["tar", "x", "-C", str(d)], input=pacote, check=True)
+    subprocess.run(["make", "-s", "-j4", "-C", str(d / "native"), "build/libmagitek.so"], check=True)
+    return d / "native/build/libmagitek.so"
 
 
 class Caso:
-    """i: registradores de entrada; w: WRAM editavel antes das duas execucoes."""
+    """Os registradores de entrada e a WRAM, que o preparo da rotina pode mudar."""
     def __init__(self, r, w, rom):
         self.r, self.w, self.rom, self.roteiro, self.porta = r, w, rom, (), [r.choice((0, r.randrange(256))) for _ in range(4)]
         self.x, self.y = r.randrange(10) * 2, r.randrange(10) * 2
@@ -92,13 +96,13 @@ class Caso:
 ROTINAS = []
 
 
-def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=(), db=0x7E, vezes=None, passos=2000000):
+def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=(), db=0x7E, vezes=None, passos=2000000, sorte=""):
     """args: letras w r x y v(8 bits em A) h(parte alta de A) a(16 bits em A) o(X de 16 bits) u(Y de 16 bits) c(carry) k K(constante de 8 ou 16 bits); ret: tipo de retorno em C;
-    saida: (registradores) -> valor equivalente ao retorno; k: constante passada ao C;
-    db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela, que o banco C1 tambem usa); vezes: limite de casos das que nao dependem do sorteio;
-    bloco: trecho da lista original que reune varias entradas de tabela (somadas em blocos());
+    saida: onde o original deixava o que o C devolve; k: constante passada ao C;
+    db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela, que o banco C1 tambem usa); vezes: limite de casos das que nao dependem do sorteio; sorte: outro sorteio, quando o primeiro cai num caso em que nem o original termina;
+    bloco: trecho da lista original que reune varias entradas de tabela;
     cobre: outros enderecos de entrada que este mesmo teste percorre, como {rotina da lista: entradas}."""
-    ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre), db=db, vezes=vezes, passos=passos))
+    ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre), db=db, vezes=vezes, passos=passos, sorte=sorte))
 
 
 A8, A16 = (lambda q: q.a & 255), (lambda q: q.a)
@@ -1347,27 +1351,96 @@ rotinas_mundo.registra(sys.modules[__name__])
 rotinas_som.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
-GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
+GFX, ESPERA = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B), C.CFUNCTYPE(None, C.c_void_p)
+
+
+class Resultado:
+    """O que uma rotina deixou, venha de onde vier."""
+    def __init__(self, volta, w, gfx, hw=None, sram=b"", wm=0):
+        self.volta, self.w, self.gfx, self.sram, self.wm = tuple(int(v) for v in volta), w, list(gfx), sram, wm
+        self.hw = (hw.n, hw.h, C.string_at(hw.v, min(hw.n, 0x400000) * 4)) if hw else (0, 0, b"")
+
+    def poe(self, h):
+        h.update(repr((self.volta, self.gfx, self.hw[:2], self.wm)).encode())
+        for d in (self.w, self.hw[2], self.sram): h.update(d)
+
+    def diferenca(self, o):
+        """self e a referencia."""
+        if (self.volta, self.gfx, self.w) != (o.volta, o.gfx, o.w):
+            return f"retorno certo {self.volta} C {o.volta}; graficos {self.gfx}/{o.gfx}; WRAM certa/C {[f'{e:04X}:{a:02X}/{b:02X}' for e, (a, b) in enumerate(zip(self.w, o.w)) if a != b][:8]}"
+        if self.hw != o.hw:
+            a, b = (memoryview(x.hw[2]).cast("I").tolist() for x in (self, o)); p = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+            return f"escritas no console {self.hw[0]}/{o.hw[0]}, primeira diferenca na {p}: certo {[f'{v:06X}' for v in a[p:p + 4]]} C {[f'{v:06X}' for v in b[p:p + 4]]}"
+        if (self.sram, self.wm) != (o.sram, o.wm): return f"save igual {self.sram == o.sram}; porta da WRAM certa {self.wm:05X} C {o.wm:05X}"
+
+
+class Lado:
+    """Uma montagem do C, com o registro do que ela escreve no console."""
+    def __init__(self, so, reg):
+        self.c, self.reg, self.hw, self.gfx = C.CDLL(str(so)), reg, Registro(), []
+        self.gancho = GFX(lambda _u, _w, comando: self.gfx.append(comando))
+        self.c.mg_c2_gfx_set_hook(self.gancho, None)
+        self.anota = C.cast(reg.hw_anota, C.c_void_p), C.byref(self.hw)
+        self.c.mg_hw_set_hook(*self.anota)
+        self.c.mg_hw_wram_tell.restype = C.c_uint32
+        self.nada = ESPERA(lambda _user: None)
+        if hasattr(self.c, "mg_hw_set_wait_late"): self.c.mg_hw_set_wait_late(self.nada, None)
+
+    def zera(self):
+        """O console como recem-ligado, sem sobra do caso anterior."""
+        c = self.c; self.vazio = (B * 0x2000)()
+        c.mg_hw_set_sram(self.vazio); c.mg_hw_set_pads(0, 0); c.mg_hw_set_sound_ports(bytes(4)); c.mg_hw_set_sound_reader(None, None); c.mg_hw_set_wait(None, None); c.mg_hw_wram_seek(0); c.mg_hw_out(0x4200, 0)
+
+    def segue(self, roteiro, portas=None):
+        """Controle quadro a quadro; os quatro ultimos quadros se repetem ate a tela fechar."""
+        self.quadro, n = 0, len(roteiro)
+        def passa(_user):
+            f, self.quadro = self.quadro, self.quadro + 1
+            v = roteiro[f if f < n else n - 4 + f % 4]; self.c.mg_hw_set_pads(v, 0)
+            if portas: self.c.mg_hw_set_sound_ports(bytes((portas[0], v & 255, portas[2], v >> 8)))
+        self.espera = ESPERA(passa) if n else ESPERA(0)
+        self.c.mg_hw_set_wait(self.espera, None)
+
+    def roda(self, t, nome, k, rom, tela):
+        f = getattr(self.c, nome); f.restype = t["ret"]; w = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w))
+        if tela:
+            s = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram)); c = self.c
+            c.mg_hw_set_sound_ports(bytes(k.porta)); c.mg_hw_set_pads(*k.pad); c.mg_hw_set_sram(s); c.mg_hw_wram_seek(k.wm); c.mg_hw_out(0x4200, 0); self.hw.n = self.hw.h = 0
+            self.segue(k.roteiro, k.porta if t["end"] >> 16 == 0xE5 else None)
+            c.mg_hw_set_sound_reader(*((C.cast(self.reg.hw_eco, C.c_void_p), C.byref(self.hw)) if t["end"] >> 16 == 0xC5 else (None, None)))
+            self.hw.mudo = k.porta[0] & 1
+        args, tipos, extra = [], [], []
+        for l in t["args"]:
+            if l in "RIHXY":
+                e = {"R": B, "I": B, "H": U, "X": B, "Y": B}[l](k.x if l == "X" else k.y if l == "Y" else 0)
+                extra.append(e); args.append(C.byref(e)); tipos.append(C.c_void_p)
+            else:
+                args.append({"w": w, "r": rom, "x": k.x, "y": k.y, "v": k.v, "n": k.v, "h": k.a >> 8, "l": k.a & 255, "a": k.a, "o": k.x, "u": k.y, "K": t["k"], "c": k.c, "k": t["k"]}[l])
+                tipos.append(TIPO[l])
+        f.argtypes = tipos; self.gfx.clear()
+        v = f(*args)
+        return Resultado(([v] if t["ret"] else []) + [e.value for e in extra], bytearray(w), self.gfx, *((self.hw, bytes(s), self.c.mg_hw_wram_tell()) if tela else ()))
+
+
+GABARITO = RAIZ / "tests/gabaritos/rotinas.tsv"
+POSTOS = 5, 300                                      # quantos casos cada numero do gabarito cobre
+
+
+def le_gabarito():
+    with open(GABARITO, encoding="utf-8") as f: return dict(l.rstrip("\n").split("\t", 1) for l in f)
 
 
 class Conferidor:
-    def __init__(self, rom, semente=20261224):
-        self.rom, self.orac = rom, compila_oraculo()
-        self.c = C.CDLL(str(RAIZ / "native/build/libmagitek.so"))
-        self.rom_c = None                            # outra ROM so para a versao em C
+    def __init__(self, rom, contra=None, marca=""):
+        """contra: libmagitek.so de referencia, no lugar do gabarito; marca: nome do mod que esta na ROM."""
+        self.rom, self.marca, self.semente = rom, marca, 20261224
+        reg = compila_registro()
+        self.lado = Lado(RAIZ / "native/build/libmagitek.so", reg); self.c = self.lado.c
+        self.certo = contra and Lado(contra, reg)
+        self.gabarito = {} if contra else le_gabarito()
+        self.rom_c = None                            # outra ROM so para a versao em C, e nao para o sorteio
         self.fora = []                               # pedacos da WRAM que nao contam (rascunho de um mod)
-        self.gfx = []                                # pedidos ao modulo grafico na versao em C
-        self.gancho = GFX(lambda _u, _w, comando: self.gfx.append(comando))
-        self.c.mg_c2_gfx_set_hook(self.gancho, None)
-        self.hw_o, self.hw_c = Registro(), Registro()
-        self.c.mg_hw_set_hook(C.cast(self.orac.hw_anota, C.c_void_p), C.byref(self.hw_c))
-        self.c.mg_hw_wram_tell.restype = C.c_uint32
-        self.r = random.Random(semente)
-        self.uso = {int(l["endereco"], 16): int(l["tamanho_bytes"]) for l in
-                    [*csv.DictReader(open(RAIZ / "docs/descompilacao/rotinas.tsv"), delimiter="\t"), *csv.DictReader(open(RAIZ / "docs/descompilacao/modulo.tsv"), delimiter="\t")]}
-        w = (B * WRAM)(); self.c.mg_c1_extra_load(w, rom)            # o programa compactado, como um banco F0 depois da ROM
-        self.codigo = rom + bytes(0x5000) + bytes(w[0x5000:0x7C63]) + bytes(0x10000 - 0x7C63)
-        self.blocos, self.donos = {}, {}
+        self.r = random.Random(self.semente)
         self.fundo = self.r.randbytes(WRAM * 4)
         self.borda = bytes(self.r.choice(BORDA) for _ in range(0x10000))
 
@@ -1382,203 +1455,73 @@ class Conferidor:
     @staticmethod
     def nome(t): return PREFIXO[0xC1 if desenho_c2(t["end"]) else t["end"] >> 16] + t["func"]
 
-    def segue(self, roteiro, q, portas=None):
-        """Controle quadro a quadro, igual para os dois lados; os quatro ultimos quadros se repetem ate a tela fechar."""
-        self.roteiro, self.quadro, n = (W * max(1, len(roteiro)))(*roteiro), 0, len(roteiro)
-        q.roteiro, q.nrot = C.addressof(self.roteiro), n
-        def passa(_user):
-            f, self.quadro = self.quadro, self.quadro + 1
-            v = self.roteiro[f if f < n else n - 4 + f % 4]; self.c.mg_hw_set_pads(v, 0)
-            if portas: self.c.mg_hw_set_sound_ports(bytes((portas[0], v & 255, portas[2], v >> 8)))
-        self.espera = C.CFUNCTYPE(None, C.c_void_p)(passa) if n else C.CFUNCTYPE(None, C.c_void_p)(0)
-        self.c.mg_hw_set_wait(self.espera, None)
+    def chave(self, t):
+        """A linha do gabarito. O numero no fim separa dois testes da mesma rotina."""
+        iguais = [i for i, o in enumerate(ROTINAS) if (o["end"], o["func"], o["k"]) == (t["end"], t["func"], t["k"])]
+        n = next((n for n, i in enumerate(iguais) if ROTINAS[i] is t), 0)
+        return self.marca + f"{t['end']:06X} {self.nome(t)}" + ("" if t["k"] is None else f"[{t['k']:02X}]") + (f"#{n + 1}" if n else "")
 
-    def confere(self, t, n):
-        """Devolve dict com casos iguais e a primeira diferenca, se houver."""
-        f = getattr(self.c, self.nome(t)); f.restype = t["ret"]
-        cover = (C.c_uint8 * len(self.codigo))()
+    def confere(self, t, n, chave=None):
+        """Roda n casos; o resumo e conferido em cada posto. Devolve dict com os casos rodados e a primeira diferenca, se houver."""
+        nome, chave = self.nome(t), chave or self.chave(t)
         n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t or t["end"] >> 16 == 0xC1 or desenho_c2(t["end"])
-        nome = self.nome(t) + ("" if t["k"] is None else f"[{t['k']:02X}]")
-        res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
+        pilha = 0x1500 if t["end"] >> 16 == 0xC1 or t["end"] in (0xC00019, 0xC0FF00) or desenho_c2(t["end"]) else 0x100
+        res = dict(end=t["end"], func=chave[7 + len(self.marca):], chave=chave, casos=0, erro=None, linha="")
+        certos = {int(c): (e, s) for c, e, s in (p.split(":") for p in self.gabarito.get(chave, "").split())}
+        postos = {p for p in POSTOS if p < n} | {n}
+        if not self.certo:
+            if not certos: return res | dict(erro="sem linha no gabarito")
+            postos &= set(certos); n = max(postos, default=0)
+            if not n: return res | dict(erro=f"o gabarito desta rotina so tem {sorted(certos)} casos")
+        self.r = random.Random(f"{self.semente}{t.get('sorte', '')} {chave}"); entrada, saida = (hashlib.blake2b(digest_size=d) for d in (4, 8))
+        def limpa(o):
+            for ini, fim in ((pilha, pilha + 0x100), *self.fora): o.w[ini:fim] = bytes(fim - ini)
+            return o
         for i in range(n):
             k = Caso(self.r, self.wram(), self.rom)
-            k.t, k.lib, k.gancho = t, self.c, (C.cast(self.orac.hw_anota, C.c_void_p), C.byref(self.hw_c))
+            k.t, k.lib, k.gancho, k.zera = t, self.c, self.lado.anota, self.lado.zera
             k.sram, k.wm = bytearray(self.wram()[:0x2000]) if tela else b"", 0x9000 + self.r.randrange(0x2000)
             k.pad = [self.r.choice((0, 0x80, 0x8000, 1 << self.r.randrange(4, 16), self.r.randrange(65536))) for _ in range(2)]
+            self.lado.zera()                          # o preparo as vezes usa o proprio C
             if t["prep"]: t["prep"](k)
             self.ruim = k                             # o caso em curso, para quem quiser guardar o que falhou
-            a = k.v | (k.a & 0xFF00) if "v" in t["args"] else k.a
-            q = Regs(a, k.x, k.y, k.c, int(t["larg"][0] == "8"), int(t["larg"][1] == "8"), t["db"])
-            wo = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w)); wc = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w))
-            if tela:
-                so = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram)); sc = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram))
-                q.tela, q.wm, q.sram, q.reg = 1, k.wm, C.addressof(so), C.addressof(self.hw_o)
-                q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.c.mg_hw_out(0x4200, 0); self.hw_c.n = self.hw_c.h = 0
-                self.segue(k.roteiro, q, k.porta if t["end"] >> 16 == 0xE5 else None)
-                self.c.mg_hw_set_sound_reader(*((C.cast(self.orac.hw_eco, C.c_void_p), C.byref(self.hw_c)) if t["end"] >> 16 == 0xC5 else (None, None)))
-                self.hw_o.mudo = self.hw_c.mudo = k.porta[0] & 1
-            st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
-            if st:
-                res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x}, em {q.pc:04X})"; break
-            args, tipos, extra = [], [], []
-            for l in t["args"]:
-                if l in "RIHXY":
-                    e = {"R": B, "I": B, "H": U, "X": B, "Y": B}[l](k.x if l == "X" else k.y if l == "Y" else 0)
-                    extra.append(e); args.append(C.byref(e)); tipos.append(C.c_void_p)
-                else:
-                    args.append({"w": wc, "r": self.rom_c or self.rom, "x": k.x, "y": k.y, "v": k.v, "n": k.v, "h": k.a >> 8, "l": k.a & 255, "a": k.a, "o": k.x, "u": k.y, "K": t["k"], "c": k.c, "k": t["k"]}[l])
-                    tipos.append(TIPO[l])
-            f.argtypes = tipos
-            self.gfx.clear()
-            v = f(*args)
-            res["casos"] += 1
-            obt = tuple(([v] if t["ret"] else []) + [e.value for e in extra])
-            esp = t["saida"](q) if t["saida"] else ()
-            esp = esp if isinstance(esp, tuple) else (esp,)
-            mo, mc = bytes(wo), bytes(wc)
-            for ini, fim in self.fora: mo, mc = (m[:ini] + bytes(fim - ini) + m[fim:] for m in (mo, mc))
-            pedidos = list(q.gfx[:q.ngfx])
-            pilha = 0x1500 if t["end"] >> 16 == 0xC1 or t["end"] in (0xC00019, 0xC0FF00) or desenho_c2(t["end"]) else 0x100
-            if pedidos != self.gfx or obt != esp or mo[:pilha] != mc[:pilha] or mo[pilha + 0x100:] != mc[pilha + 0x100:]:
-                dif = [f"{e:04X}:{mo[e]:02X}/{mc[e]:02X}" for e in range(WRAM) if mo[e] != mc[e] and not pilha <= e < pilha + 0x100][:8]
-                res["erro"] = f"caso {i} x={k.x} y={k.y} a={a:04X}: retorno original {esp} C {obt}; graficos {pedidos}/{self.gfx}; WRAM original/C {dif}"; break
-            if tela and ((self.hw_o.n, self.hw_o.h) != (self.hw_c.n, self.hw_c.h) or C.string_at(self.hw_o.v, min(self.hw_o.n, 0x400000) * 4) != C.string_at(self.hw_c.v, min(self.hw_o.n, 0x400000) * 4)):
-                a, b = self.hw_o.lista(), self.hw_c.lista(); p = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-                res["erro"] = f"caso {i}: escritas no console {len(a)}/{len(b)}, primeira diferenca na {p}: original {[f'{v:06X}' for v in a[p:p + 4]]} C {[f'{v:06X}' for v in b[p:p + 4]]}"; break
-            if tela and (bytes(so) != bytes(sc) or q.wm != self.c.mg_hw_wram_tell()):
-                res["erro"] = f"caso {i}: save igual {bytes(so) == bytes(sc)}; porta da WRAM original {q.wm:05X} C {self.c.mg_hw_wram_tell():05X}"; break
-            res["iguais"] += 1
-        res["cover"] = {ini: bytes(cover[ini - 0xC00000:fim - 0xC00000]) for ini, fim in FAIXAS}
-        ini = t["end"] - 0xC00000
-        prox = min((e for e in self.uso if e > t["end"]), default=t["end"] + 1) - 0xC00000
-        mapa = self.trecho(ini, t["bloco"], t["larg"], cover) if t["bloco"] else instrucoes(self.codigo, ini, prox, t["larg"], cover)
-        res["instr"], res["vistas"] = len(mapa), sum(v for _n, v in mapa.values()); res["faltam"] = [o for o, (_n, v) in sorted(mapa.items()) if not v]
-        for bloco, entradas in t["cobre"].items():
-            for e in entradas: self.trecho((e if isinstance(e, int) else e[0]) & 0x3FFFFF, bloco, "88" if isinstance(e, int) else e[1], cover, t["func"])
+            entrada.update(repr((k.x, k.y, k.a, k.v, k.c, k.wm, list(k.pad), list(k.roteiro), list(k.porta))).encode()); entrada.update(k.w); entrada.update(k.sram)
+            certo = self.certo and limpa(self.certo.roda(t, nome, k, self.rom, tela))
+            obtido = limpa(self.lado.roda(t, nome, k, self.rom_c or self.rom, tela)); res["casos"] += 1
+            (certo or obtido).poe(saida)
+            if certo and (dif := certo.diferenca(obtido)): return res | dict(erro=f"caso {i} x={k.x} y={k.y} a={k.a:04X} v={k.v:02X}: {dif}")
+            if i + 1 in postos:
+                e, s = entrada.hexdigest(), saida.hexdigest(); res["linha"] += f" {i + 1}:{e}:{s}"
+                if not self.certo and certos[i + 1] != (e, s):
+                    return res | dict(erro=f"resultado diferente do original nos primeiros {i + 1} casos (--contra mostra onde)" if certos[i + 1][0] == e else
+                                      f"os casos sorteados mudaram nos primeiros {i + 1}: o gabarito nao vale para eles (--contra COMMIT --grava)")
         return res
 
 
-    def trecho(self, ini, bloco, larg, cover, func=None):
-        """Entrada de um bloco: segue ate a proxima rotina da lista e soma as instrucoes ao bloco."""
-        mapa = instrucoes(self.codigo, ini, fim_da_faixa(ini), larg, cover, {e - 0xC00000 for e in self.uso if e != bloco})
-        soma = self.blocos.setdefault(bloco, {})
-        if func: self.donos[bloco] = func
-        for o, (tam, viu) in mapa.items(): soma[o] = (tam, viu or soma.get(o, (0, False))[1])
-        return mapa
-
-
-with open(RAIZ / "docs/descompilacao/inalcancaveis.tsv") as _f:
-    MORTOS = {o for l in csv.DictReader(_f, delimiter="\t") for o in range(int(l["inicio"], 16) - 0xC00000, int(l["fim"], 16) - 0xC00000)}
-
-
-def fim_da_faixa(o):
-    return next(fim for ini, fim in FAIXAS if ini <= o + 0xC00000 < fim) - 0xC00000
-
-
-def tamanho(op, m, x):
-    """Bytes da instrucao, dada a largura (True = 8 bits) de A e de X."""
-    lo = op & 15
-    if lo == 9 and not op & 0x10: return 2 if m else 3
-    if op in (0xA0, 0xA2, 0xC0, 0xE0): return 2 if x else 3
-    if op in (0x22, 0x5C) or lo == 15: return 4
-    if op in (0x20, 0x44, 0x54, 0x62, 0x82, 0xF4) or lo in (9, 12, 13, 14): return 3
-    return 1 if op in (0x40, 0x60) or lo in (8, 10, 11) else 2
-
-
-def instrucoes(rom, ini, fim, larg, cover, paradas=()):
-    """Segue os desvios da rotina (sem sair dela) e devolve {endereco: (bytes, exercitada)}."""
-    fila, visto = [(ini, larg[0] == "8", larg[1] == "8", ())], {}
-    while fila:
-        o, m, x, pilha = fila.pop()
-        while ini <= o < fim and o not in visto and (o == ini or o not in paradas):
-            viu = bool(cover[o])
-            if viu and o >= 0x300000: m, x = bool(cover[o] & 2), bool(cover[o] & 4)
-            op = rom[o]; n = tamanho(op, m, x)
-            visto[o] = (n, viu)
-            if op == 0x08: pilha += ((m, x),)
-            if op == 0x28 and pilha: (m, x), pilha = pilha[-1], pilha[:-1]
-            if op == 0xC2: m, x = m and not rom[o + 1] & 0x20, x and not rom[o + 1] & 0x10
-            if op == 0xE2: m, x = m or bool(rom[o + 1] & 0x20), x or bool(rom[o + 1] & 0x10)
-            if op & 0x1F == 0x10 or op == 0x80:
-                alvo = o + 2 + (rom[o + 1] ^ 0x80) - 0x80
-                fila.append((alvo, m, x, pilha))
-            if op == 0x4C: fila.append((ini & 0xFF0000 | rom[o + 1] | rom[o + 2] << 8, m, x, pilha))
-            if op in (0x60, 0x6B, 0x40, 0x4C, 0x5C, 0x6C, 0x7C, 0xDC, 0x80, 0x82): break
-            o += n
-    return {o: v for o, v in visto.items() if o not in MORTOS}
-
-
-def confere_parte(parte, partes, n, so):
-    """Uma fatia das rotinas, em processo proprio, com sorteio proprio."""
-    c = Conferidor(le_rom(), 20261224 + parte); linhas = []; pedacos = {}
+def confere_parte(parte, partes, n, so, contra):
+    """Uma fatia das rotinas, em processo proprio."""
+    c = Conferidor(le_rom(), contra); linhas = []
     for i, t in enumerate(ROTINAS):
         if i % partes != parte or so and not re.search(so, c.nome(t)): continue
-        s = c.confere(t, n); linhas.append((i, s)); cover = s.pop("cover")
-        if not s["erro"]:                            # trechos dentro de outras rotinas, por onde este teste tambem passou
-            total = sum(len(c1) - c1.count(0) for c1 in cover.values()); nome = c.nome(t)
-            for (ini, fim), c1 in zip(FAIXAS, cover.values()):
-                if not any(c1): continue
-                inicios = sorted(e for e in c.uso if ini <= e < fim)
-                for e, prox in zip(inicios, inicios[1:] + [fim]):
-                    larg = {o: c1[o] for o in range(e - ini, prox - ini) if c1[o]}
-                    if larg:
-                        p = pedacos.setdefault(e - 0xC00000, [(0, 0, ""), {}]); p[0] = max(p[0], (len(larg), -total, nome))
-                        for o, m in larg.items(): p[1][o + ini - 0xC00000] = (tamanho(c.codigo[o + ini - 0xC00000], m & 2, m & 4), m)
-        print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{s['casos']} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ' '.join(f'{e & 0xFFFF:04X}' for e in s['faltam'][:12])}", flush=True)
-    return linhas, c.blocos, c.donos, pedacos
+        s = c.confere(t, n); linhas.append((i, s))
+        print(f"{'FALHA' if s['erro'] else 'ok   '} {s['chave']:40} {s['casos']} casos {s['erro'] or ''}", flush=True)
+    return linhas
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=3000)
-    ap.add_argument("--grava", action="store_true"); ap.add_argument("--so", help="so as funcoes cujo nome casa com esta expressao; com --grava, atualiza as linhas delas e mantem as outras"); ap.add_argument("--processos", type=int, default=os.cpu_count())
-    o = ap.parse_args(); c = Conferidor(le_rom()); linhas, pedacos = [], {}
-    sem = [c.nome(t) for t in ROTINAS if re.search(o.so or "", c.nome(t)) and not hasattr(c.c, c.nome(t))]
-    if sem: sys.exit("sem versao em C: " + " ".join(sem))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("--n", type=int, default=300)
+    ap.add_argument("--so", help="so as funcoes cujo nome casa com esta expressao"); ap.add_argument("--processos", type=int, default=os.cpu_count())
+    ap.add_argument("--contra", metavar="COMMIT", help="compara com o C de outro commit, e nao com o gabarito"); ap.add_argument("--grava", action="store_true", help="com --contra: reescreve as linhas do gabarito")
+    o = ap.parse_args()
+    if o.grava and (not o.contra or o.n not in POSTOS): ap.error(f"--grava pede --contra e --n {POSTOS}")
+    contra = o.contra and monta(o.contra)
     with multiprocessing.Pool(o.processos) as pool:
-        for ls, blocos, donos, ps in pool.starmap(confere_parte, [(i, o.processos, o.n, o.so) for i in range(o.processos)]):
-            linhas += ls; c.donos.update(donos)
-            for e, (dono, vistas) in ps.items():
-                p = pedacos.setdefault(e, [(0, 0, ""), {}]); p[0] = max(p[0], dono); p[1].update(vistas)
-            for ini, mapa in blocos.items():
-                soma = c.blocos.setdefault(ini, {})
-                for e, (tam, viu) in mapa.items(): soma[e] = (tam, viu or soma.get(e, (0, False))[1])
-    linhas = [s for _i, s in sorted(linhas, key=lambda p: p[0])]; larguras = bytearray(len(c.codigo)); falhas = sum(bool(s["erro"]) for s in linhas)
+        linhas = [s for _i, s in sorted(sum(pool.starmap(confere_parte, [(i, o.processos, o.n, o.so, contra) for i in range(o.processos)]), []), key=lambda p: p[0])]
+    falhas = sum(bool(s["erro"]) for s in linhas)
     print(f"{len(linhas)} rotinas, {falhas} com diferenca")
-    for ini, mapa in c.blocos.items():               # trechos feitos de varias entradas de tabela
-        tam, viu = sum(n for n, _v in mapa.values()), sum(v for _n, v in mapa.values())
-        print(f"bloco {ini:06X}: {tam} de {c.uso[ini]} bytes, instrucoes {viu}/{len(mapa)}")
-        if tam >= c.uso[ini]:
-            func = c.donos.get(ini) or next(t["func"] for t in ROTINAS if t["bloco"] == ini)
-            linhas = [s for s in linhas if s["end"] != ini]
-            linhas.append(dict(end=ini, func=c.nome(dict(end=ini, func=func)), iguais=o.n, instr=len(mapa), vistas=viu))
-    feitas = {s["end"] for s in linhas if s["vistas"] == s["instr"]}
-    for _dono, vistas in pedacos.values():
-        for e, (_tam, marca) in vistas.items(): larguras[e] = marca
-    for e, (dono, vistas) in sorted(pedacos.items()):
-        end = e + 0xC00000
-        if end in feitas or not larguras[e]: continue
-        if sum(tam for tam, _m in vistas.values()) < c.uso[end]:        # a rotina atravessa outras entradas da lista
-            mapa = instrucoes(c.codigo, e, fim_da_faixa(e), "".join("8" if larguras[e] & b else "0" for b in (2, 4)), larguras)
-            # o que falta do tamanho tem de estar em outras entradas: daqui ate a proxima, tudo visto ou inalcancavel
-            prox = min((i for i in c.uso if i > end), default=0xF07C63) - 0xC00000
-            trecho = sum(tam for tam, _m in vistas.values()) + sum(o in MORTOS for o in range(e, prox))
-            if not all(v for _t, v in mapa.values()) or max(trecho, sum(tam for tam, _v in mapa.values())) < min(c.uso[end], prox - e): continue
-            vistas = mapa
-        linhas = [s for s in linhas if s["end"] != end]
-        linhas.append(dict(end=end, func=dono[2], iguais=o.n, instr=len(vistas), vistas=len(vistas)))
-    linhas.sort(key=lambda s: s["vistas"] / max(1, s["instr"]))                  # com mais de um teste para a mesma rotina, vale o mais completo
-    linhas = list({s["end"]: s for s in linhas if s["end"] in c.uso or s["vistas"] == s["instr"]}.values())
     if o.grava and not falhas:
-        novas = {f"{s['end']:06X}": f"{s['end']:06X}\t{s['func']}\t{s['iguais']}\t{s['instr']}\t{s['vistas']}\n" for s in linhas}
-        if o.so:                                     # o que ja estava conferido por outro teste continua como estava
-            velhas = {l.split("\t")[0]: l for l in open(RAIZ / "docs/descompilacao/conferidas.tsv").readlines()[1:]}
-            minhas = {f"{e:06X}" for t in ROTINAS if re.search(o.so, c.nome(t)) for e in (t["end"], *t["cobre"])}
-            def completa(l): return l.split("\t")[3].strip() == l.split("\t")[4].strip()
-            # uma rodada curta, sem diferencas, nao desfaz a prova de uma longa que exercitou tudo
-            novas = velhas | {e: l for e, l in novas.items() if e not in velhas or (e in minhas and (completa(l) or not completa(velhas[e])))}
-        with open(RAIZ / "docs/descompilacao/conferidas.tsv", "w") as f:
-            f.write("endereco\tfuncao_c\tcasos_iguais\tinstrucoes\tinstrucoes_exercitadas\n")
-            f.writelines(novas[e] for e in novas)
+        novo = le_gabarito() | {s["chave"]: s["linha"].strip() for s in linhas}
+        GABARITO.write_text("".join(f"{c}\t{l}\n" for c, l in novo.items()), encoding="utf-8")
     return bool(falhas)
 
 

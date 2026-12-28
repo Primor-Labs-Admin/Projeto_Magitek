@@ -43,6 +43,9 @@ void mg_hw_rest(unsigned place);
 unsigned mg_hw_resting(void);
 void mg_hw_set_wait(MgHwWait wait, void *user);
 void mg_hw_wait(void);
+/* O quadro a mais das cenas em que a conta de um quadro nao cabia no console. O conferidor, que so olha as contas, o dispensa. */
+void mg_hw_set_wait_late(MgHwWait wait, void *user);
+void mg_hw_wait_late(void);
 /* Espera a linha marcada em $4209-$420A, no meio do desenho do quadro: quem mostra a tela linha a linha para aqui. */
 void mg_hw_set_wait_line(MgHwWait wait, void *user);
 void mg_hw_wait_line(void);
@@ -56,7 +59,7 @@ void mg_hw_set_interrupts(uint8_t value);
 /* Tudo o que este arquivo guarda. Quem roda mais de um jogo no mesmo programa guarda e repoe ao trocar de um para outro. */
 typedef struct {
     MgHwOut out; void *user; uint8_t *sram; uint32_t at;
-    MgHwWait frame_wait, line_wait, picture_wait; void *frame_user, *line_user, *picture_user;
+    MgHwWait frame_wait, late_wait, line_wait, picture_wait; void *frame_user, *late_user, *line_user, *picture_user;
     MgHwPort reader_read; void *reader_user;
     uint16_t pad[2]; uint8_t sound_ports[4], interrupts, resting;
 } MgHwState;

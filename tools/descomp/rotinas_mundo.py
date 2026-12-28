@@ -236,7 +236,7 @@ def registra(K):
     E(0xAD42, "colors_fetch", vezes=20); E(0xAD80, "send_sky", vezes=5); E(0xADA8, "send_sky_map", vezes=5); E(0xADD0, "send_pieces", vezes=5); E(0xADF8, "send_plain", vezes=5); E(0xAE29, "send_trench_lines", vezes=20); E(0xAE75, "water_start", vezes=20); E(0xAAAD, "water")
     E(0xAC18, "circle_widths"); E(0xACA1, "circle", circulo); E(0x165F, "ray", raio); E(0x15C7, "shades_split", vezes=50); E(0x1608, "shades_scale", com(mundo, w=lambda k: (k.lib.mg_ee_shades_split((K.C.c_uint8 * len(k.w)).from_buffer(k.w)), k.w)[1]), vezes=50)
     E(0xA509, "video_flying", video); E(0xA728, "video_walking", video); E(0xAB4D, "video_opening", video); E(0xA94D, "video_trench", video); E(0xA6B7, "line_flying", vezes=5); E(0xA707, "line_ending", vezes=5); E(0xAA35, "line_trench", video)
-    E(0x8422, "load_ship", chegada, **{**carga, "vezes": 40}); E(0x86CC, "load_chocobo", chegada, **carga); E(0x89E0, "load_walking", chegada, **carga); E(0x8D48, "load_undersea", chegada, **carga); E(0x83F6, "load_again", chegada, **{**carga, "vezes": 40}); E(0x8399, "load", chegada, **{**carga, "vezes": 40})
+    E(0x8422, "load_ship", chegada, **{**carga, "vezes": 40}); E(0x86CC, "load_chocobo", chegada, sorte="b", **carga); E(0x89E0, "load_walking", chegada, **carga); E(0x8D48, "load_undersea", chegada, **carga); E(0x83F6, "load_again", chegada, **{**carga, "vezes": 40}); E(0x8399, "load", chegada, **{**carga, "vezes": 40})
     cena = dict(vezes=3, passos=400000000)
     E(0xA476, "unpack", compactado, vezes=30, passos=20000000)
     E(0x0000, "load", chegada, **carga); E(0x0012, "load_trench", canal, **carga); E(0x0015, "opening", chegada, **cena)

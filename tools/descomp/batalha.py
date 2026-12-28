@@ -1,80 +1,84 @@
 #!/usr/bin/env python3
-"""Roda a mesma batalha nos dois lados, quadro a quadro, e compara a WRAM inteira.
+"""Joga batalhas inteiras no motor (magitek_battle_frame) e confere a WRAM, quadro a quadro, com o que o jogo original deixou.
 
-De um lado o motor (magitek_battle_frame), do outro o laco original C2:0019 no nucleo 65816. O
-jogador e um sorteio: a cada menu aberto, da uma ordem qualquer das que o personagem tem.
-Os graficos (C2:6411) so sao anotados; cada volta vale um quadro. A luta vai do preparo (C2:0000) ate a
-ficha dos personagens gravada de volta, com experiencia, itens e dinheiro.
+O jogador e um sorteio: a cada menu aberto, da uma ordem qualquer das que o personagem tem. Os graficos (C2:6411) so sao
+anotados; cada volta do laco vale um quadro. A luta vai do preparo (C2:0000) ate a ficha dos personagens gravada de volta,
+com experiencia, itens e dinheiro. A luta N usa a formacao N, com um grupo inventado.
 
-    MAGITEK_TEST_ROM=... python3 tools/descomp/batalha.py [wram.bin] [--lutas 20] [--desde 0] [--quadros 20000]
+    MAGITEK_TEST_ROM=... python3 tools/descomp/batalha.py [--lutas 512] [--desde 0] [--quadros 20000] [--contra COMMIT]
 
-Sem wram.bin, a luta N usa a formacao N com um grupo inventado, e os dois lados fazem o preparo.
-wram.bin: 128 KiB de memoria do jogo dentro de uma batalha. Nao vai para o repositorio."""
-import argparse, ctypes as C, random, sys
+O resumo de todos os quadros ate cada multiplo de 500 tem de ser o de tests/gabaritos/lutas.tsv, gravado enquanto o codigo
+original ainda rodava aqui. --contra compara, byte a byte, com o motor de outro commit: mostra o quadro e o lugar."""
+import argparse, ctypes as C, hashlib, multiprocessing, random, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import conferidor as K
 from magitek.native_host import MagitekNativeHost
 
-COMECO, PARTE, LACO, FIM = 0xC20000, 0xC20016, 0xC20019, 0xC247ED
-TESTE_FIM, NOVA_PARTE, ACABOU, SEGUE = 0x0081, 0x0016, 0x00CA, 0xFFFF
+GABARITO, POSTO = K.RAIZ / "tests/gabaritos/lutas.tsv", 500
 GRAFICOS = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, C.c_uint8)
-CONTINUA = 0
 
 
 class Frente(C.Structure):
     _fields_ = [("graphics", GRAFICOS), ("user", C.c_void_p), ("frames", C.c_uint)]
 
 
+def le_gabarito():
+    with open(GABARITO, encoding="utf-8") as f: return dict(l.rstrip("\n").split("\t") for l in f)
+
+
 class Batalha:
-    def __init__(self, wram, rom, orac):
-        self.rom, self.orac, self.n = rom, orac, MagitekNativeHost()
+    def __init__(self, wram, rom, nome="", contra=None, so=None):
+        """nome: a linha do gabarito que vale para esta luta; contra: libmagitek.so de referencia, no lugar dele."""
+        self.rom, self.n = rom, MagitekNativeHost(so) if so else MagitekNativeHost()
         self.n.load_wram(wram); self.n.set_context(4, 0)
-        self.w = self.n.state.wram                                   # lado C
-        self.o = (C.c_uint8 * K.WRAM).from_buffer_copy(wram)        # lado original
+        self.w = self.n.state.wram
         self.gfx = []; self.gancho = GRAFICOS(lambda _u, _w, c: self.gfx.append(c))
         self.frente = Frente(self.gancho, None, 1); self.fim = C.c_int(0); self.quadros = self.partes = 0
+        self.resumo, self.linha, self.nome = hashlib.blake2b(digest_size=6), [], nome
+        self.certos = le_gabarito().get(nome, "").split() if nome and not contra else None
+        self.outra = Batalha(wram, rom, so=contra) if contra else None
         l = self.n.lib
         l.magitek_battle_frame.argtypes = [C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p, C.c_void_p]
         l.magitek_battle_begin.argtypes = [C.c_void_p, C.c_void_p, C.c_size_t, C.c_void_p]
         l.magitek_battle_player_order.argtypes = [C.c_void_p, C.c_uint, C.c_uint8, C.c_uint8, C.c_uint16]
 
-    def original(self, pc):
-        q = K.Regs(m8=1, x8=1, db=0x7E, clock=1); self.o[0x1F3:0x1F6] = K.VOLTA_DO_FIM
-        st = self.orac.rotina_run(self.rom, self.o, pc, C.byref(q), None, 3000000)
-        assert not st, f"o original nao terminou: codigo {st}, acesso {q.bad:x}"
-        return q.pc, list(q.gfx[:q.ngfx])
-
     def ordem(self, ator, comando, golpe, alvos):
-        r = self.n.lib.magitek_battle_player_order(C.byref(self.n.state), ator, comando, golpe, alvos)
-        if r == 1:                                                   # a mesma ordem no lado original
-            for e in (*range(0x2BAE, 0x2BCE), 0x7B80): self.o[e] = self.w[e]
-        return r
+        if self.outra: self.outra.ordem(ator, comando, golpe, alvos)
+        return self.n.lib.magitek_battle_player_order(C.byref(self.n.state), ator, comando, golpe, alvos)
 
-    def diferenca(self, pedidos):
-        a, b = bytes(self.o), bytes(self.w)
-        if a[:0x100] != b[:0x100] or a[0x200:] != b[0x200:] or pedidos != self.gfx:
-            dif = [f"{e:04X}:{a[e]:02X}/{b[e]:02X}" for e in range(K.WRAM) if a[e] != b[e] and not 0x100 <= e < 0x200]
-            return f"original/C {dif[:12]} graficos {pedidos}/{self.gfx}"
+    def poe(self, e, v):
+        """Muda a memoria da luta, dos dois lados se houver dois."""
+        self.w[e] = v
+        if self.outra: self.outra.poe(e, v)
+
+    def confere(self, rc, ultimo=False):
+        """Soma a WRAM (menos a pilha), os pedidos de grafico e o fim da luta ao resumo; devolve a diferenca, se for hora de olhar."""
+        w = bytes(self.w); self.resumo.update(w[:0x100] + w[0x200:] + bytes(self.gfx) + bytes((rc == 2,)))
+        if self.outra:
+            o = bytes(self.outra.w)
+            if w[:0x100] != o[:0x100] or w[0x200:] != o[0x200:] or self.gfx != self.outra.gfx:
+                return f"certo/C {[f'{e:04X}:{o[e]:02X}/{w[e]:02X}' for e in range(K.WRAM) if o[e] != w[e] and not 0x100 <= e < 0x200][:12]} graficos {self.outra.gfx}/{self.gfx}"
+        if self.quadros % POSTO == 0 or ultimo:
+            self.linha.append(f"{self.quadros}:{self.resumo.hexdigest()}"); i = len(self.linha) - 1
+            if self.certos is not None and (i >= len(self.certos) or self.certos[i] != self.linha[i]):
+                return f"diferente do original entre os quadros {max(0, self.quadros - 1) // POSTO * POSTO} e {self.quadros}: {self.linha[i]}, gabarito {self.certos[i:i + 1]}"
 
     def prepara(self):
-        """O preparo da luta nos dois lados, a partir da memoria do campo."""
+        """O preparo da luta, a partir da memoria do campo."""
+        if self.outra: self.outra.prepara()
         self.gfx.clear(); rc = self.n.lib.magitek_battle_begin(C.byref(self.n.state), self.rom, len(self.rom), C.byref(self.frente))
         assert rc == 1, f"o motor recusou o preparo: {rc}"
-        return self.diferenca(self.original(COMECO)[1])
+        return self.confere(rc)
 
     def quadro(self):
-        """Uma volta dos dois lados. Devolve o codigo do motor e a primeira diferenca, se houver."""
-        self.gfx.clear(); self.quadros += 1
+        """Uma volta. Devolve o codigo do motor e a primeira diferenca, se houver."""
+        if self.outra: self.outra.quadro()
+        self.gfx.clear(); self.quadros += 1; formacao = bytes(self.w[0x11E0:0x11E2])
         rc = self.n.lib.magitek_battle_frame(C.byref(self.n.state), self.rom, len(self.rom), C.byref(self.frente), C.byref(self.fim))
-        pc, pedidos = self.original(LACO)
-        if pc == TESTE_FIM:
-            pc, mais = self.original(FIM); pedidos += mais
-            if pc == NOVA_PARTE: self.partes += 1
-            if pc in (NOVA_PARTE, SEGUE): pedidos += self.original(PARTE if pc == NOVA_PARTE else 0xC20084)[1]
-        if (pc == ACABOU) != (rc == 2): return rc, f"fim da luta: original em {pc:04X}, motor {rc}"
-        return rc, self.diferenca(pedidos)
+        self.partes += rc != 2 and bytes(self.w[0x11E0:0x11E2]) != formacao             # a ultima batalha emenda uma na outra
+        return rc, self.confere(rc, rc == 2)
 
 
 def monta(rom, formacao, r):
@@ -120,21 +124,30 @@ def joga(bat, r, quadros):
             aliado = 1 << r.randrange(4)
             alvos = aliado if c == 1 or (c in (2, 0x17) and golpe >= 0x2D) else r.choice(inimigos or [0x100])
             ordens += bat.ordem(ator, c, golpe, alvos) == 1
-        if r.random() < .002: w[0x2F45] = bat.o[0x2F45] = r.random() < .3    # segura ou solta L+R
+        if r.random() < .002: bat.poe(0x2F45, r.random() < .3)    # segura ou solta L+R
         rc, dif = bat.quadro()
         if dif or rc == 2: return bat.fim.value, ordens, dif
     return None, ordens, None
 
 
+def luta(rom, s, contra=None):
+    """A luta N: a mesma aqui, no gabarito e nos testes."""
+    r = random.Random(s)
+    return Batalha(monta(rom, s % 512, r), rom, f"luta {s}", contra), r
+
+
+def uma(a):
+    s, quadros, contra = a; b, r = luta(K.le_rom_uma(), s, contra)
+    dif = b.prepara(); fim, ordens, dif = (0, 0, dif) if dif else joga(b, r, quadros)
+    print(f"luta {s}: {b.quadros} quadros, {ordens} ordens, {b.partes + 1} parte(s), fim {fim}{' DIFERENCA ' + dif if dif else ''}", flush=True)
+    return bool(dif)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("wram", type=Path, nargs="?"); ap.add_argument("--lutas", type=int, default=20); ap.add_argument("--desde", type=int, default=0); ap.add_argument("--quadros", type=int, default=20000)
-    o = ap.parse_args(); rom, orac = K.le_rom(), K.compila_oraculo(); wram = o.wram and o.wram.read_bytes(); ruins = 0
-    for s in range(o.desde, o.desde + o.lutas):
-        r = random.Random(s); w = bytearray(wram or monta(rom, s % 512, r)); w[0xBE] = r.randrange(256)
-        b = Batalha(bytes(w), rom, orac); dif = None if wram else b.prepara()
-        fim, ordens, dif = (0, 0, dif) if dif else joga(b, r, o.quadros); ruins += bool(dif)
-        print(f"luta {s}: {b.quadros} quadros, {ordens} ordens, {b.partes + 1} parte(s), fim {fim}{' DIFERENCA ' + dif if dif else ''}", flush=True)
+    ap.add_argument("--lutas", type=int, default=512); ap.add_argument("--desde", type=int, default=0); ap.add_argument("--quadros", type=int, default=20000); ap.add_argument("--contra", metavar="COMMIT")
+    o = ap.parse_args(); contra = o.contra and K.monta(o.contra)
+    with multiprocessing.Pool() as pool: ruins = sum(pool.imap_unordered(uma, [(s, o.quadros, contra) for s in range(o.desde, o.desde + o.lutas)]))
     print(f"{o.lutas} lutas, {ruins} com diferenca")
     return bool(ruins)
 

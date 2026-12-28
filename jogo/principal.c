@@ -439,7 +439,7 @@ static void solta_arquivo(const char* c) {
 static SDL_GameController* controle;
 
 static uint32_t le_botoes(void) {
-  static const struct { SDL_Scancode t; uint32_t b; } tecla[] = { /* as mesmas da Bancada */
+  static const struct { SDL_Scancode t; uint32_t b; } tecla[] = {
     { SDL_SCANCODE_UP, B_CIMA }, { SDL_SCANCODE_DOWN, B_BAIXO }, { SDL_SCANCODE_LEFT, B_ESQ }, { SDL_SCANCODE_RIGHT, B_DIR },
     { SDL_SCANCODE_X, B_A }, { SDL_SCANCODE_Z, B_B }, { SDL_SCANCODE_S, B_X }, { SDL_SCANCODE_A, B_Y },
     { SDL_SCANCODE_Q, B_L }, { SDL_SCANCODE_W, B_R }, { SDL_SCANCODE_RETURN, B_START },

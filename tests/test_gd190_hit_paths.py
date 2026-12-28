@@ -1,12 +1,11 @@
 """GD190 opt-in attack outcomes and sprite scheduler (synthetic unit states).
-The controlled real-ROM diagnostic is tools/gd190_reference.py.
 """
 import ctypes as c
 import os
 from pathlib import Path
 import pytest
 from gd130_reference import Hit
-from gd35_extend_bank import read_rom
+from studio_import import read_rom
 from test_gd130_hit import state,synthetic_rom,step
 from test_gd100_clock import put,get
 from test_gd170_animation_and_queue import Anim,anim_api

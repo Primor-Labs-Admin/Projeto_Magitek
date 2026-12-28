@@ -147,13 +147,12 @@ def test_height_both_levels_is_valid():
     assert n.snapshot()['position']==(2,1)
 
 def test_reference_window_and_rgb565():
-    from gd35_reference import main_screen_rows,rgb565_ref
+    from gd35_reference import main_screen_rows
     w=bytearray(131072)
     for i in range(27):
         n=7 if not i else 8; at=0x7dbd+3*i;w[at]=0x80|n;w[at+1:at+3]=(0x8173 if not i else 0x8163).to_bytes(2,'little')
     w[0x8163:0x8173]=bytes([23,19])*8
     rows=main_screen_rows(w,224);assert list(rows[:7])==[0]*7 and list(rows[7:215])==[23]*208 and list(rows[215:])==[0]*9
-    assert rgb565_ref(31|(31<<5)|(31<<10))==(255,250,255)
     w[0x7dbd]=0
     with pytest.raises(ValueError):main_screen_rows(w,224)
 

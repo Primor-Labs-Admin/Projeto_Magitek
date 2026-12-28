@@ -194,7 +194,7 @@ static bool junta(Pacote* p, const void* d, size_t n) {
     if (!novo) return false;
     p->d = novo; p->cabe = cabe;
   }
-  memcpy(p->d + p->n, d, n);
+  if (n) memcpy(p->d + p->n, d, n);
   p->n += n;
   return true;
 }

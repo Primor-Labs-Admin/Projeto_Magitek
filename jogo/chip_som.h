@@ -53,6 +53,7 @@ void chip_liga(ChipSom* c);
 void chip_anda(ChipSom* c, unsigned ciclos);
 uint8_t chip_le(ChipSom* c, uint16_t onde);
 void chip_escreve(ChipSom* c, uint16_t onde, uint8_t v);
+void chip_registrador(ChipSom* c, uint8_t qual, uint8_t v); /* 0 a 127 */
 void chip_quadro(ChipSom* c);                      /* fim de um quadro da imagem */
 void chip_entrega(ChipSom* c, int16_t* d, int n);  /* o som novo, estendido ou encurtado para n amostras estereo */
 #endif

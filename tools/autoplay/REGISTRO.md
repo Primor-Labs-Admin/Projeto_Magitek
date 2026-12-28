@@ -25,7 +25,7 @@ Save do jogo: espaço 2 com Gogo, Terra, Umaro e Celes no grupo e os 14 personag
 Inimigos: 364 em formações da ROM; 31 fora de alcance nesta partida; os outros 333 vistos, vencidos ou creditados pela história. Desses 31, 27 foram vencidos em voltas a pontos antigos (iguais no núcleo rápido, menos um, que está no trecho Albrook → Relm) e 4 não têm como ser vencidos.
 Itens no começo da coleta (`opc_b_gravado`): faltavam 89 de 255, e 5 de 27 espers. Resultado: 238 itens e 27 espers na partida principal; os 17 restantes em 5 voltas a pontos antigos. Total 255 itens, 215 equipáveis vestidos, 27 espers.
 
-Ferramentas: `inimigos.py`, `itens.py`, `confere_trechos.py` (núcleo original, por pedaços).
+Ferramentas: `inimigos.py`, `itens.py`.
 Ligar: `systemctl --user enable --now ff6-jogo ff6-jogador`. Parar: `systemctl --user disable --now ff6-jogador ff6-jogo`.
 
 As quatro partes da tarefa terminaram em 27/12/2026 às 19:16.

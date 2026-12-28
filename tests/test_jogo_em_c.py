@@ -1,4 +1,5 @@
-"""O jogo inteiro em C, da maquina ligada a conversa da neve, contra a ROM no emulador."""
+"""O jogo inteiro em C, da maquina ligada a conversa da neve, contra o que a ROM fez."""
+import hashlib
 import os
 import subprocess
 from pathlib import Path
@@ -17,24 +18,21 @@ def jogo():
     return RAIZ / "jogo/build/jogo_em_c"
 
 
-def joga(jogo, pasta, quem, quadros, roteiro):
-    pasta = pasta / quem
-    pasta.mkdir()
-    (pasta / "roteiro.txt").write_text("".join(f"{q} {b:x}\n" for q, b in roteiro))
-    subprocess.run([jogo, ROM, quem, str(quadros), pasta, "100000", pasta / "roteiro.txt"], check=True, timeout=120, stdout=subprocess.DEVNULL)
-    return (pasta / "wram.bin").read_bytes(), (pasta / "som.bin").read_bytes()
+# resumos do que a ROM deixou na memoria aos 4.600 quadros, com os mesmos botoes (gravados do original)
+WRAM = {(0x1503, 0x1504): "c41371cc85ae6558", (0x1F64, 0x1F66): "1aed69ab097cc83d", (0x1600, 0x1863): "91c6c20620bb8605", (0x1869, 0x1A69): "ad65e3317066b5fb"}
+SOM = {(0x200, 0x1C00): "f8b6a3f0ae0e0cd2", (0x1C00, 0x3400): "9098dc714dfb9203", (0x4800, 0xCD00): "d2cc7c0e61d5f6dd"}   # programa e tabelas; notas da musica; instrumentos (dali em diante e o eco)
+
+
+def resumo(d): return hashlib.blake2b(d, digest_size=8).hexdigest()
 
 
 def test_titulo_ate_a_neve(jogo, tmp_path):
-    """Aperta A no titulo, passa a abertura e para na conversa da neve: mesmo mapa, fichas, itens e dinheiro da ROM no nucleo completo.
+    """Aperta A no titulo, passa a abertura e para na conversa da neve: mesmo mapa, fichas, itens, dinheiro e musica da ROM.
 
     Os quadros nao coincidem (o C carrega mais rapido), entao so se compara o que nao muda durante a cena."""
-    aperta = [(q + d, b) for q in range(600, 4600, 24) for d, b in ((0, 0x80), (8, 0))]
-    (c, som_c), (original, som) = (joga(jogo, tmp_path, quem, 4600, aperta) for quem in ("c", "original"))
-    assert c[0x1503] == original[0x1503] == 0xC0                # a interrupcao de video e a do campo
-    assert c[0x1F64:0x1F66] == original[0x1F64:0x1F66]
-    assert c[0x1600:0x1863] == original[0x1600:0x1863]
-    assert c[0x1869:0x1A69] == original[0x1869:0x1A69]
-    assert som_c[0x200:0x1C00] == som[0x200:0x1C00]            # programa e tabelas no processador de som
-    assert som_c[0x1C00:0x3400] == som[0x1C00:0x3400]          # notas da musica
-    assert som_c[0x4800:0xCD00] == som[0x4800:0xCD00]          # instrumentos; dali em diante e o eco
+    (tmp_path / "roteiro.txt").write_text("".join(f"{q + d} {b:x}\n" for q in range(600, 4600, 24) for d, b in ((0, 0x80), (8, 0))))
+    subprocess.run([jogo, ROM, "4600", tmp_path, "100000", tmp_path / "roteiro.txt"], check=True, timeout=120, stdout=subprocess.DEVNULL)
+    for arquivo, trechos in (("wram.bin", WRAM), ("som.bin", SOM)):
+        d = (tmp_path / arquivo).read_bytes()
+        for (ini, fim), certo in trechos.items():
+            assert resumo(d[ini:fim]) == certo, f"{arquivo} {ini:X}-{fim:X}"
