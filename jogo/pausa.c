@@ -23,7 +23,7 @@ typedef struct {
   char lugar[80];
   uint32_t foto[TELA_L * TELA_A];
 } Ficha;
-static const char MARCA[8] = "MGPONTO1";
+static const char MARCA[] = "MGPONTO1"; /* os 8 primeiros bytes */
 
 static char arq[N_PONTOS][1000], arq_ficha[N_PONTOS][1000];
 static Ficha dado[N_PONTOS];
