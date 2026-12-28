@@ -4,7 +4,7 @@ O motor (`jogo/mods.c`) segue as regras do carregador do The Rainbow Shell, para
 
 ## Instalar
 
-Arraste o `.magimod` para a janela, ou coloque-o na pasta de mods (*Mods*, botão Y, abre a pasta: `~/.local/share/PrimorLabs/Magitek/mods/`). Uma pasta solta com `mod.json` também serve, o que ajuda enquanto se faz um mod. Pacote que não passa na conferência aparece como *Recusado*, com o motivo.
+Arraste o `.magimod` para a janela, ou coloque-o na pasta de mods (*Mods*, botão Y, abre a pasta: `~/.local/share/PrimorLabs/Magitek/mods/`; no Windows, `%APPDATA%\PrimorLabs\Magitek\mods\`). Uma pasta solta com `mod.json` também serve, o que ajuda enquanto se faz um mod. Pacote que não passa na conferência aparece como *Recusado*, com o motivo.
 
 ## Formato
 

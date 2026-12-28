@@ -8,6 +8,7 @@
 #include "mods.h"
 #include "musica.h"
 #include "nucleo.h"
+#include "sistema.h"
 #include "tela.h"
 
 #define MARCHA 6900       /* quadros da cena da neve, ate pouco antes de ela acabar */
@@ -35,7 +36,7 @@ static void grava_ponto(void) {
   FILE* f = fopen(t, "wb");
   if (!f) return;
   bool ok = fwrite(ponto_cena, 1, (size_t)ponto_n, f) == (size_t)ponto_n;
-  if (fclose(f) || !ok || rename(t, arq_abertura)) remove(t);
+  if (fclose(f) || !ok || troca_arquivo(t, arq_abertura)) remove(t);
 }
 
 static void le_ponto(void) {

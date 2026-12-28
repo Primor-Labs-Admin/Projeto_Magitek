@@ -1,4 +1,7 @@
-# Jogo do Projeto Magitek (Linux, SDL2).  make -C jogo   ->   jogo/build/magitek
+# Jogo do Projeto Magitek (SDL2).
+#   Linux:    make -C jogo                                ->  jogo/build/magitek
+#   Windows:  make -C jogo windows SDL_WIN=.../x86_64-w64-mingw32  ->  jogo/build/win/Magitek.exe
+# O do Windows e montado no Linux, com o mingw-w64 e o pacote SDL2-devel-*-mingw da SDL. Tudo dentro de um so .exe.
 CC ?= cc
 CFLAGS ?= -O2
 SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
@@ -21,8 +24,32 @@ build/%.o: %.c $(wildcard *.h) | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -isystem $(LAKE) $(SDL_CFLAGS) -c -o $@ $<
 build/lake_%.o: $(LAKE)/%.c $(wildcard $(LAKE)/*.h) | build
 	$(CC) -std=gnu99 $(CFLAGS) -w -I$(LAKE) -c -o $@ $<
-build:
-	mkdir -p build
+
+MINGW ?= x86_64-w64-mingw32-
+VERSAO ?= 0.0.0
+virgula := ,
+OBJ_WIN = $(addprefix build/win/,$(FONTES:.c=.o) escolhe.o magitek.res) $(addprefix build/win/lake_,$(NUCLEO:.c=.o))
+AVISOS_WIN ?= $(AVISOS)
+CFLAGS_WIN = -std=gnu99 $(CFLAGS) -D__USE_MINGW_ANSI_STDIO=1
+windows: build/win/Magitek.exe
+build/win/Magitek.exe: $(OBJ_WIN)
+	$(MINGW)gcc $(CFLAGS) -static -mwindows -o $@ $(OBJ_WIN) -L$(SDL_WIN)/lib -lmingw32 -lSDL2main -lSDL2 -lz -lm \
+	  -lcomdlg32 -ldinput8 -ldxguid -ldxerr8 -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid
+	$(MINGW)strip $@
+build/win/tela.o: $(wildcard fontes/*.ttf arte/*.png)
+build/win/musica.o: arte/musica.wav
+build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) -w -I$(LAKE) -c -o $@ $<
+build/win/%.o: %.c $(wildcard *.h windows/*.h) | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(LAKE) -isystem $(SDL_WIN)/include/SDL2 -c -o $@ $<
+build/win/escolhe.o: windows/escolhe.c windows/escolhe.h | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -c -o $@ $<
+build/win/magitek.res: windows/magitek.rc windows/magitek.manifest windows/magitek.ico | build/win
+	$(MINGW)windres -Iwindows -DVERSAO_NUM=$(subst .,$(virgula),$(VERSAO)) -O coff -o $@ $<
+build/win/lake_%.o: $(LAKE)/%.c $(wildcard $(LAKE)/*.h) | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) -w -I$(LAKE) -c -o $@ $<
+build build/win:
+	mkdir -p $@
 clean:
 	rm -rf build
-.PHONY: clean
+.PHONY: clean windows

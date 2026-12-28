@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include "batalha.h"
 #include "conversa.h"
 #include "loja.h"
@@ -17,7 +16,11 @@
 #include "mods.h"
 #include "nucleo.h"
 #include "pausa.h"
+#include "sistema.h"
 #include "tela.h"
+#ifdef _WIN32
+#include "windows/escolhe.h"
+#endif
 
 #define ROM_TAM 3145728
 #define ROM_CRC 0xA27F1C7Au
@@ -53,7 +56,7 @@ static bool grava_arquivo(const char* c, const uint8_t* d, int n) {
   if (!f) return false;
   bool ok = fwrite(d, 1, (size_t)n, f) == (size_t)n;
   ok = !fclose(f) && ok;
-  return ok && !rename(t, c);
+  return ok && !troca_arquivo(t, c);
 }
 
 /* ---- ROM ---- */
@@ -76,7 +79,7 @@ static uint8_t* procura_rom(const char* pasta, int fundo, char* achou, size_t ta
   uint8_t* d = NULL;
   struct dirent* e;
   while (!d && (e = readdir(p))) {
-    if (e->d_name[0] == '.') continue;
+    if (e->d_name[0] == '.' || !strcmp(e->d_name, "AppData")) continue; /* AppData: a pasta de programas do Windows */
     char c[1024];
     if (snprintf(c, sizeof c, "%s/%s", pasta, e->d_name) >= (int)sizeof c) continue;
     const char* x = strrchr(e->d_name, '.');
@@ -92,6 +95,13 @@ static uint8_t* procura_rom(const char* pasta, int fundo, char* achou, size_t ta
   return d;
 }
 
+static void lembra_rom(const char* c) {
+  char lembrete[1000];
+  snprintf(lembrete, sizeof lembrete, "%s/rom.txt", dir_dados);
+  FILE* f = fopen(lembrete, "w");
+  if (f) { fprintf(f, "%s\n", c); fclose(f); }
+}
+
 static uint8_t* acha_rom(void) {
   char lembrete[1000], c[1024] = "";
   snprintf(lembrete, sizeof lembrete, "%s/rom.txt", dir_dados);
@@ -101,9 +111,9 @@ static uint8_t* acha_rom(void) {
   if (d) return d;
   char* aqui = SDL_GetBasePath();
   if (aqui) { d = procura_rom(aqui, 1, c, sizeof c); SDL_free(aqui); }
-  const char* casa = getenv("HOME");
+  const char* casa = getenv(PASTA_PESSOAL);
   if (!d && casa) d = procura_rom(casa, 4, c, sizeof c);
-  if (d && (f = fopen(lembrete, "w"))) { fprintf(f, "%s\n", c); fclose(f); }
+  if (d) lembra_rom(c);
   return d;
 }
 
@@ -115,13 +125,14 @@ static void confere_mods(void) { /* a cor na hora, e quem nao entraria no jogo j
 }
 
 static void le_mods(void) {
-  /* a pasta ao lado do programa, a do projeto (o programa fica em build/) e a do jogador */
+  /* a pasta ao lado do programa ou, sem ela, a do projeto (o programa fica em build/); e a do jogador */
   char *aqui = SDL_GetBasePath(), a[1000], b[1000];
   snprintf(a, sizeof a, "%smods", aqui ? aqui : "./");
   snprintf(b, sizeof b, "%s../mods", aqui ? aqui : "./");
   SDL_free(aqui);
-  const char* pastas[3] = { a, b, dir_mods };
-  mods_le(pastas, 3, rom_limpa, ROM_TAM);
+  struct stat e;
+  const char* pastas[2] = { !stat(a, &e) ? a : b, dir_mods };
+  mods_le(pastas, 2, rom_limpa, ROM_TAM);
   confere_mods();
 }
 
@@ -236,9 +247,9 @@ static bool salva_estado(int ponto) {
   char velho[1100];
   snprintf(velho, sizeof velho, "%s.anterior", c);
   uint8_t* d = nucleo_salva_estado(jogo, &n);
-  bool havia = d && !rename(c, velho), ok = d && grava_arquivo(c, d, n);
+  bool havia = d && !troca_arquivo(c, velho), ok = d && grava_arquivo(c, d, n);
   if (ok) pausa_ficha(ponto, crc32_de(d, (size_t)n), cena_agora(), ram[0x1500] == 0x5c && ram[0x1503] == 0xc1);
-  else if (havia) rename(velho, c);
+  else if (havia) troca_arquivo(velho, c);
   free(d);
   if (ok) snprintf(recado, sizeof recado, "Guardado no ponto %d", ponto + 1), recado_t = 180;
   else diz("Não consegui guardar o ponto");
@@ -310,8 +321,12 @@ static void faz(Acao a) {
     case I_RELER: le_mods(); return;
     case I_MODS: confere_mods(); guarda_mods(); return;
     case I_PASTA:
-      mkdir(dir_mods, 0755);
+      cria_pasta(dir_mods);
+#ifdef _WIN32
+      snprintf(s, sizeof s, "%s", dir_mods);
+#else
       snprintf(s, sizeof s, "file://%s", dir_mods);
+#endif
       if (SDL_OpenURL(s)) { snprintf(s, sizeof s, "Coloque os pacotes em %s", dir_mods); inicio_avisa(s); }
       return;
   }
@@ -560,8 +575,8 @@ int main(int argc, char** argv) {
     SDL_free(p);
   }
   size_t t = strlen(dir_dados);
-  if (t > 1 && dir_dados[t - 1] == '/') dir_dados[t - 1] = 0;
-  mkdir(dir_dados, 0755);
+  if (t > 1 && strchr(BARRAS, dir_dados[t - 1])) dir_dados[t - 1] = 0;
+  cria_pasta(dir_dados);
   snprintf(arq_save, sizeof arq_save, "%s/ff6.srm", dir_dados);
   pausa_prepara(dir_dados);
   snprintf(dir_grav, sizeof dir_grav, "%s/gravacoes", dir_dados);
@@ -575,9 +590,21 @@ int main(int argc, char** argv) {
 
   rom_limpa = dado_rom ? tenta_rom(dado_rom) : acha_rom();
   if (!rom_limpa) {
-    const char* m = "Não achei a ROM do Final Fantasy III (USA 1.0, .sfc).\n\nColoque-a na pasta deste programa ou informe o caminho:\n./magitek caminho/da/rom.sfc";
+    const char* m = "Não achei a ROM do Final Fantasy III (Super Nintendo, USA 1.0, .sfc).\n\n"
+      "O jogo não vem neste programa: use a cópia do seu cartucho. Deixe o arquivo na pasta deste programa, ou arraste-o para cima do programa.";
     fprintf(stderr, "%s\n", m);
-    if (!roteiro) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "The Magitek Project", m, NULL);
+    if (roteiro) return 1;
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "The Magitek Project", m, NULL);
+#ifdef _WIN32
+    char c[1024];
+    while (!rom_limpa && escolhe_rom(c, sizeof c)) {
+      rom_limpa = tenta_rom(c);
+      if (rom_limpa) lembra_rom(c);
+      else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "The Magitek Project", "Este arquivo não é a versão que o programa usa: Final Fantasy III, Super Nintendo, USA 1.0, com 3 MB (CRC32 A27F1C7A).", NULL);
+    }
+#endif
+  }
+  if (!rom_limpa) {
     return 1;
   }
   if (dado_save) {
@@ -601,7 +628,13 @@ int main(int argc, char** argv) {
     SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (cheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) | (roteiro ? SDL_WINDOW_HIDDEN : 0));
   SDL_Renderer* r = j ? SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | (roteiro ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED)) : NULL;
   if (j && !r) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_SOFTWARE);
-  if (!r || !tela_inicia(r)) { fprintf(stderr, "vídeo: %s\n", SDL_GetError()); return 1; }
+  if (!r || !tela_inicia(r)) {
+    char m[300];
+    snprintf(m, sizeof m, "Não consegui abrir o vídeo: %s", SDL_GetError());
+    fprintf(stderr, "%s\n", m);
+    if (!roteiro) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "The Magitek Project", m, NULL);
+    return 1;
+  }
   le_mods();
   long n_escolhas;
   uint8_t* escolhas = le_arquivo(arq_mods, &n_escolhas);

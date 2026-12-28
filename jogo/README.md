@@ -1,14 +1,20 @@
 # The Magitek Project
 
-Final Fantasy VI com menu inicial, mods e a interface **Esper Glass**. Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo, as janelas da batalha, as conversas e as lojas por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
+Final Fantasy VI com menu inicial, mods e a interface **Esper Glass**. Programa para Windows e Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo, as janelas da batalha, as conversas e as lojas por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
 
 ## Rodar
+
+Pronto para baixar, para Windows e Linux: [página de versões](https://github.com/Primor-Labs-Admin/Projeto_Magitek/releases/latest). A partir do código, no Linux:
 
     ./jogar.sh
 
 A ROM é procurada (pelo CRC32 `A27F1C7A`) na pasta do programa e na pasta pessoal, até quatro pastas de profundidade. Também dá para informar o caminho: `./jogar.sh caminho/da/rom.sfc`.
 
 Para compilar: `make -C jogo`, que gera `jogo/build/magitek`. Precisa de compilador C, `pkg-config`, SDL2 e zlib.
+
+O programa do Windows é montado no Linux, com o mingw-w64: `make -C jogo windows SDL_WIN=PASTA`, onde a pasta é a `x86_64-w64-mingw32` do pacote `SDL2-devel-*-mingw` da SDL. Sai um só arquivo, `jogo/build/win/Magitek.exe`, que precisa do Windows 10 (1903) ou mais novo. O que muda entre os sistemas está em `sistema.h` e `windows/`.
+
+`tools/empacota.sh` monta os pacotes. O fluxo `.github/workflows/versao.yml` faz e testa os dois a cada mudança (o do Windows, num Windows de verdade) e, numa etiqueta `vX.Y.Z`, publica com o texto de `docs/versoes/X.Y.Z.md`. `tools/jogo/testa_pacote.py` é esse teste: usa uma ROM inventada (`rom_de_teste.py`), sem nada do jogo.
 
 O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por ele, `--mod id=opcao,id=opcao` escolhe mods só desta vez, `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
 
@@ -35,7 +41,7 @@ Controles são reconhecidos pela posição dos botões, como no Super Nintendo.
 
 ## Onde ficam os dados
 
-Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state`, `ponto-2.state` e `ponto-3.state` (os pontos guardados; cada um tem a `.ficha`, com foto, lugar e data, e o `.anterior`, que ele substituiu), `mods/` (pacotes instalados), `mods.txt` e `ajustes.txt` (escolhas), `abertura.state` (cena do menu inicial) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
+Em `~/.local/share/PrimorLabs/Magitek/` ou, no Windows, `%APPDATA%\PrimorLabs\Magitek\`: `ff6.srm` (o save do jogo), `ponto.state`, `ponto-2.state` e `ponto-3.state` (os pontos guardados; cada um tem a `.ficha`, com foto, lugar e data, e o `.anterior`, que ele substituiu), `mods/` (pacotes instalados), `mods.txt` e `ajustes.txt` (escolhas), `abertura.state` (cena do menu inicial) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
 
 ## Menu inicial e mods
 
@@ -105,6 +111,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
+| `sistema.h`, `windows/` | diferenças do Windows, ícone, manifesto e escolha da ROM |
 | `gravador.c` | gravação da partida |
 
 Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à memória; `nucleo_carrega_estado` a refaz. Sem isso, uma gravação iniciada de um estado diverge um pouco num núcleo recém-aberto.
