@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef enum { I_NADA, I_JOGAR, I_PONTO, I_VOLTAR, I_SAIR, I_TELA_CHEIA, I_INTERFACE, I_GRAVAR, I_FUNDO, I_MUSICA, I_PASTA, I_RELER, I_MODS } Acao;
+typedef enum { I_NADA, I_JOGAR, I_PONTO, I_VOLTAR, I_SAIR, I_TELA_CHEIA, I_INTERFACE, I_GRAVAR, I_FUNDO, I_MUSICA, I_FILTRO, I_FILTRO_ANTES, I_CORES, I_CORES_ANTES, I_PASTA, I_RELER, I_MODS } Acao;
 
 /* O que o menu mostra; quem muda e o programa principal, pela Acao devolvida. */
 typedef struct { bool partida, ponto, cheia, moderna, gravar, pintura, musica; } Situacao;
