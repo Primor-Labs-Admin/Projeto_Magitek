@@ -160,6 +160,6 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 - O processador de som responde ao envio antes de ler os dados: `settle` da esse tempo. Sem isso toda musica chegava com bytes trocados, a tela nao mostrava nada e o final parava esperando um ponto da musica.
 - `tests/test_jogo_em_c.py` joga do titulo ate a neve em C e na ROM e compara mapa, fichas, itens e dinheiro, e a memoria do som (programa, notas e instrumentos).
 - 48 saves de pontos diferentes, de Narshe ate o incendio de Thamasa, rodaram 1.700 quadros cada (com carga e titulo) no C e na ROM: nenhum travamento. Em 36 os dois terminaram no mesmo mapa e programa; nos outros 12 o piloto automatico seguiu caminhos diferentes, o que se espera porque o C carrega antes, mas nao foi investigado caso a caso.
-- Tambem vistos, postos direto na cena: creditos finais com a nave, chocobo, Mundo da Ruina a pe e a opera (chegada, plateia, palco e passarelas).
-- Ainda nao visto no jogo ligado: as cenas dos personagens no final (o save de teste nao tem o grupo completo) e jogar a historia inteira de seguida.
+- Tambem vistos, postos direto na cena: abertura do final (livro e carta de Cyan), creditos com a nave, tela "The End" chamada pela musica, chocobo, Mundo da Ruina a pe e a opera (chegada, plateia, palco e passarelas).
+- Ainda nao visto no jogo ligado: as outras cenas dos personagens no final (com o save de teste, sem o grupo completo, o C e a ROM param no mesmo ponto) e jogar a historia inteira de seguida.
 - Nada disto esta ligado a `jogo/` ainda.
