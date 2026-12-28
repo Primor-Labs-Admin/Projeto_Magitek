@@ -82,6 +82,7 @@ void placa_passa(int qual, SDL_Texture* de, const SDL_Rect* o, SDL_Texture* para
   int l, a, pl, pa;
   float tl, ta;
   GLint antes = 0;
+  SDL_Texture* volta = SDL_GetRenderTarget(R);
   SDL_QueryTexture(de, NULL, NULL, &l, &a);
   SDL_QueryTexture(para, NULL, NULL, &pl, &pa);
   const SDL_Rect tudo = { 0, 0, l, a }, alvo = { 0, 0, pl, pa };
@@ -108,5 +109,5 @@ void placa_passa(int qual, SDL_Texture* de, const SDL_Rect* o, SDL_Texture* para
     p_glPopAttrib();
     SDL_GL_UnbindTexture(de);
   }
-  SDL_SetRenderTarget(R, NULL);
+  SDL_SetRenderTarget(R, volta);
 }

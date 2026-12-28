@@ -18,6 +18,21 @@ const char* nome_magia(int i);
 const char* nome_esper(int i);
 const char* nome_monstro(int i);
 const char* nome_lore(int i);
+const char* nome_comando(int i);          /* comando de batalha: Fight, Magic... */
+const char* nome_golpe(int i);            /* qualquer ataque: magia, esper, lore, danca, golpe de monstro */
+const char* nome_espada(int i);           /* tecnica de Cyan, 0 a 7; desc_ do mesmo jeito */
+const char* nome_danca(int i);
+const char* nome_raro(int i);
+const char* desc_espada(int i);
+const char* desc_blitz(int i);
+const char* desc_lore(int i);
+const char* desc_raro(int i);
+const uint8_t* botoes_blitz(int i);       /* ate 10, na tabela do jogo; 1 = fim */
+int golpe_da_danca(int i, int k);         /* k de 0 a 3 */
+int golpe_da_raiva(int monstro, int k);   /* k de 0 a 1 */
+int custo_golpe(int i);
+const uint8_t* dados_item(int i);         /* os 30 bytes da ROM */
+const char* texto_da_rom(uint32_t endereco, int n);
 const char* desc_item(int i);
 const char* desc_magia(int i);
 const char* desc_esper(int i);

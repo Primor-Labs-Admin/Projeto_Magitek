@@ -59,6 +59,21 @@ const char* nome_magia(int i) { return i < 54 ? texto(ROM(0xE6F567) + 7 * i, 7) 
 const char* nome_esper(int i) { return i < 27 ? texto(ROM(0xE6F6E1) + 8 * i, 8) : ""; }
 const char* nome_monstro(int i) { return i < 384 ? texto(ROM(0xCFC050) + 10 * i, 10) : ""; }
 const char* nome_lore(int i) { return i < 24 ? texto(ROM(0xE6F9FD) + 10 * i, 10) : ""; }
+const char* nome_comando(int i) { return i < 30 ? texto(ROM(0xD8CEA0) + 7 * i, 7) : ""; }
+const char* nome_golpe(int i) { return i < 54 ? nome_magia(i) : i < 81 ? nome_esper(i - 54) : texto(ROM(0xE6F7B9) + 10 * (i - 81), 10); }
+const char* nome_espada(int i) { return i < 8 ? texto(ROM(0xCF3C40) + 12 * i, 12) : ""; }
+const char* nome_danca(int i) { return i < 8 ? texto(ROM(0xE6FF9D) + 12 * i, 12) : ""; }
+const char* nome_raro(int i) { return i < 20 ? texto(ROM(0xCEFBA0) + 13 * i, 13) : ""; }
+const char* desc_espada(int i) { return i < 8 ? desc(0xCFFFAE, 0xCFFD00, i) : ""; }
+const char* desc_blitz(int i) { return i < 8 ? desc(0xCFFF9E, 0xCFFC00, i) : ""; }
+const char* desc_lore(int i) { return i < 24 ? desc(0xED7A70, 0xED77A0, i) : ""; }
+const char* desc_raro(int i) { return i < 20 ? desc(0xCEFB60, 0xCEFCB0, i) : ""; }
+const uint8_t* botoes_blitz(int i) { return ROM(0xC47A40) + 12 * i; }
+int golpe_da_danca(int i, int k) { return ROM(0xCFFE80)[4 * i + k]; }
+int golpe_da_raiva(int monstro, int k) { return ROM(0xCF4600)[2 * monstro + k]; }
+int custo_golpe(int i) { return ROM(0xC46AC0)[14 * i + 5]; }
+const uint8_t* dados_item(int i) { return ROM(0xD85000) + 30 * i; }
+const char* texto_da_rom(uint32_t endereco, int n) { return texto(ROM(endereco), n); }
 const char* desc_item(int i) { return i == 0xff ? "" : desc(0xED7AA0, 0xED6400, i); }
 const char* desc_magia(int i) { return i < 54 ? desc(0xD8CF80, 0xD8C9A0, i) : ""; }
 const char* desc_esper(int i) { return i < 27 ? desc(0xCFFE40, 0xCF3940, i) : ""; }

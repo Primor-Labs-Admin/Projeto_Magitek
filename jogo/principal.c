@@ -559,11 +559,12 @@ static void desenha_jogo(void) {
     return;
   }
   nucleo_imagem(jogo, imagem);
-  conversa_cena(imagem);
-  largo_pega(jogo, &quadro, imagem);
-  loja_lembra(&quadro);
-  const Quadro* loja = loja_fundo();
-  const Quadro* fundo = loja ? loja : menu_cenario();
+  const Quadro *loja = loja_fundo(), *fundo = loja ? loja : menu_cenario();
+  if (!fundo) {
+    conversa_cena(imagem);
+    largo_pega(jogo, &quadro, imagem);
+    loja_lembra(&quadro);
+  }
   tela_comeca();
   if (batalha_ativa()) {
     arena_atualiza();
@@ -571,9 +572,14 @@ static void desenha_jogo(void) {
     batalha_desenha(imagem);
     return;
   }
-  mundo_atualiza(fundo ? fundo : &quadro);
-  /* nas telas proprias do jogo (menu original) a mao do cursor usa a borda dos lados */
-  mundo_desenha(loja ? loja_abertura() : menu_abertura(), !fundo && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
+  if (fundo) {
+    float d = loja ? loja_abertura() : menu_abertura();
+    if ((!loja && menu_cenario_mudou()) || !mundo_repete(d)) mundo_guarda(fundo, d);
+  } else {
+    mundo_atualiza(&quadro);
+    /* nas telas proprias do jogo (menu original) a mao do cursor usa a borda dos lados */
+    mundo_desenha(menu_abertura(), ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
+  }
   if (!fundo) conversa_desenha();
   if (loja) loja_desenha(); else menu_desenha(imagem);
 }
@@ -596,7 +602,7 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "guarda ARQUIVO.state"; "estado ARQUIVO.state"; "motor" diz quem roda o jogo; "mede"; "filtro N"; "cores N"; "larga 0 ou 1"; "confere" a tela larga; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "guarda ARQUIVO.state"; "estado ARQUIVO.state"; "motor" diz quem roda o jogo; "mede"; "anda N BOTAO", que mede quadro a quadro; "filtro N"; "cores N"; "larga 0 ou 1"; "confere" a tela larga; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
@@ -629,6 +635,22 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       Uint64 z = SDL_GetPerformanceCounter();
       double q = (double)SDL_GetPerformanceFrequency() / 1000;
       printf("emulacao %.2f ms por quadro, desenho %.2f ms\n", (double)(m - t) / q / 120, (double)(z - m) / q / 30);
+      continue;
+    }
+    if (!strncmp(linha, "anda ", 5)) { /* "anda N BOTAO": como na janela, desenha cada quadro; diz o pior e quantos sons fixos sairam */
+      uint32_t b = 0;
+      char* p = strtok(linha + 5, " ");
+      int n = p ? atoi(p) : 0, sons = sons_fixos;
+      while ((p = strtok(NULL, " "))) for (int i = 0; i < 12; i++) if (!strcmp(p, nome[i])) b |= 1u << i;
+      double q = (double)SDL_GetPerformanceFrequency() / 1000, soma[2] = { 0 }, pior[2] = { 0 };
+      for (int i = 0; i < n; i++) {
+        Uint64 t[3];
+        t[0] = SDL_GetPerformanceCounter(); um_quadro(b);
+        t[1] = SDL_GetPerformanceCounter(); desenha(); SDL_RenderFlush(r);
+        t[2] = SDL_GetPerformanceCounter();
+        for (int k = 0; k < 2; k++) { double v = (double)(t[k + 1] - t[k]) / q; soma[k] += v; if (v > pior[k]) pior[k] = v; }
+      }
+      printf("%3d quadros, estado %02x: jogo %.2f (pior %.2f) ms, desenho %.2f (pior %.2f) ms, %d sons\n", n, ram[0x26], soma[0] / n, pior[0], soma[1] / n, pior[1], sons_fixos - sons);
       continue;
     }
     if (!strncmp(linha, "som ", 4)) { /* 150 s do som do menu inicial, em amostras cruas */

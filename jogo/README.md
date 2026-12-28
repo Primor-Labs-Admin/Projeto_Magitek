@@ -91,7 +91,7 @@ Em *Ajustes*, ou com F2 e F3 durante o jogo. A escolha fica guardada; de fábric
 - Filtro: nítido (de fábrica), suave, contornos lisos, linhas de TV, TV de tubo.
 - Cores: originais (de fábrica), vivas, quentes, suaves, sépia.
 
-Valem para a imagem do jogo no campo e na batalha, inclusive com a interface original. Os textos, molduras e retratos da Esper Glass e as telas originais dentro da moldura (técnicas, status, ajustes e salvar) não mudam. Tudo é desenho: o jogo, os saves e as gravações não percebem.
+Valem para a imagem do jogo no campo e na batalha, inclusive com a interface original. Os textos, molduras e retratos da Esper Glass não mudam. Tudo é desenho: o jogo, os saves e as gravações não percebem.
 
 Só entram filtros leves. As cores e os contornos são calculados na imagem pequena, antes da ampliação (na batalha, a maior delas, cerca de 0,4 ms e 0,8 ms por quadro em um núcleo do servidor de testes; um quadro tem 16,6 ms). As linhas são duas texturas prontas esticadas sobre a tela, e o brilho da TV reaproveita o desfoque dos painéis. Filtros que recalculam cada ponto da tela cheia, como xBRZ em 4K e tubo curvo, ficaram de fora.
 
@@ -102,7 +102,13 @@ O menu original continua rodando, escondido, e aplica todas as regras. O program
 - Redesenhados: barra lateral, dock da equipe, formação, itens, magia, espers, equipamento e relíquias.
 - Espers: Y filtra pelo bônus de nível (PV, PM, vigor, velocidade, resistência, magia). O anel mostra quanto a pessoa já aprendeu de cada esper.
 - Transferir: passa as relíquias e a esper de uma pessoa para outra da equipe (A), ou troca os dois conjuntos (Y). O programa percorre as telas originais mais depressa que o normal e confere a ficha a cada passo. O que a outra pessoa não pode usar fica onde estava. Quem está fora da equipe não entra, porque o menu original não o alcança.
-- Tela original dentro da moldura nova: técnicas, status, ajustes e salvar.
+- Técnicas: a pessoa que só tem uma (Cyan, Sabin, Strago, Gau, Mog) vai direto a ela. Os golpes de Sabin mostram os botões; as danças, os quatro passos; as fúrias, os dois ataques.
+- Status, com o equipamento junto; com Gogo, A troca o comando.
+- Ajustes: as duas páginas do menu original numa só, mais a ordem dos comandos e quem usa cada controle.
+- Salvar: os três arquivos com equipe, nível, Gil e tempo.
+- Itens raros, com Select em Itens; e a ficha de um equipamento, com A duas vezes sobre ele.
+- A tela original só aparece se o jogo parar mais de dois segundos numa que a interface não conhece (a de um mod, por exemplo).
+- Um gesto, um som: o menu original escondido às vezes recebe vários botões por um só do jogador, e os sons dele são presos e soltos um a um.
 - Sem mudança: título.
 
 ## Como a batalha funciona
@@ -134,6 +140,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `inicio.c` | menu inicial e a abertura ao vivo |
 | `mods.c` | motor de mods: pacotes, conferência, relações, trocas na ROM em memória |
 | `menu.c` | fases do menu, fila de botões, gavetas |
+| `menu_telas.c` | as telas de técnicas, status, ajustes, salvar, itens raros e ficha de equipamento (entra por `menu.c`) |
 | `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
 | `conversa.c` | janela de texto e nome do lugar |
 | `fala.c` | tamanho e lugar das palavras na caixa, no mapa e na luta |
@@ -169,6 +176,6 @@ As figuras de `arte/` entram no executável. São geradas por `tools/prepara_art
 
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `larga 0` ou `larga 1`, `confere` (refaz o meio da tela pela tela larga por 60 quadros e conta os pontos diferentes da imagem original), `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `anda N BOTAO` (como `N BOTAO`, desenhando cada quadro; mostra os tempos e quantos sons do menu saíram), `filtro N` e `cores N`, `larga 0` ou `larga 1`, `confere` (refaz o meio da tela pela tela larga por 60 quadros e conta os pontos diferentes da imagem original), `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
 Em `tools/jogo/`: `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `confere_larga.sh ESTADO...` confere a tela larga: o meio igual ao da imagem original e a memória igual com ela ligada e desligada. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
