@@ -25,6 +25,7 @@ O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por
 | Enter, Shift | Start, Select |
 | Tab | acelerar |
 | F1 (ou botão central do controle) | menu inicial, com a partida parada |
+| F2, F3 | trocar o filtro de imagem, trocar as cores |
 | F5, F9 | guardar um ponto, voltar a ele |
 | F10 | alternar entre a interface moderna e a original |
 | F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
@@ -43,6 +44,17 @@ Atrás do menu fica uma pintura com neve caindo, com uma valsa em laço. Em *Aju
 *Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm cinco com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada e cor do vidro. Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
 
 O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
+
+## Filtros de imagem
+
+Em *Ajustes*, ou com F2 e F3 durante o jogo. A escolha fica guardada; de fábrica, a imagem sai como antes.
+
+- Filtro: nítido (de fábrica), suave, contornos lisos, linhas de TV, TV de tubo.
+- Cores: originais (de fábrica), vivas, quentes, suaves, sépia.
+
+Valem para a imagem do jogo no campo e na batalha, inclusive com a interface original. Os textos, molduras e retratos da Esper Glass e as telas originais dentro da moldura (técnicas, status, ajustes e salvar) não mudam. Tudo é desenho: o jogo, os saves e as gravações não percebem.
+
+Só entram filtros leves. As cores e os contornos são calculados na imagem pequena, antes da ampliação (na batalha, a maior delas, cerca de 0,4 ms e 0,8 ms por quadro em um núcleo do servidor de testes; um quadro tem 16,6 ms). As linhas são duas texturas prontas esticadas sobre a tela, e o brilho da TV reaproveita o desfoque dos painéis. Filtros que recalculam cada ponto da tela cheia, como xBRZ em 4K e tubo curvo, ficaram de fora.
 
 ## Como o menu do jogo funciona
 
@@ -77,6 +89,7 @@ F10 volta às janelas originais na hora.
 | `loja.c` | lojas |
 | `musica.c` | música do menu inicial |
 | `tela.c` | texto, painéis de vidro, ícones, desfoque, molduras e peças de arte |
+| `filtro.c` | cores e contornos da imagem do jogo |
 | `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
@@ -94,6 +107,6 @@ As figuras de `arte/` entram no executável. São geradas por `tools/prepara_art
 
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
 Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.

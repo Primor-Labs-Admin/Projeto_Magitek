@@ -10,6 +10,7 @@
 #include "conversa.h"
 #include "loja.h"
 #include "dados.h"
+#include "filtro.h"
 #include "gravador.h"
 #include "inicio.h"
 #include "menu.h"
@@ -131,7 +132,7 @@ static void guarda_mods(void) {
 
 static void guarda_ajustes(void) {
   char s[120];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\n", menu_moderno, cheia, gravar, pintura, musica);
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -145,6 +146,8 @@ static void le_ajustes(void) {
     else if (sscanf(l, "gravar=%d", &v) == 1) gravar = v;
     else if (sscanf(l, "pintura=%d", &v) == 1) pintura = v;
     else if (sscanf(l, "musica=%d", &v) == 1) musica = v;
+    else if (sscanf(l, "filtro=%d", &v) == 1 && v >= 0 && v < N_FILTROS) filtro_atual = v;
+    else if (sscanf(l, "cores=%d", &v) == 1 && v >= 0 && v < N_CORES) cores_atual = v;
   }
   if (f) fclose(f);
 }
@@ -233,6 +236,9 @@ static void muda_tela(void) {
   SDL_ShowCursor(cheia ? SDL_DISABLE : SDL_ENABLE);
 }
 
+static void muda_filtro(int passo) { filtro_atual = (filtro_atual + passo + N_FILTROS) % N_FILTROS; guarda_ajustes(); }
+static void muda_cores(int passo) { cores_atual = (cores_atual + passo + N_CORES) % N_CORES; guarda_ajustes(); }
+
 static void faz(Acao a) {
   char s[1200];
   switch (a) {
@@ -252,6 +258,10 @@ static void faz(Acao a) {
     case I_GRAVAR: gravar = !gravar; guarda_ajustes(); return;
     case I_FUNDO: pintura = !pintura; guarda_ajustes(); return;
     case I_MUSICA: musica = !musica; guarda_ajustes(); return;
+    case I_FILTRO: muda_filtro(1); return;
+    case I_FILTRO_ANTES: muda_filtro(-1); return;
+    case I_CORES: muda_cores(1); return;
+    case I_CORES_ANTES: muda_cores(-1); return;
     case I_RELER: le_mods(); return;
     case I_MODS: confere_mods(); guarda_mods(); return;
     case I_PASTA:
@@ -379,7 +389,7 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "mede"; "filtro N"; "cores N"; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
@@ -392,6 +402,8 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     if (!strncmp(linha, "foto ", 5)) { for (int i = 0; i < 24; i++) desenha(); /* assenta as animacoes */ if (!foto(r, linha + 5)) { fprintf(stderr, "foto: %s\n", SDL_GetError()); erros++; } continue; }
     if (!strcmp(linha, "abertura")) { um_quadro(0); while (inicio_adianta(1000)) {} continue; }
     if (!strcmp(linha, "inicio")) { if (!no_inicio) vai_ao_inicio(); continue; }
+    if (sscanf(linha, "filtro %d", &filtro_atual) == 1) { filtro_atual = SDL_clamp(filtro_atual, 0, N_FILTROS - 1); continue; }
+    if (sscanf(linha, "cores %d", &cores_atual) == 1) { cores_atual = SDL_clamp(cores_atual, 0, N_CORES - 1); continue; }
     if (!strcmp(linha, "mede")) {
       Uint64 t = SDL_GetPerformanceCounter();
       for (int i = 0; i < 120; i++) um_quadro(0);
@@ -560,6 +572,8 @@ int main(int argc, char** argv) {
           else if (k == SDLK_F1) { if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR); }
           else if (no_inicio) continue;
           else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
+          else if (k == SDLK_F2) { muda_filtro(1); snprintf(recado, sizeof recado, "Filtro de imagem: %s", filtro_nome[filtro_atual]); recado_t = 120; }
+          else if (k == SDLK_F3) { muda_cores(1); snprintf(recado, sizeof recado, "Cores: %s", cores_nome[cores_atual]); recado_t = 120; }
           else if (k == SDLK_F5) salva_estado();
           else if (k == SDLK_F9) diz(carrega_estado(arq_estado) ? "De volta ao ponto guardado" : "Nenhum ponto guardado ainda (F5 guarda)");
           else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }

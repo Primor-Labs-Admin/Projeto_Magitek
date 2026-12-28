@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dados.h"
+#include "filtro.h"
 #include "nucleo.h"
 #include "png.h"
 #define STBTT_STATIC
@@ -40,7 +41,7 @@ float tela_l = 1280;
 static SDL_Renderer* R;
 static float esc = 1;
 static stbtt_fontinfo fonte[3];
-static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida;
+static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
 static int peq_l = 320;
 
 /* o jogo deixa uma borda preta de 8 pixels em volta, feita para sobrar fora das TVs de tubo: a imagem comeca depois dela */
@@ -608,12 +609,81 @@ static void desfoca(uint32_t* p, int l, int a, int raio) {
   }
 }
 
+/* Contornos lisos: a imagem ja ampliada 4 vezes; a textura so existe depois do primeiro uso */
+static void sobe_contorno(const uint32_t* p, int l, int a) {
+  static uint32_t grande[COMP_L * 4 * TELA_A * 4];
+  if (!t_fino && !(t_fino = textura(COMP_L * 4, TELA_A * 4, SDL_TEXTUREACCESS_STREAMING, true))) return;
+  filtro_contorno(p, l, a, grande);
+  SDL_UpdateTexture(t_fino, &(SDL_Rect){ 0, 0, l * 4, a * 4 }, grande, l * 16);
+}
+
+/* amplia 4 vezes para a textura alvo: pixels nitidos, ou misturados com os vizinhos */
+static void amplia(SDL_Texture* de, const SDL_Rect* o, SDL_Texture* alvo, const SDL_Rect* d) {
+  bool mistura = filtro_atual == F_SUAVE || filtro_atual == F_TUBO;
+  SDL_SetTextureScaleMode(de, mistura ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
+  SDL_SetRenderTarget(R, alvo);
+  SDL_RenderCopy(R, de, o, d);
+  SDL_SetRenderTarget(R, NULL);
+  SDL_SetTextureScaleMode(de, SDL_ScaleModeNearest);
+}
+
+/* Linhas de TV sobre a imagem: duas texturas de um pixel de espessura, esticadas, que escurecem o que esta embaixo.
+ * d comeca no alto da tela; linha = altura de uma linha do jogo, em pixels da tela. */
+static void linhas_de_tv(SDL_FRect d, float linha) {
+  static int feita_l, feita_a, feito_filtro;
+  static float feita_linha;
+  if (filtro_atual != F_LINHAS && filtro_atual != F_TUBO) return;
+  int l = (int)ceilf(d.w), a = (int)ceilf(d.h);
+  if (l < 1 || a < 1) return;
+  if (!t_linhas || !t_grade || l != feita_l || a != feita_a || linha != feita_linha || filtro_atual != feito_filtro) {
+    if (t_linhas) SDL_DestroyTexture(t_linhas);
+    if (t_grade) SDL_DestroyTexture(t_grade);
+    t_linhas = textura(1, a, SDL_TEXTUREACCESS_STATIC, false);
+    t_grade = textura(l, 1, SDL_TEXTUREACCESS_STATIC, false);
+    uint32_t* p = malloc((size_t)(l > a ? l : a) * 4);
+    if (!t_linhas || !t_grade || !p) { free(p); return; }
+    /* onda suave, para nao formar faixas quando a linha nao tem um numero inteiro de pixels; some na janela pequena demais */
+    float forca = (filtro_atual == F_TUBO ? 0.42f : 0.34f) * SDL_clamp((linha - 2) / 1.2f, 0, 1);
+    for (int y = 0; y < a; y++) {
+      uint32_t v = (uint32_t)(255 * (1 - forca * (0.5f + 0.5f * cosf(6.2831853f * (y + 0.5f) / linha))) + 0.5f);
+      p[y] = 0xff000000u | v * 0x010101u;
+    }
+    SDL_UpdateTexture(t_linhas, NULL, p, 4);
+    int fio = SDL_max(1, (int)roundf(esc / 1.5f)); /* fosforo vermelho, verde e azul */
+    for (int x = 0; x < l; x++) p[x] = 0xffd8d8d8u | 0xffu << (16 - 8 * (x / fio % 3));
+    SDL_UpdateTexture(t_grade, NULL, p, l * 4);
+    free(p);
+    SDL_SetTextureBlendMode(t_linhas, SDL_BLENDMODE_MOD);
+    SDL_SetTextureBlendMode(t_grade, SDL_BLENDMODE_MOD);
+    feita_l = l; feita_a = a; feita_linha = linha; feito_filtro = filtro_atual;
+  }
+  SDL_RenderCopyF(R, t_linhas, NULL, &d);
+  if (filtro_atual != F_TUBO) return;
+  SDL_RenderCopyF(R, t_grade, NULL, &d);
+  /* a luz que vaza em volta do que e claro: o desfoque que os paineis ja usam, somado */
+  SDL_Rect corte = { (int)d.x, (int)d.y, l, a }, q = { 0, 0, peq_l, PEQ_A };
+  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc };
+  SDL_RenderSetClipRect(R, &corte);
+  SDL_SetTextureBlendMode(t_forte, SDL_BLENDMODE_ADD);
+  SDL_SetTextureAlphaMod(t_forte, 46);
+  SDL_RenderCopyF(R, t_forte, &q, &tudo);
+  SDL_SetTextureAlphaMod(t_forte, 255);
+  SDL_SetTextureBlendMode(t_forte, SDL_BLENDMODE_BLEND);
+  SDL_RenderSetClipRect(R, NULL);
+}
+
 static float desloca;
 void mundo_desloca(float dx) { desloca = dx; }
 
 void mundo_atualiza(const uint32_t* argb) {
-  static uint32_t p[PEQ_L * PEQ_A];
-  SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
+  static uint32_t p[PEQ_L * PEQ_A], cor[TELA_L * TELA_A];
+  filtro_cores(argb, cor, TELA_L * TELA_A);
+  /* a mistura com os vizinhos nao pode puxar o preto da borda */
+  memcpy(cor + (BORDA - 1) * TELA_L, cor + BORDA * TELA_L, TELA_L * 4);
+  memcpy(cor + (TELA_A - BORDA) * TELA_L, cor + (TELA_A - BORDA - 1) * TELA_L, TELA_L * 4);
+  argb = cor;
+  if (filtro_atual == F_CONTORNO) sobe_contorno(argb, TELA_L, TELA_A);
+  else SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
   float margem = (peq_l - 240) / 2.0f + desloca / 4; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
   for (int x = 0; x < peq_l; x++) {
     int gx = (int)floorf((x + 0.5f - margem) * VIS_L / 240);
@@ -634,18 +704,18 @@ void mundo_desenha(float d, bool inteiro) {
   float larg = 960.0f * vis / VIS_L, lado;
   if (larg > tela_l) larg = tela_l;
   lado = (tela_l - larg) / 2;
-  SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 };
+  SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 }, fina = { visivel.x * 4, BORDA * 4, vis * 4, VIS_A * 4 };
+  bool lisa = filtro_atual == F_CONTORNO && t_fino;
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
   SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf((lado + desloca) * esc), 0, roundf(larg * esc), roundf(720 * esc) };
   /* ampliacao inteira sem filtro e depois reducao suave: pixels nitidos e do mesmo tamanho */
-  SDL_SetRenderTarget(R, t_nitido);
-  SDL_RenderCopy(R, t_jogo, &visivel, &ampla);
-  SDL_SetRenderTarget(R, NULL);
+  if (!lisa) amplia(t_jogo, &visivel, t_nitido, &ampla);
   SDL_SetTextureAlphaMod(t_forte, 255);
   SDL_RenderCopyF(R, t_forte, &q, &tudo);
   caixa(0, 0, lado + desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
   caixa(tela_l - lado + desloca, 0, lado - desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
-  SDL_RenderCopyF(R, t_nitido, &ampla, &meio);
+  SDL_RenderCopyF(R, lisa ? t_fino : t_nitido, lisa ? &fina : &ampla, &meio);
+  linhas_de_tv(meio, 720 * esc / VIS_A);
   if (d <= 0) return;
   SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
   SDL_RenderCopyF(R, t_leve, &q, &tudo);
@@ -731,7 +801,9 @@ void arena_atualiza(void) {
     for (int x = 0; x < BEIRA; x++) { d[x] = nucleo_chao[o][BEIRA - 1 - x]; d[COMP_L - 1 - x] = nucleo_chao[o][TELA_L - BEIRA + x]; }
     memcpy(d + BEIRA, dentro ? nucleo_arena[o] : nucleo_chao[o], TELA_L * 4);
   }
-  SDL_UpdateTexture(t_arena, NULL, composta, COMP_L * 4);
+  filtro_cores(composta, composta, COMP_L * COMP_A);
+  if (filtro_atual == F_CONTORNO) sobe_contorno(composta, COMP_L, COMP_A);
+  else SDL_UpdateTexture(t_arena, NULL, composta, COMP_L * 4);
   float e = arena_escala();
   for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
     int x = (int)((i + 0.5f) * 4 / e + (COMP_L - tela_l / e) / 2), y = (int)((j + 0.5f) * 4 / e);
@@ -744,12 +816,13 @@ void arena_atualiza(void) {
 
 void arena_desenha(void) {
   float e = arena_escala(), l = comp_l();
-  SDL_SetRenderTarget(R, t_arena_nitida);
-  SDL_RenderCopy(R, t_arena, NULL, NULL);
-  SDL_SetRenderTarget(R, NULL);
+  bool lisa = filtro_atual == F_CONTORNO && t_fino;
+  if (!lisa) amplia(t_arena, NULL, t_arena_nitida, NULL);
   SDL_Rect o = { (int)roundf((COMP_L - l) / 2 * 4), 0, (int)roundf(l * 4), COMP_A * 4 };
   SDL_FRect d = ret((tela_l - l * e) / 2, 0, l * e, COMP_A * e);
-  SDL_RenderCopyF(R, t_arena_nitida, &o, &d);
+  SDL_RenderCopyF(R, lisa ? t_fino : t_arena_nitida, &o, &d);
+  if (d.h > 720 * esc) d.h = roundf(720 * esc);
+  linhas_de_tv(d, e * esc);
   float lado = arena_x(0), pe = arena_y(ARENA_Y + ARENA_A);
   degrade(0, 0, lado, 720, 0x80040610u, 0x00040610u, true);
   degrade(tela_l - lado, 0, lado, 720, 0x00040610u, 0x80040610u, true);
