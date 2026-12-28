@@ -140,6 +140,17 @@ static int inclina(const Ppu* p, int camada, int coluna) {
   return (a + (int)floor(d * (coluna - 1) / 31.0 + 0.5)) & 0x3ff;
 }
 
+/* O bloco de 8 x 8 no ponto (lx, ly) do mapa de video. Algumas magias usam blocos de 16 x 16, feitos de quatro destes. */
+static uint16_t bloco_em(const Ppu* p, const BgLayer* b, int lx, int ly) {
+  int g = b->bigTiles ? 4 : 3, e = b->tilemapAdr + ((ly >> g & 31) << 5 | (lx >> g & 31));
+  if (lx >> g & 32 && b->tilemapWider) e += 0x400;
+  if (ly >> g & 32 && b->tilemapHigher) e += b->tilemapWider ? 0x800 : 0x400;
+  uint16_t c = p->vram[e & 0x7fff];
+  if (!b->bigTiles) return c;
+  int n = (c & 0x3ff) + (!(lx & 8) != !(c & 0x4000)) + (!(ly & 8) != !(c & 0x8000)) * 16;
+  return (uint16_t)((c & 0xfc00) | (n & 0x3ff));
+}
+
 static void tira_fundo(const Ppu* p, const Lados* l, int i, int y, int x0, Tira* t) {
   const BgLayer* b = &p->bgLayer[i];
   static const uint16_t casa[3] = { 0x4800, 0x5000, 0x5800 };
@@ -162,10 +173,7 @@ static void tira_fundo(const Ppu* p, const Lados* l, int i, int y, int x0, Tira*
       if (p->mode == 2) { int o2 = inclina(p, i, visto - (h >> 3)); ly = o2 < 0 ? reto : y + o2; }
       if (mapa) c = celula(p->snes->ram, l->grade, i, lx, ly);
       else {
-        int e = b->tilemapAdr + ((ly >> 3 & 31) << 5 | (lx >> 3 & 31));
-        if (lx & 256 && b->tilemapWider) e += 0x400;
-        if (ly & 256 && b->tilemapHigher) e += b->tilemapWider ? 0x800 : 0x400;
-        c = p->vram[e & 0x7fff];
+        c = bloco_em(p, b, lx, ly);
       }
       int e = b->tileAdr + (c & 0x3ff) * 4 * bits + (c & 0x8000 ? 7 - (ly & 7) : ly & 7);
       a = p->vram[e & 0x7fff];
@@ -252,6 +260,21 @@ static int ponto(const Ppu* p, int k, int modo, const bool* corta, const Tira* t
   return camada == 4 && px < 0xc0 ? 6 : camada;
 }
 
+/* a cor final de um ponto: a camada que vence, cortada pelas janelas, mais a soma com a outra tela */
+static uint32_t tinta(const Ppu* p, int k, int modo, const bool* corta, const Tira* t, uint32_t luz) {
+  int r, g, b, r2, g2, b2, c = ponto(p, k, modo, corta, t, false, &r, &g, &b);
+  bool meia = p->halfColor;
+  if (p->clipMode == 3 || (p->clipMode == 2 && corta[5]) || (p->clipMode == 1 && !corta[5])) { if (p->clipMode < 3) meia = false; r = g = b = 0; }
+  if (c < 6 && p->mathEnabled[c] && !(p->preventMathMode == 3 || (p->preventMathMode == 2 && corta[5]) || (p->preventMathMode == 1 && !corta[5]))) {
+    int c2 = p->addSubscreen ? ponto(p, k, modo, corta, t, true, &r2, &g2, &b2) : 5, z = p->subtractColor ? -1 : 1;
+    if (c2 == 5) { r2 = p->fixedColorR; g2 = p->fixedColorG; b2 = p->fixedColorB; }
+    r += z * r2; g += z * g2; b += z * b2;
+    if (meia && (c2 != 5 || !p->addSubscreen)) { r >>= 1; g >>= 1; b >>= 1; }
+    r = prende(r, 0, 31); g = prende(g, 0, 31); b = prende(b, 0, 31);
+  }
+  return 0xff000000u | (((uint32_t)(r << 3 | r >> 2) * luz) >> 16) << 16 | (((uint32_t)(g << 3 | g >> 2) * luz) >> 16) << 8 | ((uint32_t)(b << 3 | b >> 2) * luz) >> 16;
+}
+
 static uint32_t refeito[LARGO_L];           /* o meio, so para conferir */
 
 static void desenha_linha(const Ppu* p, const Lados* l, int linha, int x0, bool confere, uint32_t* s) {
@@ -273,23 +296,13 @@ static void desenha_linha(const Ppu* p, const Lados* l, int linha, int x0, bool 
   borda(&j[0], &j[1]); borda(&j[2], &j[3]);
   uint32_t luz = bright_lut[p->brightness & 15];
   for (int k = 0; k < LARGO_L; k++) {
-    int x = x0 + k, r, g, b, r2, g2, b2;
+    int x = x0 + k;
     if (x >= 8 && x < 248 && !confere) { k += 247 - x; continue; }
     bool lado = x < 8 || x >= 248;
     if (lado && (x < l->mapa_e || x >= l->mapa_d)) { s[k] = 0xff000000u; continue; }
     bool corta[6];
     for (int i = 0; i < 6; i++) corta[i] = na_janela(&p->windowLayer[i], x, j);
-    int c = ponto(p, k, modo, corta, t, false, &r, &g, &b);
-    bool meia = p->halfColor;
-    if (p->clipMode == 3 || (p->clipMode == 2 && corta[5]) || (p->clipMode == 1 && !corta[5])) { if (p->clipMode < 3) meia = false; r = g = b = 0; }
-    if (c < 6 && p->mathEnabled[c] && !(p->preventMathMode == 3 || (p->preventMathMode == 2 && corta[5]) || (p->preventMathMode == 1 && !corta[5]))) {
-      int c2 = p->addSubscreen ? ponto(p, k, modo, corta, t, true, &r2, &g2, &b2) : 5, z = p->subtractColor ? -1 : 1;
-      if (c2 == 5) { r2 = p->fixedColorR; g2 = p->fixedColorG; b2 = p->fixedColorB; }
-      r += z * r2; g += z * g2; b += z * b2;
-      if (meia && (c2 != 5 || !p->addSubscreen)) { r >>= 1; g >>= 1; b >>= 1; }
-      r = prende(r, 0, 31); g = prende(g, 0, 31); b = prende(b, 0, 31);
-    }
-    uint32_t cor = 0xff000000u | (((uint32_t)(r << 3 | r >> 2) * luz) >> 16) << 16 | (((uint32_t)(g << 3 | g >> 2) * luz) >> 16) << 8 | ((uint32_t)(b << 3 | b >> 2) * luz) >> 16;
+    uint32_t cor = tinta(p, k, modo, corta, t, luz);
     if (lado) s[k] = cor; else refeito[k] = cor;
   }
 }
