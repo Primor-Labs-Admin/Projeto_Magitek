@@ -41,7 +41,7 @@ float tela_l = 1280;
 static SDL_Renderer* R;
 static float esc = 1;
 static stbtt_fontinfo fonte[3];
-static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
+static SDL_Texture *t_jogo, *t_mundo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
 static int peq_l = 320;
 
 /* o jogo deixa uma borda preta de 8 pixels em volta, feita para sobrar fora das TVs de tubo: a imagem comeca depois dela */
@@ -198,7 +198,8 @@ bool tela_inicia(SDL_Renderer* r) {
   const uint8_t* f[3] = { fonte_cinzel, fonte_media, fonte_forte };
   for (int i = 0; i < 3; i++) if (!stbtt_InitFont(&fonte[i], f[i], stbtt_GetFontOffsetForIndex(f[i], 0))) return false;
   t_jogo = textura(TELA_L, TELA_A, SDL_TEXTUREACCESS_STREAMING, false);
-  t_nitido = textura(TELA_L * 4, VIS_A * 4, SDL_TEXTUREACCESS_TARGET, true);
+  t_mundo = textura(LARGO_L, TELA_A, SDL_TEXTUREACCESS_STREAMING, false);
+  t_nitido = textura(LARGO_L * 4, VIS_A * 4, SDL_TEXTUREACCESS_TARGET, true);
   t_leve = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_STREAMING, true);
   t_forte = textura(PEQ_L, PEQ_A, SDL_TEXTUREACCESS_STREAMING, true);
   t_original = textura(TELA_L * 2, TELA_A * 2, SDL_TEXTUREACCESS_STREAMING, true);
@@ -207,7 +208,7 @@ bool tela_inicia(SDL_Renderer* r) {
   t_arena = textura(COMP_L, COMP_A, SDL_TEXTUREACCESS_STREAMING, false);
   t_arena_nitida = textura(COMP_L * 4, COMP_A * 4, SDL_TEXTUREACCESS_TARGET, true);
   if (!t_arena || !t_arena_nitida) return false;
-  if (!t_jogo || !t_nitido || !t_leve || !t_forte || !t_original || !t_atlas || !t_vinheta) return false;
+  if (!t_jogo || !t_mundo || !t_nitido || !t_leve || !t_forte || !t_original || !t_atlas || !t_vinheta) return false;
   uint32_t v[64 * 64];
   for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
     float a = (x - 31.5f) / 31.5f, b = (y - 31.5f) / 31.5f, d = (a * a + b * b - 0.45f) * 0.62f;
@@ -611,8 +612,8 @@ static void desfoca(uint32_t* p, int l, int a, int raio) {
 
 /* Contornos lisos: a imagem ja ampliada 4 vezes; a textura so existe depois do primeiro uso */
 static void sobe_contorno(const uint32_t* p, int l, int a) {
-  static uint32_t grande[COMP_L * 4 * TELA_A * 4];
-  if (!t_fino && !(t_fino = textura(COMP_L * 4, TELA_A * 4, SDL_TEXTUREACCESS_STREAMING, true))) return;
+  static uint32_t grande[LARGO_L * 4 * TELA_A * 4];
+  if (!t_fino && !(t_fino = textura(LARGO_L * 4, TELA_A * 4, SDL_TEXTUREACCESS_STREAMING, true))) return;
   filtro_contorno(p, l, a, grande);
   SDL_UpdateTexture(t_fino, &(SDL_Rect){ 0, 0, l * 4, a * 4 }, grande, l * 16);
 }
@@ -675,22 +676,28 @@ static void linhas_de_tv(SDL_FRect d, float linha) {
 static float desloca;
 void mundo_desloca(float dx) { desloca = dx; }
 
-void mundo_atualiza(const uint32_t* argb) {
-  static uint32_t p[PEQ_L * PEQ_A], cor[TELA_L * TELA_A];
-  filtro_cores(argb, cor, TELA_L * TELA_A);
+static float mundo_vis = VIS_L;             /* colunas do jogo a mostrar */
+static bool mundo_largo;
+
+void mundo_atualiza(const Quadro* quadro) {
+  static uint32_t p[PEQ_L * PEQ_A], cor[LARGO_L * TELA_A];
+  mundo_largo = quadro->lado > 0;
+  mundo_vis = VIS_L + 2 * quadro->lado;
+  if (mundo_vis > tela_l * VIS_L / 960) mundo_vis = tela_l * VIS_L / 960;
+  filtro_cores(quadro->px[0], cor, LARGO_L * TELA_A);
   /* a mistura com os vizinhos nao pode puxar o preto da borda */
-  memcpy(cor + (BORDA - 1) * TELA_L, cor + BORDA * TELA_L, TELA_L * 4);
-  memcpy(cor + (TELA_A - BORDA) * TELA_L, cor + (TELA_A - BORDA - 1) * TELA_L, TELA_L * 4);
-  argb = cor;
-  if (filtro_atual == F_CONTORNO) sobe_contorno(argb, TELA_L, TELA_A);
-  else SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
-  float margem = (peq_l - 240) / 2.0f + desloca / 4; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
+  memcpy(cor + (BORDA - 1) * LARGO_L, cor + BORDA * LARGO_L, LARGO_L * 4);
+  memcpy(cor + (TELA_A - BORDA) * LARGO_L, cor + (TELA_A - BORDA - 1) * LARGO_L, LARGO_L * 4);
+  if (filtro_atual == F_CONTORNO) sobe_contorno(cor, LARGO_L, TELA_A);
+  else SDL_UpdateTexture(t_mundo, NULL, cor, LARGO_L * 4);
+  float meio = peq_l / 2.0f + desloca / 4; /* o jogo de 4:3 ocupa 960 de largura, 240 na imagem pequena */
+  int e = (int)floorf(LARGO_L / 2 - mundo_vis / 2), d = LARGO_L - e;
   for (int x = 0; x < peq_l; x++) {
-    int gx = (int)floorf((x + 0.5f - margem) * VIS_L / 240);
-    if (gx < 0) gx = -1 - gx; /* os lados espelham o cenario */
-    if (gx >= VIS_L) gx = 2 * VIS_L - 1 - gx;
-    gx = gx < 0 ? 0 : gx >= VIS_L ? VIS_L - 1 : gx;
-    for (int y = 0; y < PEQ_A; y++) p[y * peq_l + x] = argb[(BORDA + (y * 2 + 1) * VIS_A / (2 * PEQ_A)) * TELA_L + BORDA + gx];
+    int gx = (int)floorf(LARGO_L / 2 + (x + 0.5f - meio) * VIS_L / 240);
+    if (gx < e) gx = 2 * e - 1 - gx; /* alem do que ha, espelha o cenario */
+    if (gx >= d) gx = 2 * d - 1 - gx;
+    gx = gx < e ? e : gx >= d ? d - 1 : gx;
+    for (int y = 0; y < PEQ_A; y++) p[y * peq_l + x] = cor[(BORDA + (y * 2 + 1) * VIS_A / (2 * PEQ_A)) * LARGO_L + gx];
   }
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
   desfoca(p, peq_l, PEQ_A, 1);
@@ -700,21 +707,25 @@ void mundo_atualiza(const uint32_t* argb) {
 }
 
 void mundo_desenha(float d, bool inteiro) {
-  int vis = inteiro ? TELA_L : VIS_L;
-  float larg = 960.0f * vis / VIS_L, lado;
+  float vis = inteiro && !mundo_largo ? TELA_L : mundo_vis, larg = 960.0f * vis / VIS_L, lado;
   if (larg > tela_l) larg = tela_l;
   lado = (tela_l - larg) / 2;
-  SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 }, fina = { visivel.x * 4, BORDA * 4, vis * 4, VIS_A * 4 };
+  /* da imagem ja ampliada 4 vezes sai o pedaco do meio, em quartos de coluna */
+  int corte = 2 * (int)roundf(vis * 2);
+  SDL_Rect visivel = { 0, BORDA, LARGO_L, VIS_A }, ampla = { 0, 0, LARGO_L * 4, VIS_A * 4 };
+  SDL_Rect nitida = { (LARGO_L * 4 - corte) / 2, 0, corte, VIS_A * 4 }, fina = { nitida.x, BORDA * 4, corte, VIS_A * 4 };
   bool lisa = filtro_atual == F_CONTORNO && t_fino;
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
   SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf((lado + desloca) * esc), 0, roundf(larg * esc), roundf(720 * esc) };
   /* ampliacao inteira sem filtro e depois reducao suave: pixels nitidos e do mesmo tamanho */
-  if (!lisa) amplia(t_jogo, &visivel, t_nitido, &ampla);
+  if (!lisa) amplia(t_mundo, &visivel, t_nitido, &ampla);
   SDL_SetTextureAlphaMod(t_forte, 255);
-  SDL_RenderCopyF(R, t_forte, &q, &tudo);
-  caixa(0, 0, lado + desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
-  caixa(tela_l - lado + desloca, 0, lado - desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
-  SDL_RenderCopyF(R, lisa ? t_fino : t_nitido, lisa ? &fina : &ampla, &meio);
+  if (lado > 0 || desloca != 0) {
+    SDL_RenderCopyF(R, t_forte, &q, &tudo);
+    caixa(0, 0, lado + desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+    caixa(tela_l - lado + desloca, 0, lado - desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  }
+  SDL_RenderCopyF(R, lisa ? t_fino : t_nitido, lisa ? &fina : &nitida, &meio);
   linhas_de_tv(meio, 720 * esc / VIS_A);
   if (d <= 0) return;
   SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
@@ -799,6 +810,10 @@ void arena_atualiza(void) {
     int o = ARENA_Y + (dentro ? y : 2 * ARENA_A - 1 - y);
     uint32_t* d = composta + y * COMP_L;
     for (int x = 0; x < BEIRA; x++) { d[x] = nucleo_chao[o][BEIRA - 1 - x]; d[COMP_L - 1 - x] = nucleo_chao[o][TELA_L - BEIRA + x]; }
+    if (dentro) for (int x = 0; x < BEIRA; x++) { /* a paisagem continua no espelho; as pessoas, de verdade */
+      if (nucleo_beira[o][x]) d[x] = nucleo_beira[o][x];
+      if (nucleo_beira[o][BEIRA + x]) d[BEIRA + TELA_L + x] = nucleo_beira[o][BEIRA + x];
+    }
     memcpy(d + BEIRA, dentro ? nucleo_arena[o] : nucleo_chao[o], TELA_L * 4);
   }
   filtro_cores(composta, composta, COMP_L * COMP_A);

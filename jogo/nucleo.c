@@ -11,6 +11,7 @@ Snes* nucleo_cria(const uint8_t* rom, size_t n) {
 int nucleo_quadro(Snes* s, uint32_t botoes) {
   for (int b = 0; b < 12; b++) snes_setButtonState(s, 1, b, (botoes >> b) & 1);
   nucleo_brilho = 0;
+  nucleo_prepara_ppu(s);
   snes_runFrame(s);
   return nucleo_brilho;
 }

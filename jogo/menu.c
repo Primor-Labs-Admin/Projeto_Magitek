@@ -39,7 +39,7 @@ enum { P_NADA, P_ITENS, P_MAGIAS, P_ESPERS, P_ESPER, P_EQUIP, P_RELIQ, P_CONJUNT
 enum { FECHADO, ABRINDO, ABERTO, FECHANDO };
 
 static Snes *jogo, *cenario;
-static uint32_t img_cenario[TELA_L * TELA_A];
+static Quadro img_cenario;
 static bool tem_cenario, cenario_vivo;
 static int brilho;             /* do ultimo quadro do jogo, 0 a 15 */
 static int fase, relogio;
@@ -308,9 +308,15 @@ bool menu_parado(void) { return fase == FECHADO || (fase == ABERTO && ESTADO == 
 
 void menu_retoma(const uint32_t* fundo) {
   if (!menu_moderno || !no_menu() || ESTADO != E_MENU) return;
-  memcpy(img_cenario, fundo, sizeof img_cenario);
+  largo_estreito(&img_cenario, fundo);
   tem_cenario = true; cenario_vivo = false;
   fase = ABRINDO; relogio = 0; sel = 0; segue = false;
+}
+
+static void fotografa(Snes* s) {
+  static uint32_t meio[TELA_L * TELA_A];
+  nucleo_imagem(s, meio);
+  largo_pega(s, &img_cenario, meio);
 }
 
 /* Guarda o instante anterior ao menu numa segunda copia do jogo, que segue sozinha e serve so de paisagem. */
@@ -320,7 +326,7 @@ static void copia_cenario(void) {
   cenario_vivo = d && nucleo_carrega_estado(cenario, d, n);
   tem_cenario = cenario_vivo;
   free(d);
-  if (tem_cenario) nucleo_imagem(jogo, img_cenario);
+  if (tem_cenario) fotografa(jogo);
 }
 
 static void roda_cenario(void) {
@@ -330,10 +336,10 @@ static void roda_cenario(void) {
   int m = cenario->ram[0x1500] == 0x5c ? cenario->ram[0x1503] : 0;
   /* se a cena mudar sozinha (cronometro, evento), a paisagem congela no ultimo quadro bom */
   if ((m != 0xc0 && m != 0xee) || luz < 15) { cenario_vivo = false; return; }
-  nucleo_imagem(cenario, img_cenario);
+  fotografa(cenario);
 }
 
-const uint32_t* menu_cenario(void) { return tem_cenario && fase != FECHADO && (fase != ABRINDO || brilho < 15 || modulo() == 0xc3) ? img_cenario : NULL; }
+const Quadro* menu_cenario(void) { return tem_cenario && fase != FECHADO && (fase != ABRINDO || brilho < 15 || modulo() == 0xc3) ? &img_cenario : NULL; }
 float menu_abertura(void) { return abre * abre * (3 - 2 * abre); }
 
 /* ---- comandos do jogador ---- */
