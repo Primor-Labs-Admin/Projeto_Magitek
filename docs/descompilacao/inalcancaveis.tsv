@@ -1,0 +1,15 @@
+inicio	fim	motivo
+C1332C	C13335	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
+C1336E	C13376	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
+C14771	C14780	rotina que nenhum codigo chama
+C1476D	C14771	tabela, nao codigo
+C197A1	C197A7	tabela, nao codigo
+C1C821	C1C823	depois de um salto sem condicao; nenhum desvio chega aqui
+C1C872	C1C873	depois de um salto sem condicao; nenhum desvio chega aqui
+C1DE66	C1DEFE	rotina que nenhum codigo chama
+C205FB	C205FD	so se o sorteio desse zero; ele da de 1 a 255, e a procura acaba antes de 256
+C2234A	C22388	a soma anterior sempre deixa o vai-um ligado
+C2643E	C26469	rotina que nenhum codigo chama
+C2E7A7	C2E7FC	passo de cena que nenhum dos roteiros da tabela usa
+C2F97F	C2F98B	rotina que nenhum codigo chama
+C396E4	C396E6	desvio para si mesmo; nenhum codigo chega aqui

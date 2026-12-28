@@ -29,7 +29,7 @@ WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
 FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
 PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
-def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF                    # desenho da batalha guardado no banco C2
+def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF or end in (0xC26411, 0xC26828)                    # desenho da batalha guardado no banco C2
 
 
 BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
@@ -1395,6 +1395,7 @@ class Conferidor:
             k.sram, k.wm = bytearray(self.wram()[:0x2000]) if tela else b"", 0x9000 + self.r.randrange(0x2000)
             k.pad = [self.r.choice((0, 0x80, 0x8000, 1 << self.r.randrange(4, 16), self.r.randrange(65536))) for _ in range(2)]
             if t["prep"]: t["prep"](k)
+            self.ruim = k                             # o caso em curso, para quem quiser guardar o que falhou
             a = k.v | (k.a & 0xFF00) if "v" in t["args"] else k.a
             q = Regs(a, k.x, k.y, k.c, int(t["larg"][0] == "8"), int(t["larg"][1] == "8"), t["db"])
             wo = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w)); wc = (C.c_uint8 * WRAM).from_buffer(bytearray(k.w))
@@ -1405,7 +1406,7 @@ class Conferidor:
                 self.segue(k.roteiro, q)
             st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
             if st:
-                res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x}, em {q.pc:04X})"; self.ruim = k; break
+                res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x}, em {q.pc:04X})"; break
             args, tipos, extra = [], [], []
             for l in t["args"]:
                 if l in "RIHXY":
@@ -1452,6 +1453,10 @@ class Conferidor:
         return mapa
 
 
+with open(RAIZ / "docs/descompilacao/inalcancaveis.tsv") as _f:
+    MORTOS = {o for l in csv.DictReader(_f, delimiter="\t") for o in range(int(l["inicio"], 16) - 0xC00000, int(l["fim"], 16) - 0xC00000)}
+
+
 def fim_da_faixa(o):
     return next(fim for ini, fim in FAIXAS if ini <= o + 0xC00000 < fim) - 0xC00000
 
@@ -1484,7 +1489,7 @@ def instrucoes(rom, ini, fim, larg, cover, paradas=()):
             if op == 0x4C: fila.append((ini & 0xFF0000 | rom[o + 1] | rom[o + 2] << 8, m, x, pilha))
             if op in (0x60, 0x6B, 0x40, 0x4C, 0x5C, 0x6C, 0x7C, 0xDC, 0x80, 0x82): break
             o += n
-    return visto
+    return {o: v for o, v in visto.items() if o not in MORTOS}
 
 
 def confere_parte(parte, partes, n, so):
@@ -1511,6 +1516,8 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=3000)
     ap.add_argument("--grava", action="store_true"); ap.add_argument("--so", help="so as funcoes cujo nome casa com esta expressao; com --grava, atualiza as linhas delas e mantem as outras"); ap.add_argument("--processos", type=int, default=os.cpu_count())
     o = ap.parse_args(); c = Conferidor(le_rom()); linhas, pedacos = [], {}
+    sem = [c.nome(t) for t in ROTINAS if re.search(o.so or "", c.nome(t)) and not hasattr(c.c, c.nome(t))]
+    if sem: sys.exit("sem versao em C: " + " ".join(sem))
     with multiprocessing.Pool(o.processos) as pool:
         for ls, blocos, donos, ps in pool.starmap(confere_parte, [(i, o.processos, o.n, o.so) for i in range(o.processos)]):
             linhas += ls; c.donos.update(donos)
@@ -1536,7 +1543,10 @@ def main():
         if end in feitas or not larguras[e]: continue
         if sum(tam for tam, _m in vistas.values()) < c.uso[end]:        # a rotina atravessa outras entradas da lista
             mapa = instrucoes(c.rom, e, fim_da_faixa(e), "".join("8" if larguras[e] & b else "0" for b in (2, 4)), larguras)
-            if sum(tam for tam, _v in mapa.values()) < c.uso[end] or not all(v for _t, v in mapa.values()): continue
+            # o que falta do tamanho tem de estar em outras entradas: daqui ate a proxima, tudo visto ou inalcancavel
+            prox = min((i for i in c.uso if i > end), default=0xF00000) - 0xC00000
+            trecho = sum(tam for tam, _m in vistas.values()) + sum(o in MORTOS for o in range(e, prox))
+            if not all(v for _t, v in mapa.values()) or max(trecho, sum(tam for tam, _v in mapa.values())) < min(c.uso[end], prox - e): continue
             vistas = mapa
         linhas = [s for s in linhas if s["end"] != end]
         linhas.append(dict(end=end, func=dono[2], iguais=o.n, instr=len(vistas), vistas=len(vistas)))
@@ -1546,7 +1556,9 @@ def main():
         if o.so:                                     # o que ja estava conferido por outro teste continua como estava
             velhas = {l.split("\t")[0]: l for l in open(RAIZ / "docs/descompilacao/conferidas.tsv").readlines()[1:]}
             minhas = {f"{t['end']:06X}" for t in ROTINAS if re.search(o.so, c.nome(t))}
-            novas = velhas | {e: l for e, l in novas.items() if e in minhas or e not in velhas}
+            def completa(l): return l.split("\t")[3].strip() == l.split("\t")[4].strip()
+            # uma rodada curta, sem diferencas, nao desfaz a prova de uma longa que exercitou tudo
+            novas = velhas | {e: l for e, l in novas.items() if e not in velhas or (e in minhas and (completa(l) or not completa(velhas[e])))}
         with open(RAIZ / "docs/descompilacao/conferidas.tsv", "w") as f:
             f.write("endereco\tfuncao_c\tcasos_iguais\tinstrucoes\tinstrucoes_exercitadas\n")
             f.writelines(novas[e] for e in novas)

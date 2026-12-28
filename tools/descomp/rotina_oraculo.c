@@ -91,7 +91,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     b.bad = 0;
     c->e = false; c->i = true; c->d = false; c->c = r->c; c->z = !(r->m8 ? r->a & 0xff : r->a); c->mf = r->m8; c->xf = r->x8;
     c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16; c->pc = (uint16_t)pc;
-    desenho = (pc >> 16 == 0xc1 || (pc >= 0xc2a88f && pc < 0xc2de00) || (pc >= 0xc2e63d && pc < 0xc2faaf)) ? 0x1400 : 0;      /* o desenho da batalha usa a pagina $0100; a pilha dele fica em $15xx */
+    desenho = (pc >> 16 == 0xc1 || (pc >= 0xc2a88f && pc < 0xc2de00) || (pc >= 0xc2e63d && pc < 0xc2faaf) || pc == 0xc26411 || pc == 0xc26828) ? 0x1400 : 0;      /* o desenho da batalha usa a pagina $0100; a pilha dele fica em $15xx */
     b.batalha = desenho != 0;
     c->sp = 0x01ef + desenho;
     w[desenho + 0x1f0] = 0xfe; w[desenho + 0x1f1] = 0xff; w[desenho + 0x1f2] = pc >> 16;   /* RTS e RTL voltam a banco:FFFF */
@@ -109,7 +109,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             c->pc = 0x111b;
         }
         if(volta && c->pc == volta && c->sp == topo){ c->x = x; c->y = y; volta = 0; }   /* C2:6411 guarda X e Y */
-        if(c->k == 0xc2 && c->pc == 0x6411){
+        if(c->k == 0xc2 && c->pc == 0x6411 && (n || !r->tela)){
             if(r->ngfx < sizeof r->gfx) r->gfx[r->ngfx++] = (uint8_t)c->a;
             c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1);
             c->sp += 2;

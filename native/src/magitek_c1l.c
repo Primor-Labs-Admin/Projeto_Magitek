@@ -27,6 +27,13 @@ static void art_send(uint8_t *w, const uint8_t *rom, unsigned which, unsigned to
 void mg_c1_art_back(uint8_t *w, const uint8_t *rom, unsigned which){ art_send(w, rom, which, 0, 0x1800); }
 void mg_c1_art_sprites(uint8_t *w, const uint8_t *rom, unsigned which){ art_send(w, rom, which, 0x2400, 0x1400); }
 void mg_c1_art_whole(uint8_t *w, const uint8_t *rom, unsigned which){ art_send(w, rom, which, 0, 0x2000); }
+/* O mesmo em dez pedacos, um por quadro. O jogo tem a rotina, mas nunca a chama. */
+void mg_c1_art_paced(uint8_t *w, const uint8_t *rom, unsigned which){
+    unsigned i;
+    art_shape(w, rom, which);
+    mg_c1_foe_unpack(w, rom);
+    for(i = 0; i < 10; i++){ const uint8_t *step = rom + C2(0xd471) + 4 * i; send_block(w, rom, 0x7e, rd16(step), rd16(step + 2), 0x180); }
+}
 void mg_c1_summon_load(uint8_t *w, const uint8_t *rom){ art_send(w, rom, 0x18f, 0x2000, 0x800); }
 /* $14 desenhos de 4 cores por ponto viram um byte por ponto, em 7F:C401, para a camada que gira. */
 void mg_c1_art_dots(uint8_t *w, uint8_t bank, unsigned at){

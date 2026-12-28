@@ -736,6 +736,7 @@ void mg_c1_scene_magitek(uint8_t *w, const uint8_t *rom);
 void mg_c1_art_back(uint8_t *w, const uint8_t *rom, unsigned which);
 void mg_c1_art_sprites(uint8_t *w, const uint8_t *rom, unsigned which);
 void mg_c1_art_whole(uint8_t *w, const uint8_t *rom, unsigned which);
+void mg_c1_art_paced(uint8_t *w, const uint8_t *rom, unsigned which);
 void mg_c1_summon_load(uint8_t *w, const uint8_t *rom);
 void mg_c1_art_dots(uint8_t *w, uint8_t bank, unsigned at);
 void mg_c1_art_turning(uint8_t *w, const uint8_t *rom, unsigned which);
@@ -879,6 +880,8 @@ void mg_c1_ask_close(uint8_t *w, const uint8_t *rom);
 void mg_c1_ask_fade(uint8_t *w, const uint8_t *rom);
 void mg_c1_ask_change(uint8_t *w, const uint8_t *rom);
 unsigned mg_c1_ask(uint8_t *w, const uint8_t *rom, uint8_t what);
+void mg_c1_ask_from_rules(uint8_t *w, const uint8_t *rom, uint8_t what);
+void mg_c1_extra_load(uint8_t *w, const uint8_t *rom);
 /* ---- fim ---- */
 #ifdef __cplusplus
 }

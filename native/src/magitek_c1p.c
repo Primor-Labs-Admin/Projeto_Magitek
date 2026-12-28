@@ -3,6 +3,7 @@
 #include <string.h>
 #include "magitek_c1.h"
 #include "magitek_c0.h"
+#include "magitek_c3.h"
 #include "magitek_hw.h"
 #include "magitek_c1_piece.h"
 
@@ -273,4 +274,16 @@ unsigned mg_c1_ask(uint8_t *w, const uint8_t *rom, uint8_t what){
     case 0x0d: return mg_c1_ready_first(w);
     }
     return 0;
+}
+/* O pedido como as regras o fazem (C2:6411): a lista de vezes nao abre durante um golpe que interrompe. */
+void mg_c1_ask_from_rules(uint8_t *w, const uint8_t *rom, uint8_t what){
+    if(what == 2 && (w[0xb1] & 0x80)) return;
+    mg_c1_ask(w, rom, what);
+}
+/* O programa guardado compactado em C2:686C (a tela do titulo e a do fim) vai para 7E:5000 antes de rodar. */
+void mg_c1_extra_load(uint8_t *w, const uint8_t *rom){
+    wr16(w, 0);
+    wr16(w + 0xf3, 0x686c); w[0xf5] = 0xc2;
+    wr16(w + 0xf6, 0x5000); w[0xf8] = 0x7e;
+    mg_c2_unpack(w, rom);
 }
