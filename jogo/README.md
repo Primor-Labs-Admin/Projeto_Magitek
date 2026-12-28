@@ -34,6 +34,7 @@ O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por
 | F2, F3 | trocar o filtro de imagem, trocar as cores |
 | F4 | ligar e desligar a tela larga |
 | F5, F9 | guardar no ponto 1, voltar a ele, sem passar pela pausa |
+| F6 | mostrar o número da música e do efeito que tocam, e ler de novo a pasta `sons` |
 | F10 | alternar entre a interface moderna e a original |
 | F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
 | Ctrl+R, Ctrl+Q | reiniciar, sair |
@@ -53,6 +54,12 @@ Atrás do menu fica uma pintura com neve caindo, com uma valsa em laço. Em *Aju
 Uma tradução é um mod com o id `idioma`: aparece em *Ajustes*, "Idioma do jogo", e vale nas janelas originais e na Esper Glass, com os acentos. A tradução em si não vem neste repositório; como montar uma: [docs/TRADUCAO.md](../docs/TRADUCAO.md).
 
 O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
+
+## Sons seus
+
+Na pasta de dados há uma pasta `sons`. Um arquivo `.mp3`, `.ogg` ou `.wav` posto ali toca no lugar de um som do jogo: `musica-24 Batalha.mp3`, `efeito-1B.wav`, `sistema-01.wav`. O número é o que o F6 mostra durante o jogo. `80%` no nome muda o volume, `uma vez` impede a repetição, e `musica-24 entrada.mp3` toca antes da parte que se repete. As instruções e uma lista de músicas ficam no `LEIA-ME.txt` da pasta (`sons_texto.h`).
+
+`sons.c` recebe os avisos do programa de som em C, cala só as vozes trocadas e soma o arquivo ao resto. O jogo continua contando o tempo pela música original, então as cenas não mudam. A música do mapa volta de onde parou depois da luta, como no original.
 
 ## Tela larga
 
@@ -138,6 +145,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `motor_c.c` | roda o jogo em C quadro a quadro; pontos guardados |
 | `som_c.c` | liga o programa de som em C ao chip de áudio |
+| `sons.c` | músicas e efeitos do jogador, no lugar dos do jogo |
 | `video.c` | registradores do vídeo e o desenho das linhas |
 | `chip_som.c` | o chip que faz as ondas do som |
 | `console.c` | memórias, cópias em bloco, relógio da tela, arquivo de estado |

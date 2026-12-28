@@ -136,7 +136,7 @@ static void volume_out(MgSpc *s, unsigned x){
     a = M(T2);
     for(i = 0; i < 2; i++){                                                /* esquerda e direita */
         y = high(a, M(T3));
-        if(BIT & M(MUTED) || (x < EFFECTS ? s->mute_song : s->mute_effects)) y = 0;
+        if(BIT & M(MUTED) || (x < EFFECTS ? s->mute_song : BIT & M(SYSTEM_VOICES) ? s->mute_system : s->mute_effects)) y = 0;
         M(LEVELS + M(T0)) = (uint8_t)y;
         chip_change(s, M(T1), (uint8_t)y);
         a = (uint8_t)~M(T2); M(T0) ^= 1; M(T1)++;
@@ -1060,7 +1060,12 @@ int mg_spc_place(MgSpc *s, MgSpcPlace *to){
     return 1;
 }
 int mg_spc_idle(const MgSpc *s){ return !s->wait; }
-void mg_spc_mute(MgSpc *s, int song, int effects){
-    s->mute_song = song != 0; s->mute_effects = effects != 0;
+void mg_spc_mute(MgSpc *s, int song, int effects, int system){
+    s->mute_song = song != 0; s->mute_effects = effects != 0; s->mute_system = system != 0;
     if(!s->wait) M(NEW_VOLUME) = 0xff;
+}
+MgSpcNow mg_spc_now(const MgSpc *s){
+    MgSpcNow n = { -1, M(SONG_LEVEL + 1), M(EFFECT_LEVEL + 1), M(SIDE + 1), word(s, PAUSED) != 0 };
+    if((M(SONG_VOICES) || M(PAUSED)) && M(SONG) != NO_SONG) n.song = M(SONG);
+    return n;
 }

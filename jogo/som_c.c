@@ -32,12 +32,12 @@ static unsigned roda(void* u) {
 void som_c_liga(Console* c, bool novo) {
   Som* s = de(c);
   if (!s && !(s = de(NULL))) return;
-  uint8_t musica = s->p.mute_song, efeitos = s->p.mute_effects;
+  uint8_t musica = s->p.mute_song, efeitos = s->p.mute_effects, fixos = s->p.mute_system;
   bool mesmo = s->console != NULL;
   s->console = c;
   s->ocupado = 0;
   memset(&s->p, 0, sizeof s->p);
-  if (mesmo) { s->p.mute_song = musica; s->p.mute_effects = efeitos; }
+  if (mesmo) { s->p.mute_song = musica; s->p.mute_effects = efeitos; s->p.mute_system = fixos; }
   s->p.m = c->som.ram; s->p.in = le; s->p.out = escreve; s->p.tell = avisa; s->p.user = s;
   /* Um estado antigo pode ter parado o original no meio de uma batida; ela se perde, e a musica segue na proxima. Se o
    * programa de som ainda nem tinha chegado, o console acabou de ligar. */

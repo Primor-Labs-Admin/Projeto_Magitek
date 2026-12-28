@@ -20,6 +20,7 @@
 #include "nucleo.h"
 #include "pausa.h"
 #include "sistema.h"
+#include "sons.h"
 #include "tela.h"
 #ifdef _WIN32
 #include "windows/escolhe.h"
@@ -30,7 +31,7 @@
 #define TAXA 48000
 #define QUADROS_POR_SEGUNDO 60.0988
 
-static char dir_dados[900], arq_save[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000];
+static char dir_dados[900], arq_save[1000], dir_grav[1000], dir_mods[1000], arq_mods[1000], arq_ajustes[1000], dir_sons[1000];
 static Console *jogo, *cenario;
 static uint8_t *rom_limpa, *rom_dados; /* a do jogador e a copia com os mods */
 static uint8_t save_visto[8192];
@@ -41,6 +42,14 @@ static bool idioma_visto; /* a traducao ja foi ligada sozinha uma vez */
 static bool cheia = true, pintura = true, musica = true, start_pausa = true, larga = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
+static bool ve_sons;
+static void mostra_sons(void) { /* F6: que numero tem o som que toca; e le de novo a pasta, para experimentar um arquivo sem fechar o jogo */
+  ve_sons = !ve_sons;
+  if (ve_sons) { sons_prepara(dir_sons); sons_situa(); }
+  char s[120];
+  int n = sons_quantos();
+  if (ve_sons && n) { snprintf(s, sizeof s, n == 1 ? "1 som seu na pasta" : "%d sons seus na pasta", n); diz(s); } else diz(ve_sons ? sons_agora() : "Números dos sons escondidos");
+}
 
 static uint8_t* le_arquivo(const char* c, long* n) {
   FILE* f = fopen(c, "rb");
@@ -197,6 +206,7 @@ static bool liga(void) {
   uint8_t* nova = mods_aplica(rom_limpa, ROM_TAM);
   if (!nova) return false;
   inicio_fecha();
+  sons_liga(NULL);
   nucleo_solta(cenario);
   nucleo_solta(jogo);
   cenario = jogo = NULL;
@@ -217,6 +227,7 @@ static bool liga(void) {
   memcpy(save_visto, jogo->save, 8192);
   ram = jogo->ram;
   menu_inicia(jogo, cenario);
+  sons_liga(jogo);
   conversa_esquece();
   loja_esquece();
   gravando = gravar;
@@ -278,6 +289,7 @@ static bool carrega_estado(const char* c) {
     loja_esquece();
     if (gravando && d) gravador_trecho(dir_grav, "state", d, (int)n);
   }
+  sons_situa();
   free(d);
   return ok;
 }
@@ -505,6 +517,7 @@ static void um_quadro(uint32_t jogador) {
 }
 
 static void desenha_recado(void) {
+  if (ve_sons && (recado_t < 30 || !strncmp(recado, "Música", 7) || !strncmp(recado, "Sem mús", 7))) diz(sons_agora());
   if (recado_t > 0) {
     recado_t--;
     float l = texto_largura(CORPO, 19, recado) + 36, op = recado_t < 20 ? recado_t / 20.0f : 1;
@@ -607,6 +620,16 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       while (*q) { char* f0 = q; unsigned long v = strtoul(q, &q, 16); if (q == f0) break; jogo->ram[e++ & 0x1ffff] = (uint8_t)v; }
       continue;
     }
+    if (!strcmp(linha, "toca")) { puts(sons_agora()); continue; }
+    if (!strncmp(linha, "ouve ", 5)) { /* o que se ouviria daqui em diante, por N quadros: "ouve N ARQUIVO", em amostras cruas */
+      char* q;
+      long quadros = strtol(linha + 5, &q, 10);
+      FILE* o = *q == ' ' ? fopen(q + 1, "wb") : NULL;
+      int16_t a[800 * 2];
+      for (long i = 0; o && i < quadros; i++) { um_quadro(0); chip_entrega(&jogo->som, a, 800); sons_mistura(a, 800, TAXA); fwrite(a, sizeof a, 1, o); }
+      if (o) fclose(o); else erros++;
+      continue;
+    }
     if (!strcmp(linha, "motor")) { printf("motor: %s\n", motor_c_dono(jogo) ? "C" : "nenhum"); continue; }
     if (!strncmp(linha, "estado ", 7)) { if (!carrega_estado(linha + 7)) erros++; continue; }
     if (!strncmp(linha, "guarda ", 7)) { int t; uint8_t* d = nucleo_salva_estado(jogo, &t); if (!d || !grava_arquivo(linha + 7, d, t)) erros++; free(d); continue; }
@@ -663,6 +686,8 @@ int main(int argc, char** argv) {
   cria_pasta(dir_dados);
   snprintf(arq_save, sizeof arq_save, "%s/ff6.srm", dir_dados);
   pausa_prepara(dir_dados);
+  snprintf(dir_sons, sizeof dir_sons, "%s/sons", dir_dados);
+  sons_prepara(dir_sons);
   snprintf(dir_grav, sizeof dir_grav, "%s/gravacoes", dir_dados);
   snprintf(dir_mods, sizeof dir_mods, "%s/mods", dir_dados);
   snprintf(arq_mods, sizeof arq_mods, "%s/mods.txt", dir_dados);
@@ -779,6 +804,7 @@ int main(int argc, char** argv) {
           else if (k == SDLK_F4) { larga = !larga; guarda_ajustes(); diz(larga ? "Tela larga" : "Tela original, 4:3"); }
           else if (k == SDLK_F5) salva_estado(0);
           else if (k == SDLK_F9) { if (pausa_tem(0)) carrega_ponto(0); else diz("O ponto 1 está vazio (F5 guarda nele)"); }
+          else if (k == SDLK_F6) mostra_sons();
           else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
         }
       }
@@ -801,7 +827,7 @@ int main(int argc, char** argv) {
         int16_t a[1024 * 2];
         Situacao s = situacao();
         bool toca = pausa_aberta() && !no_inicio ? false : no_inicio ? inicio_som(a, quer, TAXA, &s) : jogo != NULL;
-        if (toca && !no_inicio) chip_entrega(&jogo->som, a, quer);
+        if (toca && !no_inicio) { chip_entrega(&jogo->som, a, quer); sons_mistura(a, quer, TAXA); }
         if (toca && som && fila < 6000) SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
       for (int i = n; !no_inicio && i < menu_pressa() * n; i++) um_quadro(b); /* a transferencia de conjunto passa por varias telas */

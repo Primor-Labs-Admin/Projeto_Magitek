@@ -8,14 +8,14 @@ SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
 LAKE = ../oracle/lakesnes
-FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c imagem.c console.c video.c chip_som.c campo_fora.c
+FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c sons.c png.c dados.c gravador.c nucleo.c imagem.c console.c video.c chip_som.c campo_fora.c
 # largo.c e luta_larga.c entram por imagem.c
 # o jogo reescrito em C (native/). So estes arquivos: os antigos de native/ sao GPL-3.0 (THIRD_PARTY_NOTICES.md).
 PARTES_C = $(notdir $(wildcard $(foreach b,c0 c1 c2 c3 c5 d4 e5 ee 7e game hw spc mods,../native/src/magitek_$(b).c ../native/src/magitek_$(b)?.c)))
 INC_C = -I../native/include -Ibuild
 # o emulador nao entra no programa: serve de comparacao em confere_motor
 EMULADOR = $(addprefix build/lake_,$(notdir $(patsubst %.c,%.o,$(wildcard $(LAKE)/*.c))))
-OBJ = $(addprefix build/,$(FONTES:.c=.o)) $(addprefix build/,motor_c.o som_c.o $(PARTES_C:.c=.o))
+OBJ = $(addprefix build/,$(FONTES:.c=.o)) $(addprefix build/,motor_c.o som_c.o $(PARTES_C:.c=.o) audio.o)
 
 all: build/magitek
 build/magitek: $(OBJ)
@@ -28,6 +28,10 @@ build/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h co
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -Wno-parentheses -I../native/include -c -o $@ $<
 build/%.o: %.c $(wildcard *.h) | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) $(SDL_CFLAGS) -c -o $@ $<
+build/audio.o: externo/audio.c $(wildcard externo/*) | build
+	$(CC) -std=gnu99 $(CFLAGS) -w -c -o $@ $<
+build/sons.o: sons.c sons.h sons_texto.h som_c.h console.h sistema.h ../native/include/magitek_spc.h | build
+	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) $(SDL_CFLAGS) $(INC_C) -c -o $@ $<
 build/codigo_da_rom.h: ../docs/descompilacao/rotinas.tsv | build
 	awk 'BEGIN { print "static const struct { uint32_t ini, fim; } codigo_da_rom[] = {" } /^[C-F]/ { print "{0x" $$1 " - 0xC00000, 0x" $$1 " - 0xC00000 + " $$2 "}," } END { print "};" }' $< > $@
 build/motor_c.o build/som_c.o: build/%.o: %.c motor_c.h som_c.h nucleo.h console.h video.h chip_som.h build/codigo_da_rom.h $(wildcard ../native/include/*.h)
@@ -48,7 +52,7 @@ build/lake_%.o: $(LAKE)/%.c $(wildcard $(LAKE)/*.h) | build
 MINGW ?= x86_64-w64-mingw32-
 VERSAO ?= 0.0.0
 virgula := ,
-OBJ_WIN = $(addprefix build/win/,$(FONTES:.c=.o) escolhe.o magitek.res) $(addprefix build/win/,motor_c.o som_c.o $(PARTES_C:.c=.o))
+OBJ_WIN = $(addprefix build/win/,$(FONTES:.c=.o) escolhe.o magitek.res audio.o) $(addprefix build/win/,motor_c.o som_c.o $(PARTES_C:.c=.o))
 AVISOS_WIN ?= $(AVISOS)
 CFLAGS_WIN = -std=gnu99 $(CFLAGS) -D__USE_MINGW_ANSI_STDIO=1
 windows: build/win/Magitek.exe
@@ -63,6 +67,10 @@ build/win/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -Wno-parentheses -I../native/include -c -o $@ $<
 build/win/%.o: %.c $(wildcard *.h windows/*.h) | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(SDL_WIN)/include/SDL2 -c -o $@ $<
+build/win/audio.o: externo/audio.c $(wildcard externo/*) | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) -w -c -o $@ $<
+build/win/sons.o: sons.c sons.h sons_texto.h som_c.h console.h sistema.h ../native/include/magitek_spc.h | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(SDL_WIN)/include/SDL2 $(INC_C) -c -o $@ $<
 build/win/escolhe.o: windows/escolhe.c windows/escolhe.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -c -o $@ $<
 build/win/magitek.res: windows/magitek.rc windows/magitek.manifest windows/magitek.ico | build/win

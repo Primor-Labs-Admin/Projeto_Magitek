@@ -20,6 +20,7 @@ F1             menu inicial
 F2, F3         filtro de imagem, cores
 F4             tela larga
 F5, F9         guardar no ponto 1, voltar a ele
+F6             mostrar o número da música e do efeito que tocam
 F10            trocar entre a interface nova e a original
 F11            tela cheia
 Ctrl+Q         sair
@@ -35,6 +36,11 @@ ONDE FICAM SEUS SAVES
 @DADOS@
 O programa não envia nada para a internet. Ele guarda nessa pasta os botões
 apertados em cada partida; dá para desligar em Ajustes, "Gravar partidas".
+
+MÚSICAS E EFEITOS SEUS
+Coloque arquivos .mp3, .ogg ou .wav na pasta "sons", dentro da pasta dos saves.
+O nome diz o que trocar: "musica-24.mp3" é a música das batalhas. O LEIA-ME de
+lá explica o resto e traz uma lista de músicas.
 
 MODS
 Vêm seis, em "mods". Outros pacotes .magimod: arraste para a janela.

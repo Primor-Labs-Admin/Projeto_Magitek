@@ -34,7 +34,7 @@ typedef struct {
     MgSpcOut out;
     MgSpcTell tell;                      /* pode ser NULL */
     void *user;
-    uint8_t mute_song, mute_effects;     /* o original segue contando, calado: as cenas que esperam a musica nao se perdem */
+    uint8_t mute_song, mute_effects, mute_system; /* o original segue contando, calado: as cenas que esperam a musica nao se perdem */
     /* o que segue e interno */
     uint8_t wait, after, kind, last, count, heard_song, heard_effects;
     uint16_t at;
@@ -57,8 +57,11 @@ int mg_spc_idle(const MgSpc *s);
  * 0 se o C esta no meio de um envio. */
 typedef struct { uint16_t pc; uint8_t sp, a, x; } MgSpcPlace;
 int mg_spc_place(MgSpc *s, MgSpcPlace *to);
-/* Cala ou solta as vozes na hora. */
-void mg_spc_mute(MgSpc *s, int song, int effects);
+/* Cala ou solta as vozes na hora: da musica, dos efeitos e dos sons fixos. Pode ser chamada de dentro de um aviso. */
+void mg_spc_mute(MgSpc *s, int song, int effects, int system);
+/* O que esta tocando, para quem comeca a ouvir no meio. song = -1 se nada. */
+typedef struct { int song; uint8_t song_level, effect_level, side, paused; } MgSpcNow;
+MgSpcNow mg_spc_now(const MgSpc *s);
 #ifdef __cplusplus
 }
 #endif

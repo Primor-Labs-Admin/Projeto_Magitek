@@ -35,6 +35,7 @@ O motor em C do jogo (`native/src/magitek_{c0,c1,c2,c3,c5,d4,e5,ee,7e,game,hw}*.
 
 - LakeSnes (MIT): nenhum arquivo dele entra no programa desde 28/12/2026, mas `video.c`, `chip_som.c` e `console.c` foram escritos com ele como referência, e o arquivo de estado segue o formato dele. O aviso continua nos pacotes. Texto em `oracle/LICENSE-LakeSnes-MIT.txt`.
 - `jogo/externo/stb_truetype.h`: Sean Barrett, domínio público ou MIT (texto no fim do arquivo).
+- `jogo/externo/stb_vorbis.c` (Sean Barrett), `dr_mp3.h` e `dr_wav.h` (David Reid; o de MP3 parte do minimp3, de Lieff): domínio público, ou MIT e MIT-0 (texto no fim de cada arquivo).
 - `jogo/fontes/Cinzel.ttf`: SIL Open Font License 1.1 (`OFL-Cinzel.txt`); instância de peso 620 gerada da fonte variável.
 - `jogo/fontes/BarlowSemiCondensed-*.ttf`: SIL Open Font License 1.1 (`OFL-Barlow.txt`).
 - `jogo/arte/`: feita para este projeto. Cristal, molduras, pintura do fundo e peças soltas: imagens geradas por Alysson. Música do menu inicial (`musica.wav`): gerada no ElevenLabs Music a pedido de Alysson. Placa do título e ícones: gerados com o modelo gpt-image-2.5-sunburst, via ElevenLabs. Nada vem do jogo original.
