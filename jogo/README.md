@@ -48,7 +48,7 @@ Em `~/.local/share/PrimorLabs/Magitek/` ou, no Windows, `%APPDATA%\PrimorLabs\Ma
 
 Atrás do menu fica uma pintura com neve caindo, com uma valsa em laço. Em *Ajustes* dá para trocar a pintura pela cena do jogo e desligar a música. Com a cena do jogo, roda a abertura do jogo, os Magitek andando na neve, com a música, tudo da ROM do jogador. Na primeira vez o programa leva cerca de meio minuto para chegar escondido até essa cena, e já dá para jogar enquanto isso; depois ela fica guardada em `abertura.state`.
 
-*Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm cinco com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada e cor do vidro. Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
+*Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm seis com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada, cor do vidro e evolução dos espers (protótipo, descrito em [docs/ESPERS.md](../docs/ESPERS.md)). Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
 
 O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
 

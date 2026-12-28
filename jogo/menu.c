@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "arvore.h"
 #include "dados.h"
 #include "tela.h"
 
@@ -261,13 +262,13 @@ static const char* const filtro_nome[FILTROS] = { "Todas", "PV", "PM", "Vigor", 
 static struct { int tipo, alvo, n, lista[28]; bool confirma; } filtro;
 
 static bool filtro_tem(int tipo) {
-  for (int k = 0; k < 28; k++) if (LISTA[k] < 27 && (!tipo || tipo_bonus(LISTA[k]) == tipo)) return true;
+  for (int k = 0; k < 28; k++) if (LISTA[k] < 27 && esper_da(LISTA[k], tipo)) return true;
   return false;
 }
 static void filtro_monta(void) { /* posicoes da lista original que aparecem; alvo e uma delas */
   filtro.n = 0;
   bool dentro = false;
-  for (int k = 0; k < 28; k++) if (LISTA[k] < 27 && tipo_bonus(LISTA[k]) == filtro.tipo) {
+  for (int k = 0; k < 28; k++) if (LISTA[k] < 27 && esper_da(LISTA[k], filtro.tipo)) {
     filtro.lista[filtro.n++] = k;
     if (k == filtro.alvo) dentro = true;
   }
@@ -372,6 +373,20 @@ static uint32_t troca_eixo(uint32_t b) { /* a equipe fica deitada na tela nova e
   return r;
 }
 
+/* Tela do esper com arvore: o cursor original anda por equipar e pelos niveis 2, 3 e 4, e Y, que o mod atende, troca a casa. */
+static uint32_t arvore_botoes(uint32_t b, uint32_t novo) {
+  int esper = ram[0x99], nivel = CURSOR + 1;
+  uint32_t r = b & ~(uint32_t)(B_ESQ | B_DIR | B_Y | B_L | B_R);
+  if (CURSOR >= 3) r &= ~(uint32_t)B_BAIXO;
+  if (CURSOR == 0) r &= ~(uint32_t)B_CIMA;
+  if (CURSOR == 0 || CURSOR > 3 || brilho < 15) return r;
+  int d = novo & B_DIR ? 1 : novo & B_ESQ ? 0 : novo & (B_Y | B_A) ? !arvore_escolha(esper, nivel) : -1;
+  if (d < 0) return r;
+  if (arvore_nivel(esper) < nivel) { snprintf(aviso, sizeof aviso, "Esta casa abre no nível %d", nivel); aviso_t = 150; }
+  else if (d != arvore_escolha(esper, nivel)) passo(PA_TOQUE, B_Y, 8);
+  return 0;
+}
+
 static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
   int e = ESTADO;
   if (fila_n) return fila_quadro();
@@ -444,6 +459,7 @@ static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
     da_tela_ate_lista();
     return 0;
   }
+  if (e == E_ESPER && arvore_tem(ram[0x99])) return arvore_botoes(b, novo);
   if (e == E_ESPERS && brilho == 15) {
     if (novo & B_Y) {
       do filtro.tipo = (filtro.tipo + 1) % FILTROS; while (!filtro_tem(filtro.tipo) && filtro.tipo);
@@ -686,7 +702,7 @@ static void ajuda(float op) {
     case E_ITEM_PEGO: s = "A  no mesmo item: usar     A  em outro: trocar de lugar"; break;
     case E_MAGIAS: s = "A  Lançar     L R  Página"; break;
     case E_ESPERS: s = "A  Ver     Y  Filtrar por bônus     L R  Outra pessoa"; break;
-    case E_ESPER: s = "A  no nome: equipar     B  Voltar"; break;
+    case E_ESPER: s = !arvore_tem(ram[0x99]) ? "A  no nome: equipar     B  Voltar" : CURSOR ? "Lados  Escolher a casa     B  Voltar" : "A  Equipar     Para baixo  Árvore     B  Voltar"; break;
     case E_EQUIP_VAGA: s = "A  Trocar     Y  Melhor conjunto     Select  Tirar tudo     L R  Outra pessoa"; break;
     case E_RELIQ_VAGA: s = "A  Trocar     L R  Outra pessoa"; break;
   }
@@ -852,7 +868,11 @@ static void desenha_espers(void) {
     float q = aprendido(lista[k], ator);
     if (ator < 12) anel(x + m - 22, ly + h / 2 - 1, 7, q, alfa(q >= 1 ? COR_PV : LATAO, v.op));
     const char* mais = strchr(bonus_esper(lista[k]), '+');
-    if (filtro.tipo && mais) escreve(FORTE, 17, x + m - 38, ly + 6, DIREITA, alfa(0xffe3c68eu, v.op), mais);
+    char nv[16];
+    if (arvore_tem(lista[k]) && !*dono) {
+      snprintf(nv, sizeof nv, arvore_nivel(lista[k]) == ARVORE_MESTRE ? "Mestre" : "Nv %d", arvore_nivel(lista[k]));
+      escreve(CORPO, 15, x + m - 38, ly + 7, DIREITA, alfa(SUAVE, v.op), nv);
+    } else if (filtro.tipo && mais) escreve(FORTE, 17, x + m - 38, ly + 6, DIREITA, alfa(0xffe3c68eu, v.op), mais);
     else escreve(CORPO, 15, x + m - 38, ly + 7, DIREITA, alfa(0xffe3c68eu, v.op), dono);
   }
   if (!filtro.tipo) rolagem(v, y, 8 * h - 4, topo, 8, 14);
@@ -872,7 +892,51 @@ static void desenha_espers(void) {
   const char* b = bonus_esper(id);
   char t[60];
   snprintf(t, sizeof t, "Ao subir de nível: %s", b);
+  if (arvore_tem(id)) {
+    int n = arvore_nivel(id);
+    if (n == ARVORE_MESTRE) snprintf(t, sizeof t, "Mestre");
+    else snprintf(t, sizeof t, "Nível %d: %d de %d pontos", n, arvore_pontos(id), arvore_degrau(n + 1));
+    b = t;
+  }
   if (*b) escreve(CORPO, 18, v.x + 24, y + 74, ESQUERDA, alfa(0xffe3c68eu, v.op), t);
+}
+
+static void casa_da_arvore(Area v, float x, float y, float l, int esper, int casa, bool aberta, bool valendo, bool cursor) {
+  float a = 33;
+  if (valendo) degrade(x, y, l, a, alfa(0x70c9a25eu, v.op), alfa(0x20c9a25eu, v.op), false);
+  else caixa(x, y, l, a, alfa(0x30101330u, v.op));
+  Cor c = alfa(valendo ? 0xffecc987u : COBRE, v.op * (cursor ? 0.6f + 0.4f * pisca() : aberta ? 0.8f : 0.4f));
+  float g = cursor ? 2 : 1;
+  caixa(x, y, l, g, c); caixa(x, y + a - g, l, g, c); caixa(x, y, g, a, c); caixa(x + l - g, y, g, a, c);
+  const char* s = arvore_casa(esper, casa);
+  float corpo = 17;
+  while (corpo > 12 && texto_largura(CORPO, corpo, s) > l - 14) corpo -= 0.5f;
+  escreve(CORPO, corpo, x + l / 2, y + (a - corpo * 1.25f) / 2, CENTRO, alfa(valendo ? CREME : aberta ? SUAVE : APAGADO, v.op), s);
+}
+
+/* a arvore cresce para baixo: um nivel por linha, com duas casas nos niveis 2 a 4 */
+static float desenha_arvore(Area v, float y, int esper, int cur) {
+  int nivel = arvore_nivel(esper), pontos = arvore_pontos(esper);
+  char t[60];
+  bool mestre = nivel == ARVORE_MESTRE;
+  int de = arvore_degrau(nivel), ate = mestre ? de : arvore_degrau(nivel + 1);
+  if (mestre) snprintf(t, sizeof t, "Mestre"); else snprintf(t, sizeof t, "Nível %d", nivel);
+  escreve(TITULO, 18, v.x + 24, y, ESQUERDA, alfa(LATAO, v.op), t);
+  if (!mestre) { snprintf(t, sizeof t, "%d de %d pontos", pontos, ate); escreve(CORPO, 16, v.x + v.l - 26, y + 2, DIREITA, alfa(SUAVE, v.op), t); }
+  barra(v.x + 24, y + 26, v.l - 50, 4, mestre ? 1 : (float)(pontos - de) / (ate - de), alfa(LATAO, v.op));
+  y += 40;
+  float x0 = v.x + 66, larg = v.l - 92, meio = x0 + larg / 2, col = (larg - 12) / 2, h = 42;
+  for (int n = 1; n <= ARVORE_MESTRE; n++, y += h) {
+    bool aberta = nivel >= n, aqui = ESTADO == E_ESPER && cur == n - 1 && n > 1 && n < ARVORE_MESTRE;
+    if (n < ARVORE_MESTRE) caixa(meio - 1, y + 33, 2, h - 33, alfa(LATAO, v.op * (nivel > n ? 1 : 0.35f)));
+    snprintf(t, sizeof t, "%d", n);
+    if (n == ARVORE_MESTRE) escreve(CORPO, 14, v.x + 42, y + 8, CENTRO, alfa(aberta ? 0xffecc987u : APAGADO, v.op), "Mestre");
+    else escreve(FORTE, 20, v.x + 42, y + 4, CENTRO, alfa(aberta ? 0xffecc987u : APAGADO, v.op), t);
+    if (n == 1 || n == ARVORE_MESTRE) { casa_da_arvore(v, x0 + larg * 0.12f, y, larg * 0.76f, esper, n == 1 ? 0 : 7, aberta, aberta, false); continue; }
+    int escolha = arvore_escolha(esper, n);
+    for (int k = 0; k < 2; k++) casa_da_arvore(v, x0 + k * (col + 12), y, col, esper, 2 * n - 3 + k, aberta, aberta && escolha == k, aqui && (aberta ? escolha == k : true));
+  }
+  return y;
 }
 
 static void desenha_esper(void) {
@@ -886,6 +950,18 @@ static void desenha_esper(void) {
   else if (!strcmp(dono, nome_do_escolhido())) snprintf(t, sizeof t, "Equipada em %s", dono);
   else snprintf(t, sizeof t, "Em uso por %s", dono);
   escreve(CORPO, 21, v.x + 30, y, ESQUERDA, alfa(*dono ? SUAVE : CREME, v.op), t);
+  if (arvore_tem(id)) {
+    y = desenha_arvore(v, y + 44, id, cur) + 2;
+    int magia, vel, ator = ator_do_escolhido();
+    for (int k = 0; k < 5 && esper_ensina(id, k, &magia, &vel); k++) {
+      int sabe = aprendizado(ator, magia);
+      float cx = v.x + 24 + (k % 3) * ((v.l - 48) / 3), cy = y + k / 3 * 29;
+      anel(cx + 9, cy + 10, 8, sabe / 100.0f, alfa(sabe >= 100 ? COR_PV : LATAO, v.op));
+      escreve(CORPO, 17, cx + 25, cy, ESQUERDA, alfa(CREME, v.op), nome_magia(magia));
+    }
+    escreve_quebrado(CORPO, 15, v.x + 24, v.y + v.a - 48, v.l - 48, alfa(APAGADO, v.op), "O nível é do esper e vale para quem o equipar. As magias, cada pessoa aprende as suas.");
+    return;
+  }
   y += 50;
   escreve(TITULO, 17, v.x + 24, y, ESQUERDA, alfa(LATAO, v.op), "Ensina");
   ensina(v, y + 34, id, ator_do_escolhido(), cur);

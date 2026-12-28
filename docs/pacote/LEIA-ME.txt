@@ -36,7 +36,7 @@ O programa não envia nada para a internet. Ele guarda nessa pasta os botões
 apertados em cada partida; dá para desligar em Ajustes, "Gravar partidas".
 
 MODS
-Vêm cinco, em "mods". Outros pacotes .magimod: arraste para a janela.
+Vêm seis, em "mods". Outros pacotes .magimod: arraste para a janela.
 Como fazer um: docs/MODS.md no endereço abaixo.
 
 Código, avisos e versões novas:

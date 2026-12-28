@@ -52,5 +52,6 @@ python3 -I tools/magimod.py conferir MeuMod.magimod --rom SUA_ROM.sfc    # distr
 |---|---|
 | C2:FAB0 a C2:FACF | experiência e Gil (chamado de C2:5DE2) |
 | C2:FAE0 a C2:FAE7 | esquiva consertada (chamado de C2:233F) |
+| C2:FAF0 em diante, C3:F091 em diante e a tabela em C3:F800 | evolução dos espers ([ESPERS.md](ESPERS.md)) |
 
-O trecho livre vai de C2:FAA4 a C2:FC6C.
+Os trechos livres vão de C2:FAA4 a C2:FC6C e de C3:F091 a C3:FFFF.
