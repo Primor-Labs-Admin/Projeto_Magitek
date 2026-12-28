@@ -120,4 +120,8 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#v}
           (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "The Magitek Project $v" --notes-file "docs/versoes/$v.md"
+          t="The Magitek Project $v" n="docs/versoes/$v.md"
+          # a versao pode ja existir, quando a etiqueta nasce no botao "Publish release" do site
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$t" --notes-file "$n"
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          gh release edit "$GITHUB_REF_NAME" --title "$t" --notes-file "$n"

@@ -19,6 +19,7 @@ import rotinas_desenho
 import rotinas_efeitos
 import rotinas_janelas
 import rotinas_mapa
+import rotinas_luta
 import rotinas_menu
 import rotinas_movimento
 import rotinas_telas
@@ -26,14 +27,17 @@ import rotinas_telas
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC20000, 0xC26800), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
-PREFIXO = {0xC0: "mg_c0_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E8D0, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
+PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
+def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E8D0 <= end < 0xC2FAAF                    # desenho da batalha guardado no banco C2
+
+
 BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 
 class Registro(C.Structure):
     """Escritas nos registradores do console, na ordem: registrador << 8 | valor."""
-    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x100000)]
+    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x400000)]
 
     def lista(self): return self.v[:self.n]
 
@@ -88,7 +92,7 @@ ROTINAS = []
 def rotina(end, func, args="", ret=None, saida=None, larg="88", prep=None, k=None, bloco=None, cobre=(), db=0x7E, vezes=None, passos=2000000):
     """args: letras w r x y v(8 bits em A) h(parte alta de A) a(16 bits em A) o(X de 16 bits) u(Y de 16 bits) c(carry) k K(constante de 8 ou 16 bits); ret: tipo de retorno em C;
     saida: (registradores) -> valor equivalente ao retorno; k: constante passada ao C;
-    db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela); vezes: limite de casos das que nao dependem do sorteio;
+    db: banco de dados; 0 = rotina de menu, com video, som e save (Regs.tela, que o banco C1 tambem usa); vezes: limite de casos das que nao dependem do sorteio;
     bloco: trecho da lista original que reune varias entradas de tabela (somadas em blocos());
     cobre: outros enderecos de entrada que este mesmo teste percorre, como {rotina da lista: entradas}."""
     ROTINAS.append(dict(end=end, func=func, args=args, ret=ret, saida=saida, larg=larg, prep=prep, k=k, bloco=bloco, cobre=dict(cobre), db=db, vezes=vezes, passos=passos))
@@ -1334,6 +1338,7 @@ rotinas_movimento.registra(sys.modules[__name__])
 rotinas_desenho.registra(sys.modules[__name__])
 rotinas_efeitos.registra(sys.modules[__name__])
 rotinas_mapa.registra(sys.modules[__name__])
+rotinas_luta.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
@@ -1365,7 +1370,7 @@ class Conferidor:
         return w
 
     @staticmethod
-    def nome(t): return PREFIXO[t["end"] >> 16] + t["func"]
+    def nome(t): return PREFIXO[0xC1 if desenho_c2(t["end"]) else t["end"] >> 16] + t["func"]
 
     def segue(self, roteiro, q):
         """Controle quadro a quadro, igual para os dois lados; os quatro ultimos quadros se repetem ate a tela fechar."""
@@ -1381,7 +1386,7 @@ class Conferidor:
         """Devolve dict com casos iguais e a primeira diferenca, se houver."""
         f = getattr(self.c, self.nome(t)); f.restype = t["ret"]
         cover = (C.c_uint8 * len(self.rom))()
-        n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t
+        n = min(n, t["vezes"] or n); tela = not t["db"] or "tela" in t or t["end"] >> 16 == 0xC1 or desenho_c2(t["end"])
         nome = self.nome(t) + ("" if t["k"] is None else f"[{t['k']:02X}]")
         res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
         for i in range(n):
@@ -1418,8 +1423,9 @@ class Conferidor:
             esp = esp if isinstance(esp, tuple) else (esp,)
             mo, mc = bytes(wo), bytes(wc)
             pedidos = list(q.gfx[:q.ngfx])
-            if pedidos != self.gfx or obt != esp or mo[:0x100] != mc[:0x100] or mo[0x200:] != mc[0x200:]:
-                dif = [f"{e:04X}:{mo[e]:02X}/{mc[e]:02X}" for e in range(WRAM) if mo[e] != mc[e] and not 0x100 <= e < 0x200][:8]
+            pilha = 0x1500 if t["end"] >> 16 == 0xC1 or desenho_c2(t["end"]) else 0x100
+            if pedidos != self.gfx or obt != esp or mo[:pilha] != mc[:pilha] or mo[pilha + 0x100:] != mc[pilha + 0x100:]:
+                dif = [f"{e:04X}:{mo[e]:02X}/{mc[e]:02X}" for e in range(WRAM) if mo[e] != mc[e] and not pilha <= e < pilha + 0x100][:8]
                 res["erro"] = f"caso {i} x={k.x} y={k.y} a={a:04X}: retorno original {esp} C {obt}; graficos {pedidos}/{self.gfx}; WRAM original/C {dif}"; break
             if tela and (self.hw_o.n != self.hw_c.n or C.string_at(self.hw_o.v, self.hw_o.n * 4) != C.string_at(self.hw_c.v, self.hw_o.n * 4)):
                 a, b = self.hw_o.lista(), self.hw_c.lista(); p = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
