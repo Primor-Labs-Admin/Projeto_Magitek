@@ -14,9 +14,8 @@ bool nucleo_quer_camada;
 bool nucleo_sem_creditos;
 int nucleo_brilho; /* o jogo de campo apaga a tela no fim de cada quadro, entao so vale o que as linhas mostraram */
 
-uint32_t nucleo_arena[TELA_A][TELA_L];
-uint32_t nucleo_chao[TELA_A][TELA_L];
-uint32_t nucleo_beira[TELA_A][2 * BEIRA];
+uint32_t nucleo_arena[TELA_A][COMP_L];
+uint32_t nucleo_chao[TELA_A][COMP_L];
 Linha nucleo_linha[TELA_A + 1];
 bool nucleo_quer_arena;
 bool nucleo_sem_mao;
@@ -56,19 +55,7 @@ Aviso nucleo_aviso(const Ppu* ppu) {
   return v;
 }
 
-/* Quem entra, sai ou ataca passando da borda da tela original: o pedaco que ficava cortado. */
-static void sprites_da_beira(const Ppu* ppu, int linha) {
-  uint16_t cor[TELA_L + 2 * BEIRA] = { 0 };
-  uint8_t prio[TELA_L + 2 * BEIRA];
-  uint32_t* d = nucleo_beira[linha - 1];
-  if (largo_quer && ppu->layer[4].mainScreenEnabled && !ppu->forcedBlank)
-    for (int i = 127; i >= 0; i--) tira_sprite(ppu, ppu->oam, ppu->highOam, 0, i, linha - 1, -BEIRA, TELA_L + 2 * BEIRA, cor, prio);
-  uint32_t luz = bright_lut[ppu->brightness & 15];
-  for (int k = 0; k < 2 * BEIRA; k++) {
-    int c = cor[k < BEIRA ? k : k + TELA_L], v = ppu->cgram[c & 255], r = v & 31, g = v >> 5 & 31, b = v >> 10 & 31;
-    d[k] = !c ? 0 : 0xff000000u | (((uint32_t)(r << 3 | r >> 2) * luz) >> 16) << 16 | (((uint32_t)(g << 3 | g >> 2) * luz) >> 16) << 8 | ((uint32_t)(b << 3 | b >> 2) * luz) >> 16;
-  }
-}
+#include "luta_larga.c"
 
 static void linha_da_arena(Ppu* ppu, int linha) {
   static uint8_t antes[TAM_ESTADO];
@@ -93,19 +80,13 @@ static void linha_da_arena(Ppu* ppu, int linha) {
     onde[maos] = (uint16_t)(2 * i); some[maos++] = ppu->oam[2 * i];
     ppu->oam[2 * i] = 0xf000;
   }
-  copia_linha(ppu, linha, nucleo_arena[linha - 1]);
-  sprites_da_beira(ppu, linha);
+  luta_linha(ppu, linha, v, nucleo_arena[linha - 1]);
   for (int i = 0; i < maos; i++) ppu->oam[onde[i]] = some[i];
   /* so o cenario, para continuar a paisagem alem das bordas sem repetir personagens */
   ppu->layer[0].mainScreenEnabled = ppu->layer[2].mainScreenEnabled = ppu->layer[4].mainScreenEnabled = false;
-  layerCache[0] = layerCache[1] = layerCache[2] = layerCache[3] = -1;
-  bool inteira = linha > ARENA_Y + ARENA_A - CHAO_A;
-  const uint32_t* o = (const uint32_t*)&ppu->pixelBuffer[((linha - 1) + (ppu->evenFrame ? 0 : 239)) * 2048];
-  for (int x = 0; x < TELA_L; x++) {
-    if (!inteira && x == BEIRA) x = TELA_L - BEIRA;
-    ppu_handlePixel(ppu, x, linha);
-    nucleo_chao[linha - 1][x] = 0xff000000u | (o[2 * x + 1] & 0xffffffu);
-  }
+  ppu->layer[4].subScreenEnabled = false; /* golpe e magia entram na soma de cores: sem isto apareceriam de ponta-cabeca no chao */
+  for (int i = 0; i < 3; i += 2) if (!efeito[i].cheia) ppu->layer[i].subScreenEnabled = false;
+  if (linha > ARENA_Y + ARENA_A - CHAO_A) luta_linha(ppu, linha, v, nucleo_chao[linha - 1]);
   if (m1) { memcpy(m1, guarda, 64); memcpy(m3, guarda + 32, 64); }
   memcpy((uint8_t*)ppu + INICIO_ESTADO, antes, TAM_ESTADO);
 }
@@ -126,7 +107,7 @@ static void linha_da_cena(Ppu* ppu, int linha) {
   nucleo_cena_tem[linha - 1] = true;
 }
 
-void nucleo_prepara_ppu(const Snes* s) { largo_prepara(s); }
+void nucleo_prepara_ppu(const Snes* s) { largo_prepara(s); if (nucleo_quer_arena) luta_prepara(s); }
 
 void ppu_runLine(Ppu* ppu, int linha) {
   bright_now = bright_lut[ppu->brightness & 15];

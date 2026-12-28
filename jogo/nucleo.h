@@ -22,13 +22,18 @@ extern bool nucleo_sem_creditos; /* na abertura, os nomes no ceu sao a camada 2 
 #define ARENA_Y 7      /* linhas puladas em cima */
 #define ARENA_A 144
 #define CHAO_A 60
-#define BEIRA 64
+#define BEIRA 88      /* colunas a mais de cada lado */
+#define COMP_L (TELA_L + 2 * BEIRA)
 extern bool nucleo_quer_arena;
 extern bool nucleo_sem_mao; /* a arena sai sem o cursor em forma de mao */
 #define MAO 0x0e0 /* bloco dele */
-extern uint32_t nucleo_arena[TELA_A][TELA_L];
-extern uint32_t nucleo_chao[TELA_A][TELA_L]; /* so o cenario: BEIRA colunas de cada lado e as ultimas CHAO_A linhas */
-extern uint32_t nucleo_beira[TELA_A][2 * BEIRA]; /* sprites que passam da borda, BEIRA colunas a esquerda e BEIRA a direita; 0 = nada */
+extern uint32_t nucleo_arena[TELA_A][COMP_L];
+extern uint32_t nucleo_chao[TELA_A][COMP_L]; /* so o cenario, nas ultimas CHAO_A linhas */
+/* tela larga: a equipe vai para um lado e os inimigos para o outro, ate nucleo_afasta colunas alem do lugar original */
+extern int nucleo_afasta;
+extern int nucleo_margem; /* colunas a vista de cada lado da arena */
+extern int nucleo_desvio[128]; /* quanto cada sprite andou */
+extern int nucleo_lugar[10];   /* quanto andou cada um: 0 a 3 a equipe, 4 a 9 os inimigos */
 typedef struct { uint16_t mapa[3], h[3], v[3]; bool largo[3], alto[3], menu, apagada; } Linha;
 extern Linha nucleo_linha[TELA_A + 1]; /* registradores vistos em cada linha, de 1 a 224 */
 typedef struct { int x, y, l, a; } Aviso; /* em celulas de 8 pixels; l = 0 se nao ha */

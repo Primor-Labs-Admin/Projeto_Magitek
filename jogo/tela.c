@@ -50,7 +50,6 @@ static int peq_l = 320;
 #define VIS_A (TELA_A - 2 * BORDA)
 
 /* arena da batalha com a paisagem continuada dos lados e embaixo */
-#define COMP_L (TELA_L + 2 * BEIRA)
 #define COMP_A (ARENA_A + CHAO_A)
 static uint32_t composta[COMP_L * COMP_A];
 
@@ -798,6 +797,7 @@ float arena_x(float x) { return tela_l / 2 + (x - TELA_L / 2) * arena_escala(); 
 float arena_y(float y) { return (y - ARENA_Y) * arena_escala(); }
 float arena_escala(void) {
   float a = (720 - 78) / (float)ARENA_A, b = tela_l / TELA_L;
+  if (largo_quer && tela_l / 4 > TELA_L + 8) a = 4; /* tela larga: o mesmo tamanho do campo, com mais arena dos lados */
   return a < b ? a : b;
 }
 
@@ -809,12 +809,7 @@ void arena_atualiza(void) {
     bool dentro = y < ARENA_A;
     int o = ARENA_Y + (dentro ? y : 2 * ARENA_A - 1 - y);
     uint32_t* d = composta + y * COMP_L;
-    for (int x = 0; x < BEIRA; x++) { d[x] = nucleo_chao[o][BEIRA - 1 - x]; d[COMP_L - 1 - x] = nucleo_chao[o][TELA_L - BEIRA + x]; }
-    if (dentro) for (int x = 0; x < BEIRA; x++) { /* a paisagem continua no espelho; as pessoas, de verdade */
-      if (nucleo_beira[o][x]) d[x] = nucleo_beira[o][x];
-      if (nucleo_beira[o][BEIRA + x]) d[BEIRA + TELA_L + x] = nucleo_beira[o][BEIRA + x];
-    }
-    memcpy(d + BEIRA, dentro ? nucleo_arena[o] : nucleo_chao[o], TELA_L * 4);
+    memcpy(d, dentro ? nucleo_arena[o] : nucleo_chao[o], COMP_L * 4);
   }
   filtro_cores(composta, composta, COMP_L * COMP_A);
   if (filtro_atual == F_CONTORNO) sobe_contorno(composta, COMP_L, COMP_A);

@@ -48,15 +48,15 @@ static int maos(Ponto* p, int max, bool na_arena) {
     int a = v->oam[2 * i], b = v->oam[2 * i + 1], h = v->highOam[i / 4] >> (i % 4 * 2);
     int x = (a & 255) - (h & 1 ? 256 : 0), y = a >> 8;
     if ((b & 0x1ff) != MAO || y >= TELA_A || (y < ARENA_Y + ARENA_A - 4) != na_arena) continue;
-    p[n].x = x; p[n++].y = y;
+    p[n].x = x + nucleo_desvio[i]; p[n++].y = y;
   }
   return n;
 }
 
 static Ponto lugar(int quem) { /* alto da cabeca */
   Ponto p;
-  if (quem < 4) { p.x = ram[0x61b7 + 32 * quem] + 8; p.y = ram[0x61b9 + 32 * quem] - 8; }
-  else { p.x = ram[0x80c3 + 2 * (quem - 4)] + 24; p.y = ram[0x80cf + 2 * (quem - 4)]; }
+  if (quem < 4) { p.x = ram[0x61b7 + 32 * quem] + 8 + nucleo_lugar[quem]; p.y = ram[0x61b9 + 32 * quem] - 8; }
+  else { p.x = ram[0x80c3 + 2 * (quem - 4)] + 24 + nucleo_lugar[quem]; p.y = ram[0x80cf + 2 * (quem - 4)]; }
   return p;
 }
 
@@ -252,7 +252,7 @@ static void ancora(float l, float a, float* x, float* y) {
     if (c > maior) maior = c;
   }
   bool direita = ram[0x61b7 + 32 * q] < 128;
-  *x = direita ? arena_x(maior + 16) + 26 : arena_x(menor) - 26 - l;
+  *x = direita ? arena_x(maior + 16 + nucleo_lugar[q]) + 26 : arena_x(menor + nucleo_lugar[q]) - 26 - l;
   *y = arena_y(ram[0x61b9 + 32 * q] + 4) - a / 2;
   *x = prende(*x, 12, tela_l - l - 12);
   *y = prende(*y, 56, 720 - 130 - a);
@@ -262,7 +262,7 @@ static void ponta(float x, float y, float l, float a) { /* liga o painel ao pers
   int q = VEZ & 3;
   bool direita = ram[0x61b7 + 32 * q] < 128;
   float cy = prende(arena_y(ram[0x61b9 + 32 * q] + 4), y + 14, y + a - 14), px = direita ? x - 9 : x + l + 9, b = direita ? x : x + l;
-  float x0 = arena_x(ram[0x61b7 + 32 * q] + (direita ? 18 : -2));
+  float x0 = arena_x(ram[0x61b7 + 32 * q] + nucleo_lugar[q] + (direita ? 18 : -2));
   caixa(px < x0 ? px : x0, cy - 0.75f, fabsf(px - x0), 1.5f, alfa(LATAO, 0.55f));
   icone("M 12 6 L 18 12 L 12 18 L 6 12 L 12 6", b - 12, cy - 12, 24, 0xffecc987u);
 }

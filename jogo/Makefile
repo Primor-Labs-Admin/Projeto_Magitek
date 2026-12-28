@@ -9,7 +9,7 @@ SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
 LAKE = ../oracle/lakesnes
 FONTES = principal.c inicio.c mods.c menu.c conversa.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c nucleo_ppu.c campo_fora.c
-# ppu.c e largo.c entram por nucleo_ppu.c
+# ppu.c, largo.c e luta_larga.c entram por nucleo_ppu.c
 # o jogo reescrito em C (native/), opcao nos Ajustes. So estes arquivos: os antigos de native/ sao GPL-3.0 (THIRD_PARTY_NOTICES.md).
 PARTES_C = $(notdir $(wildcard $(foreach b,c0 c1 c2 c3 c5 d4 e5 ee 7e game hw,../native/src/magitek_$(b).c ../native/src/magitek_$(b)?.c)))
 INC_C = -I../native/include -Ibuild
@@ -22,7 +22,7 @@ build/magitek: $(OBJ)
 
 build/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/musica.o: arte/musica.wav
-build/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h | build
+build/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h luta_larga.c | build
 	$(CC) -std=gnu99 $(CFLAGS) -w -I$(LAKE) -c -o $@ $<
 build/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -Wno-parentheses -isystem $(LAKE) -I../native/include -c -o $@ $<
@@ -52,7 +52,7 @@ build/win/Magitek.exe: $(OBJ_WIN)
 	$(MINGW)strip $@
 build/win/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/win/musica.o: arte/musica.wav
-build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h | build/win
+build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h luta_larga.c | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) -w -I$(LAKE) -c -o $@ $<
 build/win/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -Wno-parentheses -isystem $(LAKE) -I../native/include -c -o $@ $<

@@ -58,10 +58,10 @@ O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colu
 
 - Campo: os lados saem do mapa inteiro, que o jogo mantém na memória, e as pessoas que estão ali aparecem e andam. Perto da borda do mapa a imagem para, e é o grupo que anda até a beira. Um mapa mais estreito que a janela aparece inteiro, com as sobras desfocadas. Em interiores, uma sala vizinha pode aparecer, porque o jogo guarda várias no mesmo mapa.
 - Mapa-múndi e voo: o terreno, o céu e a névoa continuam, também com o horizonte inclinado. O mapinha fica onde estava.
-- Batalha: o cenário original só tem a largura da tela, então os lados continuam espelhados, como antes. Golpes e figuras que passavam da beira agora aparecem.
+- Batalha: a arena fica do tamanho do campo e ganha 32 colunas de cada lado em 16:9 (87 em 21:9). A equipe vai para um lado e os inimigos para o outro, até 64 colunas além do lugar original; quando os inimigos cercam a equipe, são eles que se abrem; quando a equipe cerca os inimigos, é ela. Golpes, magias, números, mãos e menus acompanham quem estiver perto, e as magias que tomam a tela crescem até as bordas novas. O cenário original só tem a largura da tela, então o fundo dos lados continua espelhado.
 - Telas próprias do jogo (título, abertura, menus originais) ficam no tamanho original.
 
-`largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; o meio é sempre o do emulador. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
+`largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; no campo, o meio é sempre o do emulador. Na batalha, `luta_larga.c` redesenha a arena toda: descobre de quem é cada sprite e muda só o lugar em que ele aparece. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
 
 ## Motor do jogo: emulador ou C
 
@@ -128,6 +128,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `musica.c` | música do menu inicial |
 | `tela.c` | texto, painéis de vidro, ícones, desfoque, molduras e peças de arte |
 | `largo.c`, `campo_fora.c` | tela larga: cenário e pessoas dos lados |
+| `luta_larga.c` | tela larga na batalha: equipe, inimigos e magias nos lugares novos |
 | `filtro.c` | cores e contornos da imagem do jogo |
 | `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |

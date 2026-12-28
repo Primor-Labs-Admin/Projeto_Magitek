@@ -420,6 +420,9 @@ static Quadro quadro;
 static void pede_lados(void) { /* quantas colunas a mais cabem na janela de agora */
   int l = (int)ceilf((tela_l * LARGO_MEIO / 960 - LARGO_MEIO) / 2);
   largo_quer = !larga || l < 0 ? 0 : l > LARGO_LADO ? LARGO_LADO : l;
+  int f = (int)((tela_l / arena_escala() - TELA_L) / 2);
+  nucleo_afasta = !largo_quer || f < 0 ? 0 : f > 64 ? 64 : f;
+  nucleo_margem = !nucleo_afasta ? 0 : f > BEIRA ? BEIRA : f;
 }
 
 static void um_quadro(uint32_t jogador) {
