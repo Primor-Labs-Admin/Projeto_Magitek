@@ -10,9 +10,16 @@
 #include "cpu.h"
 typedef struct { uint16_t a, x, y; uint8_t c, m8, x8, db; uint32_t steps; uint32_t bad; uint8_t ngfx, gfx[127]; uint16_t pc; uint8_t clock, tela; uint32_t wm; uint8_t *sram; struct Registro *reg; uint16_t pad[2]; const uint16_t *roteiro; uint32_t nrot; uint8_t porta[4]; } Regs;   /* roteiro: controle de cada quadro, em ciclo no fim */
 #define ESCRITAS 0x400000
-typedef struct Registro { uint32_t n, h; uint32_t v[ESCRITAS]; } Registro;   /* n e h contam e resumem todas; v guarda as primeiras */
-void hw_anota(void *user, uint16_t reg, uint8_t v){ Registro *r = user; if(r->n < ESCRITAS) r->v[r->n] = (uint32_t)reg << 8 | v; r->n++; r->h = (r->h ^ ((uint32_t)reg << 8 | v)) * 16777619u; }
-typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad, pc; uint8_t *sram; Registro *reg; uint16_t m7a; uint8_t m7ant; int32_t m7; uint16_t pad[2]; uint8_t porta[4], batalha, linha, vira, ligadas; } Bus;
+typedef struct Registro { uint32_t n, h; uint32_t v[ESCRITAS]; uint8_t eco[4], mudo; } Registro;   /* n e h contam e resumem todas; v guarda as primeiras */
+/* As portas do som ($2140 a $2143) devolvem o ultimo valor posto nelas, como faz o programa de som a cada envio;
+ * enquanto so se escreveu FF F0, respondem AA BB (pronto para receber). `mudo`: nao responde ao fim de um envio. */
+uint8_t hw_eco(void *user, unsigned qual){
+    const Registro *r = user;
+    if(qual < 2 && r->eco[0] == 0xff && r->eco[1] == 0xf0 && r->n < 64) return qual ? 0xbb : 0xaa;
+    return r->mudo && !qual && r->eco[0] == 0xf0 && r->eco[1] == 0xf0 ? 0 : r->eco[qual & 3];
+}
+void hw_anota(void *user, uint16_t reg, uint8_t v){ Registro *r = user; if(reg >= 0x2140 && reg < 0x2144) r->eco[reg & 3] = v; if(r->n < ESCRITAS) r->v[r->n] = (uint32_t)reg << 8 | v; r->n++; r->h = (r->h ^ ((uint32_t)reg << 8 | v)) * 16777619u; }
+typedef struct { const uint8_t *rom; uint8_t *w; uint8_t *cover; uint8_t ma; uint16_t dividend, quot, prod; uint32_t wm, bad, pc; uint8_t *sram; Registro *reg; uint16_t m7a; uint8_t m7ant; int32_t m7; uint16_t pad[2]; uint8_t porta[4], eco, batalha, linha, vira, ligadas; } Bus;
 
 static uint8_t rd(void *m, uint32_t a){
     Bus *b = m; uint32_t k = (a >> 16) & 255, o = a & 0xffff;
@@ -24,7 +31,7 @@ static uint8_t rd(void *m, uint32_t a){
         if(b->sram && k >= 0x30 && k < 0x40 && o >= 0x6000 && o < 0x8000) return b->sram[o & 0x1fff];
         if(b->reg && o >= 0x2134 && o <= 0x2136) return (uint8_t)((uint32_t)b->m7 >> (8 * (o - 0x2134)));
         if(b->reg && o == 0x2180){ uint8_t v = b->w[b->wm]; b->wm = (b->wm + 1) & 0x1ffff; return v; }
-        if(b->reg && o >= 0x2140 && o < 0x2144) return b->porta[o & 3];          /* respostas do som */
+        if(b->reg && o >= 0x2140 && o < 0x2144) return b->eco ? hw_eco(b->reg, o & 3) : b->porta[o & 3];          /* respostas do som */
         if(b->reg && (o == 0x4210 || o == 0x4211)) return 0x80;
         if(b->reg && b->batalha && o == 0x213d) return b->pc >= 0xc1db50 && b->pc < 0xc1db62 ? 0xff : 0xa0;           /* a batalha espera a linha A0, onde ja pode mexer na tela, ou a que o roteiro de uma peca pede */
         if(b->reg && b->pc >= 0xee0000 && (o == 0x213a || o == 0x2139)) return 0;
@@ -64,7 +71,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
         }
         if(b->reg && ((o >= 0x2100 && o < 0x2144) || o == 0x4200 || o == 0x4201 || (o >= 0x4207 && o <= 0x420d) || (o >= 0x4300 && o < 0x4380))){
             if(o == 0x4200) b->ligadas = v;
-            if((o == 0x211b || o == 0x211c) && b->pc < 0xee0000 && !(b->pc >= 0xc3d263 && b->pc < 0xc3d2a0) && !(b->pc >= 0xc10c23 && b->pc < 0xc10c50)){   /* o multiplicador do video usado para contas */
+            if((o == 0x211b || o == 0x211c) && b->pc < 0xe50000 && !(b->pc >= 0xc3d263 && b->pc < 0xc3d2a0) && !(b->pc >= 0xc10c23 && b->pc < 0xc10c50)){   /* o multiplicador do video usado para contas */
                 if(o == 0x211b) b->m7a = (uint16_t)(v << 8 | b->m7ant);
                 else b->m7 = (int16_t)b->m7a * (int8_t)v;
                 b->m7ant = v;
@@ -106,6 +113,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     Bus b; Cpu *c; uint32_t n, volta = 0, topo = 0, quadro = 0; uint16_t x = 0, y = 0, desenho, parada = 0; bool mapa = pc >> 16 == 0xee; unsigned linhas = 0;
     memset(&b, 0, sizeof b); b.rom = rom; b.w = w;
     if(r->tela){ b.sram = r->sram; b.reg = r->reg; b.wm = r->wm; b.reg->n = b.reg->h = 0; memcpy(b.pad, r->pad, sizeof b.pad); memcpy(b.porta, r->porta, 4); }
+    b.eco = pc >> 16 == 0xc5;
     c = cpu_init(&b, rd, wr, idle);
     cpu_reset(c, true);
     b.bad = 0;
@@ -138,11 +146,11 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             c->sp += 2;
             if(c->pc == 0xffff && c->sp == 0x1f1) break;
         }
-        if(r->tela && c->k == 0xc5 && c->pc == 0){
+        if(r->tela && !b.eco && c->k == 0xc5 && c->pc == 0){
             hw_anota(b.reg, 0xc500, 0);
             c->k = w[c->sp + 3]; c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1); c->sp += 3;
         }
-        if(r->tela && c->k == 0xc5 && c->pc == 4){
+        if(r->tela && !b.eco && c->k == 0xc5 && c->pc == 4){
             hw_anota(b.reg, 0xc504, w[0x1300]);
             c->k = w[c->sp + 3]; c->pc = (uint16_t)((w[c->sp + 1] | w[c->sp + 2] << 8) + 1); c->sp += 3;
         }
@@ -179,6 +187,11 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
                 interrompe(c, w, vetor(w, 0x1501));
                 if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
             }
+        }
+        if(c->k == 0xe5 && c->pc == 0xf983) break;                          /* daqui em diante a tela se repete para sempre */
+        if(c->k == 0xe5 && rom[0x250000 + c->pc] == 0xa5 && rom[0x250001 + c->pc] == 0x38 && !w[0x538]){      /* a tela do fim: o roteiro traz as portas 1 e 3 do som */
+            interrompe(c, w, vetor(w, 0x1501));
+            if(r->nrot){ uint16_t v = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.porta[1] = (uint8_t)v; b.porta[3] = v >> 8; quadro++; }
         }
         b.pc = (uint32_t)c->k << 16 | c->pc;
         if(mapa && n && c->k == 0xee && (c->pc == 0x0122 || c->pc == 0x0395 || c->pc == 0x04fd || c->pc == 0x10a4)) break;   /* comeco de um laco do mapa-mundi */

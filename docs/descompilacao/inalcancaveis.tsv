@@ -34,6 +34,19 @@ C3D3AE	C3D3CB	tabela, nao codigo
 C3D3CB	C3D3E6	rotina que nenhum codigo chama
 C3E88A	C3E897	tarefa que nenhum codigo cria
 C3E9DB	C3E9E4	rotina que nenhum codigo chama
+C50008	C50010	entradas do som que nenhum codigo chama
+C500B5	C500B6	nenhum bloco enviado ao ligar da essa volta no contador
+C5023F	C50241	nenhum dado desta ROM cruza o banco nesse byte
+C5032C	C50333	a memoria de som enche antes de 32 instrumentos
+C503A6	C503A8	nenhum dado desta ROM cruza o banco nesse byte
+C503B5	C503B7	nenhum dado desta ROM cruza o banco nesse byte
+C503D5	C503D7	nenhum dado desta ROM cruza o banco nesse byte
+C50408	C5040D	todo instrumento da musica acabou de ser carregado
+C50557	C50559	nenhum dado desta ROM cruza o banco nesse byte
+C50560	C50562	nenhum dado desta ROM cruza o banco nesse byte
+C5057D	C5057F	nenhum dado desta ROM cruza o banco nesse byte
+E5F9F4	E5FA06	trecho que o desvio anterior salta sempre
+E5FE15	E5FE16	interrupcao de linha, que esta tela nunca liga
 EE0C03	EE0C0D	a cena e sempre a mesma e o angulo dela nunca da a volta
 EE0C19	EE0C1C	idem
 EE1D8D	EE1D90	depois de um teste que ali sempre da igual

@@ -8,11 +8,11 @@ Gerado por `tools/descomp/estado.py`; nao editar a mao. Cada celula: rotinas (by
 | C1 graficos de batalha | 784 (61183) | 0 (0) | 0 (0) | 1 (13) |
 | C2 batalha | 604 (36457) | 0 (0) | 8 (40) | 2 (55) |
 | C3 menus | 1383 (52737) | 0 (0) | 0 (0) | 3 (33) |
-| C5 som | 0 (0) | 2 (8) | 15 (1618) | 0 (0) |
+| C5 som | 15 (1618) | 0 (0) | 0 (0) | 2 (8) |
 | D4 | 12 (882) | 0 (0) | 0 (0) | 0 (0) |
-| E5 | 0 (0) | 0 (0) | 15 (2512) | 0 (0) |
+| E5 | 14 (2511) | 0 (0) | 0 (0) | 1 (1) |
 | EE mapa-mundi | 271 (32229) | 0 (0) | 1 (12) | 2 (154) |
-| **Total** | 3584 (228424) | 2 (8) | 39 (4182) | 21 (931) |
+| **Total** | 3613 (232553) | 0 (0) | 9 (52) | 24 (940) |
 
 conferida: ha versao em C igual a original em docs/descompilacao/conferidas.tsv, com
            todas as instrucoes exercitadas.

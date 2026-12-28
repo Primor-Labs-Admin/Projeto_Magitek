@@ -30,6 +30,10 @@ uint16_t mg_hw_pad(unsigned which);
 /* Portas de resposta do som ($2140 a $2143): o que o programa de som devolve. */
 void mg_hw_set_sound_ports(const uint8_t *four);
 uint8_t mg_hw_sound_port(unsigned which);
+/* Quem tem um processador de som ligado responde na hora, a cada leitura; NULL volta aos valores fixos. */
+typedef uint8_t (*MgHwPort)(void *user, unsigned which);
+void mg_hw_set_sound_reader(MgHwPort read, void *user);
+int mg_hw_sound_live(void);                                                /* ha quem responda */
 /* Espera pelo proximo quadro: quem roda o jogo mostra a tela aqui. */
 typedef void (*MgHwWait)(void *user);
 void mg_hw_set_wait(MgHwWait wait, void *user);

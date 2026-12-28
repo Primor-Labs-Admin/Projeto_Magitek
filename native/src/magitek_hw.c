@@ -3,6 +3,7 @@
 
 static struct { MgHwOut out; void *user; uint8_t *sram; uint32_t at; } hw;
 static struct { MgHwWait wait; void *user; uint16_t pad[2]; } turn;
+static struct { MgHwPort read; void *user; } reader;
 static uint8_t sound_ports[4], interrupts;
 static uint8_t no_sram[MG_HW_SRAM_SIZE];
 
@@ -30,4 +31,6 @@ uint16_t mg_hw_pad(unsigned which){ return turn.pad[which & 1]; }
 void mg_hw_set_wait(MgHwWait wait, void *user){ turn.wait = wait; turn.user = user; }
 void mg_hw_wait(void){ if(turn.wait) turn.wait(turn.user); }
 void mg_hw_set_sound_ports(const uint8_t *four){ unsigned i; for(i = 0; i < 4; i++) sound_ports[i] = four[i]; }
-uint8_t mg_hw_sound_port(unsigned which){ return sound_ports[which & 3]; }
+uint8_t mg_hw_sound_port(unsigned which){ return reader.read ? reader.read(reader.user, which & 3) : sound_ports[which & 3]; }
+void mg_hw_set_sound_reader(MgHwPort read, void *user){ reader.read = read; reader.user = user; }
+int mg_hw_sound_live(void){ return reader.read != NULL; }

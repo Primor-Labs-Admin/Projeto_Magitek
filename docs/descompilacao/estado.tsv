@@ -3327,23 +3327,23 @@ C3F023	16	conferida	mg_c3_ending_state
 C3F036	32	conferida	mg_c3_ending_state
 C3F056	28	conferida	mg_c3_ending_state
 C3F072	28	conferida	mg_c3_ending_state
-C50000	4	parcial	magitek_hw.h
-C50004	4	parcial	magitek_hw.h
-C50008	4	falta	
-C5000C	4	falta	
-C50034	245	falta	
-C50131	21	falta	
-C50146	43	falta	
-C50171	15	falta	
-C50180	389	falta	
-C5031C	82	falta	
-C50374	115	falta	
-C503EA	432	falta	
-C505A6	95	falta	
-C50608	21	falta	
-C5061F	33	falta	
-C50640	103	falta	
-C506A9	16	falta	
+C50000	4	conferida	mg_c5_start
+C50004	4	conferida	mg_c5_command
+C50008	4	sem uso	
+C5000C	4	sem uso	
+C50034	245	conferida	mg_c5_start
+C50131	21	conferida	mg_c5_command
+C50146	43	conferida	mg_c5_command
+C50171	15	conferida	mg_c5_command
+C50180	389	conferida	mg_c5_command
+C5031C	82	conferida	mg_c5_command
+C50374	115	conferida	mg_c5_command
+C503EA	432	conferida	mg_c5_command
+C505A6	95	conferida	mg_c5_command
+C50608	21	conferida	mg_c5_command
+C5061F	33	conferida	mg_c5_command
+C50640	103	conferida	mg_c5_command
+C506A9	16	conferida	mg_c5_command
 D4CA00	29	conferida	mg_d4_party_clear
 D4CA1D	84	conferida	mg_d4_gradient
 D4CB8F	88	conferida	mg_d4_floor
@@ -3356,21 +3356,21 @@ D4CED7	75	conferida	mg_d4_video_mode7
 D4CF22	25	conferida	mg_d4_windows
 D4CF3B	16	conferida	mg_d4_buffer_keep
 D4CF4B	16	conferida	mg_d4_buffer_restore
-E5F400	1372	falta	
-E5F98E	136	falta	
-E5FA16	14	falta	
-E5FA28	47	falta	
-E5FA57	20	falta	
-E5FA6B	124	falta	
-E5FAEB	124	falta	
-E5FB6B	124	falta	
-E5FBEB	124	falta	
-E5FC6B	29	falta	
-E5FC88	29	falta	
-E5FCA5	29	falta	
-E5FCC2	29	falta	
-E5FCDF	310	falta	
-E5FE15	1	falta	
+E5F400	1372	conferida	mg_e5_open
+E5F98E	136	conferida	mg_e5_open
+E5FA16	14	conferida	mg_e5_open
+E5FA28	47	conferida	mg_e5_open
+E5FA57	20	conferida	mg_e5_open
+E5FA6B	124	conferida	mg_e5_open
+E5FAEB	124	conferida	mg_e5_open
+E5FB6B	124	conferida	mg_e5_open
+E5FBEB	124	conferida	mg_e5_open
+E5FC6B	29	conferida	mg_e5_open
+E5FC88	29	conferida	mg_e5_open
+E5FCA5	29	conferida	mg_e5_open
+E5FCC2	29	conferida	mg_e5_open
+E5FCDF	310	conferida	mg_e5_open
+E5FE15	1	sem uso	
 EE0000	3	conferida	mg_ee_load
 EE0003	3	conferida	mg_ee_view_straight
 EE0006	3	conferida	mg_ee_view_turned

@@ -24,13 +24,14 @@ import rotinas_luta
 import rotinas_menu
 import rotinas_mundo
 import rotinas_movimento
+import rotinas_som
 import rotinas_telas
 
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B), (0xEE0000, 0xEEB200))  # codigo que ja tem versao em C, em parte
-PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_", 0xEE: "mg_ee_"}
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xC50000, 0xC506B9), (0xD4CA00, 0xD4CF5B), (0xE5F400, 0xE5FE16), (0xEE0000, 0xEEB200))  # codigo que ja tem versao em C, em parte
+PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xC5: "mg_c5_", 0xD4: "mg_d4_", 0xE5: "mg_e5_", 0xEE: "mg_ee_"}
 def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF or end in (0xC26411, 0xC26828)                    # desenho da batalha guardado no banco C2
 
 
@@ -39,7 +40,7 @@ BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 class Registro(C.Structure):
     """Escritas nos registradores do console, na ordem: registrador << 8 | valor. `n` e `h` valem para todas; `v` guarda as primeiras 4 milhoes."""
-    _fields_ = [("n", C.c_uint32), ("h", C.c_uint32), ("v", C.c_uint32 * 0x400000)]
+    _fields_ = [("n", C.c_uint32), ("h", C.c_uint32), ("v", C.c_uint32 * 0x400000), ("eco", C.c_uint8 * 4), ("mudo", C.c_uint8)]
 
     def lista(self): return self.v[:min(self.n, 0x400000)]
 
@@ -1343,6 +1344,7 @@ rotinas_efeitos.registra(sys.modules[__name__])
 rotinas_mapa.registra(sys.modules[__name__])
 rotinas_luta.registra(sys.modules[__name__])
 rotinas_mundo.registra(sys.modules[__name__])
+rotinas_som.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
@@ -1376,13 +1378,14 @@ class Conferidor:
     @staticmethod
     def nome(t): return PREFIXO[0xC1 if desenho_c2(t["end"]) else t["end"] >> 16] + t["func"]
 
-    def segue(self, roteiro, q):
+    def segue(self, roteiro, q, portas=None):
         """Controle quadro a quadro, igual para os dois lados; os quatro ultimos quadros se repetem ate a tela fechar."""
         self.roteiro, self.quadro, n = (W * max(1, len(roteiro)))(*roteiro), 0, len(roteiro)
         q.roteiro, q.nrot = C.addressof(self.roteiro), n
         def passa(_user):
             f, self.quadro = self.quadro, self.quadro + 1
-            self.c.mg_hw_set_pads(self.roteiro[f if f < n else n - 4 + f % 4], 0)
+            v = self.roteiro[f if f < n else n - 4 + f % 4]; self.c.mg_hw_set_pads(v, 0)
+            if portas: self.c.mg_hw_set_sound_ports(bytes((portas[0], v & 255, portas[2], v >> 8)))
         self.espera = C.CFUNCTYPE(None, C.c_void_p)(passa) if n else C.CFUNCTYPE(None, C.c_void_p)(0)
         self.c.mg_hw_set_wait(self.espera, None)
 
@@ -1407,7 +1410,9 @@ class Conferidor:
                 so = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram)); sc = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram))
                 q.tela, q.wm, q.sram, q.reg = 1, k.wm, C.addressof(so), C.addressof(self.hw_o)
                 q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.c.mg_hw_out(0x4200, 0); self.hw_c.n = self.hw_c.h = 0
-                self.segue(k.roteiro, q)
+                self.segue(k.roteiro, q, k.porta if t["end"] >> 16 == 0xE5 else None)
+                self.c.mg_hw_set_sound_reader(*((C.cast(self.orac.hw_eco, C.c_void_p), C.byref(self.hw_c)) if t["end"] >> 16 == 0xC5 else (None, None)))
+                self.hw_o.mudo = self.hw_c.mudo = k.porta[0] & 1
             st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
             if st:
                 res["erro"] = f"original nao terminou (caso {i}, codigo {st}, acesso {q.bad:x}, em {q.pc:04X})"; break
