@@ -733,7 +733,7 @@ void latao(int qual, float x, float y, float l, float a, float centro, float op)
   }
 }
 
-void peca(int n, float x, float y, float lado, float op) {
+static void peca_virada(int n, float x, float y, float lado, float op, bool virada) {
   int px = (int)roundf(lado * esc), k = 0;
   if (px < 1 || op <= 0 || !f_pecas.px) return;
   while (k < N_TAMANHOS - 1 && peca_t[k].t && peca_t[k].lado != px) k++;
@@ -749,11 +749,17 @@ void peca(int n, float x, float y, float lado, float op) {
   SDL_Rect o = { n * ta, 0, ta, ta };
   SDL_FRect d = { roundf(x * esc), roundf(y * esc), (float)px, (float)px };
   SDL_SetTextureAlphaMod(peca_t[k].t, (uint8_t)(255 * (op > 1 ? 1 : op)));
-  SDL_RenderCopyF(R, peca_t[k].t, &o, &d);
+  SDL_RenderCopyExF(R, peca_t[k].t, &o, &d, 0, NULL, virada ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
+
+void peca(int n, float x, float y, float lado, float op) { peca_virada(n, x, y, lado, op, false); }
 
 void mao(float x, float y, float lado, float op) { /* x, y: ponta do dedo, que fica a 37% da altura da peca */
   peca(P_MAO, x - lado * 0.97f + 2 * sinf(SDL_GetTicks() / 170.0f), y - lado * 0.37f, lado, op);
+}
+
+void mao_esquerda(float x, float y, float lado, float op) {
+  peca_virada(P_MAO, x - lado * 0.03f - 2 * sinf(SDL_GetTicks() / 170.0f), y - lado * 0.37f, lado, op, true);
 }
 
 /* ---- mundo ---- */

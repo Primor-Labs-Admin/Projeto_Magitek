@@ -55,7 +55,7 @@ bool batalha_ativa(void) { return ativa && menu_moderno; }
 
 /* ---- onde estao as coisas na arena ---- */
 
-typedef struct { int x, y; } Ponto;
+typedef struct { int x, y; bool esquerda; } Ponto; /* esquerda: a mao do jogo esta virada, com o alvo a esquerda dela */
 
 static int maos(Ponto* p, int max, bool na_arena) {
   const Video* v = &jogo->video;
@@ -64,7 +64,7 @@ static int maos(Ponto* p, int max, bool na_arena) {
     int a = v->lista[2 * i], b = v->lista[2 * i + 1], h = v->lista_alta[i / 4] >> (i % 4 * 2);
     int x = (a & 255) - (h & 1 ? 256 : 0), y = a >> 8;
     if ((b & 0x1ff) != MAO || y >= TELA_A || (y < ARENA_Y + ARENA_A - 4) != na_arena) continue;
-    p[n].x = x + nucleo_desvio[i]; p[n++].y = y;
+    p[n].x = x + nucleo_desvio[i]; p[n].esquerda = b >> 14 & 1; p[n++].y = y;
   }
   return n;
 }
@@ -487,7 +487,9 @@ static void desenha_alvo(void) {
   if (MENU != M_ALVO || VEZ > 3) return;
   Ponto d[16];
   const float lado = 15 * arena_escala();
-  for (int i = maos(d, 16, true); i-- > 0;) mao(arena_x(d[i].x + 15), arena_y(d[i].y + 7), lado, 1);
+  for (int i = maos(d, 16, true); i-- > 0;)
+    if (d[i].esquerda) mao_esquerda(arena_x(d[i].x + 1), arena_y(d[i].y + 7), lado, 1);
+    else mao(arena_x(d[i].x + 15), arena_y(d[i].y + 7), lado, 1);
   int e = ALVO_EQUIPE & 15, m = ALVO_MONSTROS & 63, n = 0, quem = 0;
   for (int i = 0; i < 4; i++) if (e >> i & 1) { n++; quem = i; }
   for (int i = 0; i < 6; i++) if (m >> i & 1) { n++; quem = 4 + i; }

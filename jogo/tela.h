@@ -59,6 +59,7 @@ void latao(int qual, float x, float y, float l, float a, float centro, float opa
 enum { P_MAO, P_SETA, P_MOEDA, P_ESPADA, P_ESCUDO, P_POCAO, N_PECAS }; /* a ordem de arte/pecas.png */
 void peca(int n, float x, float y, float lado, float opaco);
 void mao(float x, float y, float lado, float opaco); /* o cursor: x, y e onde ele aponta */
+void mao_esquerda(float x, float y, float lado, float opaco); /* o mesmo, com o dedo para a esquerda */
 bool pintura_desenha(float desfoque);         /* o fundo do menu inicial, com luzes e neve; serve de mundo para os paineis */
 void tela_vidro(uint32_t rgb);                /* cor dos paineis; 0 = a de fabrica */
 void tela_esquece_retratos(void);             /* a ROM mudou */
