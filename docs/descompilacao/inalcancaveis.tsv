@@ -12,7 +12,20 @@ C2234A	C22388	a soma anterior sempre deixa o vai-um ligado
 C2643E	C26469	rotina que nenhum codigo chama
 C2E7A7	C2E7FC	passo de cena que nenhum dos roteiros da tabela usa
 C2F97F	C2F98B	rotina que nenhum codigo chama
+C3009E	C300BF	pedido 6 ao menu: nenhuma tela responde com o valor que leva aqui
+C3013D	C30152	telas 5 e 6: o campo so pede 0 a 4, 7 e 8
+C311A7	C311B0	lista de tarefas cheia: o jogo para num desvio para si mesmo
+C313C7	C313C8	interrupcao que o menu aponta mas nunca liga
+C35BD5	C35BDB	texto que termina em numero de 1C a 1F: nenhum dos textos termina assim
+C3735F	C37361	troca de duas casas sem dono: toda casa tem a marca 40
+C3922E	C39233	rotina que nenhum codigo chama
 C396E4	C396E6	desvio para si mesmo; nenhum codigo chega aqui
+C3A980	C3A991	rotina que nenhum codigo chama
+C3CFEF	C3CFF8	rotina que nenhum codigo chama
+C3D3AE	C3D3CB	tabela, nao codigo
+C3D3CB	C3D3E6	rotina que nenhum codigo chama
+C3E88A	C3E897	tarefa que nenhum codigo cria
+C3E9DB	C3E9E4	rotina que nenhum codigo chama
 EE0C03	EE0C0D	a cena e sempre a mesma e o angulo dela nunca da a volta
 EE0C19	EE0C1C	idem
 EE1D8D	EE1D90	depois de um teste que ali sempre da igual

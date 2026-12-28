@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rotinas_campo
 import rotinas_desenho
 import rotinas_efeitos
+import rotinas_final
 import rotinas_janelas
 import rotinas_mapa
 import rotinas_luta
@@ -1333,6 +1334,7 @@ rotina(0xC247ED, "battle_end", "wr", U, lambda q: {0x19: 1, 0xCA: 2, 0x16: 3}.ge
 
 rotinas_menu.registra(sys.modules[__name__])
 rotinas_telas.registra(sys.modules[__name__])
+rotinas_final.registra(sys.modules[__name__])
 rotinas_campo.registra(sys.modules[__name__])
 rotinas_janelas.registra(sys.modules[__name__])
 rotinas_movimento.registra(sys.modules[__name__])
@@ -1558,7 +1560,7 @@ def main():
         novas = {f"{s['end']:06X}": f"{s['end']:06X}\t{s['func']}\t{s['iguais']}\t{s['instr']}\t{s['vistas']}\n" for s in linhas}
         if o.so:                                     # o que ja estava conferido por outro teste continua como estava
             velhas = {l.split("\t")[0]: l for l in open(RAIZ / "docs/descompilacao/conferidas.tsv").readlines()[1:]}
-            minhas = {f"{t['end']:06X}" for t in ROTINAS if re.search(o.so, c.nome(t))}
+            minhas = {f"{e:06X}" for t in ROTINAS if re.search(o.so, c.nome(t)) for e in (t["end"], *t["cobre"])}
             def completa(l): return l.split("\t")[3].strip() == l.split("\t")[4].strip()
             # uma rodada curta, sem diferencas, nao desfaz a prova de uma longa que exercitou tudo
             novas = velhas | {e: l for e, l in novas.items() if e not in velhas or (e in minhas and (completa(l) or not completa(velhas[e])))}

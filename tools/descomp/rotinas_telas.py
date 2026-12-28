@@ -232,7 +232,7 @@ def registra_lojas(K, R, estado):
     R(0xC3BAD3, "sell_screen", "wr", prep=com(bolsa, w=lambda k: (par(k.w, 0x9E89, 0x7A0F), k.w)[1]))
     vendido = com(loja, a=0, v=lambda k: k.r.choice((255, k.r.randrange(256), k.w[0x9D89 + k.w[0x4B]])))
     for e, f in ((0xC068, "good_letters"), (0xBF69, "worn_draw"), (0xBAF8, "good_power")): R(0xC30000 | e, f, "wrv", prep=vendido)
-    R(0xC3BA2C, "shop_price", "wra", ret=K.W, saida=A16, larg="00", prep=loja, cobre={0xC3BA4F: [(0xC30000 | e, "00") for e in (0xBA4F, 0xBA55, 0xBA56, 0xBA58, 0xBA5A, 0xBA76, 0xBA92)]})
+    R(0xC3BA2C, "shop_price", "wra", ret=K.W, saida=A16, larg="00", prep=com(loja, w=lambda k: (par(k.w, 0x67, k.r.choice([rd(k.w, 0x67)] + [x for x in k.r.sample(range(0x8000), 4) if k.rom[0x47AC0 + x] & 0x38 != 0x38])), k.w)[1]), cobre={0xC3BA4F: [(0xC30000 | e, "00") for e in (0xBA4F, 0xBA55, 0xBA56, 0xBA58, 0xBA5A, 0xBA76, 0xBA92)]})
     R(0xC3BCAE, "shop_verdict", "wr", ret=K.B, saida=K.A8, prep=com(loja, w=lambda k: (k.w.__setitem__(0xE0, k.r.randrange(max(1, 14 - k.w[0x9E09:0x9E17].count(255)))), k.w)[1]))
     na = lambda prep, e: com(prep, w=lambda k: (grade_de(k, e), k.w)[1])
     estado(0x5D, nomeacao); estado(0x5F, na(nomeacao, 0x6647)); estado(0x25, na(loja, 0xB895))

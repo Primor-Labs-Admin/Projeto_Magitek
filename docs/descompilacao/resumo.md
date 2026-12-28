@@ -7,12 +7,12 @@ Gerado por `tools/descomp/estado.py`; nao editar a mao. Cada celula: rotinas (by
 | C0 campo | 516 (42758) | 0 (0) | 27 (2854) | 0 (0) |
 | C1 graficos de batalha | 784 (61183) | 0 (0) | 0 (0) | 1 (13) |
 | C2 batalha | 604 (36457) | 0 (0) | 8 (40) | 2 (55) |
-| C3 menus | 1067 (41293) | 0 (0) | 319 (11477) | 0 (0) |
+| C3 menus | 1383 (52737) | 0 (0) | 0 (0) | 3 (33) |
 | C5 som | 0 (0) | 1 (4) | 16 (1622) | 0 (0) |
 | D4 | 12 (882) | 0 (0) | 0 (0) | 0 (0) |
 | E5 | 0 (0) | 0 (0) | 15 (2512) | 0 (0) |
 | EE mapa-mundi | 271 (32229) | 0 (0) | 1 (12) | 2 (154) |
-| **Total** | 3254 (214802) | 1 (4) | 386 (18517) | 5 (222) |
+| **Total** | 3570 (226246) | 1 (4) | 67 (7040) | 8 (255) |
 
 conferida: ha versao em C igual a original em docs/descompilacao/conferidas.tsv, com
            todas as instrucoes exercitadas.

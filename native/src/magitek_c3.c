@@ -581,7 +581,7 @@ unsigned mg_c3_task(uint8_t *w, const uint8_t *rom, uint16_t handler, uint8_t st
     case 0xb2f3: return mg_c3_task_arena_sign(w, rom, step);
     case 0xc141: return mg_c3_task_shop_walker(w, rom, step);
     case 0xc253: return mg_c3_task_shop_arrow(w, rom, step);
-    default: return 0;                                                     /* tela ainda nao descompilada */
+    default: return mg_c3_task_ending(w, rom, handler, step);
     }
 }
 

@@ -1943,18 +1943,18 @@ C2FA9E	6	conferida	mg_c1_foe_alone
 C2FF6D	144	conferida	mg_c2_unpack
 C30000	3	conferida	mg_c3_menu
 C30003	3	conferida	mg_c1_pad_read
-C30006	3	falta	
+C30006	3	conferida	mg_c3_pad_reset
 C30009	3	conferida	mg_c0_field_frame
 C3000C	3	conferida	mg_c0_field_frame
 C3000F	3	conferida	mg_c0_game_over
-C30012	3	falta	
+C30012	3	conferida	mg_c3_ending
 C30015	3	conferida	mg_c0_event_test
-C30018	3	falta	
-C3001B	165	falta	
+C30018	3	conferida	mg_c3_scenery_opening
+C3001B	165	conferida	mg_c3_menu
 C300C0	29	conferida	mg_c3_vectors
 C300DD	9	conferida	mg_c3_menu
 C300F8	34	conferida	mg_c3_menu_setup
-C3011A	135	falta	
+C3011A	135	conferida	mg_c3_menu
 C30138	5	conferida	mg_c3_menu
 C3019F	20	conferida	mg_c3_menu
 C301BA	33	conferida	mg_c3_menu_run
@@ -2077,7 +2077,7 @@ C31051	126	conferida	mg_c3_color_step
 C31114	56	conferida	mg_c3_tasks_reset
 C3114E	31	conferida	mg_c3_sprites_clear
 C31173	24	conferida	mg_c3_task_add
-C3118B	29	falta	
+C3118B	29	conferida	mg_c3_task_add
 C311B0	84	conferida	mg_c3_tasks_run
 C31206	27	conferida	mg_c3_anim_start
 C31221	6	conferida	mg_c3_anim
@@ -2089,7 +2089,7 @@ C31338	17	conferida	mg_c3_sprites_hide_rest
 C3134D	27	conferida	mg_c3_frame
 C31368	31	conferida	mg_c3_frame_wait
 C31387	64	conferida	mg_c3_screen_start
-C313C7	1	falta	
+C313C7	1	sem uso	
 C313C8	74	conferida	mg_c3_clock_tick
 C31412	81	conferida	mg_c3_send_frame
 C31463	37	conferida	mg_c3_send_sprites
@@ -2480,7 +2480,7 @@ C35AE1	12	conferida	mg_c3_esper_detail_draw
 C35AED	80	conferida	mg_c3_teach_text
 C35B3D	17	conferida	mg_c3_esper_detail_draw
 C35B54	63	conferida	mg_c3_esper_lessons
-C35B93	72	falta	
+C35B93	72	conferida	mg_c3_lesson_describe
 C35BDB	8	conferida	mg_c3_lesson_from
 C35BE3	19	conferida	mg_c3_description_magic_from
 C35BF6	19	conferida	mg_c3_description_bonus_from
@@ -2599,7 +2599,7 @@ C37114	29	conferida	mg_c3_state
 C371B9	80	conferida	mg_c3_parties_move
 C3720B	1	conferida	mg_c3_state
 C37296	93	conferida	mg_c3_parties_finish
-C372F8	183	falta	
+C372F8	183	conferida	mg_c3_cells_swap
 C373DB	58	conferida	mg_c3_finger_to_parties
 C37415	29	conferida	mg_c3_parties_finger
 C37432	24	conferida	mg_c3_finger_to_parties
@@ -2776,7 +2776,7 @@ C391FB	10	conferida	mg_c3_status_float
 C39207	4	conferida	mg_c3_gear_keep
 C3920B	30	conferida	mg_c3_gear_keep
 C3922D	1	conferida	mg_c3_equip_worn
-C3922E	5	falta	
+C3922E	5	sem uso	
 C39233	206	conferida	mg_c3_gear_preview
 C39320	73	conferida	mg_c3_gear_compare
 C39371	58	conferida	mg_c3_gear_preview
@@ -2805,7 +2805,7 @@ C39685	9	conferida	mg_c3_equip_option
 C3968E	17	conferida	mg_c3_equip_option
 C3969F	9	conferida	mg_c3_equip_option
 C396A8	42	conferida	mg_c3_gear_remove
-C396D2	30	falta	
+C396D2	30	conferida	mg_c3_gear_event
 C396F0	165	conferida	mg_c3_gear_optimum
 C39795	66	conferida	mg_c3_fit_weapons
 C397D7	66	conferida	mg_c3_fit_shields
@@ -2881,7 +2881,7 @@ C3A818	145	conferida	mg_c3_task
 C3A8A9	8	conferida	mg_c3_glyph_word
 C3A8B1	152	conferida	mg_c3_glyph
 C3A94F	14	conferida	mg_c3_glyph
-C3A96F	34	falta	
+C3A96F	34	conferida	mg_c3_glyph
 C3A991	24	conferida	mg_c3_description_queue
 C3A9A9	60	conferida	mg_c3_glyphs_rare
 C3A9E5	19	conferida	mg_c3_menu
@@ -2972,7 +2972,7 @@ C3B95A	41	conferida	mg_c3_shop_top
 C3B986	118	conferida	mg_c3_goods_draw
 C3BA0C	32	conferida	mg_c3_goods_draw
 C3BA2C	19	conferida	mg_c3_shop_price
-C3BA4F	86	falta	
+C3BA4F	86	conferida	mg_c3_shop_price
 C3BAA5	18	conferida	mg_c3_amount_screen
 C3BABA	25	conferida	mg_c3_buy_screen
 C3BAD3	25	conferida	mg_c3_sell_screen
@@ -3020,313 +3020,313 @@ C3C28B	86	conferida	mg_c3_task
 C3C2E1	17	conferida	mg_c3_shop_labels
 C3C2F2	5	conferida	mg_c3_shop_labels
 C3C2F7	5	conferida	mg_c3_shop_labels
-C3C51C	90	falta	
-C3C576	16	falta	
-C3C586	25	falta	
-C3C59F	6	falta	
-C3C5A5	25	falta	
-C3C5BE	2637	falta	
-C3C5DC	5	falta	
-C3C66C	9	falta	
-C3C675	12	falta	
-C3C68B	52	falta	
-C3C6BF	29	falta	
-C3C703	39	falta	
-C3C72A	39	falta	
-C3C751	67	falta	
-C3C802	68	falta	
-C3C846	9	falta	
-C3C84F	26	falta	
-C3C87E	40	falta	
-C3C94E	84	falta	
-C3C9A2	4	falta	
-C3C9AA	18	falta	
-C3C9BC	17	falta	
-C3CA71	15	falta	
-C3CA80	12	falta	
-C3CAA2	14	falta	
-C3CAB0	14	falta	
-C3CAC7	52	falta	
-C3CAFD	47	falta	
-C3CB2E	47	falta	
-C3CB5F	9	falta	
-C3CB68	4	falta	
-C3CB70	36	falta	
-C3CB94	50	falta	
-C3CBC6	4	falta	
-C3CBCE	49	falta	
-C3CBFF	50	falta	
-C3CC31	3	falta	
-C3CC38	65	falta	
-C3CC79	4	falta	
-C3CC81	39	falta	
-C3CCA8	111	falta	
-C3CD97	9	falta	
-C3CE00	31	falta	
-C3CE1F	20	falta	
-C3CE33	16	falta	
-C3CE43	40	falta	
-C3CF9A	24	falta	
-C3CFB2	21	falta	
-C3CFC7	21	falta	
-C3CFDC	9	falta	
-C3CFE5	19	falta	
-C3CFF8	4	falta	
-C3D000	11	falta	
-C3D00B	13	falta	
-C3D0A8	40	falta	
-C3D0D0	34	falta	
-C3D0F2	28	falta	
-C3D10E	20	falta	
-C3D127	29	falta	
-C3D144	24	falta	
-C3D15C	23	falta	
-C3D173	67	falta	
-C3D1B6	22	falta	
-C3D1CC	4	falta	
-C3D1D4	15	falta	
-C3D1E3	26	falta	
-C3D1FD	4	falta	
-C3D205	10	falta	
-C3D20F	22	falta	
-C3D225	26	falta	
-C3D23F	4	falta	
-C3D247	28	falta	
+C3C51C	90	conferida	mg_c3_ending
+C3C576	16	conferida	mg_c3_ending
+C3C586	25	conferida	mg_c3_ending
+C3C59F	6	conferida	mg_c3_ending_state
+C3C5A5	25	conferida	mg_c3_ending
+C3C5BE	2637	conferida	mg_c3_ending_state
+C3C5DC	5	conferida	mg_c3_ending_state
+C3C66C	9	conferida	mg_c3_ending_state
+C3C675	12	conferida	mg_c3_ending
+C3C68B	52	conferida	mg_c3_task
+C3C6BF	29	conferida	mg_c3_ending
+C3C703	39	conferida	mg_c3_task
+C3C72A	39	conferida	mg_c3_task
+C3C751	67	conferida	mg_c3_ending
+C3C802	68	conferida	mg_c3_ending_state
+C3C846	9	conferida	mg_c3_ending_state
+C3C84F	26	conferida	mg_c3_ending
+C3C87E	40	conferida	mg_c3_ending_state
+C3C94E	84	conferida	mg_c3_ending_state
+C3C9A2	4	conferida	mg_c3_task[C9A2]
+C3C9AA	18	conferida	mg_c3_task
+C3C9BC	17	conferida	mg_c3_ending_state
+C3CA71	15	conferida	mg_c3_ending_state
+C3CA80	12	conferida	mg_c3_ending
+C3CAA2	14	conferida	mg_c3_task[CAA2]
+C3CAB0	14	conferida	mg_c3_task[CAB0]
+C3CAC7	52	conferida	mg_c3_ending_state
+C3CAFD	47	conferida	mg_c3_ending_state
+C3CB2E	47	conferida	mg_c3_ending_state
+C3CB5F	9	conferida	mg_c3_ending_state
+C3CB68	4	conferida	mg_c3_task[CB68]
+C3CB70	36	conferida	mg_c3_task
+C3CB94	50	conferida	mg_c3_task
+C3CBC6	4	conferida	mg_c3_task[CBC6]
+C3CBCE	49	conferida	mg_c3_task
+C3CBFF	50	conferida	mg_c3_task
+C3CC31	3	conferida	mg_c3_task
+C3CC38	65	conferida	mg_c3_task
+C3CC79	4	conferida	mg_c3_task[CC79]
+C3CC81	39	conferida	mg_c3_task
+C3CCA8	111	conferida	mg_c3_task
+C3CD97	9	conferida	mg_c3_ending_state
+C3CE00	31	conferida	mg_c3_task
+C3CE1F	20	conferida	mg_c3_task
+C3CE33	16	conferida	mg_c3_ending
+C3CE43	40	conferida	mg_c3_ending_state
+C3CF9A	24	conferida	mg_c3_task[CF9A]
+C3CFB2	21	conferida	mg_c3_ending_state
+C3CFC7	21	conferida	mg_c3_ending_state
+C3CFDC	9	conferida	mg_c3_ending_state
+C3CFE5	19	conferida	mg_c3_task
+C3CFF8	4	conferida	mg_c3_task[CFF8]
+C3D000	11	conferida	mg_c3_task
+C3D00B	13	conferida	mg_c3_ending
+C3D0A8	40	conferida	mg_c3_task[D0A8]
+C3D0D0	34	conferida	mg_c3_task
+C3D0F2	28	conferida	mg_c3_task[D0F2]
+C3D10E	20	conferida	mg_c3_ending
+C3D127	29	conferida	mg_c3_task
+C3D144	24	conferida	mg_c3_ending_state
+C3D15C	23	conferida	mg_c3_ending_state
+C3D173	67	conferida	mg_c3_ending_state
+C3D1B6	22	conferida	mg_c3_task[D1B6]
+C3D1CC	4	conferida	mg_c3_task[D1CC]
+C3D1D4	15	conferida	mg_c3_task
+C3D1E3	26	conferida	mg_c3_task
+C3D1FD	4	conferida	mg_c3_task[D1FD]
+C3D205	10	conferida	mg_c3_task
+C3D20F	22	conferida	mg_c3_task
+C3D225	26	conferida	mg_c3_ending_state
+C3D23F	4	conferida	mg_c3_task[D23F]
+C3D247	28	conferida	mg_c3_task
 C3D263	61	conferida	mg_c3_send_mode7
-C3D2A0	9	falta	
-C3D2A9	143	falta	
-C3D338	19	falta	
-C3D34B	31	falta	
-C3D36F	29	falta	
-C3D38C	27	falta	
-C3D3AE	27	falta	
-C3D3E6	38	falta	
-C3D40C	30	falta	
-C3D42A	15	falta	
-C3D439	94	falta	
-C3D497	56	falta	
-C3D4D3	69	falta	
-C3D518	10	falta	
-C3D522	33	falta	
-C3D543	15	falta	
-C3D552	16	falta	
-C3D562	17	falta	
-C3D573	12	falta	
-C3D57F	3	falta	
-C3D582	25	falta	
-C3D59B	15	falta	
-C3D5AA	33	falta	
-C3D5CB	15	falta	
-C3D5DA	33	falta	
-C3D5FB	15	falta	
-C3D60A	27	falta	
-C3D625	15	falta	
-C3D634	24	falta	
-C3D64C	24	falta	
-C3D664	7	falta	
-C3D66B	5	falta	
-C3D670	5	falta	
-C3D675	5	falta	
-C3D67A	5	falta	
-C3D67F	7	falta	
-C3D686	7	falta	
-C3D68D	7	falta	
-C3D694	29	falta	
-C3D6B1	29	falta	
-C3D6CE	8	falta	
-C3D6D6	24	falta	
-C3D6EE	22	falta	
-C3D706	25	falta	
-C3D723	42	falta	
-C3D74F	98	falta	
-C3D7B9	18	falta	
-C3D7CB	78	falta	
-C3D819	48	falta	
-C3D849	78	falta	
-C3D897	78	falta	
-C3D8E5	78	falta	
-C3D933	58	falta	
-C3D96D	22	falta	
-C3D983	22	falta	
-C3D999	22	falta	
-C3D9AF	22	falta	
-C3D9C5	22	falta	
-C3D9DB	11	falta	
-C3D9E6	11	falta	
-C3D9F1	9	falta	
-C3D9FA	9	falta	
-C3DA03	11	falta	
-C3DA0E	11	falta	
-C3DA19	11	falta	
-C3DA24	11	falta	
-C3DA2F	11	falta	
-C3DA3A	11	falta	
-C3DA45	11	falta	
-C3DA50	11	falta	
-C3DA5B	11	falta	
-C3DA66	11	falta	
-C3DA71	11	falta	
-C3DA7C	11	falta	
-C3DA87	11	falta	
-C3DA92	11	falta	
-C3DA9D	11	falta	
-C3DAA8	11	falta	
-C3DAB3	11	falta	
-C3DABE	11	falta	
-C3DAC9	11	falta	
-C3DAD4	11	falta	
-C3DADF	11	falta	
-C3DAEA	11	falta	
-C3DAF5	11	falta	
-C3DB00	11	falta	
-C3DB0B	11	falta	
-C3DB16	11	falta	
-C3DB21	11	falta	
-C3DB2C	11	falta	
-C3DB37	11	falta	
-C3DB42	11	falta	
-C3DB4D	11	falta	
-C3DB58	11	falta	
-C3DB63	11	falta	
-C3DB6E	11	falta	
-C3DB79	11	falta	
-C3DB84	11	falta	
-C3DB8F	11	falta	
-C3DB9A	11	falta	
-C3DBA5	31	falta	
-C3DBC8	28	falta	
-C3DBE8	28	falta	
-C3DC08	6	falta	
-C3DC0E	6	falta	
-C3DC14	48	falta	
-C3DC44	4	falta	
-C3DC4C	112	falta	
-C3DCBC	21	falta	
-C3DCD1	47	falta	
-C3DD02	33	falta	
-C3DD25	12	falta	
-C3DD31	48	falta	
-C3DD61	18	falta	
-C3DD73	19	falta	
-C3DD86	49	falta	
-C3DDB9	23	falta	
-C3DDD2	153	falta	
-C3DE76	4	falta	
-C3DE7A	10	falta	
-C3DE84	4	falta	
-C3DE8C	8	falta	
-C3DE94	23	falta	
-C3DEAB	4	falta	
-C3DEB3	8	falta	
-C3DEBB	5	falta	
-C3DEC0	29	falta	
-C3DEDD	14	falta	
-C3DEFD	53	falta	
-C3DF32	25	falta	
-C3DF4B	20	falta	
-C3DF5F	84	falta	
-C3DFB3	58	falta	
-C3DFED	21	falta	
-C3E002	32	falta	
-C3E022	107	falta	
-C3E08F	9	falta	
-C3E098	33	falta	
-C3E0B9	106	falta	
-C3E123	26	falta	
-C3E13D	8	falta	
-C3E145	38	falta	
-C3E16B	39	falta	
-C3E192	77	falta	
-C3E1DF	39	falta	
-C3E206	39	falta	
-C3E22D	20	falta	
-C3E241	20	falta	
-C3E255	20	falta	
-C3E269	5	falta	
-C3E28A	20	falta	
-C3E29E	20	falta	
-C3E468	20	falta	
-C3E49F	4	falta	
-C3E4AB	15	falta	
-C3E4BA	37	falta	
-C3E4DF	27	falta	
-C3E839	6	falta	
-C3E83F	6	falta	
-C3E845	6	falta	
-C3E84B	7	falta	
-C3E852	4	falta	
-C3E85A	11	falta	
-C3E865	50	falta	
-C3E897	45	falta	
-C3E8C4	31	falta	
-C3E8E3	151	falta	
-C3E97A	26	falta	
-C3E994	31	falta	
-C3E9B3	31	falta	
-C3E9D2	18	falta	
-C3E9E4	31	falta	
-C3EA03	33	falta	
-C3EA24	68	falta	
-C3EA68	4	falta	
-C3EA6C	7	falta	
-C3EA73	9	falta	
-C3EA7C	121	falta	
-C3EAF5	7	falta	
-C3EAFC	4	falta	
-C3EB10	37	falta	
-C3EB35	41	falta	
-C3EB5E	29	falta	
-C3EB7B	28	falta	
-C3EB97	5	falta	
-C3EB9C	13	falta	
-C3EBA9	39	falta	
-C3EBD0	5	falta	
-C3EBD5	27	falta	
-C3EBF0	52	falta	
-C3EC24	9	falta	
-C3EC2D	9	falta	
-C3EC36	9	falta	
-C3EC3F	9	falta	
-C3EC48	4	falta	
-C3EC50	23	falta	
-C3EC67	71	falta	
-C3ECAE	4	falta	
-C3ECB6	23	falta	
-C3ECCD	71	falta	
-C3ED14	4	falta	
-C3ED1C	13	falta	
-C3ED29	16	falta	
-C3ED39	4	falta	
-C3ED41	44	falta	
-C3ED6D	18	falta	
-C3ED7F	21	falta	
-C3ED94	21	falta	
-C3EDA9	21	falta	
-C3EDBE	15	falta	
-C3EDCD	53	falta	
-C3EE04	4	falta	
-C3EE0E	10	falta	
-C3EE18	4	falta	
-C3EE1C	53	falta	
-C3EE59	27	falta	
-C3EE74	28	falta	
-C3EE90	128	falta	
-C3EF10	17	falta	
-C3EF21	39	falta	
-C3EF48	32	falta	
-C3EF68	19	falta	
-C3EF7E	9	falta	
-C3EF87	27	falta	
-C3EFA2	19	falta	
-C3EFB8	19	falta	
-C3EFCE	19	falta	
-C3EFE4	19	falta	
-C3EFFA	16	falta	
-C3F00D	19	falta	
-C3F023	16	falta	
-C3F036	32	falta	
-C3F056	28	falta	
-C3F072	28	falta	
+C3D2A0	9	conferida	mg_c3_ending_state
+C3D2A9	143	conferida	mg_c3_task[D2A9]
+C3D338	19	conferida	mg_c3_task
+C3D34B	31	conferida	mg_c3_ending_state
+C3D36F	29	conferida	mg_c3_ending_state
+C3D38C	27	conferida	mg_c3_ending_state
+C3D3AE	27	sem uso	
+C3D3E6	38	conferida	mg_c3_ending_state
+C3D40C	30	conferida	mg_c3_scenery_first
+C3D42A	15	conferida	mg_c3_scenery_first
+C3D439	94	conferida	mg_c3_ending_letters
+C3D497	56	conferida	mg_c3_ending_font
+C3D4D3	69	conferida	mg_c3_airship_art
+C3D518	10	conferida	mg_c3_airship_art
+C3D522	33	conferida	mg_c3_scenery_clouds
+C3D543	15	conferida	mg_c3_scenery_clouds
+C3D552	16	conferida	mg_c3_scenery_above
+C3D562	17	conferida	mg_c3_scenery_above
+C3D573	12	conferida	mg_c3_scenery_ruined
+C3D57F	3	conferida	mg_c3_scenery_opening
+C3D582	25	conferida	mg_c3_scenery_opening
+C3D59B	15	conferida	mg_c3_scenery_opening
+C3D5AA	33	conferida	mg_c3_scenery_sea
+C3D5CB	15	conferida	mg_c3_scenery_sea
+C3D5DA	33	conferida	mg_c3_scenery_world
+C3D5FB	15	conferida	mg_c3_scenery_world
+C3D60A	27	conferida	mg_c3_scenery_above
+C3D625	15	conferida	mg_c3_scenery_above
+C3D634	24	conferida	mg_c3_scenery_above
+C3D64C	24	conferida	mg_c3_scenery_above
+C3D664	7	conferida	mg_c3_scenery_opening
+C3D66B	5	conferida	mg_c3_scenery_above
+C3D670	5	conferida	mg_c3_scenery_above
+C3D675	5	conferida	mg_c3_scenery_above
+C3D67A	5	conferida	mg_c3_scenery_above
+C3D67F	7	conferida	mg_c3_scenery_sea
+C3D686	7	conferida	mg_c3_scenery_clouds
+C3D68D	7	conferida	mg_c3_scenery_first
+C3D694	29	conferida	mg_c3_floor_world
+C3D6B1	29	conferida	mg_c3_floor_land
+C3D6CE	8	conferida	mg_c3_floor_world
+C3D6D6	24	conferida	mg_c3_scenery_clouds
+C3D6EE	22	conferida	mg_c3_floor_world
+C3D706	25	conferida	mg_c3_floor_map
+C3D723	42	conferida	mg_c3_floor_square
+C3D74F	98	conferida	mg_c3_floor_tiles
+C3D7B9	18	conferida	mg_c3_task[D7B9]
+C3D7CB	78	conferida	mg_c3_task[D7CB]
+C3D819	48	conferida	mg_c3_task[D819]
+C3D849	78	conferida	mg_c3_task[D849]
+C3D897	78	conferida	mg_c3_task[D897]
+C3D8E5	78	conferida	mg_c3_task[D8E5]
+C3D933	58	conferida	mg_c3_task[D933]
+C3D96D	22	conferida	mg_c3_ending_state
+C3D983	22	conferida	mg_c3_ending_state
+C3D999	22	conferida	mg_c3_ending_state
+C3D9AF	22	conferida	mg_c3_ending_state
+C3D9C5	22	conferida	mg_c3_ending_state
+C3D9DB	11	conferida	mg_c3_ending_state
+C3D9E6	11	conferida	mg_c3_ending_state
+C3D9F1	9	conferida	mg_c3_ending_state
+C3D9FA	9	conferida	mg_c3_ending_state
+C3DA03	11	conferida	mg_c3_task
+C3DA0E	11	conferida	mg_c3_task
+C3DA19	11	conferida	mg_c3_task
+C3DA24	11	conferida	mg_c3_task
+C3DA2F	11	conferida	mg_c3_task
+C3DA3A	11	conferida	mg_c3_task
+C3DA45	11	conferida	mg_c3_task
+C3DA50	11	conferida	mg_c3_task
+C3DA5B	11	conferida	mg_c3_task
+C3DA66	11	conferida	mg_c3_task
+C3DA71	11	conferida	mg_c3_task
+C3DA7C	11	conferida	mg_c3_task
+C3DA87	11	conferida	mg_c3_task
+C3DA92	11	conferida	mg_c3_task
+C3DA9D	11	conferida	mg_c3_task
+C3DAA8	11	conferida	mg_c3_task
+C3DAB3	11	conferida	mg_c3_task
+C3DABE	11	conferida	mg_c3_task
+C3DAC9	11	conferida	mg_c3_task
+C3DAD4	11	conferida	mg_c3_task
+C3DADF	11	conferida	mg_c3_task
+C3DAEA	11	conferida	mg_c3_task
+C3DAF5	11	conferida	mg_c3_task
+C3DB00	11	conferida	mg_c3_task
+C3DB0B	11	conferida	mg_c3_task
+C3DB16	11	conferida	mg_c3_task
+C3DB21	11	conferida	mg_c3_task
+C3DB2C	11	conferida	mg_c3_task
+C3DB37	11	conferida	mg_c3_task
+C3DB42	11	conferida	mg_c3_task
+C3DB4D	11	conferida	mg_c3_task
+C3DB58	11	conferida	mg_c3_task
+C3DB63	11	conferida	mg_c3_task
+C3DB6E	11	conferida	mg_c3_task
+C3DB79	11	conferida	mg_c3_task
+C3DB84	11	conferida	mg_c3_task
+C3DB8F	11	conferida	mg_c3_task
+C3DB9A	11	conferida	mg_c3_task
+C3DBA5	31	conferida	mg_c3_task
+C3DBC8	28	conferida	mg_c3_ending_state
+C3DBE8	28	conferida	mg_c3_ending_state
+C3DC08	6	conferida	mg_c3_ending_state
+C3DC0E	6	conferida	mg_c3_ending_state
+C3DC14	48	conferida	mg_c3_credit_add
+C3DC44	4	conferida	mg_c3_task[DC44]
+C3DC4C	112	conferida	mg_c3_task
+C3DCBC	21	conferida	mg_c3_text_sprites[00]
+C3DCD1	47	conferida	mg_c3_text_sprites[80]
+C3DD02	33	conferida	mg_c3_text_sprites
+C3DD25	12	conferida	mg_c3_text_sprites
+C3DD31	48	conferida	mg_c3_text_sprites
+C3DD61	18	conferida	mg_c3_floor_world
+C3DD73	19	conferida	mg_c3_ending
+C3DD86	49	conferida	mg_c3_ending_signs
+C3DDB9	23	conferida	mg_c3_airship_art
+C3DDD2	153	conferida	mg_c3_view_build
+C3DE76	4	conferida	mg_c3_view_build
+C3DE7A	10	conferida	mg_c3_view_build
+C3DE84	4	conferida	mg_c3_task[DE84]
+C3DE8C	8	conferida	mg_c3_task
+C3DE94	23	conferida	mg_c3_task
+C3DEAB	4	conferida	mg_c3_task[DEAB]
+C3DEB3	8	conferida	mg_c3_task
+C3DEBB	5	conferida	mg_c3_task
+C3DEC0	29	conferida	mg_c3_object_move
+C3DEDD	14	conferida	mg_c3_task[DEDD]
+C3DEFD	53	conferida	mg_c3_task
+C3DF32	25	conferida	mg_c3_task
+C3DF4B	20	conferida	mg_c3_task
+C3DF5F	84	conferida	mg_c3_ending_name
+C3DFB3	58	conferida	mg_c3_ending_name
+C3DFED	21	conferida	mg_c3_ending_state
+C3E002	32	conferida	mg_c3_task[E002]
+C3E022	107	conferida	mg_c3_ending_state
+C3E08F	9	conferida	mg_c3_ending_state
+C3E098	33	conferida	mg_c3_ending_state
+C3E0B9	106	conferida	mg_c3_ending_state
+C3E123	26	conferida	mg_c3_ending_state
+C3E13D	8	conferida	mg_c3_ending_state
+C3E145	38	conferida	mg_c3_ending_state
+C3E16B	39	conferida	mg_c3_ending_state
+C3E192	77	conferida	mg_c3_ending_state
+C3E1DF	39	conferida	mg_c3_ending_state
+C3E206	39	conferida	mg_c3_ending_state
+C3E22D	20	conferida	mg_c3_ending_state
+C3E241	20	conferida	mg_c3_ending_state
+C3E255	20	conferida	mg_c3_ending_state
+C3E269	5	conferida	mg_c3_ending_state
+C3E28A	20	conferida	mg_c3_ending_state
+C3E29E	20	conferida	mg_c3_ending
+C3E468	20	conferida	mg_c3_ending_state
+C3E49F	4	conferida	mg_c3_task[E49F]
+C3E4AB	15	conferida	mg_c3_task
+C3E4BA	37	conferida	mg_c3_task
+C3E4DF	27	conferida	mg_c3_ending
+C3E839	6	conferida	mg_c3_ending_state
+C3E83F	6	conferida	mg_c3_ending_state
+C3E845	6	conferida	mg_c3_ending_state
+C3E84B	7	conferida	mg_c3_ending_state
+C3E852	4	conferida	mg_c3_task[E852]
+C3E85A	11	conferida	mg_c3_task
+C3E865	50	conferida	mg_c3_task
+C3E897	45	conferida	mg_c3_ending_state
+C3E8C4	31	conferida	mg_c3_ending_state
+C3E8E3	151	conferida	mg_c3_ending_state
+C3E97A	26	conferida	mg_c3_ending_state
+C3E994	31	conferida	mg_c3_ending_state
+C3E9B3	31	conferida	mg_c3_ending_state
+C3E9D2	18	conferida	mg_c3_ending_state
+C3E9E4	31	conferida	mg_c3_ending_state
+C3EA03	33	conferida	mg_c3_ending_state
+C3EA24	68	conferida	mg_c3_ending_state
+C3EA68	4	conferida	mg_c3_ending_state
+C3EA6C	7	conferida	mg_c3_ending_state
+C3EA73	9	conferida	mg_c3_ending_state
+C3EA7C	121	conferida	mg_c3_ending_state
+C3EAF5	7	conferida	mg_c3_ending_state
+C3EAFC	4	conferida	mg_c3_task[EAFC]
+C3EB10	37	conferida	mg_c3_task
+C3EB35	41	conferida	mg_c3_task
+C3EB5E	29	conferida	mg_c3_task
+C3EB7B	28	conferida	mg_c3_task
+C3EB97	5	conferida	mg_c3_task
+C3EB9C	13	conferida	mg_c3_task
+C3EBA9	39	conferida	mg_c3_task
+C3EBD0	5	conferida	mg_c3_task
+C3EBD5	27	conferida	mg_c3_task
+C3EBF0	52	conferida	mg_c3_ending
+C3EC24	9	conferida	mg_c3_ending_state
+C3EC2D	9	conferida	mg_c3_ending_state
+C3EC36	9	conferida	mg_c3_ending_state
+C3EC3F	9	conferida	mg_c3_task
+C3EC48	4	conferida	mg_c3_task[EC48]
+C3EC50	23	conferida	mg_c3_task
+C3EC67	71	conferida	mg_c3_task
+C3ECAE	4	conferida	mg_c3_task[ECAE]
+C3ECB6	23	conferida	mg_c3_task
+C3ECCD	71	conferida	mg_c3_task
+C3ED14	4	conferida	mg_c3_task[ED14]
+C3ED1C	13	conferida	mg_c3_task
+C3ED29	16	conferida	mg_c3_task
+C3ED39	4	conferida	mg_c3_task[ED39]
+C3ED41	44	conferida	mg_c3_task
+C3ED6D	18	conferida	mg_c3_task
+C3ED7F	21	conferida	mg_c3_ending_state
+C3ED94	21	conferida	mg_c3_ending_state
+C3EDA9	21	conferida	mg_c3_ending_state
+C3EDBE	15	conferida	mg_c3_ending_state
+C3EDCD	53	conferida	mg_c3_tiles_copy
+C3EE04	4	conferida	mg_c3_task[EE04]
+C3EE0E	10	conferida	mg_c3_task
+C3EE18	4	conferida	mg_c3_task
+C3EE1C	53	conferida	mg_c3_task
+C3EE59	27	conferida	mg_c3_task
+C3EE74	28	conferida	mg_c3_ending_state
+C3EE90	128	conferida	mg_c3_ending_state
+C3EF10	17	conferida	mg_c3_ending_state
+C3EF21	39	conferida	mg_c3_ending_state
+C3EF48	32	conferida	mg_c3_ending_state
+C3EF68	19	conferida	mg_c3_ending_state
+C3EF7E	9	conferida	mg_c3_ending_state
+C3EF87	27	conferida	mg_c3_ending_state
+C3EFA2	19	conferida	mg_c3_ending_state
+C3EFB8	19	conferida	mg_c3_ending_state
+C3EFCE	19	conferida	mg_c3_ending_state
+C3EFE4	19	conferida	mg_c3_ending_state
+C3EFFA	16	conferida	mg_c3_ending_state
+C3F00D	19	conferida	mg_c3_ending_state
+C3F023	16	conferida	mg_c3_ending_state
+C3F036	32	conferida	mg_c3_ending_state
+C3F056	28	conferida	mg_c3_ending_state
+C3F072	28	conferida	mg_c3_ending_state
 C50000	4	falta	
 C50004	4	parcial	magitek_hw.h
 C50008	4	falta	
