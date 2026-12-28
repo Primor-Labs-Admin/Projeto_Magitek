@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "arvore.h"
 #include "batalha.h"
 #include "conversa.h"
 #include "loja.h"
@@ -455,6 +456,7 @@ static void um_quadro(uint32_t jogador) {
   menu_depois(brilho);
   loja_depois(brilho);
   batalha_depois(jogo);
+  if (arvore_subiu(recado, sizeof recado)) recado_t = 300;
   static int conta;
   if (++conta % 30 == 0) confere_save();
 }
