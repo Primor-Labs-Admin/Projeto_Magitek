@@ -355,6 +355,78 @@ def ficha(k):
 def pecas(k): ficha(k); k.x = k.w[0x7AEA] | k.w[0x7AEB] << 8
 
 
+def peca(k):
+    """Uma peca de golpe no meio do roteiro: $5B aponta para um trecho dos roteiros, $7AF6 para a peca."""
+    luta(k); r, w = k.r, k.w; a = 16 * r.randrange(80); par(w, 0x7AF6, a); w[0x5D] = 0xD0; w[0x18] = r.randrange(3)
+    quem = lambda: r.choice((r.randrange(4), 0x84 + r.randrange(6)))
+    w[0x6A38 + a], w[0x6A39 + a], w[0x6A36 + a] = quem(), quem(), r.randrange(40); w[0x6F87 + a] = r.choice((0, 0x40, 0x40, 1)); w[0x6F88 + a] = r.randrange(2)
+    for e in (0x6F7E, 0x6F80, 0x6F82, 0x6F84, 0x6A3A, 0x6A3C): par(w, e + a, r.choice((r.randrange(256), r.randrange(256), r.randrange(65520, 65800) & 65535)))
+    for e in (0x74D9, 0x74DC, 0x74CE, 0x74D0): par(w, e + a, r.choice((r.randrange(256), r.randrange(65536), r.randrange(300))))
+    for i in range(4): w[0x7B10 + i] = r.randrange(2); w[0x61AE + i] = r.choice((0, 1, 1, 2)); [par(w, e + 32 * i, r.randrange(-20, 280) & 65535) for e in (0x61B7, 0x61B9, 0x61C5, 0x61C7, 0x61D4)]
+    w[0x7AF9] = 0; w[0x60AF] = r.choice((1, 5, 15, 16, 255)); w[0x64BA] = r.randrange(2); w[0xEBFA] = r.randrange(2); w[0x6F8B + a] = r.choice((0, 1, r.randrange(256))); w[0x6F8D + a] = r.choice((1, 1, r.randrange(256))); w[0x6F8C + a] = r.randrange(16)
+    for i in range(16): w[0x6085 + i] = r.choice((0, 0, r.randrange(16)))
+    if r.random() < .3:
+        for x in range(0, 0x550, 16): w[0x6A2E + x] = 0
+    w[0x961B] = r.randrange(9); w[0x9613] = r.choice((0, r.randrange(256), r.randrange(256))); w[0x9614], w[0x9615] = r.randrange(256), r.choice((r.randrange(256), r.randrange(128))); par(w, 0x26, r.randrange(1, 256)); w[0x25] = 0
+    while 1:
+        o = r.randrange(0x100, 0xFF00); c = k.rom[0x100000 + o:0x100000 + o + 4]
+        if k.t["end"] in (0xC1F1E5, 0xC1F21D) and c[0] & 15 < 2 or k.t["end"] in (0xC1DD42, 0xC1DD8D, 0xC1E15D, 0xC1E1B3) and not c[0]: continue
+        break
+    par(w, 0x5B, o)
+    if k.t["end"] == 0xC1F94E: w[0x10] = r.randrange(256)
+    if k.t["end"] == 0xC2DA6D: w[0x6154], w[0x6156] = r.randrange(256), r.randrange(128); [w.__setitem__(0x615B + i, 128 + r.randrange(-127, 128)) for i in range(6)]
+
+
+def na_peca(k): peca(k); k.x = le(k.w, 0x7AF6)
+
+
+def proprio(k):
+    """Um comando proprio de um golpe: os contadores que ele usa tem valores possiveis."""
+    r, w = k.r, k.w
+    if k.t["end"] in (0xC1CBD1, 0xC1D6E5, 0xC2C194):                          # estes esperam alguns quadros
+        golpe(k); a = 16 * r.randrange(80); par(w, 0x7AF6, a); w[0x5D] = 0xD0; w[0x6A39 + a] = r.choice((0x84, 0x85, 0x89, r.randrange(4)))
+    else: peca(k)
+    k.y = 1
+    for i in range(10): w[0x7A21 + 4 * i] = r.choice((i, r.randrange(10)))
+    par(w, 0xE9D0, r.randrange(1, 151)); par(w, 0x0E, r.randrange(65536)); w[0xEBFB:0xEC0B] = bytes(r.randrange(8) for _ in range(16)); w[0x616A] &= 15; par(w, 0xECB6, 2 * r.randrange(6)); w[0x64DD] = 0
+    for i in range(6): par(w, 0x8027 + 2 * i, r.randrange(256))
+    for i in range(4): par(w, 0x8043 + 2 * i, r.randrange(256)); w[0x2EC6 + 32 * i] = r.randrange(14)
+    for e in (0x44F5, 0x4475):
+        for x in range(0, 128, 4): par(w, e + x, r.choice((0, r.randrange(65536))))
+    fim = k.t["end"]; a = le(w, 0x7AF6)
+    if fim in (0xC2C171,): w[0xE9ED] = 0
+    while 1:
+        o = r.randrange(0x100, 0xFF00); c = k.rom[0x100000 + o:0x100000 + o + 6]
+        if fim == 0xC1CD12 and c[1] > 0x4C or fim == 0xC1CA65 and not c[2] or fim in (0xC2C0B9, 0xC2C136, 0xC2C2B7) and c[1] > 20 or fim == 0xC2C194 and c[1] > 55 or fim == 0xC2C136 and c[2] > 13: continue
+        break
+    par(w, 0x5B, o); k.v = r.choice((*range(10), 0x84, 0x86))
+    if fim in (0xC1CC3F, 0xC1D6BD):                                           # estes redesenham o aliado
+        for i in range(4): w[0x2EAE + 32 * i] = r.randrange(22); w[0x7B6C + i] = r.randrange(22)
+    if fim == 0xC1D7C4: par(w, 0x74DC + a, r.randrange(400)); par(w, 0x74D9 + a, r.randrange(400))
+
+
+def partida(k):
+    """As oitenta pecas de um golpe ja montadas, uma formacao que existe e os alvos do golpe."""
+    golpe(k); r, w = k.r, k.w; vez = lambda *v: r.choice(v); w[0x2000] = r.randrange(13)
+    for i in range(6): par(w, 0x2001 + 2 * i, vez(0xFFFF, r.randrange(416), r.randrange(416))); w[0x62C2 + i] = vez(0, 0, 0, 1); w[0x812F + 2 * i], w[0x8130 + 2 * i] = r.randrange(1, 17), r.randrange(1, 17); w[0x80DB + 2 * i] = 2 * r.randrange(3); par(w, 0x8027 + 2 * i, r.randrange(256)); par(w, 0x80C3 + 2 * i, 8 * r.randrange(16)); par(w, 0x80CF + 2 * i, 8 * r.randrange(16))
+    for i in range(4): par(w, 0x8043 + 2 * i, r.randrange(256)); w[0x2EC6 + 32 * i] = vez(13, r.randrange(14))
+    alvo = vez((1 << r.randrange(4), 0), (0, 1 << r.randrange(6)), (r.randrange(16), r.randrange(64)), (0, r.randrange(64)))
+    w[0x613D], w[0x613E] = alvo; p = le(w, 0x78); w[p + 14], w[p + 15] = alvo
+    for e in (0x607E, 0x6080): w[e], w[e + 1] = vez((0, 0), alvo, (r.randrange(16), r.randrange(64)))
+    for x in range(0, 0x550, 16): w[0x6A2E + x] = r.randrange(2); w[0x6A38 + x], w[0x6A39 + x] = vez(r.randrange(4), 0x84 + r.randrange(6)), vez(r.randrange(4), 0x84 + r.randrange(6))
+    w[0xE9E7] = r.randrange(5); w[0x961B] = r.randrange(9); w[0x26] = r.randrange(16); w[0x25] = 0; k.v = r.randrange(16); w[0x99] = w[0x2F47] = 0                 # ninguem do outro lado: o lugar 5 e mesmo de um inimigo
+    if not (w[0x201D] & w[0x61AC] & w[0x61AD] & 15): w[0x201D] = w[0x61AC] = w[0x61AD] = 0xFF
+    if k.t["k"] == 0x2F: i = r.randrange(6); w[(le(w, 0x76) + 3) & 65535] = i; par(w, 0x2001 + 2 * i, r.randrange(416))
+    if k.t["k"] in (0x06, 0x62):                                              # so existem com um inimigo no papel principal
+        i = r.randrange(6); w[0x2C6E], w[0x2C6F] = 0x80, 4 + i; w[p], w[p + 1], w[p + 14], w[p + 15] = 0x80, 4 + i, 0, 1 << i; w[0x613D], w[0x613E] = 0, 1 << i; w[0x62D1] = 0
+
+
+def inimigo_so(k): partida(k); k.v = 0x84 + k.r.randrange(6)
+def grande(k): partida(k); k.x = 2 * k.r.randrange(416); par(k.w, 0x6169, k.x)
+def pontos(k): partida(k); k.w[0x14] = k.r.randrange(1, 64); k.x = k.r.randrange(0x2000, 0xB000); k.v = 0x7E
+def alvo_so(k): partida(k); k.x = 0x180 + k.r.randrange(0x1D)
+
+
 def registra(K):
     def R(e, f, args="w", prep=luta, larg="80", db=0x7E, **o): K.rotina(0xC10000 | e, f, args, larg=larg, prep=com(prep, a=0), db=db, **o)
     alto = dict(larg="00"); c8 = dict(ret=K.U, saida=K.A8)
@@ -463,3 +535,71 @@ def registra(K):
     X(0xAB67, "targets_take", "w"); X(0xAAAD, "part_owner", "w", ret=K.B, saida=K.A8, vezes=1000); X(0xBC89, "actor_find", "w", vezes=1000); X(0xBCA6, "target_find", "w", vezes=1000); X(0x9F1C, "mirror_actor", "w", vezes=1000); X(0x9F12, "mirror_target", "w", vezes=1000); X(0xA771, "allies_marked", "w", vezes=1000)
     X(0xA18B, "sheet_find", "wro", ficha); X(0xA1B1, "sheet_tiles_sprites", "wro", pecas); X(0xA1E0, "sheet_tiles_back", "wro", pecas); X(0xA1CF, "sheet_tiles_front", "wro", pecas); X(0xA0C6, "sheet_sprites", prep=ficha); X(0xA0B5, "blow_sprites", prep=ficha); X(0xA080, "common_sprites", "wrv", com(golpe, v=lambda k: k.r.randrange(6))); X(0xA0AC, "common_sprites_both")
     R(0x9ECA, "map_back_clear"); R(0x9EEE, "map_front_clear"); X(0x9F61, "blow_maps_back", "wrv", ficha); X(0x9F4A, "blow_maps_front", prep=ficha); X(0x9E3A, "blow_middle_back", "w", ficha); X(0x9E80, "blow_middle_front", "w", ficha); R(0x9C9E, "objects_clear"); X(0x9CB3, "blow_load", "wrv", vezes=300)
+    # magitek_c1j.c: os comandos do roteiro das pecas
+    for e, f in (
+        (0xDAE4, "sound"), (0xDAF9, "pose"), (0xDB23, "go"), (0xDB31, "go_mirror"), (0xDB64, "go_from"), (0xDB6C, "go_to"), (0xDB8F, "chase"), (0xDC55, "layer"), (0xDC66, "go_frame"), (0xDC81, "mosaic"), (0xDC9B, "shake"),
+        (0xDCD9, "orbit_flat"), (0xDCDF, "orbit"), (0xDD42, "foe_back"), (0xDD8D, "foe_jump"), (0xE15D, "ally_jump"), (0xE1B3, "ally_back"), (0xE25A, "line_own"), (0xE286, "line"), (0xE2C0, "show_target"), (0xE328, "show_actor"),
+        (0xE3A0, "triangle_move"), (0xE3EC, "triangle_end"), (0xE401, "triangle_start"), (0xE416, "triangle_set"), (0xE43A, "triangle"), (0xE4A2, "triangle_down"), (0xE509, "skip_absent"), (0xE528, "spiral"),
+        (0xE5C5, "target_priority"), (0xE5F0, "ally_priority"), (0xE5F9, "ally_orbit"), (0xE68D, "sway"), (0xE6CD, "quake"), (0xE707, "foe_flip"), (0xE722, "lines_shift"), (0xE73D, "order"), (0xE746, "all_priority"),
+        (0xE779, "trail"), (0xE798, "ally_shade"), (0xE7B1, "ally_side"), (0xE830, "chase_ally"), (0xE8FB, "go_count"), (0xE99F, "middle"), (0xE9EB, "release"), (0xEA05, "along_past"), (0xEA76, "return"), (0xEA85, "call"),
+        (0xEA98, "blend"), (0xEAA1, "map_flip"), (0xEBB2, "ground_lighter"), (0xEBBB, "ground_darker"), (0xEBC4, "ground_light"), (0xEBDA, "ground_dark"), (0xEBF0, "blow_lighter"), (0xEBF9, "blow_darker"), (0xEC02, "blow_light"),
+        (0xEC24, "blow_dark"), (0xEC46, "letters_darker"), (0xEC4F, "letters_lighter"), (0xEC58, "letters_light"), (0xEC6E, "letters_dark"), (0xEC84, "foes_lighter"), (0xEC8D, "foes_darker"), (0xEC96, "foes_light"),
+        (0xECAC, "foes_dark"), (0xECC2, "sprites_darker"), (0xECCB, "sprites_lighter"), (0xECD4, "sprites_light"), (0xECEA, "sprites_dark"), (0xED00, "allies_lighter"), (0xED09, "allies_darker"), (0xED12, "allies_light"),
+        (0xED4C, "allies_dark"), (0xED86, "waves"), (0xEE9C, "waves_set"), (0xEFA3, "layers_on"), (0xEFC8, "circle_move_side"), (0xF02F, "circle_end"), (0xF044, "circle_ally"), (0xF073, "circle_start"), (0xF088, "circle"),
+        (0xF094, "circle_move"), (0xF0EC, "circle_set"), (0xF1E5, "colors_up"), (0xF21D, "colors_down"), (0xF255, "layer_bits"), (0xF263, "move_from"), (0xF27A, "hide_from"), (0xF2A2, "move_to"), (0xF2B6, "flip_side"),
+        (0xF2E1, "flip"), (0xF2F1, "still"), (0xF30F, "hide"), (0xF31A, "hide_to"), (0xF33F, "target_pose"), (0xF347, "ally_pose"), (0xF377, "move"), (0xF476, "move_target"), (0xF491, "move_actor"), (0xF71D, "move_row"),
+        (0xF7B3, "wait"), (0xF7BC, "loop"), (0xF7CF, "loop_targets"), (0xF7E6, "loop_art"), (0xF7FC, "loop_alive"), (0xF82F, "loop_end"), (0xF84B, "loop_end_art"), (0xF86D, "end_set"), (0xF89D, "at_start"),
+        (0xF8B4, "start_other"), (0xF8E0, "aim_random"), (0xF980, "aim_back"), (0xF9E6, "aim"), (0xFA3D, "along_at"), (0xFA4B, "ally_go"), (0xFA90, "ally_come"), (0xFADB, "along_go"), (0xFB63, "boomerang"), (0xFBA8, "art"),
+        (0xFBD7, "boomerang_aim"), (0xFC37, "priority"), (0xFC40, "flip_target"),
+    ): R(e, "piece_" + f, "wr", peca, vezes=1000, passos=20000000)
+    R(0x6C67, "polar", "wrv", com(peca, a=lambda k: k.v)); R(0x6C91, "aim", "wr", peca); R(0xD868, "wave", "wrv", com(peca, a=lambda k: k.v)); R(0xEB35, "colors_light", prep=lambda k: (par(k.w, 0x10, 2 * k.r.randrange(0xC0)), par(k.w, 0x12, k.r.randrange(1, 65))))
+    K.rotina(0xC1FD00, "light_color", "wa", ret=K.U, saida=K.A16, larg="00", prep=lambda k: [par(k.w, 0x22 + 2 * i, k.r.randrange(32) << 5 * i) for i in range(3)])
+    R(0xDEFE, "line_away", prep=na_peca); R(0xDFA0, "line_toward", prep=na_peca); R(0xE1FC, "line_ends", prep=peca); R(0xE7BA, "turn_amount", prep=na_peca); R(0xE7E8, "ally_aim", "wr", peca); R(0xF9A2, "piece_ends_near", prep=peca); R(0xF94E, "point_near", prep=peca, ret=K.B, saida=K.A8)
+    for e, f in ((0xDCC8, "points_between"), (0xD8B1, "cut_clear")): K.rotina(0xC20000 | e, f, "w", larg="80", prep=com(peca, a=0))
+    for e, f, a in ((0xD8DD, "cut_circle", "wr"), (0xDA6D, "cut_triangle", "w")): K.rotina(0xC20000 | e, f, a, larg="80", prep=com(peca, a=0), vezes=1000)
+    # magitek_c1k.c: os comandos proprios de cada golpe
+    for e, f in (
+        (0xC9A5, "sound_hold"), (0xC9A9, "foe_behind"), (0xC9C1, "ground_still"), (0xC9C9, "at_target"), (0xC9F7, "sound_marked"), (0xCA09, "sound_middle"), (0xCA0F, "sound"), (0xCA24, "colors_ground_flash"), (0xCA29, "foe_back"),
+        (0xCA38, "foe_up"), (0xCA3D, "foes_shift"), (0xCA61, "sprites_tone_zero"), (0xCA65, "sprites_darker"), (0xCA9D, "foes_hide"), (0xCAA1, "target_flip"), (0xCAB8, "skip_present"), (0xCABD, "skip_last"),
+        (0xCAC2, "allies_left"), (0xCAC7, "allies_right"), (0xCACC, "sides_swap"), (0xCAD1, "swap_ends"), (0xCAD6, "lines_fan"), (0xCADB, "target_catch"), (0xCAE0, "target_drop"), (0xCAE5, "ride_near"), (0xCB1D, "art_ally"),
+        (0xCB34, "colors_allies_back"), (0xCB43, "front_lines_flat"), (0xCB48, "skip_side"), (0xCB4D, "art_send"), (0xCB51, "quake_grow"), (0xCB56, "ground_hold"), (0xCB5A, "map_clear"), (0xCB5D, "jump_alone"), (0xCB61, "drift"),
+        (0xCB6A, "pause_less"), (0xCB74, "target_mark"), (0xCBAC, "foot_down"), (0xCBB1, "foot_up"), (0xCBB6, "below_actor"), (0xCBC1, "below_target"), (0xCBD1, "summon"), (0xCBD6, "colors_summon_other"), (0xCBDB, "move_zero"),
+        (0xCBE0, "colors_foes_random"), (0xCBE5, "screen_small"), (0xCBF5, "ride_x"), (0xCC1A, "ride_y"), (0xCC3F, "actor_status"), (0xCC93, "bands_middle"), (0xCC98, "turn_shrink"), (0xCCDF, "bob"), (0xCD03, "rain_clear"),
+        (0xCD08, "rain_start"), (0xCD0D, "rain_step"), (0xCD12, "shutter"), (0xCD17, "circle_kind"), (0xCD1F, "port_window_front"), (0xCD28, "back_noise"), (0xCD72, "lines_fall"), (0xCDC4, "target_row"),
+        (0xCDDF, "target_row_step"), (0xCE29, "drift_small"), (0xCE62, "flash"), (0xCE9A, "front_noise"), (0xCEF0, "at_actor"), (0xCF15, "art_first"), (0xCF1C, "from_triangle"), (0xCF45, "triangle_here"),
+        (0xCF6A, "allies_present"), (0xCF7F, "colors_blow_random"), (0xCF8D, "foe_gone"), (0xCFAA, "mosaic"), (0xCFB9, "window_kind"), (0xCFC0, "port_window"), (0xCFCC, "copy_last"), (0xD00B, "lines_rise"), (0xD064, "port_turn"),
+        (0xD06D, "turn_add"), (0xD0D3, "screen_mode"), (0xD0E0, "wait_wall"), (0xD126, "lines_kind"), (0xD12E, "chase_start"), (0xD18A, "target_colors_back"), (0xD1B0, "target_colors"), (0xD1DE, "bands_level"),
+        (0xD1E6, "bands_blue"), (0xD24D, "screen_front"), (0xD256, "bands_none"), (0xD267, "foes_colors_same"), (0xD27A, "foes_colors_other"), (0xD28D, "colors_allies_copy"), (0xD2CC, "bands_rainbow_other"),
+        (0xD2D2, "bands_rainbow"), (0xD33E, "go_flip"), (0xD361, "swing_small"), (0xD365, "swing"), (0xD38E, "colors_actor"), (0xD3AF, "aim_near"), (0xD3E4, "at"), (0xD423, "go_side"), (0xD43C, "colors_ground"),
+        (0xD444, "colors_menu"), (0xD44C, "colors_blow"), (0xD454, "foes_dark_kind"), (0xD45C, "allies_priority"), (0xD48B, "foes_dark_wait"), (0xD493, "foes_dark_on"), (0xD49B, "front_lines_zero"), (0xD4AD, "back_lines_zero"),
+        (0xD4BE, "back_lines_up"), (0xD4F2, "back_lines_fold"), (0xD54E, "hide_back"), (0xD56B, "front_lines_up"), (0xD59F, "front_lines_fold"), (0xD5FC, "lines_circle"), (0xD62E, "rise"), (0xD677, "colors_summon"),
+        (0xD68E, "keep_zero"), (0xD698, "circle_here"), (0xD6BD, "target_status"), (0xD6E5, "target_imp"), (0xD727, "angle_random"), (0xD734, "angle_zero"), (0xD73E, "at_end"), (0xD753, "follow_first"), (0xD779, "aim_side"),
+        (0xD79D, "foe_place"), (0xD7C4, "far_end"), (0xD7E3, "orbit_open"), (0xD82B, "orbit_eight"), (0xD879, "behind"), (0xD8EB, "along"), (0xD8F2, "spiral_center"), (0xD907, "spiral_start"), (0xD938, "orbit_start"),
+        (0xD96E, "angles_random"), (0xD981, "side_keep"), (0xD995, "side_back"), (0xD9A9, "ally_home"), (0xD9BE, "end_ally"),
+    ): X(e, "own_" + f, "wr", proprio, vezes=30 if f in ("summon", "target_imp") else 1000)
+    for e, f in (
+        (0xC0B0, "magitek"), (0xC0B9, "person_mark"), (0xC0F2, "escape_no"), (0xC0F8, "ground_still"), (0xC115, "colors"), (0xC136, "person_art"), (0xC171, "music"), (0xC194, "ground"), (0xC1B3, "pose_ride"),
+        (0xC1D6, "end_shift"), (0xC247, "pose_walk"), (0xC26A, "place"), (0xC2B7, "end_person"), (0xC303, "end_kept"), (0xC31E, "place_keep"), (0xC339, "place_back"), (0xC362, "settle"), (0xC39B, "face"),
+    ): K.rotina(0xC20000 | e, "scene_" + f, "wr", larg="80", prep=com(proprio, a=0), vezes=10 if f == "ground" else 1000, passos=60000000)
+    R(0xC3FA, "figures_below", "wv", com(proprio, a=lambda k: k.v)); X(0x2469, "summon_load", "wr", vezes=20); X(0xBACA, "ground_fade_to", "wrv", com(golpe, v=lambda k: k.r.randrange(56)), vezes=10); R(0xD405, "battle_side", "w", proprio, ret=K.B, saida=K.A8); K.rotina(0xC2C0D2, "person_find", "wv", ret=K.B, saida=K.A8, larg="80", prep=com(proprio, a=lambda k: k.v))
+    # magitek_c1l.c
+    C = lambda e, f, args='w', prep=partida, **o: K.rotina(0xC20000 | e, f, args, larg='80', prep=com(prep, a=o.pop('a', 0)), passos=60000000, **o)
+    for e, n in (
+        (0xF836, 0x00), (0xF820, 0x01), (0xF82B, 0x02), (0xF7EF, 0x03), (0xF436, 0x04), (0xF812, 0x05), (0xF305, 0x06), (0xF2BF, 0x08), (0xF49C, 0x09), (0xF489, 0x0A), (0xF809, 0x0B), (0xF46B, 0x0C),
+        (0xE9D6, 0x0D), (0xF7C7, 0x0E), (0xF741, 0x0F), (0xF6ED, 0x11), (0xF4CA, 0x12), (0xF7A1, 0x13), (0xF630, 0x14), (0xF58D, 0x15), (0xF763, 0x16), (0xF6D5, 0x17), (0xF6A4, 0x18), (0xF77D, 0x19),
+        (0xF418, 0x1A), (0xF839, 0x1B), (0xF63E, 0x1C), (0xF8CA, 0x1D), (0xF392, 0x1E), (0xF35D, 0x1F), (0xF3B5, 0x20), (0xF60D, 0x21), (0xF5C1, 0x22), (0xF5A1, 0x23), (0xF2B9, 0x24), (0xF6C4, 0x25),
+        (0xF83C, 0x26), (0xF847, 0x27), (0xF65B, 0x28), (0xF351, 0x29), (0xF3E9, 0x2A), (0xF795, 0x2B), (0xF3D9, 0x2C), (0xF59E, 0x2D), (0xF5F8, 0x2E), (0xF5D2, 0x2F), (0xF5A4, 0x30), (0xF3FB, 0x31),
+        (0xF299, 0x32), (0xF289, 0x33), (0xF27B, 0x34), (0xF25D, 0x35), (0xF241, 0x36), (0xF231, 0x37), (0xF221, 0x38), (0xF211, 0x39), (0xF1FA, 0x3A), (0xF195, 0x3B), (0xF16B, 0x3C), (0xF14D, 0x3D),
+        (0xF129, 0x3E), (0xF119, 0x3F), (0xF109, 0x40), (0xF0F9, 0x41), (0xF0DD, 0x42), (0xF0C1, 0x43), (0xF08E, 0x44), (0xF070, 0x45), (0xF020, 0x46), (0xF00F, 0x47), (0xEFFE, 0x48), (0xEFE3, 0x49),
+        (0xEFD2, 0x4A), (0xEF7B, 0x4B), (0xEF67, 0x4C), (0xEF59, 0x4D), (0xEF4B, 0x4E), (0xEF48, 0x4F), (0xEF1F, 0x50), (0xEF1C, 0x51), (0xEF0A, 0x52), (0xEEF6, 0x53), (0xEEDE, 0x54), (0xEEBD, 0x55),
+        (0xEEAC, 0x56), (0xEEA7, 0x57), (0xEE99, 0x58), (0xEE30, 0x59), (0xEE8D, 0x5A), (0xEE76, 0x5B), (0xEE0C, 0x5C), (0xEDFD, 0x5D), (0xEDF5, 0x5E), (0xEDAC, 0x5F), (0xEDA3, 0x60), (0xED8E, 0x61),
+        (0xED6E, 0x62), (0xECF6, 0x63), (0xED62, 0x64), (0xEC52, 0x65), (0xEC4B, 0x66), (0xEC43, 0x67), (0xEC36, 0x68), (0xEC29, 0x69), (0xEC1C, 0x6A), (0xEBFE, 0x6B), (0xEBEE, 0x6C), (0xEBE1, 0x6D),
+        (0xEBC2, 0x6E), (0xEBBC, 0x6F), (0xEB97, 0x70), (0xEB91, 0x71), (0xEB2C, 0x72), (0xEB87, 0x73), (0xEB4F, 0x74), (0xEB35, 0x75), (0xEB1D, 0x76), (0xEACB, 0x77), (0xEABD, 0x78), (0xEAA7, 0x79),
+        (0xEA88, 0x7A), (0xEA71, 0x7B), (0xEA65, 0x7C), (0xEA43, 0x7D), (0xE9D7, 0x7E),
+    ): C(e, 'start', 'wrk', k=n, vezes=250)
+    X(0xAAA5, "target_now", "w", partida, vezes=1000)
+    C(0xC027, "art_dots", "wvo", pontos, vezes=40, a=lambda k: k.v)
+    C(0xFA4F, "cut_open"); C(0xFA70, "art_colors_back", "wr", grande); C(0xFA87, "art_colors_sprites", "wr", grande); C(0xF098, "pieces_from_target"); C(0xF1CA, "pieces_last_copy"); C(0xF02D, "turning_clear", vezes=40)
+    C(0xF322, "foe_alone", "wrv", inimigo_so, vezes=40, a=lambda k: k.v); C(0xF66F, "pieces_spread_fit", "wrv", a=lambda k: k.v)
+    for e, f in ((0x2400, "turning"), (0x240A, "turning_wide"), (0x2452, "back"), (0x2480, "sprites"), (0x24D1, "whole")): X(e, "art_" + f, "wro", alvo_so, vezes=29)
+    X(0xC3A7, "figures_below_line", "wo", numeros); X(0xC3F1, "figures_below_target", "w", partida); X(0xB07E, "foe_map_other_empty", "wr", partida); R(0xB10D, "map_other_clear", "wru", partida)

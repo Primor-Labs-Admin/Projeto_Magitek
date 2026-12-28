@@ -371,7 +371,7 @@ void mg_c1_status_update(uint8_t *w){
 void mg_c1_curtain_step(uint8_t *w){
     unsigned x, y, v = 0xe0;
     if(!w[0xe9f6]) return;
-    if((w[0xe9f9] & 15) != 15) w[0xe9f9]++;
+    if((w[0xe9f9] & 15) != 15) w[0xe9f9] = (uint8_t)((w[0xe9f9] & 15) + 1);
     y = 2 * w[0xe9f7] & 0xff;
     x = 2 * w[0xe9f8] & 0xff;
     do{

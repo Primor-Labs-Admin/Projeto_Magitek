@@ -630,8 +630,8 @@ C11ABF	59	conferida	mg_c1_digits_8
 C11AFC	47	conferida	mg_c1_digit_next
 C11B2B	90	conferida	mg_c1_digits_4
 C11B85	66	conferida	mg_c1_pad_read
-C11BC7	5	falta	
-C11BCC	5	falta	
+C11BC7	5	conferida	mg_c1_piece_circle
+C11BCC	5	conferida	mg_c1_piece_triangle
 C11BD1	11	conferida	mg_c1_ground_change_under
 C11BDC	3	conferida	mg_c1_ground_change
 C11BDF	3	conferida	mg_c1_ground_change_half
@@ -674,10 +674,10 @@ C1240A	70	falta
 C12452	4	falta	
 C12456	6	falta	
 C1245C	13	falta	
-C12469	23	falta	
+C12469	23	conferida	mg_c1_summon_load
 C12480	4	falta	
 C12484	19	falta	
-C12497	14	falta	
+C12497	14	conferida	mg_c1_summon_load
 C124A5	4	falta	
 C124A9	40	falta	
 C124D1	20	falta	
@@ -685,7 +685,7 @@ C124E5	16	conferida	mg_c1_foe_shape_alone
 C124F5	116	conferida	mg_c1_foe_prepare_alone
 C1257C	65	conferida	mg_c1_foes_load
 C125BD	4	falta	
-C125C1	16	falta	
+C125C1	16	conferida	mg_c1_own_target_imp
 C125D1	16	conferida	mg_c1_canvas_send
 C125E1	39	conferida	mg_c1_objects_owned_back
 C12608	58	conferida	mg_c1_objects_back
@@ -948,10 +948,10 @@ C16B70	17	conferida	mg_c1_turn_size
 C16B81	12	conferida	mg_c1_turn_x
 C16B8D	12	conferida	mg_c1_turn_y
 C16B99	54	conferida	mg_c1_turn_sine
-C16BCF	51	falta	
+C16BCF	51	conferida	mg_c1_polar
 C16C02	101	conferida	mg_c1_sine
-C16C67	42	falta	
-C16C91	118	falta	
+C16C67	42	conferida	mg_c1_polar
+C16C91	118	conferida	mg_c1_aim
 C16D0C	72	conferida	mg_c1_sums_build
 C16D56	7	conferida	mg_c1_order_at
 C16D70	32	conferida	mg_c1_menu_state
@@ -1191,8 +1191,8 @@ C1B890	20	falta
 C1B8A4	28	falta	
 C1B8C2	35	falta	
 C1B941	20	falta	
-C1BAC6	4	falta	
-C1BACA	60	falta	
+C1BAC6	4	conferida	mg_c1_scene_ground
+C1BACA	60	conferida	mg_c1_ground_fade_to
 C1BBE1	6	falta	
 C1BBF7	28	falta	
 C1BC35	12	falta	
@@ -1222,7 +1222,7 @@ C1C4A0	427	falta
 C1C653	356	parcial	magitek_battle.c
 C1C7B9	106	falta	
 C1C823	80	falta	
-C1C873	5036	falta	
+C1C873	5036	parcial	magitek_c1k.c
 C1C9A5	3535	parcial	magitek_battle.c
 C1CA17	13	falta	
 C1CA85	24	falta	
@@ -1235,92 +1235,92 @@ C1CFC6	6	falta
 C1D2D4	97	falta	
 C1D367	39	falta	
 C1D405	30	falta	
-C1D868	17	falta	
+C1D868	17	conferida	mg_c1_wave
 C1D9D7	15	falta	
-C1DB72	29	falta	
-C1DCE1	97	falta	
+C1DB72	29	conferida	mg_c1_piece_chase
+C1DCE1	97	conferida	mg_c1_piece_orbit_flat
 C1DDD9	293	falta	
-C1DEFE	162	falta	
-C1DFA0	162	falta	
-C1E042	29	falta	
-C1E05F	29	falta	
-C1E07C	29	falta	
-C1E099	29	falta	
-C1E0B6	167	falta	
-C1E1FC	94	falta	
-C1E289	55	falta	
+C1DEFE	162	conferida	mg_c1_line_away
+C1DFA0	162	conferida	mg_c1_line_toward
+C1E042	29	conferida	mg_c1_line_toward
+C1E05F	29	conferida	mg_c1_line_toward
+C1E07C	29	conferida	mg_c1_line_toward
+C1E099	29	conferida	mg_c1_line_toward
+C1E0B6	167	conferida	mg_c1_piece_ally_jump
+C1E1FC	94	conferida	mg_c1_line_ends
+C1E289	55	conferida	mg_c1_piece_spiral
 C1E5B4	15	falta	
-C1E768	15	falta	
-C1E7A1	11	falta	
-C1E7BA	46	falta	
-C1E7E8	72	falta	
-C1E919	134	falta	
-C1EABB	122	falta	
-C1EB35	28	falta	
+C1E768	15	conferida	mg_c1_piece_trail
+C1E7A1	11	conferida	mg_c1_piece_ally_side
+C1E7BA	46	conferida	mg_c1_turn_amount
+C1E7E8	72	conferida	mg_c1_ally_aim
+C1E919	134	conferida	mg_c1_piece_ally_go
+C1EABB	122	conferida	mg_c1_piece_sprites_lighter
+C1EB35	28	conferida	mg_c1_colors_light
 C1EB53	28	conferida	mg_c1_colors_dark
-C1EB71	65	falta	
-C1EBCA	16	falta	
-C1EBE0	16	falta	
-C1EC08	28	falta	
-C1EC2A	28	falta	
-C1EC5E	16	falta	
-C1EC74	16	falta	
-C1EC9C	16	falta	
-C1ECB2	16	falta	
-C1ECDA	16	falta	
-C1ECF0	16	falta	
-C1ED18	52	falta	
-C1ED52	52	falta	
-C1EF34	48	falta	
-C1EF6A	51	falta	
-C1F152	64	falta	
-C1F194	68	falta	
-C1F1DA	7	falta	
-C1F34D	37	falta	
-C1F382	24	falta	
-C1F3C2	27	falta	
-C1F3DD	18	falta	
-C1F3EF	27	falta	
-C1F40A	18	falta	
-C1F41C	18	falta	
-C1F42E	27	falta	
-C1F449	18	falta	
-C1F45B	27	falta	
-C1F49C	12	falta	
-C1F4A8	68	falta	
-C1F541	20	falta	
-C1F555	30	falta	
-C1F573	11	falta	
-C1F57E	21	falta	
-C1F593	20	falta	
-C1F5A7	30	falta	
-C1F5C5	11	falta	
-C1F5D0	21	falta	
-C1F5E5	11	falta	
-C1F5F0	21	falta	
-C1F605	20	falta	
-C1F619	30	falta	
-C1F637	11	falta	
-C1F642	21	falta	
-C1F657	20	falta	
-C1F66B	30	falta	
-C1F689	23	falta	
-C1F6A0	14	falta	
-C1F6AE	23	falta	
-C1F6C5	14	falta	
-C1F6D3	14	falta	
-C1F6E1	23	falta	
-C1F6F8	14	falta	
-C1F706	23	falta	
-C1F94E	50	falta	
+C1EB71	65	conferida	mg_c1_piece_ground_light
+C1EBCA	16	conferida	mg_c1_piece_ground_light
+C1EBE0	16	conferida	mg_c1_piece_ground_dark
+C1EC08	28	conferida	mg_c1_piece_blow_light
+C1EC2A	28	conferida	mg_c1_piece_blow_dark
+C1EC5E	16	conferida	mg_c1_piece_letters_light
+C1EC74	16	conferida	mg_c1_piece_letters_dark
+C1EC9C	16	conferida	mg_c1_piece_foes_light
+C1ECB2	16	conferida	mg_c1_piece_foes_dark
+C1ECDA	16	conferida	mg_c1_piece_sprites_light
+C1ECF0	16	conferida	mg_c1_piece_sprites_dark
+C1ED18	52	conferida	mg_c1_piece_allies_light
+C1ED52	52	conferida	mg_c1_piece_waves
+C1EF34	48	conferida	mg_c1_piece_waves
+C1EF6A	51	conferida	mg_c1_piece_circle_set
+C1F152	64	conferida	mg_c1_piece_colors_down
+C1F194	68	conferida	mg_c1_piece_colors_up
+C1F1DA	7	conferida	mg_c1_piece_colors_down
+C1F34D	37	conferida	mg_c1_piece_ally_pose
+C1F382	24	conferida	mg_c1_piece_move
+C1F3C2	27	conferida	mg_c1_piece_move
+C1F3DD	18	conferida	mg_c1_piece_move
+C1F3EF	27	conferida	mg_c1_piece_move
+C1F40A	18	conferida	mg_c1_piece_move
+C1F41C	18	conferida	mg_c1_piece_move
+C1F42E	27	conferida	mg_c1_piece_move
+C1F449	18	conferida	mg_c1_piece_move
+C1F45B	27	conferida	mg_c1_piece_move
+C1F49C	12	conferida	mg_c1_piece_move_row
+C1F4A8	68	conferida	mg_c1_piece_move_actor
+C1F541	20	conferida	mg_c1_piece_move_actor
+C1F555	30	conferida	mg_c1_piece_move_actor
+C1F573	11	conferida	mg_c1_piece_move_actor
+C1F57E	21	conferida	mg_c1_piece_move_row
+C1F593	20	conferida	mg_c1_piece_move_actor
+C1F5A7	30	conferida	mg_c1_piece_move_actor
+C1F5C5	11	conferida	mg_c1_piece_move_actor
+C1F5D0	21	conferida	mg_c1_piece_move_row
+C1F5E5	11	conferida	mg_c1_piece_move_actor
+C1F5F0	21	conferida	mg_c1_piece_move_row
+C1F605	20	conferida	mg_c1_piece_move_actor
+C1F619	30	conferida	mg_c1_piece_move_actor
+C1F637	11	conferida	mg_c1_piece_move_actor
+C1F642	21	conferida	mg_c1_piece_move_row
+C1F657	20	conferida	mg_c1_piece_move_actor
+C1F66B	30	conferida	mg_c1_piece_move_actor
+C1F689	23	conferida	mg_c1_piece_move_actor
+C1F6A0	14	conferida	mg_c1_piece_move_row
+C1F6AE	23	conferida	mg_c1_piece_move_actor
+C1F6C5	14	conferida	mg_c1_piece_move_row
+C1F6D3	14	conferida	mg_c1_piece_move_row
+C1F6E1	23	conferida	mg_c1_piece_move_actor
+C1F6F8	14	conferida	mg_c1_piece_move_row
+C1F706	23	conferida	mg_c1_piece_move_row
+C1F94E	50	conferida	mg_c1_point_near
 C1F999	9	falta	
-C1F9A2	68	falta	
-C1F9E9	32	falta	
-C1FA09	52	falta	
-C1FB1D	70	falta	
+C1F9A2	68	conferida	mg_c1_piece_ends_near
+C1F9E9	32	conferida	mg_c1_piece_aim_back
+C1FA09	52	conferida	mg_c1_piece_along_go
+C1FB1D	70	conferida	mg_c1_piece_boomerang_aim
 C1FC6E	28	conferida	mg_c1_dark_setup
 C1FC99	103	conferida	mg_c1_dark_color
-C1FD00	103	falta	
+C1FD00	103	conferida	mg_c1_light_color
 C1FE21	12	falta	
 C1FE99	32	falta	
 C1FF1B	33	falta	
@@ -1841,7 +1841,7 @@ C2BAE2	47	falta
 C2BB11	7	conferida	mg_c1_act_name
 C2BB1C	42	conferida	mg_c1_name_dance
 C2BB46	42	conferida	mg_c1_name_esper_blow
-C2BBB4	27	falta	
+C2BBB4	27	conferida	mg_c1_own_summon
 C2BBCF	23	falta	
 C2BBE6	12	conferida	mg_c1_ground_animate
 C2BBFA	14	falta	
@@ -1859,7 +1859,7 @@ C2BFD3	12	conferida	mg_c1_doom_number
 C2BFDF	10	conferida	mg_c1_doom_number
 C2BFE9	18	conferida	mg_c1_doom_number
 C2C027	86	falta	
-C2C081	11	falta	
+C2C081	11	parcial	magitek_c1k.c
 C2C0B0	686	falta	
 C2C0D2	32	falta	
 C2C29F	8	falta	
@@ -1867,24 +1867,24 @@ C2C2A7	6	falta
 C2C2AD	5	falta	
 C2C3D5	10	falta	
 C2D3D5	156	falta	
-C2D539	8	falta	
-C2D553	689	falta	
-C2D81E	76	falta	
-C2D86E	65	falta	
-C2D8B1	42	falta	
-C2D8DD	4	falta	
-C2D8E1	142	falta	
-C2D96F	93	falta	
-C2D9DE	19	falta	
-C2D9F1	19	falta	
-C2DA04	17	falta	
-C2DA15	86	falta	
-C2DA6D	4	falta	
-C2DA71	249	falta	
-C2DB6A	171	falta	
-C2DC19	171	falta	
-C2DCC8	85	falta	
-C2DD1D	54	falta	
+C2D539	8	conferida	mg_c1_cut_circle
+C2D553	689	conferida	mg_c1_cut_circle
+C2D81E	76	conferida	mg_c1_cut_circle
+C2D86E	65	conferida	mg_c1_cut_circle
+C2D8B1	42	conferida	mg_c1_cut_clear
+C2D8DD	4	conferida	mg_c1_cut_circle
+C2D8E1	142	conferida	mg_c1_cut_circle
+C2D96F	93	conferida	mg_c1_cut_triangle
+C2D9DE	19	conferida	mg_c1_cut_circle
+C2D9F1	19	conferida	mg_c1_cut_circle
+C2DA04	17	conferida	mg_c1_cut_circle
+C2DA15	86	conferida	mg_c1_cut_circle
+C2DA6D	4	conferida	mg_c1_cut_triangle
+C2DA71	249	conferida	mg_c1_cut_triangle
+C2DB6A	171	conferida	mg_c1_piece_triangle
+C2DC19	171	conferida	mg_c1_piece_triangle
+C2DCC8	85	conferida	mg_c1_points_between
+C2DD1D	54	conferida	mg_c1_cut_circle
 C2DD53	26	falta	
 C2DD71	23	falta	
 C2E63D	43	falta	
@@ -1894,7 +1894,7 @@ C2E6E3	17	falta
 C2E6F4	267	falta	
 C2E806	70	falta	
 C2E88E	66	falta	
-C2E8D0	8	falta	
+C2E8D0	8	parcial	magitek_c1l.c
 C2E9D6	3158	falta	
 C2EA54	17	falta	
 C2EC61	147	falta	
