@@ -35,6 +35,7 @@ extern float tela_l; /* largura atual, em unidades (1280 numa tela 16:9) */
 
 bool tela_inicia(SDL_Renderer* r, bool sempre_na_placa); /* sempre_na_placa: nos testes, mesmo sem placa de verdade */
 const char* tela_placa(bool* de_verdade);   /* o nome de quem desenha; de_verdade = false: e o processador */
+bool tela_na_placa(void);                  /* ha placa de video para os efeitos */
 void tela_comeca(void);                    /* a cada quadro, antes de desenhar */
 Cor alfa(Cor c, float a);
 void caixa(float x, float y, float l, float a, Cor c);
@@ -66,6 +67,9 @@ void moldura(float x, float y, float l, float a, float opaco);
 /* mundo: recebe a imagem do jogo e desenha */
 void mundo_desloca(float dx);                 /* o jogo fora do meio da tela; vale ate mudar */
 void mundo_atualiza(const Quadro* q);        /* com lados, a imagem vai ate onde eles alcancam */
+/* atras de um menu, no lugar das duas: mundo_repete reaproveita o que mundo_guarda desenhou, enquanto servir; false: refazer */
+bool mundo_repete(float desfoque);
+void mundo_guarda(const Quadro* q, float desfoque);
 void mundo_desenha(float desfoque, bool inteiro); /* desfoque 0 = jogo normal, 1 = fundo de menu; inteiro = sem cortar os lados */
 void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float opaco);
 /* batalha: a arena inteira, com a paisagem continuada ate as bordas da tela */

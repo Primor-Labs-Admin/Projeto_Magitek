@@ -129,6 +129,8 @@ static unsigned relogio;
 static Console* de_quem;
 static float vol_musica = 1, vol_efeito = 1, lado = 0.5f;
 static bool pausa;
+static bool segura_fixos;    /* os sons fixos do jogo ficam com quem os colhe */
+static int fixo_pedido = -1;
 static int ouviu[TIPOS] = { -1, -1, -1 };
 static SDL_mutex* trava;     /* as faixas e os sons fixos sao dos dois nucleos */
 static bool acabou_faixa;    /* a mistura chegou ao fim de um arquivo: o som do jogo pode voltar */
@@ -164,7 +166,7 @@ static void solta_vozes(MgSpc* p, bool m, bool e, bool x) { mg_spc_mute(p, m, e,
 static void cala(void) {
   MgSpc* p = de_quem ? som_c(de_quem) : NULL;
   if (!p) return;
-  bool m = na_vez >= 0, e = faixa[F_EFEITO].som >= 0, x = faixa[F_FIXO].som >= 0;
+  bool m = na_vez >= 0, e = faixa[F_EFEITO].som >= 0, x = faixa[F_FIXO].som >= 0 || segura_fixos;
   if (p->mute_song != m || p->mute_effects != e || p->mute_system != x) solta_vozes(p, m, e, x);
 }
 
@@ -198,7 +200,9 @@ static void ouve(void* u, MgSpcEvent o_que, unsigned a, unsigned b) {
   case MG_SPC_EFFECT_START:
     ouviu[EFEITO] = (int)(a & 255); ouviu[FIXO] = -1; lado = (float)b / 255;
     toca(&faixa[F_EFEITO], EFEITO, (int)(a & 255)); break; /* um efeito novo toma o lugar do anterior */
-  case MG_SPC_EFFECT_SYSTEM: ouviu[FIXO] = (int)(a & 255); toca(&faixa[F_FIXO], FIXO, (int)(a & 255)); break;
+  case MG_SPC_EFFECT_SYSTEM:
+    if (segura_fixos) { fixo_pedido = (int)(a & 15); break; }
+    sons_fixos++; ouviu[FIXO] = (int)(a & 255); toca(&faixa[F_FIXO], FIXO, (int)(a & 255)); break;
   case MG_SPC_EFFECT_END: faixa[F_EFEITO].repete = faixa[F_FIXO].repete = false; break;
   case MG_SPC_EFFECT_VOLUME: vol_efeito = (float)a / 255; break;
   case MG_SPC_EFFECT_SIDE: lado = (float)a / 255; break;
@@ -256,7 +260,18 @@ static bool grava_fixo(int qual) {
   return true;
 }
 
+void sons_segura(bool sim) {
+  if (sim == segura_fixos) return;
+  tranca();
+  segura_fixos = sim; fixo_pedido = -1;
+  cala();
+  destranca();
+}
+int sons_colhe(void) { int q = fixo_pedido; fixo_pedido = -1; return q; }
+
+int sons_fixos;
 void sons_fixo(int qual) {
+  sons_fixos++;
   bool pronto = fixo[qual] || trocas[FIXO][qual].arquivo || grava_fixo(qual); /* gravar demora: fora da trava */
   tranca();
   if (toca(&faixa[F_FIXO], FIXO, qual)) cala();

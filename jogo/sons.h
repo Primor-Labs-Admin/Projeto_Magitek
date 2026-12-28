@@ -15,6 +15,11 @@ void sons_mistura(int16_t* a, int n, int taxa); /* soma os arquivos ao som do jo
 /* Um dos 16 sons fixos do jogo (cursor, erro...), tocado pela interface: a partida nao fica sabendo. */
 enum { SOM_CURSOR = 1, SOM_ERRO = 2 };
 void sons_fixo(int qual);
+/* Enquanto a interface aperta os botoes de um menu escondido: os sons fixos do jogo se calam, e sons_colhe diz qual ele
+ * pediu desde a ultima vez (-1: nenhum), para a interface tocar um so por gesto do jogador. */
+void sons_segura(bool sim);
+int sons_colhe(void);
+extern int sons_fixos;                     /* quantos ja tocaram, do jogo e da interface: para os testes */
 const char* sons_agora(void);              /* "Música 24 · Efeito 1B", para saber que nome dar ao arquivo */
 int sons_quantos(void);
 #endif

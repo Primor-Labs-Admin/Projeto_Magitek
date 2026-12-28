@@ -36,13 +36,14 @@ EMBUTE(arte_retratos, "arte/retratos.png")
 
 #define PEQ_L 428 /* imagem pequena do mundo, para os desfoques; largura maxima (21:9) */
 #define PEQ_A 180
-#define ATLAS 1024
+#define ATLAS 2048 /* em 4K as letras de todos os tamanhos do menu nao cabiam em 1024, e eram refeitas a toda hora */
 
 float tela_l = 1280;
 static SDL_Renderer* R;
 static float esc = 1;
 static stbtt_fontinfo fonte[3];
 static SDL_Texture *t_jogo, *t_mundo, *t_nitido, *t_leve, *t_forte, *t_pequena, *t_passo, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
+static SDL_Texture* destino; /* onde a cena esta sendo desenhada; NULL = na tela */
 static int peq_l = 320;
 static bool na_placa; /* ha placa de video para reduzir e borrar */
 static bool sombras;  /* e tambem para as cores e os contornos: placa.c */
@@ -73,8 +74,9 @@ static SDL_Texture* textura(int l, int a, int acesso, bool suave) {
 }
 
 static void atlas_limpa(void) {
-  static uint32_t zero[ATLAS * ATLAS];
-  SDL_UpdateTexture(t_atlas, NULL, zero, ATLAS * 4);
+  uint32_t* zero = calloc(ATLAS * ATLAS, 4);
+  if (zero) SDL_UpdateTexture(t_atlas, NULL, zero, ATLAS * 4);
+  free(zero);
   memset(letras, 0, sizeof letras);
   at_x = at_y = at_linha = 0;
 }
@@ -217,6 +219,8 @@ const char* tela_placa(bool* de_verdade) {
   SDL_snprintf(s, sizeof s, "%s%s%s%s", nome ? nome : "", nome ? ", " : "", i.name, i.flags & SDL_RENDERER_PRESENTVSYNC ? ", no passo da tela" : "");
   return s;
 }
+
+bool tela_na_placa(void) { return na_placa; }
 
 bool tela_inicia(SDL_Renderer* r, bool sempre_na_placa) {
   R = r;
@@ -527,7 +531,7 @@ static void borra_na_placa(SDL_Texture* de, SDL_Texture* para, int raio) {
     SDL_SetTextureAlphaMod(de, 255);
     de = alvo;
   }
-  SDL_SetRenderTarget(R, NULL);
+  SDL_SetRenderTarget(R, destino);
 }
 
 static void reduz_na_placa(void) {
@@ -552,7 +556,7 @@ static void reduz_na_placa(void) {
     SDL_RenderCopyF(R, t, NULL, &d);
   } else SDL_RenderCopyF(R, t, NULL, &(SDL_FRect){ pintura_onde.x * q, pintura_onde.y * q, pintura_onde.w * q, pintura_onde.h * q });
   SDL_SetTextureScaleMode(t, pequena_de == DE_PINTURA ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
-  SDL_SetRenderTarget(R, NULL);
+  SDL_SetRenderTarget(R, destino);
 }
 
 static void reduz_no_processador(void) {
@@ -778,7 +782,7 @@ static void amplia(SDL_Texture* de, const SDL_Rect* o, SDL_Texture* alvo, const 
   SDL_SetTextureScaleMode(de, mistura ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
   SDL_SetRenderTarget(R, alvo);
   SDL_RenderCopy(R, de, o, d);
-  SDL_SetRenderTarget(R, NULL);
+  SDL_SetRenderTarget(R, destino);
   SDL_SetTextureScaleMode(de, SDL_ScaleModeNearest);
 }
 
@@ -830,9 +834,51 @@ static void linhas_de_tv(SDL_FRect d, float linha) {
 
 void mundo_desloca(float dx) { desloca = dx; }
 
+/* Atras do menu a cena leva seis camadas de tela inteira (nitida, borrada, sombra, vinheta...). Ela fica pronta numa
+ * textura, que so e refeita quando a paisagem ou a abertura do menu mudam; nos outros quadros, uma copia basta. */
+static SDL_Texture* t_guardado;
+static struct { int l, a, filtro, cores; float d, desloca; bool vale; } guardado;
+
+bool mundo_repete(float d) {
+  int l, a;
+  SDL_GetRendererOutputSize(R, &l, &a);
+  if (!guardado.vale || !t_guardado || pequena_de != DE_MUNDO || guardado.l != l || guardado.a != a || guardado.d != d ||
+      guardado.desloca != desloca || guardado.filtro != filtro_atual || guardado.cores != cores_atual) return false;
+  SDL_RenderCopy(R, t_guardado, NULL, NULL);
+  return true;
+}
+
+void mundo_guarda(const Quadro* q, float d) {
+  int l, a, tl = 0, ta = 0;
+  SDL_GetRendererOutputSize(R, &l, &a);
+  /* borrada como esta, a cena nao perde nada em 720 linhas; sem placa, no tamanho da tela, porque ampliar sai caro */
+  float reduz = na_placa && a > 720 ? 720.0f / a : 1, e = esc;
+  int gl = (int)(l * reduz), ga = (int)(a * reduz);
+  if (t_guardado) SDL_QueryTexture(t_guardado, NULL, NULL, &tl, &ta);
+  if (tl != gl || ta != ga) {
+    if (t_guardado) SDL_DestroyTexture(t_guardado);
+    if ((t_guardado = textura(gl, ga, SDL_TEXTUREACCESS_TARGET, true))) SDL_SetTextureBlendMode(t_guardado, SDL_BLENDMODE_NONE);
+  }
+  mundo_atualiza(q);
+  if (d <= 0 || !t_guardado) { mundo_desenha(d, false); return; }
+  destino = t_guardado;
+  esc = (float)ga * e / a;
+  SDL_SetRenderTarget(R, destino);
+  SDL_SetRenderDrawColor(R, 0, 0, 0, 255);
+  SDL_RenderClear(R);
+  mundo_desenha(d, false);
+  destino = NULL;
+  esc = e;
+  SDL_SetRenderTarget(R, destino);
+  guardado.l = l; guardado.a = a; guardado.d = d; guardado.desloca = desloca; guardado.filtro = filtro_atual; guardado.cores = cores_atual;
+  guardado.vale = true;
+  SDL_RenderCopy(R, t_guardado, NULL, NULL);
+}
+
 static bool mundo_largo;
 
 void mundo_atualiza(const Quadro* quadro) {
+  guardado.vale = false;
   uint32_t* cor = cor_mundo;
   mundo_largo = quadro->lado > 0;
   mundo_vis = VIS_L + 2 * quadro->lado;

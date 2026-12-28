@@ -8,7 +8,7 @@ SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
 FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c placa.c filtro.c musica.c sons.c linha.c png.c dados.c gravador.c nucleo.c ritmo.c imagem.c console.c video.c chip_som.c campo_fora.c
-# largo.c e luta_larga.c entram por imagem.c
+# largo.c e luta_larga.c entram por imagem.c, menu_telas.c por menu.c
 # o jogo reescrito em C (native/). So estes arquivos: os antigos de native/ sao GPL-3.0 (THIRD_PARTY_NOTICES.md).
 PARTES_C = $(notdir $(wildcard $(foreach b,c0 c1 c2 c3 c5 d4 e5 ee 7e game hw spc mods,../native/src/magitek_$(b).c ../native/src/magitek_$(b)?.c)))
 INC_C = -I../native/include -Ibuild
@@ -21,6 +21,7 @@ build/magitek: $(OBJ)
 build/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/musica.o: arte/musica.wav
 build/imagem.o: largo.c luta_larga.c
+build/menu.o: menu_telas.c
 build/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h console.h video.h | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -Wno-parentheses -I../native/include -c -o $@ $<
 build/%.o: %.c $(wildcard *.h) | build
@@ -72,6 +73,7 @@ build/win/Magitek.exe: $(OBJ_WIN)
 build/win/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/win/musica.o: arte/musica.wav
 build/win/imagem.o: largo.c luta_larga.c
+build/win/menu.o: menu_telas.c
 build/win/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h console.h video.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -Wno-parentheses -I../native/include -c -o $@ $<
 build/win/%.o: %.c $(wildcard *.h windows/*.h) | build/win

@@ -17,6 +17,7 @@ uint32_t menu_botoes(uint32_t jogador);
 void menu_depois(int brilho);
 /* Imagem que deve ficar atras da interface (NULL = a do proprio jogo) */
 const Quadro* menu_cenario(void);
+bool menu_cenario_mudou(void); /* desde a ultima pergunta */
 float menu_abertura(void); /* 0 fechado, 1 aberto */
 int menu_pressa(void);     /* quantos quadros do jogo rodar para cada um da tela */
 void menu_desenha(const uint32_t* original);
