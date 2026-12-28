@@ -40,8 +40,10 @@ build/win/Magitek.exe: $(OBJ_WIN)
 	$(MINGW)strip $@
 build/win/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/win/musica.o: arte/musica.wav
-build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h | build/win
+build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) -w -I$(LAKE) -c -o $@ $<
+build/win/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -Wno-parentheses -isystem $(LAKE) -I../native/include -c -o $@ $<
 build/win/%.o: %.c $(wildcard *.h windows/*.h) | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(LAKE) -isystem $(SDL_WIN)/include/SDL2 -c -o $@ $<
 build/win/escolhe.o: windows/escolhe.c windows/escolhe.h | build/win

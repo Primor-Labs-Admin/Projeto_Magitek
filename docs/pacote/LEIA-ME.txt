@@ -18,6 +18,7 @@ Shift          Select
 Tab            acelerar
 F1             menu inicial
 F2, F3         filtro de imagem, cores
+F4             tela larga
 F5, F9         guardar no ponto 1, voltar a ele
 F10            trocar entre a interface nova e a original
 F11            tela cheia
