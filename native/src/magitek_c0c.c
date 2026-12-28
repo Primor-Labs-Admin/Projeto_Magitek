@@ -373,7 +373,7 @@ void mg_c0_cursor_draw(uint8_t *w, const uint8_t *rom){
     zeros(w, 32);
 }
 static void choice(uint8_t *w, const uint8_t *rom){
-    memmove(w + 0xc3, w + 0x570 + 2 * w[0x56e], 2);
+    memmove(w + 0xc3, w + 0x570 + (uint8_t)(2 * w[0x56e]), 2);
     if(!(w[7] & 15)) w[0x56d] = 0;
     else{
         if(w[0x56d]) return;                                               /* um passo por toque no direcional */
@@ -382,7 +382,7 @@ static void choice(uint8_t *w, const uint8_t *rom){
         }else if((uint8_t)(w[0x56e] + 1) != w[0x56f]){ w[0x56e]++; w[0x56d] = 1; }
     }
     mg_c0_cursor_draw(w, rom);
-    memmove(w + 0x580, w + 0x570 + 2 * w[0x56e], 2);
+    memmove(w + 0x580, w + 0x570 + (uint8_t)(2 * w[0x56e]), 2);
     w[0x582]++;
 }
 void mg_c0_dialog_frame(uint8_t *w, const uint8_t *rom){

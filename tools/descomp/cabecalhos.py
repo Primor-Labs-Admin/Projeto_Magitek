@@ -1,10 +1,10 @@
-"""Refaz a lista de funcoes de native/include/magitek_c0.h e magitek_c1.h a partir dos .c."""
+"""Refaz a lista de funcoes de native/include/magitek_c0.h, magitek_c1.h e magitek_ee.h a partir dos .c."""
 import re
 from pathlib import Path
 
 NATIVO = Path(__file__).resolve().parents[2] / "native"
 
-for banco in ("c0", "c1"):
+for banco in ("c0", "c1", "ee"):
     h = NATIVO / f"include/magitek_{banco}.h"
     s, novo = h.read_text(), ""
     for c in sorted((NATIVO / "src").glob(f"magitek_{banco}*.c"), key=lambda p: p.stem):

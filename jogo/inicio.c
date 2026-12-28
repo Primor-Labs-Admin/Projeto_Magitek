@@ -112,7 +112,7 @@ static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
   { "Ajustes", "Interface, tela e gravações." },
   { "Sair", "Fecha o programa." } };
-enum { A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
+enum { A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, A_MOTOR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
   { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
   { "Botão Start", "Pausa e pontos para o jogo e deixa guardar ou carregar em qualquer lugar. Original devolve ao Start a função de 1994. F5 e F9 valem sempre.", "Pausa e pontos", "Original" },
@@ -122,7 +122,8 @@ static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] =
   { "Fundo do menu inicial", "A pintura da neve ou a cena de abertura do jogo, ao vivo da sua ROM.", "Pintura", "Cena do jogo" },
   { "Música do menu inicial", "Sem ela, a cena do jogo toca o som original da abertura.", "Sim", "Não" },
   { "Tela cheia", "F11 troca a qualquer momento.", "Sim", "Não" },
-  { "Gravar partidas", "Guarda no computador os botões apertados, para repetir a partida depois. Nada é enviado. Vale na próxima vez que o jogo abrir.", "Sim", "Não" } };
+  { "Gravar partidas", "Guarda no computador os botões apertados, para repetir a partida depois. Nada é enviado. Vale na próxima vez que o jogo abrir.", "Sim", "Não" },
+  { "Motor do jogo (em teste)", "Em C, o jogo roda pelo código reescrito, sem o processador do Super Nintendo. Vale na próxima vez que o jogo abrir. Se algo sair errado, volte ao emulador.", "Em C", "Emulador" } };
 
 static int tela, sel, sel_mod, topo, sel_ajuste, segura, confirma;
 static uint32_t antes;
@@ -198,7 +199,7 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
-    static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
+    static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
     if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
     if (lado < 0 && sel_ajuste == A_FILTRO) return I_FILTRO_ANTES;
     if (lado < 0 && sel_ajuste == A_CORES) return I_CORES_ANTES;
@@ -341,9 +342,9 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar };
+  const bool liga[N_AJUSTES] = { s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
   float y = v.y + 76;
-  for (int i = 0; i < N_AJUSTES; i++, y += 35) {
+  for (int i = 0; i < N_AJUSTES; i++, y += 32) {
     bool aqui = i == sel_ajuste;
     if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
     escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);

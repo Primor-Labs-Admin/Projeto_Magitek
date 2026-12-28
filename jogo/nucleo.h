@@ -50,6 +50,6 @@ extern int nucleo_brilho;
 void nucleo_prepara_ppu(const Snes* s);                  /* a tela larga olha a memoria antes de cada quadro */
 void nucleo_imagem(Snes* s, uint32_t* argb);            /* TELA_L x TELA_A */
 bool nucleo_carrega_estado(Snes* s, uint8_t* d, int n); /* corrige a tabela de tempos, que o estado nao guarda */
-uint8_t* nucleo_salva_estado(Snes* s, int* n);          /* devolve memoria de malloc */
+uint8_t* nucleo_salva_estado(Snes* s, int* n);          /* devolve memoria de malloc; NULL onde o motor em C nao pode parar */
 uint32_t crc32_de(const uint8_t* d, size_t n);
 #endif

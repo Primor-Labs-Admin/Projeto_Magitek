@@ -10,6 +10,8 @@ extern "C" {
 #endif
 /* Pedido ao modulo de som (C5:0004): os parametros estao em $1300-$1302 da WRAM. */
 #define MG_HW_SOUND 0xc504u
+/* Ligar o modulo de som (C5:0000), uma vez, ao ligar o console. */
+#define MG_HW_SOUND_START 0xc500u
 #define MG_HW_SRAM_SIZE 0x2000u                                            /* 8 KiB em 30:6000 */
 typedef void (*MgHwOut)(void *user, uint16_t reg, uint8_t value);
 void mg_hw_set_hook(MgHwOut out, void *user);
@@ -28,10 +30,29 @@ uint16_t mg_hw_pad(unsigned which);
 /* Portas de resposta do som ($2140 a $2143): o que o programa de som devolve. */
 void mg_hw_set_sound_ports(const uint8_t *four);
 uint8_t mg_hw_sound_port(unsigned which);
+/* Quem tem um processador de som ligado responde na hora, a cada leitura; NULL volta aos valores fixos. */
+typedef uint8_t (*MgHwPort)(void *user, unsigned which);
+void mg_hw_set_sound_reader(MgHwPort read, void *user);
+int mg_hw_sound_live(void);                                                /* ha quem responda */
 /* Espera pelo proximo quadro: quem roda o jogo mostra a tela aqui. */
 typedef void (*MgHwWait)(void *user);
+/* Onde o jogo esta parado quando chama o gancho do quadro. Nos tres lugares marcados nada mais esta em andamento: tudo o
+ * que ele sabe esta na WRAM e no video, e mg_game_resume continua dali. MG_HW_REST_NONE no resto do tempo. */
+enum { MG_HW_REST_NONE, MG_HW_REST_FIELD, MG_HW_REST_FOOT, MG_HW_REST_SHIP };
+void mg_hw_rest(unsigned place);
+unsigned mg_hw_resting(void);
 void mg_hw_set_wait(MgHwWait wait, void *user);
 void mg_hw_wait(void);
+/* Espera a linha marcada em $4209-$420A, no meio do desenho do quadro: quem mostra a tela linha a linha para aqui. */
+void mg_hw_set_wait_line(MgHwWait wait, void *user);
+void mg_hw_wait_line(void);
+/* Espera a imagem ja ter comecado (umas 30 linhas). O menu desliga o HDMA nesse ponto, e o ultimo valor mandado
+ * por ele ($212C, as camadas ligadas) continua valendo na tela seguinte. */
+void mg_hw_set_wait_picture(MgHwWait wait, void *user);
+void mg_hw_wait_picture(void);
+/* O ultimo valor gravado em $4200: quais interrupcoes estao ligadas. */
+uint8_t mg_hw_interrupts(void);
+void mg_hw_set_interrupts(uint8_t value);
 #ifdef __cplusplus
 }
 #endif

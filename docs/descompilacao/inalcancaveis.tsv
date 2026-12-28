@@ -1,0 +1,65 @@
+inicio	fim	motivo
+C0017C	C00182	desvio que nenhum codigo alcanca
+C00299	C002D3	conta dos bytes da ROM que nenhum codigo chama
+C0196C	C0196F	nenhuma porta comprida guarda o lugar de volta
+C019CC	C019D0	nenhuma porta comprida tem a marca 400
+C01AB3	C01AB6	so as portas do mapa-mundi guardam a volta, e la quem as abre e o banco EE
+C01B13	C01B17	nenhuma porta curta tem a marca 400
+C02998	C029A3	copia repetida de tres instrucoes que nenhum codigo alcanca
+C0D397	C0D613	telas de teste dos autores que nenhum codigo chama
+C1332C	C13335	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
+C1336E	C13376	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
+C1476D	C14771	tabela, nao codigo
+C14771	C14780	rotina que nenhum codigo chama
+C197A1	C197A7	tabela, nao codigo
+C1C821	C1C823	depois de um salto sem condicao; nenhum desvio chega aqui
+C1C872	C1C873	depois de um salto sem condicao; nenhum desvio chega aqui
+C1DE66	C1DEFE	rotina que nenhum codigo chama
+C205FB	C205FD	so se o sorteio desse zero; ele da de 1 a 255, e a procura acaba antes de 256
+C2234A	C22388	a soma anterior sempre deixa o vai-um ligado
+C2643E	C26469	rotina que nenhum codigo chama
+C2E7A7	C2E7FC	passo de cena que nenhum dos roteiros da tabela usa
+C2F97F	C2F98B	rotina que nenhum codigo chama
+C3009E	C300BF	pedido 6 ao menu: nenhuma tela responde com o valor que leva aqui
+C3013D	C30152	telas 5 e 6: o campo so pede 0 a 4, 7 e 8
+C311A7	C311B0	lista de tarefas cheia: o jogo para num desvio para si mesmo
+C313C7	C313C8	interrupcao que o menu aponta mas nunca liga
+C35BD5	C35BDB	texto que termina em numero de 1C a 1F: nenhum dos textos termina assim
+C3735F	C37361	troca de duas casas sem dono: toda casa tem a marca 40
+C3922E	C39233	rotina que nenhum codigo chama
+C396E4	C396E6	desvio para si mesmo; nenhum codigo chega aqui
+C3A980	C3A991	rotina que nenhum codigo chama
+C3CFEF	C3CFF8	rotina que nenhum codigo chama
+C3D3AE	C3D3CB	tabela, nao codigo
+C3D3CB	C3D3E6	rotina que nenhum codigo chama
+C3E88A	C3E897	tarefa que nenhum codigo cria
+C3E9DB	C3E9E4	rotina que nenhum codigo chama
+C50008	C50010	entradas do som que nenhum codigo chama
+C500B5	C500B6	nenhum bloco enviado ao ligar da essa volta no contador
+C5023F	C50241	nenhum dado desta ROM cruza o banco nesse byte
+C5032C	C50333	a memoria de som enche antes de 32 instrumentos
+C503A6	C503A8	nenhum dado desta ROM cruza o banco nesse byte
+C503B5	C503B7	nenhum dado desta ROM cruza o banco nesse byte
+C503D5	C503D7	nenhum dado desta ROM cruza o banco nesse byte
+C50408	C5040D	todo instrumento da musica acabou de ser carregado
+C50557	C50559	nenhum dado desta ROM cruza o banco nesse byte
+C50560	C50562	nenhum dado desta ROM cruza o banco nesse byte
+C5057D	C5057F	nenhum dado desta ROM cruza o banco nesse byte
+E5F9F4	E5FA06	trecho que o desvio anterior salta sempre
+E5FE15	E5FE16	interrupcao de linha, que esta tela nunca liga
+EE0C03	EE0C0D	a cena e sempre a mesma e o angulo dela nunca da a volta
+EE0C19	EE0C1C	idem
+EE1D8D	EE1D90	depois de um teste que ali sempre da igual
+EE4566	EE4606	tabela e, depois dela, uma tarefa que nenhum codigo chama
+EE4ECC	EE4EDC	as tres poses do salto dao sempre a primeira forma
+EE74A4	EE74B0	ordens de roteiro E1 a F2: chamam com JSR uma cena que volta com RTL, o que travaria o console
+EE7579	EE7580	a cena da luz do julgamento nunca volta
+EE97E1	EE97E2	a luz so sobe nesta cena
+EE97E8	EE97EA	idem
+EE9886	EE988D	o horizonte desta cena nao sai do lugar
+F055C2	F055C8	a tela termina antes de a tarefa rodar com o relogio em zero
+F05ECB	F05ED2	nenhum texto dos creditos usa a quebra curta
+F07264	F07265	interrupcao de linha, que estas telas nunca ligam
+F07506	F0750E	as telas nunca enchem as 128 tarefas; o original travaria aqui
+F07622	F0762F	nenhuma tarefa destas telas liga essa opcao de desenho
+F0767B	F07681	nenhuma tarefa destas telas liga essa opcao de desenho
