@@ -11,6 +11,24 @@
 #define mg_hw_out16 fora_out16
 #define mg_c0_peek fora_peek
 #define mg_c0_sprites_draw fora_sprites_draw
+/* o resto do arquivo, que com MOTOR_C=1 tambem existe no motor */
+#define mg_c0_sprites_none fora_sprites_none
+#define mg_c0_who_clear fora_who_clear
+#define mg_c0_sprite_vram_clear fora_sprite_vram_clear
+#define mg_c0_sprite_vram_common fora_sprite_vram_common
+#define mg_c0_sprites_start fora_sprites_start
+#define mg_c0_sprite_bits fora_sprite_bits
+#define mg_c0_sprite_palettes fora_sprite_palettes
+#define mg_c0_portrait fora_portrait
+#define mg_c0_sprite_upload fora_sprite_upload
+#define mg_c0_sprites_upload fora_sprites_upload
+#define mg_c0_sprites_send fora_sprites_send
+#define mg_c0_sprite_send_one fora_sprite_send_one
+#define mg_c0_sprite_outline fora_sprite_outline
+#define mg_c0_sprites_lead fora_sprites_lead
+#define mg_c0_overlay_draw fora_overlay_draw
+#define mg_c0_timer_draw fora_timer_draw
+#define mg_c0_timer_font fora_timer_font
 #if defined(__GNUC__)
 #pragma GCC diagnostic ignored "-Wparentheses"
 #endif

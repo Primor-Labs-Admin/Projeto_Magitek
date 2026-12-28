@@ -581,7 +581,7 @@ unsigned mg_c3_task(uint8_t *w, const uint8_t *rom, uint16_t handler, uint8_t st
     case 0xb2f3: return mg_c3_task_arena_sign(w, rom, step);
     case 0xc141: return mg_c3_task_shop_walker(w, rom, step);
     case 0xc253: return mg_c3_task_shop_arrow(w, rom, step);
-    default: return 0;                                                     /* tela ainda nao descompilada */
+    default: return mg_c3_task_ending(w, rom, handler, step);
     }
 }
 
@@ -664,6 +664,7 @@ void mg_c3_screen_off(uint8_t *w){
     mg_c3_tasks_reset(w);
     mg_hw_out(0x4200, 0);
     mg_hw_out(0x420b, 0);
+    mg_hw_wait_picture();
     mg_hw_out(0x420c, 0);
 }
 /* Enderecos das interrupcoes que o jogo chama durante o menu. */

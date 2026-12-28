@@ -107,7 +107,8 @@ def registra(K):
         for i, e in enumerate(((0x1CF3, 0x1D5F, 0x1DCB), (0x1D24, 0x1D90, 0x1DFC))[b]): K.rotina(0xC00000 | e, "map_half_send", "wxk", larg="80", db=0, k=b, prep=com(mapa, a=0, x=i), vezes=100)
     R(0x3FBA, "map_flip_all", vezes=100); R(0x1E37, "map_redraw_send"); R(0x2102, "map_edges"); R(0x185C, "map_draw", vezes=300); R(0x2BD0, "map_move")
     R(0x1CAD, "map_header", "wr", do_jogo, vezes=400); grande = dict(vezes=60, passos=20000000)
-    for e, f in ((0x1CCE, "map_floor"), (0x265C, "map_colors"), (0x268D, "map_tiles"), (0x275F, "map_tiles_top"), (0x27DA, "map_cells"), (0x2883, "map_grids"), (0x2DE6, "window_tiles")): R(e, f, "wr", do_jogo, **grande)
+    for e, f in ((0x1CCE, "map_floor"), (0x265C, "map_colors"), (0x268D, "map_tiles"), (0x275F, "map_tiles_top"), (0x27DA, "map_cells"), (0x2DE6, "window_tiles")): R(e, f, "wr", do_jogo, **grande)
+    R(0x2883, "map_grids", "wr", com(do_jogo, w=lambda k: ([k.w.__setitem__(e, k.r.choice((k.w[e], 0x0F, 0x1F, 0x3F, 0x7F))) for e in (0x86, 0x88, 0x8A)], k.w)[1]), **grande)
     K.rotina(0xC026D8, "map_tiles_send", "wruv", larg="80", db=0, prep=conjunto, vezes=300)
     for e, f, args in ((0x35FE, "window_load", "wr"), (0x3821, "lists_setup", "wr"), (0x396B, "lists_screens", "wr"), (0x39A8, "lists_special", "w"), (0x3A05, "lists_layers", "w"), (0x3A28, "lists_layers_fill", "w"), (0x3B9B, "lists_light", "w"),
                        (0x3BFF, "lists_light_fill", "w"), (0x3C33, "lists_color", "w"), (0x3C50, "lists_color_fill", "wr"), (0x3D9F, "lists_mixing", "w"), (0x3DBC, "lists_mixing_fill", "w"), (0x3EE7, "lists_mosaic", "w"), (0x4007, "lists_noise", "wr"),
@@ -116,6 +117,9 @@ def registra(K):
     R(0x0262, "late_line", prep=tela_pronta); R(0x0182, "vblank", "wr", tela_pronta)
     R(0xC0EF, "battle_flash", "wr", com(tela_pronta, w=lambda k: (k.w.__setitem__(0x78A, k.r.choice((0, 0x40, 0x80, 0xC0))), k.w)[1]), vezes=40)
     R(0xC13E, "battle", "wr", com(tela_pronta, w=lambda k: (k.w.__setitem__(0x78A, 0x80), k.w)[1])); R(0x0397, "world", prep=com(tela_pronta, w=lambda k: (k.w.__setitem__(slice(0xE5, 0xE8), k.r.choice((b"\0\0\xca", b"\1\0\xca", b"\0\0\xcb"))), k.w.__setitem__(slice(0x11FD, 0x1200), b"\0\0\xca"), k.w)[2]))
+    R(0x0019, "power_on", "wr", vezes=20); R(0xFF00, "power_on", "wr", vezes=20); R(0x007F, "map_again", vezes=20)
+    ponte = com(tela_pronta, w=lambda k: (k.w.__setitem__(slice(0x1500, 0x1508), b"\x5c\x82\x01\xc0\x5c\x62\x02\xc0"), k.w)[1])
+    R(0xFF10, "vblank", "wr", ponte, vezes=60); R(0xFF14, "late_line", prep=ponte, vezes=60)
     R(0xBEBC, "map_load", "wr", lugar, vezes=60, passos=60000000)
     R(0x00AA, "field_frame", "wr", lambda k: (quadro_inteiro if k.r.random() < .96 else perdeu_ou_menu(False))(k), passos=60000000); R(0xC4B3, "game_over", "wr", perdeu)
     R(0xC62B, "menu_visit", "wr", perdeu_ou_menu(True), vezes=100, passos=60000000)

@@ -209,13 +209,14 @@ def baus(k):
 
 
 def portas(base, tam):
-    lista = []
+    lista, raras = [], []                            # raras: as que guardam a volta ou voltam ao lugar guardado
     def f(k):
         campo(k); r, w, rom = k.r, k.w, k.rom
         if not lista:
             for m in range(3, 0x19F):
                 for x in range(le(rom, base + 2 * m), le(rom, base + 2 * m + 2), tam): lista.append((m, x))
-        m, x = r.choice(lista); par(w, 0x82, m); d = rom[base + x:base + x + tam]; w[0xAF], w[0xB0] = d[0], d[1]
+            raras.extend((m, x) for m, x in lista if le(rom, base + x + tam - 4) & 0x200 or le(rom, base + x + tam - 4) & 0x1FF == 0x1FF)
+        m, x = r.choice(raras if r.random() < .3 else lista); par(w, 0x82, m); d = rom[base + x:base + x + tam]; w[0xAF], w[0xB0] = d[0], d[1]
         if tam == 7: e = 0xB0 if d[2] & 0x80 else 0xAF; w[e] = w[e] + r.randrange(-1, (d[2] & 0x7F) + 2) & 255
         if r.random() < .1: w[0xAF] = r.randrange(128)
         if r.random() < .03: par(w, 0x82, r.randrange(3, 0x19F))

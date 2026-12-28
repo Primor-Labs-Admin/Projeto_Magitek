@@ -691,3 +691,33 @@ void mg_d4_buffer_restore(uint8_t *w);
 }
 #endif
 #endif
+
+/* ---- o fim do jogo (magitek_c3h.c) ---- */
+/* Uma cena do fim, C3:0012: o numero dela vem em $0201 e a rotina volta quando a cena acaba. */
+void mg_c3_ending(uint8_t *w, const uint8_t *rom);
+/* Um quadro do estado $26 da cena. */
+void mg_c3_ending_state(uint8_t *w, const uint8_t *rom);
+unsigned mg_c3_task_ending(uint8_t *w, const uint8_t *rom, uint16_t handler, uint8_t step);
+void mg_c3_ending_signs(uint8_t *w, const uint8_t *rom);
+void mg_c3_ending_font(uint8_t *w, const uint8_t *rom);
+void mg_c3_ending_letters(uint8_t *w, const uint8_t *rom);
+void mg_c3_ending_name(uint8_t *w, const uint8_t *rom);
+/* O chao do modo 7: desenhos, mapa e as paisagens prontas. */
+void mg_c3_floor_tiles(uint8_t *w, const uint8_t *rom, uint8_t bank, uint16_t from);
+void mg_c3_floor_square(uint8_t *w, const uint8_t *rom, uint16_t from);
+void mg_c3_floor_map(uint8_t *w, const uint8_t *rom);
+void mg_c3_floor_world(uint8_t *w, const uint8_t *rom);
+void mg_c3_floor_land(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_first(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_clouds(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_sea(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_world(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_above(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_ruined(uint8_t *w, const uint8_t *rom);
+void mg_c3_scenery_opening(uint8_t *w, const uint8_t *rom);
+void mg_c3_airship_art(uint8_t *w, const uint8_t *rom);
+void mg_c3_view_build(uint8_t *w, const uint8_t *rom);
+void mg_c3_object_move(uint8_t *w, const uint8_t *rom);
+void mg_c3_credit_add(uint8_t *w, uint16_t sprites);
+void mg_c3_text_sprites(uint8_t *w, const uint8_t *rom, uint16_t text, uint16_t to, uint8_t big);
+void mg_c3_tiles_copy(uint8_t *w, uint16_t from, uint16_t to);

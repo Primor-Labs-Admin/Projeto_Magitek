@@ -1,4 +1,5 @@
 #include "nucleo.h"
+#include "motor_c.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -12,7 +13,7 @@ int nucleo_quadro(Snes* s, uint32_t botoes) {
   for (int b = 0; b < 12; b++) snes_setButtonState(s, 1, b, (botoes >> b) & 1);
   nucleo_brilho = 0;
   nucleo_prepara_ppu(s);
-  snes_runFrame(s);
+  if (motor_c_dono(s)) motor_c_quadro(); else { snes_runFrame(s); motor_c_confere(s); }
   return nucleo_brilho;
 }
 
@@ -41,6 +42,7 @@ bool nucleo_carrega_estado(Snes* s, uint8_t* d, int n) {
 }
 
 uint8_t* nucleo_salva_estado(Snes* s, int* n) {
+  if (motor_c_dono(s) && !motor_c_prepara_estado()) return NULL;
   *n = snes_saveState(s, NULL);
   uint8_t* d = malloc((size_t)*n);
   if (d) snes_saveState(s, d);
