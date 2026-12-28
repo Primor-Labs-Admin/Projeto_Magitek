@@ -22,6 +22,6 @@ parcial:   algum codigo em native/ cita um endereco dentro da rotina; nao prova 
 sem uso:   nenhum codigo do jogo chega a ela (enderecos e motivos em docs/descompilacao/inalcancaveis.tsv).
 falta:     nenhuma das anteriores.
 
-A conferencia sorteia a memoria e compara com a rotina original no nucleo LakeSnes, sem video, som ou interrupcoes. Nao prova o jogo integrado.
+A conferencia sorteia a memoria e compara com o que a rotina original fez (tests/gabaritos/rotinas.tsv), sem video, som ou interrupcoes. Nao prova o jogo integrado.
 `rotinas.tsv` traz enderecos, tamanhos e uso medidos pelo mapa da ROM (branch claude/autoplay-pc, commit e3703c1).
 `modulo.tsv` traz as rotinas do programa compactado em C2:686C: F0xxxx e o endereco 7E:xxxx depois de aberto.

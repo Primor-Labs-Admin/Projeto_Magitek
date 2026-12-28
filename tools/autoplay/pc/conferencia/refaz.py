@@ -1,4 +1,4 @@
-"""refaz.py PONTO_BASE PONTO_FINAL: carrega o estado do ponto base num emulador novo, repete so as entradas gravadas e compara a memoria (WRAM) e a SRAM com o ponto final."""
+"""refaz.py PONTO_BASE PONTO_FINAL: carrega o estado do ponto base num jogo novo, repete so as entradas gravadas e compara a memoria (WRAM) e a SRAM com o ponto final."""
 import sys,os,zipfile,json,hashlib,time,ctypes as C
 sys.path.insert(0,os.environ['AP']); import apd
 def abre(n):

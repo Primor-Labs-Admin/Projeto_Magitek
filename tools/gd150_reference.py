@@ -6,7 +6,10 @@ signals, not an autonomous graphics scheduler or a full WRAM match.
 import argparse, json
 from pathlib import Path
 from gd130_reference import Hit, api, load, delta, fields, hit_fields, c, MagitekNativeHost
-from gd35_extend_bank import read_rom, sha
+import hashlib
+from studio_import import read_rom
+
+def sha(b):return hashlib.sha256(b).hexdigest()
 
 def setup(n):
     l=api(n)

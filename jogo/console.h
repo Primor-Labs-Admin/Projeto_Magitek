@@ -56,7 +56,7 @@ void console_liga(Console* c);                     /* desliga e liga; o save e a
 void console_passa(Console* c);                    /* um pedacinho de tempo, com as copias que estiverem pedidas */
 void console_escreve(Console* c, uint16_t reg, uint8_t v);
 uint8_t console_porta(Console* c, unsigned qual);  /* a resposta do programa de som */
-/* O arquivo de estado e o do LakeSnes, versao 2: o mesmo dos pontos antigos e das ferramentas do projeto. */
+/* O arquivo de estado tem a arrumacao do LakeSnes, versao 2, para os pontos antigos continuarem abrindo. */
 size_t console_guarda(Console* c, uint8_t* d);     /* devolve o tamanho; d pode ser NULL */
 bool console_abre(Console* c, const uint8_t* d, size_t n); /* false: nao e um estado deste jogo, e nada mudou */
 #endif

@@ -417,7 +417,7 @@ static void tasks_run(uint8_t *w, const uint8_t *rom){
     for(y = rd16(w + 0x21), x = 0x1fc; y; y--, x -= 4) wr16(w + 0x300 + x, 0xe001);   /* esconde o resto */
 }
 /* `late`: a conta de um quadro nao cabe num quadro do console, e a tela so muda a cada dois. */
-static void frame(uint8_t *w, const uint8_t *rom, int late){ tasks_run(w, rom); if(late) mg_hw_wait(); wait_frame(w); }
+static void frame(uint8_t *w, const uint8_t *rom, int late){ tasks_run(w, rom); if(late) mg_hw_wait_late(); wait_frame(w); }
 static void screen_run(uint8_t *w, const uint8_t *rom, const Scene *scenes, int skip, int late){
     while(!(SCENE & 0x80)){
         scenes[SCENE](w, rom);

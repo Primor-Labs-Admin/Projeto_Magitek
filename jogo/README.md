@@ -79,7 +79,7 @@ O código do jogo e o programa de som são os reescritos em C (`native/`). O ví
 - Dá para guardar ponto em qualquer lugar. Numa luta, menu ou cena, o ponto leva os botões apertados desde o último lugar parado, e abrir refaz esse trecho em um ou dois segundos.
 - Um ponto feito numa luta ou num menu pelas versões até a 0.10.0 não abre. Os feitos no mapa e os saves do jogo abrem.
 - Mods de outras pessoas que trocam código do Super Nintendo são recusados. Os do programa e os que trocam dados funcionam ([docs/MODS.md](../docs/MODS.md)).
-- As cargas são mais rápidas que as do original, então uma gravação de partida não se repete num emulador.
+- As cargas são mais rápidas que as do original, então uma gravação de partida se repete neste programa (`tools/bancada_replay.py`), mas não num console ou emulador.
 
 ## Filtros de imagem
 
@@ -153,7 +153,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `sistema.h`, `windows/` | diferenças do Windows, ícone, manifesto e escolha da ROM |
 | `gravador.c` | gravação da partida |
 
-O LakeSnes (`oracle/lakesnes`) não entra no programa. Ele serve de comparação: `make -C jogo build/confere_motor` roda o jogo em C e a ROM no emulador lado a lado, com memória e imagem.
+Não há emulador no projeto. O que a ROM fazia no console foi gravado em resumos (`tests/gabaritos/`), e os testes comparam o jogo em C com eles; veja [STATE.md](../STATE.md).
 
 ## Arte e música
 
@@ -167,4 +167,4 @@ As figuras de `arte/` entram no executável. São geradas por `tools/prepara_art
 
 `--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `larga 0` ou `larga 1`, `confere` (refaz o meio da tela pela tela larga por 60 quadros e conta os pontos diferentes da imagem original), `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
 
-Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `confere_larga.sh ESTADO...` confere a tela larga: o meio igual ao da imagem original e a memória igual com ela ligada e desligada. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
+Em `tools/jogo/`: `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `confere_larga.sh ESTADO...` confere a tela larga: o meio igual ao da imagem original e a memória igual com ela ligada e desligada. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.

@@ -2697,6 +2697,8 @@ C1575F	mg_c1_menu_state[3C]	300	4	4
 C16FF8	mg_c1_menu_state[3D]	300	63	63
 C15B4C	mg_c1_menu_state[3E]	300	37	37
 C155B0	mg_c1_menu_state[3F]	300	4	4
+C155BA	mg_c1_menu_state[40]	300	7	7
+C1911C	mg_c1_menu_state[41]	300	3	3
 C15524	mg_c1_menu_step	300	4	4
 C15A2C	mg_c1_menu_queue	300	11	11
 C15729	mg_c1_rows_next	300	19	19

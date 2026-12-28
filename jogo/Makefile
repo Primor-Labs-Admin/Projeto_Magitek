@@ -7,14 +7,11 @@ CFLAGS ?= -O2
 SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
-LAKE = ../oracle/lakesnes
 FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c sons.c png.c dados.c gravador.c nucleo.c imagem.c console.c video.c chip_som.c campo_fora.c
 # largo.c e luta_larga.c entram por imagem.c
 # o jogo reescrito em C (native/). So estes arquivos: os antigos de native/ sao GPL-3.0 (THIRD_PARTY_NOTICES.md).
 PARTES_C = $(notdir $(wildcard $(foreach b,c0 c1 c2 c3 c5 d4 e5 ee 7e game hw spc mods,../native/src/magitek_$(b).c ../native/src/magitek_$(b)?.c)))
 INC_C = -I../native/include -Ibuild
-# o emulador nao entra no programa: serve de comparacao em confere_motor
-EMULADOR = $(addprefix build/lake_,$(notdir $(patsubst %.c,%.o,$(wildcard $(LAKE)/*.c))))
 OBJ = $(addprefix build/,$(FONTES:.c=.o)) $(addprefix build/,motor_c.o som_c.o $(PARTES_C:.c=.o) audio.o)
 
 all: build/magitek
@@ -41,13 +38,23 @@ build/magitek_%.o: ../native/src/magitek_%.c $(wildcard ../native/include/*.h) |
 JOGO_SO = $(addprefix build/,nucleo.o imagem.o console.o video.o chip_som.o campo_fora.o motor_c.o som_c.o $(PARTES_C:.c=.o))
 build/confere_ponto: ../tools/jogo/confere_ponto.c $(JOGO_SO)
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -o $@ $^ -lm
-build/confere_motor: ../tools/jogo/confere_motor.c $(JOGO_SO) $(EMULADOR)
-build/jogo_em_c: ../tools/descomp/jogo_em_c.c $(JOGO_SO) $(EMULADOR)
-build/confere_maquina: ../tools/jogo/confere_maquina.c build/video.o build/chip_som.o $(EMULADOR)
+build/confere_motor: ../tools/jogo/confere_motor.c $(JOGO_SO)
+build/jogo_em_c: ../tools/descomp/jogo_em_c.c $(JOGO_SO)
+build/confere_maquina: ../tools/jogo/confere_maquina.c build/video.o build/chip_som.o
 build/confere_motor build/jogo_em_c build/confere_maquina:
-	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -isystem $(LAKE) -o $@ $^ -lm
-build/lake_%.o: $(LAKE)/%.c $(wildcard $(LAKE)/*.h) | build
-	$(CC) -std=gnu99 $(CFLAGS) -w -I$(LAKE) -c -o $@ $<
+	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -o $@ $^ -lm
+
+# o jogo em C como biblioteca, para tools/autoplay e tools/bancada_replay.py
+SO_C = $(patsubst build/%.o,build/pic/%.o,$(JOGO_SO)) build/pic/jogador.o
+build/jogador.so: $(SO_C)
+	$(CC) -shared -o $@ $^ -lm
+build/pic/jogador.o: ../tools/autoplay/nucleo.c motor_c.h nucleo.h console.h | build/pic
+	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -fPIC -c -o $@ $<
+build/pic/imagem.o: largo.c luta_larga.c
+build/pic/magitek_%.o: ../native/src/magitek_%.c $(wildcard ../native/include/*.h) | build/pic
+	$(CC) -std=c99 $(CFLAGS) $(AVISOS) $(INC_C) -fPIC -c -o $@ $<
+build/pic/%.o: %.c build/codigo_da_rom.h $(wildcard *.h ../native/include/*.h) | build/pic
+	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -Wno-parentheses $(INC_C) -fPIC -c -o $@ $<
 
 MINGW ?= x86_64-w64-mingw32-
 VERSAO ?= 0.0.0
@@ -79,7 +86,7 @@ build/win/motor_c.o build/win/som_c.o: build/win/%.o: %.c motor_c.h som_c.h nucl
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) $(INC_C) -c -o $@ $<
 build/win/magitek_%.o: ../native/src/magitek_%.c $(wildcard ../native/include/*.h) | build/win
 	$(MINGW)gcc -std=c99 $(CFLAGS) $(AVISOS_WIN) $(INC_C) -c -o $@ $<
-build build/win:
+build build/win build/pic:
 	mkdir -p $@
 clean:
 	rm -rf build

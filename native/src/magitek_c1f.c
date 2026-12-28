@@ -1522,6 +1522,8 @@ void mg_c1_menu_state(uint8_t *w, const uint8_t *rom, uint8_t state){
         break;
     case 0x3d: state_buttons(w, rom); break;
     case 0x3e: slide_step(w, rom, 0, 0xf0); break;
+    case 0x40: go(w, rom, 0x2c, 2u * w[0xecba] + 2); break;                /* o alvo foi escolhido ou desistiu: a lista volta */
+    case 0x41: w[STATE] = 0x40; target_ask(w, rom); break;                 /* a lista fechou: agora o alvo */
     default: break;
     }
 }

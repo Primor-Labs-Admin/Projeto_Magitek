@@ -472,14 +472,21 @@ def abertura(k):
 ABERTAS = []
 
 
-def aberta(k):
-    """Uma luta de verdade ja aberta na tela: o comeco escrito em C (conferido a parte) prepara a memoria."""
-    import ctypes as C
-    if len(ABERTAS) < 60 or k.r.random() < .02:
-        abertura(k); k.w[0x1D4F] = 0; k.w[0x1D54] &= 7; k.lib.mg_hw_set_wait(None, None); k.lib.mg_hw_set_pads(0, 0); f = k.lib.mg_c1_battle_open; f.argtypes = [C.c_void_p, C.c_char_p]
+def abre_lutas(k):
+    """Sessenta lutas de verdade ja abertas na tela, sempre as mesmas: o comeco escrito em C (conferido a parte) prepara a memoria."""
+    import copy, ctypes as C, random
+    k = copy.copy(k); k.r = random.Random("lutas abertas"); f = k.lib.mg_c1_battle_open; f.argtypes = [C.c_void_p, C.c_char_p]
+    while len(ABERTAS) < 60:
+        k.zera(); k.w = bytearray(k.r.randbytes(0x20000)); abertura(k); k.w[0x1D4F] = 0; k.w[0x1D54] &= 7
         for i in range(4): k.w[0x2EBD + 32 * i:0x2EC5 + 32 * i] = bytes(8)
         m = (C.c_uint8 * len(k.w)).from_buffer(k.w); f(m, k.rom); del m
-        ABERTAS[59:] = []; ABERTAS.append(bytes(k.w))
+        ABERTAS.append(bytes(k.w))
+    k.zera()
+
+
+def aberta(k):
+    """Uma luta de verdade ja aberta na tela."""
+    if not ABERTAS: abre_lutas(k)
     k.w[:] = k.r.choice(ABERTAS); r, w = k.r, k.w; w[0x46] = w[0x47] = 0; w[0xE9EF] = 1; w[0x0E] = r.randrange(256); w[0x98] = r.randrange(256); w[0x1D4D] = r.randrange(256); w[0x7B78] = r.randrange(256)
     w[0x62A4] = r.choice((0, 0, 1)); w[0x628A] = 1; w[0x220:0x224] = b"\x12\x34\x56\x06"; w[0x4001:0x4005] = b"\xFF" * 4; k.roteiro = [r.choice((0, 0x80)) for _ in range(9)] + [0x80, 0, 0x80, 0]          # sem poder pausar
     baloes(k)
@@ -710,7 +717,7 @@ def registra(K):
     R(0x46A5, "scroll_copy"); R(0x500C, "scroll_reset"); R(0x4FD3, "lines_slide", "wou"); R(0x4EC2, "lines_shade", "wv", com(textos, v=lambda k: k.r.randrange(256))); [R(e, "window_step", "wrk", textos, k=i) for i, e in ((4, 0x4FF3), (6, 0x50AD), (7, 0x5088), (8, 0x50B6), (9, 0x4FB7), (10, 0x4FC4), (11, 0x5098), (13, 0x4F9B), (14, 0x4FA8))]
     # magitek_c1f.c
     M = lambda e, f, args="w", prep=cardapio, **o: R(e, f, args, prep, **o)
-    for i, e in ((0, 0x5A40), (1, 0x5A41), (2, 0x5A4A), (4, 0x59D6), (5, 0x7A92), (6, 0x59AE), (7, 0x56A0), (8, 0x7F08), (9, 0x5769), (10, 0x887D), (11, 0x5645), (12, 0x8D98), (13, 0x57A0), (14, 0x8145), (15, 0x5685), (16, 0x565B), (18, 0x56F2), (19, 0x5669), (20, 0x56E9), (21, 0x571F), (22, 0x82B3), (23, 0x5C91), (24, 0x5CF7), (25, 0x58ED), (26, 0x56FB), (27, 0x8308), (28, 0x5927), (29, 0x5704), (30, 0x84C6), (31, 0x5958), (32, 0x570D), (33, 0x85B4), (34, 0x5631), (35, 0x567C), (36, 0x7E73), (37, 0x563B), (38, 0x5673), (39, 0x7E05), (40, 0x5983), (41, 0x5716), (42, 0x8625), (43, 0x5875), (44, 0x56E0), (45, 0x86B5), (46, 0x58B1), (47, 0x5697), (48, 0x879D), (49, 0x8D3E), (50, 0x55C9), (51, 0x56D7), (52, 0x56B5), (53, 0x561B), (54, 0x5628), (55, 0x7D25), (56, 0x6D90), (57, 0x4268), (58, 0x42C8), (59, 0x5755), (60, 0x575F), (61, 0x6FF8), (62, 0x5B4C), (63, 0x55B0)): M(e, "menu_state", "wrk", k=i, cobre={43: {0xC1583A: [0xC1583A]}, 46: {0xC15836: [0xC15836]}}.get(i, ()))
+    for i, e in ((0, 0x5A40), (1, 0x5A41), (2, 0x5A4A), (4, 0x59D6), (5, 0x7A92), (6, 0x59AE), (7, 0x56A0), (8, 0x7F08), (9, 0x5769), (10, 0x887D), (11, 0x5645), (12, 0x8D98), (13, 0x57A0), (14, 0x8145), (15, 0x5685), (16, 0x565B), (18, 0x56F2), (19, 0x5669), (20, 0x56E9), (21, 0x571F), (22, 0x82B3), (23, 0x5C91), (24, 0x5CF7), (25, 0x58ED), (26, 0x56FB), (27, 0x8308), (28, 0x5927), (29, 0x5704), (30, 0x84C6), (31, 0x5958), (32, 0x570D), (33, 0x85B4), (34, 0x5631), (35, 0x567C), (36, 0x7E73), (37, 0x563B), (38, 0x5673), (39, 0x7E05), (40, 0x5983), (41, 0x5716), (42, 0x8625), (43, 0x5875), (44, 0x56E0), (45, 0x86B5), (46, 0x58B1), (47, 0x5697), (48, 0x879D), (49, 0x8D3E), (50, 0x55C9), (51, 0x56D7), (52, 0x56B5), (53, 0x561B), (54, 0x5628), (55, 0x7D25), (56, 0x6D90), (57, 0x4268), (58, 0x42C8), (59, 0x5755), (60, 0x575F), (61, 0x6FF8), (62, 0x5B4C), (63, 0x55B0), (64, 0x55BA), (65, 0x911C)): M(e, "menu_state", "wrk", k=i, cobre={43: {0xC1583A: [0xC1583A]}, 46: {0xC15836: [0xC15836]}}.get(i, ()))
     M(0x5524, "menu_step", "wr"); M(0x5A4A, "menu_next"); M(0x5A2C, "menu_queue", "wrv", com(cardapio, v=lambda k: k.r.randrange(20)))
     M(0x5729, "rows_next", "wr", ret=K.U, saida=K.CY); M(0x8269, "row_send_scroll", "wr"); M(0x7795, "target_start", "wrk", k=0x38)
     c16 = dict(ret=K.W, saida=lambda q: q.x)

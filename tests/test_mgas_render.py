@@ -6,7 +6,6 @@ import pytest
 from test_trs_assets import lib, rom, pack
 from test_mgas_animation import make_pack
 from test_trs_av import ref_block
-from mg03_render_reference import run
 
 P=c.c_void_p;S=c.c_size_t;U=c.c_uint;B=c.c_uint8;I=c.c_int16
 MON=128*128*4; EFFECT=256*224*4
@@ -131,8 +130,3 @@ def test_real_instruments(lib,rom,pack):
             pcm=ref_block(rom[p+2+off:p+11+off],hist);hist=pcm[-2:];exp.extend(pcm)
         assert list(o)==exp;total+=cap
     assert total==357616
-
-def test_real_snes_monsters():
-    keys=('MAGITEK_TEST_ROM','MAGITEK_TEST_CORE','MAGITEK_GD210_ANCHOR')
-    if not all(os.getenv(x) for x in keys):pytest.skip('Private ROM/core/anchor required')
-    r=run(*(Path(os.environ[x]) for x in keys));assert r['opaque_pixels']==5848 and r['outside_tolerance']==0

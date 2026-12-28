@@ -1,4 +1,4 @@
-"""SPC700/S-DSP integration, no proprietary IPL or driver in tests."""
+"""The program's own sound chip (jogo/chip_som.c), with synthetic instruments."""
 import ctypes as c
 import hashlib
 import struct
@@ -10,9 +10,8 @@ LOOP=bytes.fromhex('a3 12 34 56 77 98 ab cd ef') # original synthetic fixture
 GOLD='44b43315ff9a308328667603070a78c10b3995119fd1f9f3f57cea88ed591cbd'
 
 def api(l):
-    signatures={'create':([],P),'free':([P],None),'reset':([P,P,S,U],c.c_int),
+    signatures={'create':([],P),'free':([P],None),'reset':([P,P,S],c.c_int),
         'write_dsp':([P,U,U],c.c_int),'read_dsp':([P,U,P],c.c_int),
-        'write_port':([P,U,U],c.c_int),'read_port':([P,U,P],c.c_int),
         'render':([P,P,S,S],c.c_int),'audition_brr':([P,P,S,S,U,U],c.c_int),
         'audition_instrument':([P,P,S,U,U,U],c.c_int)}
     for n,(args,res) in signatures.items():
@@ -35,7 +34,7 @@ def brr(l,a,b=LOOP,pitch=0x1000,loop=0,adsr=0):
 def test_dsp_reference(audio):
     l,a=audio;brr(l,a);o=render(l,a,4096)
     assert min(o)==-7463 and max(o)==6821 and o[::2]==o[1::2]
-    # From tools/mg04_dsp_reference.py, compiled against unmodified recovered DSP.
+    # Recorded from the reference chip before the emulator left the project.
     assert hashlib.sha256(struct.pack('<'+'h'*len(o),*o)).hexdigest()==GOLD
 
 @pytest.mark.parametrize('pitch',[0x800,0x1000,0x1800])
@@ -49,19 +48,6 @@ def test_stream_chunking_and_context_isolation(audio,pitch):
             chunks+=render(l,b,n)
         assert len(chunks)==len(whole) and chunks==whole
     finally:l.magitek_audio_free(b)
-
-@pytest.mark.parametrize('pc',[0x200,0xffc0])
-def test_spc_real_port_and_dsp_io(audio,pc):
-    l,a=audio;ram=bytearray(65536)
-    # MOV $F1,#$80 (IPL bit ignored), MOV A,$F4, MOV $F5,A,
-    # MOV $F2,#$0C, MOV $F3,#$5A, STOP. All original synthetic code.
-    prog=bytes.fromhex('8f 80 f1 e4 f4 c4 f5 8f 0c f2 8f 5a f3 ff')
-    ram[pc:pc+len(prog)]=prog
-    assert l.magitek_audio_reset(a,bytes(ram),len(ram),pc)==1
-    assert l.magitek_audio_write_port(a,0,123)==1
-    assert not any(render(l,a,128))
-    o=B();assert l.magitek_audio_read_port(a,1,c.byref(o))==1 and o.value==123
-    assert l.magitek_audio_read_dsp(a,0x0c,c.byref(o))==1 and o.value==0x5a
 
 def test_dsp_stereo_mute_and_keyoff(audio):
     l,a=audio;brr(l,a);assert l.magitek_audio_write_dsp(a,1,0)==1
@@ -85,8 +71,8 @@ def test_bad_input_atomic(audio):
     brr(l,a);assert l.magitek_audio_render(a,o,4,7)==0 and list(o)==before
     for b,loop,pitch in [(LOOP[:-1],0,0x1000),(b'\x00'*9,0,0x1000),(LOOP,9,0x1000),(LOOP,1,0x1000),(LOOP,0,0x4000),(LOOP*2,0,0x1000)]:
         assert l.magitek_audio_audition_brr(a,b,len(b),loop,pitch,0)==0
-    assert l.magitek_audio_write_dsp(a,128,0)==0 and l.magitek_audio_write_port(a,4,0)==0
-    assert l.magitek_audio_reset(a,bytes(65535),65535,0)==0
+    assert l.magitek_audio_write_dsp(a,128,0)==0
+    assert l.magitek_audio_reset(a,bytes(65535),65535)==0
     actual=render(l,a,4096);assert hashlib.sha256(struct.pack('<'+'h'*len(actual),*actual)).hexdigest()==GOLD
 
 def test_synthetic_mgas_audio(audio):

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Compare fixed WRAM scopes against hash-verified Snes9x 1.63 R04 captures.
-Optional --core replays original controller route from each pre-capture.
-The offline mode is NOT a fresh emulator run. No private payload is output.
+No private payload is output.
 """
 import argparse, ctypes as c, hashlib, json, sys, zipfile
 from pathlib import Path
@@ -9,11 +8,13 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tests'))
 from studio_import import read_rom, SHA
 from magitek.native_host import MagitekNativeHost
-from magitek.libretro_host import LibretroHost
 from test_mgas_victory import Receipt
 from test_mgas_victory_finish import Tables, Finish, api
 from import_shared_assets import build_pack
+# The private archive's identity: which reference it came from, and its GD210 anchor.
 CORE_SHA='370989f3d3873442299a6389718abb3bd369246daa1103b81f57c249bc1731b3'
+ANCHOR_SHA='1bad5ed24f5ff5c61c3ca18d0d1ee362b0576e2099ae167c729ee5f1d9a70415'
+ANCHOR_WRAM='4d720faddea0ea06868ffef32e781356500ed3fac5feccd72932a08e20a3b657'
 PAIRS=(('guard_reward_xp','guard_victory_field'),('lobo_reward_xp','lobo_victory_field'),('third_guard_reward','third_guard_victory'))
 # Saved character records, gil, item lists, magic/skills, globals, Veldt bits.
 # Do not include field map, timer, event or other unrelated state in acceptance.
@@ -35,10 +36,9 @@ def raw_wram(data):
     require(found is not None,'missing RAM chunk');return found
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rom',required=True,type=Path);p.add_argument('--fixtures',required=True,type=Path);p.add_argument('--core',type=Path);p.add_argument('--out',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rom',required=True,type=Path);p.add_argument('--fixtures',required=True,type=Path);p.add_argument('--out',type=Path);a=p.parse_args()
     rom=read_rom(a.rom);require(sha(rom)==SHA,'ROM identity');pack=build_pack(rom)
-    route_path=ROOT/'fixtures/r04_route.json';route=json.loads(route_path.read_text());branches={b['name']:b for b in route['branches']}
-    if a.core:require(sha(a.core.read_bytes())==CORE_SHA,'core identity')
+    route_path=ROOT/'fixtures/r04_route.json'
     results=[]
     with zipfile.ZipFile(a.fixtures) as z:
         m=json.loads(z.read('fixtures/r04/manifest.json'));require(m['rom_sha256']==SHA and m['core_sha256']==CORE_SHA and m['anchor_verified'],'reference identity')
@@ -48,13 +48,6 @@ def main():
             f=fs[name];data=z.read('fixtures/r04/'+f['save_state_path']);require(sha(data)==f['hashes']['save_state_path'],'state hash');w=raw_wram(data);require(sha(w)==f['hashes']['wram'],'WRAM hash');return f,data,w
         for pre_name,post_name in PAIRS:
             p,ss,pre=capture(pre_name);q,_,post=capture(post_name)
-            if a.core:
-                require(p['branch']==q['branch'],'route branch');h=LibretroHost(a.core)
-                try:
-                    h.load_rom(rom);h.load_state(ss);require(h.read_wram()==pre,'initial emulator WRAM')
-                    for step in branches[p['branch']]['steps'][p['after_step']:q['after_step']]:h.step(tuple(step['buttons']),step['frames'])
-                    require(h.read_wram()==post,'fresh Snes9x replay diverged')
-                finally:h.close()
             variants=[]
             for source in (rom,pack):
                 n=MagitekNativeHost();n.load_wram(pre);n.set_context(4,p['frame']);l=api(n);t=Tables();xp=Receipt();receipt=Finish();s=c.byref(n.state)
@@ -65,7 +58,7 @@ def main():
             require(variants[0]==variants[1],'ROM/MGAS mismatch');w=variants[0];diff=[i for i in SCOPE if w[i]!=post[i]]
             require(not diff,('scope mismatch',pre_name,[hex(i) for i in diff]))
             results.append(dict(pre=pre_name,post=post_name,scope_bytes=len(SCOPE),scope_mismatches=len(diff),save_mirror_bytes=2560,save_mirror_mismatches=sum(w[i]!=post[i] for i in range(0x1600,0x2000)),rom_mgas_equal=True))
-    report=dict(reference='Snes9x 1.63 R04 hash-verified archived captures',fresh_emulator_replay=bool(a.core),scope='ordinary victory reward/save fields only, not field graphics or termination',cases=results)
+    report=dict(reference='Snes9x 1.63 R04 hash-verified archived captures',scope='ordinary victory reward/save fields only, not field graphics or termination',cases=results)
     text=json.dumps(report,indent=2)+'\n';print(text,end='')
     if a.out:a.out.write_text(text)
 if __name__=='__main__':main()

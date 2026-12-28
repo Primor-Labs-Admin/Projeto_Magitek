@@ -6,7 +6,11 @@ from pathlib import Path
 from typing import Any, Dict, Tuple
 
 from . import ROOT
-from .libretro_host import BUTTON_BITS
+BUTTON_BITS = {
+    "B": 0, "Y": 1, "SELECT": 2, "START": 3,
+    "UP": 4, "DOWN": 5, "LEFT": 6, "RIGHT": 7,
+    "A": 8, "X": 9, "L": 10, "R": 11,
+}
 
 LIBMAGITEK_PATH = ROOT / "native" / "build" / "libmagitek.so"
 

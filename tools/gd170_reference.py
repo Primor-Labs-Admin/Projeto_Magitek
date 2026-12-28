@@ -7,7 +7,8 @@ import argparse,json
 from pathlib import Path
 from gd150_reference import setup
 from gd130_reference import Hit,load,delta,fields,hit_fields,c,MagitekNativeHost
-from gd35_extend_bank import read_rom,sha
+from gd150_reference import sha
+from studio_import import read_rom
 
 def compare(rom,trace):
     r=read_rom(rom);t=trace.read_bytes();size=131072

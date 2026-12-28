@@ -34,6 +34,8 @@ void mg_hw_set_wait_picture(MgHwWait wait, void *user){ now.picture_wait = wait;
 void mg_hw_wait_picture(void){ if(now.picture_wait) now.picture_wait(now.picture_user); }
 void mg_hw_wait_line(void){ if(now.line_wait) now.line_wait(now.line_user); }
 void mg_hw_wait(void){ if(now.frame_wait) now.frame_wait(now.frame_user); }
+void mg_hw_set_wait_late(MgHwWait wait, void *user){ now.late_wait = wait; now.late_user = user; }
+void mg_hw_wait_late(void){ if(now.late_wait) now.late_wait(now.late_user); else mg_hw_wait(); }
 void mg_hw_set_sound_ports(const uint8_t *four){ unsigned i; for(i = 0; i < 4; i++) now.sound_ports[i] = four[i]; }
 uint8_t mg_hw_sound_port(unsigned which){ return now.reader_read ? now.reader_read(now.reader_user, which & 3) : now.sound_ports[which & 3]; }
 void mg_hw_set_sound_reader(MgHwPort read, void *user){ now.reader_read = read; now.reader_user = user; }

@@ -1,4 +1,4 @@
-# Busca de caminho em sala com pisos que aparecem e somem: roda numa copia (fork) do emulador,
+# Busca de caminho em sala com pisos que aparecem e somem: roda numa copia (fork) do jogo,
 # guardando o estado inteiro a cada passo e incluindo "esperar" como uma acao.
 import os, ctypes as C
 _D = {'L': 'LEFT', 'R': 'RIGHT', 'U': 'UP', 'D': 'DOWN'}
