@@ -346,7 +346,7 @@ static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
   const bool liga[N_AJUSTES] = { s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
   float y = v.y + 76;
-  for (int i = 0; i < N_VISIVEIS; i++, y += motor_c_existe ? 34 : 35) {
+  for (int i = 0; i < N_VISIVEIS; i++, y += motor_c_existe ? 32 : 35) {
     bool aqui = i == sel_ajuste;
     if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
     escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);
