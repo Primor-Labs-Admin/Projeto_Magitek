@@ -1,0 +1,157 @@
+# segmento	uso	descricao	(classificacao feita a mao a partir de notes/rom-map.txt da desmontagem everything8215/ff6)
+field_code	codigo	programa do campo
+dte_tbl	texto	tabela DTE (pares de letras)
+init_npc_switch	tabela	bits iniciais de NPC
+debug_font_gfx	grafico	fonte do modo de depuracao
+overlay_gfx	grafico	sobreposicao de sprites do campo
+overlay_prop	tabela	dados de sobreposicao de sprites
+rng_tbl	tabela	numeros aleatorios
+map_color_math	tabela	soma/subtracao de cor por mapa
+map_parallax	tabela	paralaxe por mapa
+interrupt	codigo	desvios de interrupcao
+snes_header_ext	cabecalho	cabecalho estendido
+snes_header	cabecalho	cabecalho
+vectors	cabecalho	vetores
+btlgfx_code	codigo	programa grafico de batalha
+battle_code	codigo	programa de batalha
+cutscene_code	codigo	carregador das cenas
+cutscene_lz	codigo_comprimido	programa das cenas (titulo, abertura, continente flutuante, ruina)
+ending_anim1	tabela	animacao e sprites do final
+btlgfx_code_far	codigo	programa grafico de batalha (2)
+decompress_code	codigo	descompressao e tabelas de seno
+menu_code	codigo	programa do menu e do final
+event_triggers	script	gatilhos de evento por mapa
+npc_prop	tabela	NPCs por mapa
+magic_prop	tabela	magias e ataques
+char_name	texto	nomes dos personagens
+blitz_code	tabela	comandos das Blitz
+init_rage	tabela	Rages iniciais
+shop_prop	tabela	lojas
+metamorph_prop	tabela	Metamorphose
+font_gfx	grafico	fontes e larguras
+ending_gfx_1	grafico	graficos do final (1)
+sound_code	codigo	programa de som (65816)
+sound_data	musica	programa SPC, amostras, efeitos e musicas
+the_end_gfx2	grafico	THE END (2) e paleta
+event_script	script	script de eventos
+dialogue_ptrs	ponteiros	ponteiros dos dialogos
+dialogue	texto	dialogos
+map_title	texto	nomes de lugares
+world_mod	mapa	mudancas do mapa-mundi
+rare_item	texto	itens raros
+monster_prop	tabela	monstros
+monster_items	tabela	roubos e quedas
+monster_overlap	tabela	prioridade vertical dos monstros
+cond_battle	tabela	batalhas condicionais
+monster_special_anim	tabela	animacao do ataque especial
+genju_attack_desc	texto	descricoes de ataques de esper
+bushido_name	texto	nomes SwdTech
+monster_control	tabela	ataques em Control
+monster_sketch	tabela	ataques em Sketch
+monster_rage	tabela	ataques em Rage
+battle_groups	tabela	grupos de encontros
+battle_prop	tabela	formacoes
+ai_script	script	IA dos monstros
+monster_text	texto	nomes e falas de monstros
+ending_anim2	tabela	animacao do menu/final
+bushido_blitz_desc	texto	descricoes Blitz/SwdTech
+battle_cmd_prop	tabela	comandos de batalha
+genju_attack_desc_ptrs	ponteiros	ponteiros de descricoes de esper
+dance_prop	tabela	dancas
+desperation_attack	tabela	ataques de desespero
+genju_bonus_name	texto	nomes de bonus de esper
+bushido_blitz_desc_ptrs	ponteiros	ponteiros de descricoes
+attack_anim_script	script	scripts de animacao de ataque
+attack_anim_prop	tabela	dados de animacao de ataque
+battle_event	script	eventos de batalha
+battle_dlg_ptrs	ponteiros	ponteiros de falas de batalha
+battle_dlg	texto	falas de batalha
+char_ai	tabela	IA de personagens
+item_anim	tabela	animacao de itens
+attack_anim_frames	grafico	quadros das animacoes (montagem)
+attack_anim_script_ptrs	ponteiros	ponteiros dos scripts de animacao
+attack_msg	texto	mensagens de ataque
+attack_msg_ptrs	ponteiros	ponteiros de mensagens
+dance_bg	tabela	fundos das dancas
+genju_order	tabela	ordem dos espers no menu
+map_init_event	ponteiros	eventos de entrada dos mapas
+attack_tiles_3bpp	grafico	montagem 3bpp
+attack_pal	paleta	paletas de ataque
+item_symbol_name	texto	nomes de simbolos
+monster_gfx_prop	tabela	graficos de monstros (indice)
+monster_pal	paleta	paletas de monstros
+monster_stencil	grafico	moldes de monstros
+item_name	texto	nomes de itens
+attack_tiles_2bpp	grafico	montagem 2bpp
+status_gfx	grafico	graficos de estados
+world_pal	paleta	paletas do mapa-mundi
+slot_gfx	grafico	Slot
+attack_gfx_3bpp	grafico	ataques 3bpp
+menu_code_far	codigo	programa do menu (2)
+attack_gfx_prop	tabela	indice de graficos de ataque
+attack_anim_frames_ptrs	ponteiros	ponteiros dos quadros
+map_sprite_gfx	grafico	sprites do campo e veiculos
+item_prop	tabela	itens
+genju_prop	tabela	espers
+attack_gfx_2bpp	grafico	ataques 2bpp
+magic_desc	texto	descricoes de magia
+battle_cmd_name	texto	nomes de comandos
+magic_desc_ptrs	ponteiros	ponteiros de descricoes
+attack_gfx_mode7	grafico	ataques em Modo 7
+magitek_train_tiles	ponteiros	ladrilhos do trem Magitek
+vector_approach_gfx	grafico	panorama de Vector
+world_3_pal	paleta	paletas da Serpent Trench
+menu_data	tabela	paletas, letras e sprites do menu
+title_opening_gfx	grafico	titulo e abertura
+floating_cont_gfx	grafico	continente flutuante
+credits_gfx	grafico	creditos
+ending_gfx_2	grafico	graficos do final (2)
+map_tile_prop	mapa	propriedades de ladrilhos
+sub_tilemap	mapa	montagem dos mapas
+map_tileset	mapa	conjuntos de ladrilhos
+battle_magic_points	tabela	Magic Points por batalha
+colosseum_prop	tabela	Coliseu
+map_tileset_ptrs	ponteiros	ponteiros dos conjuntos
+short_entrance	mapa	entradas curtas
+map_gfx	grafico	graficos dos mapas
+the_end_code	codigo	programa THE END
+map_anim_gfx	grafico	animacao dos mapas
+map_sprite_pal	paleta	paletas dos personagens
+map_title_ptrs	ponteiros	ponteiros dos nomes de lugares
+map_gfx_bg3	grafico	graficos BG3
+map_pal_anim	paleta	animacao de paletas
+bushido_blitz_level	tabela	niveis SwdTech/Blitz
+level_up_hp	tabela	PV por nivel
+level_up_mp	tabela	PM por nivel
+init_lore	tabela	Lores iniciais
+attack_name	texto	nomes de magias e ataques
+battle_bg	grafico	fundos de batalha
+the_end_gfx1	grafico	THE END (1)
+monster_gfx	grafico	monstros e espers
+natural_magic	tabela	magias naturais
+weapon_anim_prop	tabela	animacao de armas
+monster_align	tabela	alinhamento de monstros
+ruin_cutscene_gfx	grafico	cena da ruina
+window_gfx	grafico	janelas e paletas
+portrait_gfx	grafico	retratos e paletas
+menu_sprite_gfx	grafico	cursores e icones
+battle_pal	paleta	paletas de batalha
+item_desc	texto	descricoes de itens
+lore_desc	texto	descricoes de Lore
+lore_desc_ptrs	ponteiros	ponteiros
+item_desc_ptrs	ponteiros	ponteiros
+char_prop	tabela	atributos iniciais
+level_up_exp	tabela	experiencia
+imp_item	tabela	itens de Imp
+treasure_prop	tabela	bau
+battle_bg_dance	tabela	danca por fundo
+map_prop	tabela	propriedades dos mapas
+map_pal	paleta	paletas dos mapas
+long_entrance	mapa	entradas longas
+genju_bonus_desc	texto	descricoes de bonus
+genju_bonus_desc_ptrs	ponteiros	ponteiros
+world_code	codigo	programa do mapa-mundi
+world_gfx_ptrs	ponteiros	ponteiros
+world_data	ponteiros	ponteiros
+world_gfx	mapa	graficos e mapas do mundo
+world_sine	tabela	seno/cosseno

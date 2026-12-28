@@ -1,0 +1,1 @@
+S.abre('var_cenarios'); refresh(); print(E.frames,mapid(),pos(),mode(),idle(),hex(E.r16(0xD0)),npcs(),[(t[0],t[1],hex(t[2])) for t in triggers()],exits()); planta(0,0,30,24); E.draw(); E.shot(RUN+'/ce.png')
