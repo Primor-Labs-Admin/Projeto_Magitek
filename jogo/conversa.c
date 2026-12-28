@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "dados.h"
+#include "fala.h"
 #include "menu.h"
 #include "tela.h"
 
@@ -21,7 +22,6 @@
 #define TITULO_ABERTO (ram[0x567] && ram[0x745])
 
 #define LARGURAS 0x48fc0
-#define LETRAS 0x48e00          /* 11 linhas de 16 pontos */
 #define PARES 0xdfa0
 #define FIM_DA_LINHA 0xe0
 #define VAZIO 0x7f
@@ -30,9 +30,10 @@
 static int par(int a) { return ram[a] | ram[a + 1] << 8; }
 static int par_rom(int a) { return rom[a] | rom[a + 1] << 8; }
 
-typedef struct { uint16_t c[4][80]; int n[4]; } Pagina;
+typedef struct { uint16_t c[4][80]; int n[4]; bool dura[4]; } Pagina; /* dura: a linha comeca numa quebra escrita no texto */
 typedef struct {
   uint32_t pos;
+  int paginas;
   int cf, x, linha;             /* os mesmos $CF e $BF do jogo, e a linha de $C1 */
   uint8_t espera[260];
   Pagina agora, antes;
@@ -40,7 +41,7 @@ typedef struct {
 
 static uint8_t le(uint32_t p) { return p >= 0xc00000 && p < 0xf00000 ? rom[p - 0xc00000] : 0; }
 
-static void pagina_nova(Leitura* l) { l->antes = l->agora; memset(&l->agora, 0, sizeof l->agora); l->x = 4; l->linha = 0; }
+static void pagina_nova(Leitura* l) { l->antes = l->agora; memset(&l->agora, 0, sizeof l->agora); l->x = 4; l->linha = 0; l->paginas++; }
 static void linha_nova(Leitura* l) { l->x = 4; if (++l->linha == 4) pagina_nova(l); }
 
 static void poe(Leitura* l, int c) {
@@ -114,7 +115,7 @@ static bool passo(Leitura* l) {
   }
   switch (c) {
     case 0x00: pagina_nova(l); return false;
-    case 0x01: linha_nova(l); l->pos++; break;
+    case 0x01: linha_nova(l); l->agora.dura[l->linha] = true; l->pos++; break;
     case 0x10: case 0x12: l->pos++; break;
     case 0x11: case 0x16: l->pos += 2; break;
     case 0x13: pagina_nova(l); l->pos++; break;
@@ -133,7 +134,7 @@ static bool passo(Leitura* l) {
 }
 
 static Leitura leitura;
-static Pagina mostra;           /* o que se ve agora */
+static Pagina mostra, inteira;  /* o que se ve agora, e como a pagina vai ficar */
 static bool sabe, titulo;       /* conversa entendida; nome do lugar na tela */
 static float abre, some = 1, abre_titulo;
 static char lugar[80];
@@ -166,6 +167,15 @@ static bool acompanha(void) {
   return false;
 }
 
+/* le adiante, ate a pagina virar */
+static void completa(void) {
+  static Leitura l;
+  l = leitura;
+  for (int i = 0; i < 2000 && l.paginas == leitura.paginas; i++) passo(&l);
+  inteira = l.paginas == leitura.paginas ? mostra : l.antes;
+  for (int i = 0; i < 4; i++) if (inteira.n[i] < mostra.n[i]) { inteira = mostra; return; }
+}
+
 static bool vazia(const Pagina* p) { return !(p->n[0] | p->n[1] | p->n[2] | p->n[3]); }
 
 static void le_lugar(void) {
@@ -195,8 +205,8 @@ void conversa_depois(void) {
     lidos++; perdidos += !sabe;
     if (sabe) {
       const Leitura* l = &leitura;
-      if (!vazia(&l->agora)) mostra = l->agora;
-      else if (ESPERA || LIMPANDO) mostra = l->antes;
+      if (!vazia(&l->agora)) { mostra = l->agora; completa(); }
+      else if (ESPERA || LIMPANDO) mostra = inteira = l->antes;
       else memset(&mostra, 0, sizeof mostra);
       some = !ESPERA && LIMPANDO ? LIMPANDO / 9.0f : 1;
     }
@@ -211,69 +221,32 @@ void conversa_cena(uint32_t* imagem) {
   for (int y = 0; y < TELA_A; y++) if (nucleo_cena_tem[y]) memcpy(imagem + y * TELA_L, nucleo_cena[y], TELA_L * 4);
 }
 
-/* letra que nao existe nas nossas fontes: os pontos da ROM */
-static float ponto_a_ponto(int c, float x, float y, float corpo, Cor cor, bool desenha) {
-  float e = corpo / 15;
-  if (desenha) for (int j = 0; j < 11; j++) {
-    int v = par_rom(LETRAS + (c * 22 & 0xffff) + 2 * j);
-    for (int i = 0; i < 16; i++) {
-      int k = i;
-      while (k < 16 && v >> (15 - k) & 1) k++;
-      if (k > i) { caixa(x + i * e, y + (j + 3) * e, (k - i) * e, e, cor); i = k; }
-    }
-  }
-  return rom[LARGURAS + c] * e;
-}
-
-/* escreve uma linha; escolha: que opcao esta com a mao, ou -1. Devolve a largura */
-static float escreve_linha(const uint16_t* c, int n, int nomeado, float x, float y, float corpo, float op, int* opcao, int escolha) {
-  float x0 = x;
-  char t[330];
-  for (int i = 0; i < n;) {
-    if (c[i] == OPCAO) {
-      if (op > 0 && *opcao == escolha) mao(x + corpo * 0.75f, y + corpo * 0.62f, corpo * 1.35f, op);
-      (*opcao)++;
-      x += corpo; i++;
-      if (i < n && c[i] == 0xff) i++;
-      continue;
-    }
-    size_t k = 0;
-    int de = i;
-    while (i < n && c[i] != OPCAO && (i == de || i != nomeado) && *texto_da_letra(c[i])) k += (size_t)snprintf(t + k, sizeof t - k, "%s", texto_da_letra(c[i++]));
-    if (i > de) {
-      bool e_nome = de < nomeado;
-      x += op > 0 ? escreve(e_nome ? FORTE : CORPO, corpo, x, y, ESQUERDA, alfa(e_nome ? 0xffecc987u : CREME, op), t) : texto_largura(e_nome ? FORTE : CORPO, corpo, t);
-    } else { x += ponto_a_ponto(c[i], x, y, corpo, alfa(CREME, op), op > 0); i++; }
-  }
-  return x - x0;
-}
-
-static bool maiuscula(int c) { /* com acento: C3 80 a C3 9E em UTF-8 */
-  const uint8_t* s = (const uint8_t*)letra_nova[1][c & 255];
-  return *s ? s[0] == 0xc3 && s[1] < 0x9f : c >= 0x20 && c < 0x3a;
-}
-
-/* "LOCKE: ...": quantas letras tem o nome de quem fala */
-static int quem_fala(const Pagina* p) {
-  int i = 0;
-  while (i < p->n[0] && i < 14 && (maiuscula(p->c[0][i]) || p->c[0][i] == VAZIO)) i++;
-  if (i > 1 && i == p->n[0] && !p->n[1]) return i; /* o nome ainda esta sendo escrito */
-  return i > 1 && i < p->n[0] && p->c[0][i] == 0x61 ? i + 1 : 0;
-}
-
 static void desenha_conversa(void) {
-  float op = abre * abre * (3 - 2 * abre), l = tela_l - 150, corpo = 28, larg = 0;
-  if (l > 800) l = 800;
-  const float a = 182, x = (tela_l - l) / 2, y = (NO_ALTO ? 30 - (1 - op) * 24 : 720 - 34 - a + (1 - op) * 24), dentro = l - 108;
-  if (SEM_MOLDURA) degrade(0, y - 20, tela_l, a + 40, alfa(0x90060818u, op), alfa(0x90060818u, op), false);
+  static Fala f;
+  int visto[4];
+  float op = abre * abre * (3 - 2 * abre), l = tela_l - 150;
+  if (l > 860) l = 860;
+  const float a = 200, x = (tela_l - l) / 2, y = NO_ALTO ? 30 - (1 - op) * 24 : 720 - 34 - a + (1 - op) * 24;
+  const Cor sombra = alfa(0xb0060818u, op), nada = 0x00060818u;
+  if (SEM_MOLDURA) { /* a abertura: so o texto, sobre uma sombra que se desfaz para o lado do mapa */
+    if (NO_ALTO) { degrade(0, 0, tela_l, y + a - 20, sombra, sombra, false); degrade(0, y + a - 20, tela_l, 90, sombra, nada, false); }
+    else { degrade(0, y - 70, tela_l, 90, nada, sombra, false); degrade(0, y + 20, tela_l, 720 - y - 20, sombra, sombra, false); }
+  }
   else latao(L_TEXTO, x, y, l, a, -1, op);
   bool opcoes = ESPERA && ESCOLHAS >= 2;
-  int o = 0, fala = quem_fala(&mostra);
-  for (int i = 0; i < 4; i++) { float w = escreve_linha(mostra.c[i], mostra.n[i], i ? 0 : fala, 0, 0, corpo, 0, &o, -1); if (w > larg) larg = w; }
-  if (larg > dentro) corpo *= dentro / larg;
-  o = 0;
-  for (int i = 0; i < 4; i++) escreve_linha(mostra.c[i], mostra.n[i], i ? 0 : fala, x + 54, y + 21 + 36 * i, corpo, op * some, &o, opcoes ? ESCOLHA : -1);
-  if (ESPERA && !opcoes && !SOZINHA && JANELA == 1) peca(P_SETA, x + l - 78, y + a - 50 + 4 * sinf(SDL_GetTicks() / 200.0f), 34, op);
+  memset(&f, 0, sizeof f);
+  for (int i = 0; i < 4; i++) {
+    visto[i] = mostra.n[i]; f.n[i] = inteira.n[i]; f.dura[i] = inteira.dura[i];
+    for (int k = 0; k < f.n[i]; k++) {
+      int c = inteira.c[i][k];
+      const char* t = c == OPCAO ? "" : texto_da_letra(c);
+      snprintf(f.s[i][k].t, sizeof f.s[i][k].t, "%s", t);
+      f.s[i][k].cru = c == OPCAO ? FALA_OPCAO : *t ? -1 : c;
+    }
+  }
+  const float margem = SEM_MOLDURA ? 0 : 66;
+  fala_desenha(&f, visto, x + margem, y + 20, l - 2 * margem, a - 40, SEM_MOLDURA ? 46 : 40, op * some, opcoes ? ESCOLHA : -1);
+  if (ESPERA && !opcoes && !SOZINHA && JANELA == 1) peca(P_SETA, x + l - 70, y + a - 52 + 4 * sinf(SDL_GetTicks() / 200.0f), 34, op);
 }
 
 void conversa_mostra(void) {

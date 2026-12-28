@@ -113,7 +113,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 
 ## Conversas e lojas
 
-`conversa.c` acompanha o texto na memória, no mesmo passo do jogo, e o escreve em vidro: fala, escolhas com a mão, seta quando espera o A, nome de quem fala em dourado e nome do lugar ao entrar. Atrás do vidro aparece a cena sem a janela original: `nucleo_ppu.c` redesenha aquelas linhas com os registros da última linha livre. Se o texto não bater com o que o jogo está escrevendo, volta a janela original.
+`conversa.c` acompanha o texto na memória, no mesmo passo do jogo, e o escreve em vidro: fala, escolhas com a mão, seta quando espera o A, nome de quem fala em dourado e nome do lugar ao entrar. `fala.c` distribui o texto pela caixa: junta as quebras feitas para a janela estreita do original, usa a maior letra que cabe e centraliza, contando com a página inteira para nada se mexer enquanto as letras aparecem. Atrás do vidro aparece a cena sem a janela original: `nucleo_ppu.c` redesenha aquelas linhas com os registros da última linha livre. Se o texto não bater com o que o jogo está escrevendo, volta a janela original.
 
 `loja.c` desenha a loja por cima da última cena do campo: vitrine, bolsa, quantidade e total, o que já se tem e, para equipamento, quem pode usar e se é melhor, pior ou igual ao que veste. Essa comparação é a do próprio jogo. Os botões vão direto para a loja original, escondida.
 
@@ -125,6 +125,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `menu.c` | fases do menu, fila de botões, gavetas |
 | `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
 | `conversa.c` | janela de texto e nome do lugar |
+| `fala.c` | tamanho e lugar das palavras na caixa, no mapa e na luta |
 | `loja.c` | lojas |
 | `pausa.c` | pausa pelo Start e fichas dos pontos guardados |
 | `musica.c` | música do menu inicial |
