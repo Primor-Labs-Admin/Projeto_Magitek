@@ -14,5 +14,6 @@ void conversa_depois(void);
 void conversa_cena(uint32_t* imagem);  /* tira a janela original da imagem do jogo */
 void conversa_desenha(void);
 void conversa_esquece(void);
+const char* conversa_lugar(void);       /* o nome do mapa atual, ou "" se ele nao tem */
 void conversa_mostra(void);            /* testes: o que esta na janela e quantos quadros nao bateram com o jogo */
 #endif

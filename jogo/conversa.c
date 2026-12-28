@@ -179,6 +179,8 @@ static void le_lugar(void) {
   }
 }
 
+const char* conversa_lugar(void) { le_lugar(); return lugar; }
+
 void conversa_esquece(void) { sabe = titulo = false; abre = abre_titulo = 0; memset(&mostra, 0, sizeof mostra); }
 
 void conversa_antes(void) { nucleo_quer_cena = no_campo() && (JANELA || TAMANHO || ram[0x745]); }

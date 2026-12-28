@@ -46,6 +46,7 @@ static int vestidos(int item) { /* so de quem ja entrou, como o jogo conta */
 }
 
 void loja_esquece(void) { dentro = tem_campo = false; abre = abre_n = 0; estado = antes = 0; }
+void loja_retoma(const uint32_t* fundo) { memcpy(campo, fundo, sizeof campo); tem_campo = true; }
 void loja_lembra(const uint32_t* o) {
   if (dentro || !ram || ram[0x1500] != 0x5c || (ram[0x1503] != 0xc0 && ram[0x1503] != 0xee) || brilhou < 15) return;
   memcpy(campo, o, sizeof campo);
