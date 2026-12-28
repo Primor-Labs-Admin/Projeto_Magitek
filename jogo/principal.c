@@ -505,7 +505,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
   if (!f) { fprintf(stderr, "roteiro: %s nao abre\n", c); return 1; }
   char linha[1100];
   int erros = 0;
-  desenha(); /* para o primeiro quadro ja conhecer a largura da janela */
+  if (!no_inicio) desenha(); /* para o primeiro quadro ja conhecer a largura da janela */
   while (fgets(linha, sizeof linha, f)) {
     linha[strcspn(linha, "\n")] = 0;
     if (!linha[0] || linha[0] == '#') continue;
