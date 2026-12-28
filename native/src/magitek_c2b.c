@@ -1,6 +1,7 @@
 /* Segundo grupo de rotinas do banco C2: preparo da batalha, equipamento,
  * acerto, estados, alvos, turnos e aplicacao do dano. Ver magitek_c2.h. */
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c2.h"
 
 static unsigned rd16(const uint8_t *p){ return p[0] | ((unsigned)p[1] << 8); }
@@ -122,8 +123,8 @@ static unsigned missed(uint8_t *w, const uint8_t *rom, uint8_t y, int animate){
 /* Devolve 1 = errou, 0 = acertou. O original sempre usa a esquiva magica
  * ($3B55), mesmo em golpes fisicos: o carry que escolheria $3B54 ja foi
  * perdido em C2:2324. Os ajustes de C2:234A-2386 nunca sao executados. */
-unsigned mg_c2_hit_check(uint8_t *w, const uint8_t *rom, uint8_t y){
-    uint8_t kind = w[0x11a4], rem;
+unsigned mg_c2_hit_check(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t y){
+    uint8_t dodge = w[0x3b55 + y], kind = w[0x11a4], rem;
     w[0xfe] = 0;
     if((w[0xb3] & 0x80) && (w[0x3ee4 + y] & 0x10)){
         if(!(kind & 0x40)) return w[0x11a2] & 1 ? missed(w, rom, y, 1) : 0;
@@ -151,7 +152,14 @@ unsigned mg_c2_hit_check(uint8_t *w, const uint8_t *rom, uint8_t y){
             return missed(w, rom, y, 0);
         }
     }
-    w[0xee] = (uint8_t)((w[0x3b55 + y] * (unsigned)w[0xee]) >> 8);
+    if((w[0x11a2] & 1) && mg_mod_dodge(rom)){                                 /* no original este trecho existe e nunca roda */
+        dodge = w[0x3b54 + y];
+        if(w[0x3ee4 + x] & 1) w[0xee] >>= 1;                                  /* cego */
+        if(w[0x3c58 + y] & 4) w[0xee] >>= 1;
+        if(has_status(w, y, 0x2003, 0x0404)) w[0xee] = sat8(w[0xee] + (w[0xee] >> 2) + (w[0xee] >> 1 & 1u));
+        if(has_status(w, y, 0x4204, 0x0008)) w[0xee] = (uint8_t)(w[0xee] - (w[0xee] >> 2));
+    }
+    w[0xee] = (uint8_t)((dodge * (unsigned)w[0xee]) >> 8);
     return mg_c2_rand_below(w, rom, 100) >= w[0xee] ? missed(w, rom, y, 1) : 0;
 }
 
@@ -540,6 +548,7 @@ void mg_c2_equip_update(uint8_t *w, const uint8_t *rom, uint8_t character){
     w[0x11dc] = (uint8_t)((~t[11] & 3) + 2);
     for(i = 0; i < 4; i++) w[0x11a6 - 2 * i] = c[0x1a + i];
     w[0xfe] = c[0x14];
+    if(mg_mod_espers(rom)) mg_mod_esper_sheet(w, rom, (unsigned)(c - w));
     for(i = 5; i >= 0; i--){
         w[0x11c6 + i] = c[0x1f + i];
         mg_c2_equip_item(w, rom, c[0x1f + i], (uint8_t)i);

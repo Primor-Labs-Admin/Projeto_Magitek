@@ -2,6 +2,7 @@
  * grupo, as magias, os menus e o inventario; no fim reparte experiencia,
  * magias, itens e dinheiro e devolve tudo a ficha dos personagens. */
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c2.h"
 
 static unsigned rd16(const uint8_t *p){ return p[0] | ((unsigned)p[1] << 8); }
@@ -592,6 +593,13 @@ static void rewards_sum(uint8_t *w, const uint8_t *rom){
         wr16(w + 0x2f3e, v);
         if(v > 0xffff) add16(w + 0x2f40, 1);
     }
+    for(i = (int)mg_mod_rewards(rom); i > 0; i--){                         /* experiencia e dinheiro, 32 bits cada */
+        unsigned at;
+        for(at = 0x2f35; at <= 0x2f3e; at += 9){
+            unsigned t = (w[at] | (unsigned)w[at + 1] << 8 | (unsigned)w[at + 2] << 16 | (unsigned)w[at + 3] << 24) << 1;
+            w[at] = (uint8_t)t; w[at + 1] = (uint8_t)(t >> 8); w[at + 2] = (uint8_t)(t >> 16); w[at + 3] = (uint8_t)(t >> 24);
+        }
+    }
     wr16(w + 0xe8, rd16(w + 0x2f35));
     v = mg_c2_div((uint16_t)rd16(w + 0x2f36), n, &rest);
     wr16(w + 0xec, v);
@@ -618,7 +626,9 @@ static void rewards_share(uint8_t *w, const uint8_t *rom, uint8_t y){
     if(id >= 12) return;
     wr16(w + 0xf4, magic_list(id));
     mg_c2_equip_teach(w, rom, (uint16_t)sheet);
-    if(!(w[0x161e + sheet] & 0x80)) mg_c2_esper_teach(w, rom, w[0x161e + sheet]);
+    if(w[0x161e + sheet] & 0x80) return;
+    if(mg_mod_espers(rom)) mg_mod_esper_points(w, w[0x161e + sheet], w[0xfb]);
+    mg_c2_esper_teach(w, rom, w[0x161e + sheet]);
 }
 /* Lores vistos na luta e a danca do cenario. */
 static void rewards_skills(uint8_t *w, const uint8_t *rom){

@@ -416,15 +416,16 @@ static void tasks_run(uint8_t *w, const uint8_t *rom){
     }
     for(y = rd16(w + 0x21), x = 0x1fc; y; y--, x -= 4) wr16(w + 0x300 + x, 0xe001);   /* esconde o resto */
 }
-static void frame(uint8_t *w, const uint8_t *rom){ tasks_run(w, rom); wait_frame(w); }
-static void screen_run(uint8_t *w, const uint8_t *rom, const Scene *scenes, int skip){
+/* `late`: a conta de um quadro nao cabe num quadro do console, e a tela so muda a cada dois. */
+static void frame(uint8_t *w, const uint8_t *rom, int late){ tasks_run(w, rom); if(late) mg_hw_wait(); wait_frame(w); }
+static void screen_run(uint8_t *w, const uint8_t *rom, const Scene *scenes, int skip, int late){
     while(!(SCENE & 0x80)){
         scenes[SCENE](w, rom);
         if(skip && w[6] & 0x80){ w[0x200] = 0xff; break; }                 /* botao A: pula a tela */
-        frame(w, rom);
+        frame(w, rom, late);
     }
     wr16(w + 0x15, 15); task_add(w, 0, 0x55a0);
-    while(rd16(w + 0x15)) frame(w, rom);
+    while(rd16(w + 0x15)) frame(w, rom, late);
 }
 /* Passou o tempo da cena? Entao comeca a proxima, com tantos quadros. */
 static int time_over(const uint8_t *w){ return !rd16(w + 0x15); }
@@ -491,8 +492,8 @@ static void title_load(uint8_t *w, const uint8_t *rom){
 void mg_7e_title(uint8_t *w, const uint8_t *rom){
     static const Scene logo[] = {logo_0, logo_1}, title[] = {title_0, title_1, title_2, title_3, title_4, title_5, title_6, title_7, title_8, title_9, title_10, finish};
     program_open(w); video_reset(w); song(w, 2, 0); screen_open(w); title_load(w, rom);
-    screen_run(w, rom, logo, 0); SCENE = 0; wr16(w + 0x25, 0); wr16(w + 0x27, 0); tasks_reset(w); program_close();
-    screen_run(w, rom, title, 1); silence(w); program_close();
+    screen_run(w, rom, logo, 0, 0); SCENE = 0; wr16(w + 0x25, 0); wr16(w + 0x27, 0); tasks_reset(w); program_close();
+    screen_run(w, rom, title, 1, 0); silence(w); program_close();
 }
 
 /* ---- desenhos de fundo girado (modo 7) ---- */
@@ -572,7 +573,7 @@ void mg_7e_credits(uint8_t *w, const uint8_t *rom){
     video_fill(0x7c00, 0x220, 0x3e87); video_send(w, rom, 0x7f75c0, 0x370, 0, 0x7000);
     copy(w, rom, picture_at(rom, 0x1fda66, 0xdfdb00), 0x9800, 0x800); copy(w, rom, picture_at(rom, 0x1fda5d, 0xdfe300), 0xa000, 0x800); copy(w, rom, picture_at(rom, 0x1fda60, 0xdfdb00), 0xa800, 0x800);
     ground_send(w, rom, 0x9800, 0, 0); ground_send(w, rom, 0xa800, 0x80, 0x2000);
-    screen_run(w, rom, scenes, 1); mg_ee_field_restore(w); silence(w); program_close();
+    screen_run(w, rom, scenes, 1, 1); mg_ee_field_restore(w); silence(w); program_close();
 }
 
 /* ---- a ilha que sobe ---- */
@@ -594,7 +595,7 @@ void mg_7e_island(uint8_t *w, const uint8_t *rom){
     unpack(w, rom, 0xd94e96); copy(w, rom, 0x7f0000, 0x9800, 0x7c0); tiles_flat(w, 0x9800, 0x40, 0);
     for(x = 0; x < 0x2000; x += 2) w[0x1b800 + x] = 0;
     map_square(w, 0x7c0, 0, 10); video_send(w, rom, 0x7fb800, 0x2000, 0, 0);
-    screen_run(w, rom, scenes, 0); program_close();
+    screen_run(w, rom, scenes, 0, 0); program_close();
 }
 
 /* ---- o mundo que se parte ---- */
@@ -639,7 +640,7 @@ void mg_7e_ruin(uint8_t *w, const uint8_t *rom){
     static const uint8_t video[][2] = {{0x01, 3}, {0x30, 0x82}, {0x31, 0x50}, {0x2c, 0x17}, {0x2d, 1}, {0x32, 0xe0}};
     program_open(w); video_reset(w); out_list(video, 6); screen_open(w);
     unpack(w, rom, 0xece900); video_send(w, rom, 0x7f0000, 0xfe0, 0, 0x3000); video_send(w, rom, 0x7f0fe0, 0x700, 0, 0); video_send(w, rom, 0x7f16e0, 0xde0, 0, 0x6000);
-    screen_run(w, rom, scenes, 0); program_close();
+    screen_run(w, rom, scenes, 0, 0); program_close();
 }
 void mg_c2_screen_title(uint8_t *w, const uint8_t *rom){ mg_c1_extra_load(w, rom); mg_7e_title(w, rom); }
 void mg_c2_screen_credits(uint8_t *w, const uint8_t *rom){ mg_c1_extra_load(w, rom); mg_7e_credits(w, rom); }

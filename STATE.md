@@ -150,19 +150,37 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 
 
 
-### O motor em C no programa (28/12/2026)
+### O programa sem emulador (28/12/2026)
 
-O jogo reescrito em C é uma opção do programa (Ajustes, "Motor do jogo", ou `--motor-c`). O padrão continua o emulador. Por decisão do autor, entra nos pacotes para baixar; o núcleo antigo de `native/`, feito com a desmontagem GPL-3.0, foi marcado e fica fora (THIRD_PARTY_NOTICES.md).
+O programa roda só o jogo reescrito em C, numa máquina escrita para ele. Nenhum arquivo do LakeSnes entra (`tests/test_jogo_motor_c.py` confere); ele fica nas ferramentas, para comparar. O núcleo antigo de `native/`, feito com a desmontagem GPL-3.0, continua marcado e fora (THIRD_PARTY_NOTICES.md).
 
-- `jogo/motor_c.c` roda `mg_game` numa pilha própria que para no fim de cada quadro. Vídeo e som são os do LakeSnes.
-- **Estados valem nos dois motores.** Parado no mapa, a pé no mapa-múndi ou na nave, tudo o que o jogo sabe está na WRAM e no vídeo (`mg_hw_resting`), e `mg_game_resume` continua dali. Um estado feito numa luta ou menu abre no emulador, e o C assume no primeiro quadro em que puder. Guardar no meio de luta, menu ou loja ainda não dá no C, e o programa avisa.
-- Mods que trocam dados valem no C. Se um mod troca código (`docs/descompilacao/rotinas.tsv`), a partida usa o emulador e o programa avisa.
-- `tools/jogo/confere_motor.c` compara a WRAM quadro a quadro. Em 226 estados, o C entrou em 215; em todos, a memória ficou igual até o original atrasar numa carga (ou até o fim, 400 quadros). Os outros 11 estados não chegam ao mapa sozinhos em 600 quadros.
-- Os mesmos botões dão cenas mais adiantadas no C depois de uma carga, porque ele não gasta tempo de processador. Por isso a gravação leva `# motor: C` e `bancada_replay.py` a recusa.
+- `jogo/video.c`: registradores $2100 a $2133 e o desenho das linhas. Só os modos que o jogo usa (1, 2 e 7). Desenha qualquer faixa de colunas, então a tela original, a tela larga e a arena da luta saem do mesmo código.
+- `jogo/chip_som.c`: as oito vozes, o eco, o ruído e os três relógios do chip de som.
+- `jogo/console.c`: memórias, cópias em bloco e por linha, o relógio da tela (262 linhas de 1.364 ciclos) e o arquivo de estado, que tem a mesma arrumação do LakeSnes: os pontos antigos abrem, e os novos abrem nas ferramentas.
+- Foram escritos com o LakeSnes (MIT) como referência de comportamento, por isso a licença dele continua citada e nos pacotes.
+- Conferência: `tests/test_jogo_motor_c.py` sorteia memórias e registradores, sem ROM, e exige cada ponto da imagem e cada amostra de som iguais aos do LakeSnes (`tools/jogo/confere_maquina.c`). Com a ROM, 215 pontos de partida jogados por 15 segundos deram imagem e som iguais aos do programa anterior, que usava os chips do LakeSnes. Um quadro custa 3,9 ms; custava 6,3 ms.
+- Só existe o que o FF6 usa: um mod que ligasse outro modo de vídeo do console apareceria sem imagem.
+- `jogo/motor_c.c` roda `mg_game` numa pilha própria que para no fim de cada quadro, uma por cópia do jogo (a partida, o fundo do menu, a abertura do menu inicial).
+- **Pontos em qualquer lugar.** Parado no mapa, a pé no mapa-múndi ou na nave, tudo o que o jogo sabe está na WRAM e no vídeo (`mg_hw_resting`), e o ponto é um estado comum. Numa luta, menu ou cena, o ponto leva o último estado desses (ou nada: desde ligar) e os botões apertados depois; ao abrir, o programa refaz esse trecho sem imagem, uns 900 quadros por segundo, e confere a memória. Se ela não bater (outra versão do programa, outros mods), a partida volta ao lugar parado anterior e o programa avisa.
+- Ficou para trás: ponto feito numa luta ou num menu pelo emulador das versões até a 0.10.0 não abre. Os feitos no mapa e os saves do jogo abrem.
+- **Mods.** Os que trocam dados valem como antes. Os quatro do programa que trocavam código foram refeitos em C (`native/src/magitek_mods.c`) e ligam quando o motor acha os bytes deles na ROM em memória. Outro mod que troque código (`docs/descompilacao/rotinas.tsv`) é recusado, com o motivo. `tests/test_mods_em_c.py` compara cada um com a ROM que leva o mod.
+- `tools/jogo/confere_motor.c` compara a WRAM e a imagem, quadro a quadro, com a ROM no emulador. Em 226 estados, o C entrou em 215; em todos, igual até o original atrasar numa carga (ou até o fim, 600 quadros). Os outros 11 não chegam ao mapa sozinhos em 600 quadros. `tools/jogo/confere_ponto.c` guarda e abre no meio do jogo: 1.935 pontos, 1.093 deles no meio de algo, todos iguais.
+- **Sons do jogador.** `jogo/sons.c` toca arquivos MP3, OGG e WAV da pasta `sons` no lugar de músicas e efeitos, pelos avisos de `magitek_spc.h`; as vozes originais seguem contando, caladas. `tests/test_sons.py` confere a troca, a memória do jogo igual e arquivos estragados.
+- **Tempo.** O C não gasta tempo de processador. As cargas ficam mais curtas, e uma cena em que o original não dá conta de um quadro por quadro anda mais depressa. Duas foram acertadas pela medida do original, porque a música conta com elas: a neve da abertura (dois quadros por passo; sem isso durava metade) e o escuro antes de cada cena do final. As 19 cenas do final medidas têm a duração do original. Outras cenas lentas podem existir; o jeito de medir é comparar a duração nos dois.
+- Os mesmos botões dão cenas mais adiantadas depois de uma carga. Por isso a gravação leva `# motor: C` e `bancada_replay.py`, que usa o emulador, a recusa.
+
+### O programa de som em C (28/12/2026)
+
+`native/src/magitek_spc.c` é o programa que o original manda para o processador de som (C5:070E, 6.071 bytes): notas, volumes, efeitos, eco e a conversa com o jogo. `jogo/som_c.c` o liga ao chip que faz as ondas (`jogo/chip_som.c`).
+
+- **Para trocar músicas e efeitos:** o programa avisa cada início, fim, parada, volta, pausa e mudança de volume (`MgSpcTell`), e `mg_spc_mute` cala a música sem parar a contagem, para o jogo continuar esperando os pontos certos dela. A troca por arquivos próprios está em `jogo/sons.c`; estes são os lugares onde ela entra.
+- A memória do som tem a mesma arrumação do original, então os estados abrem também nas ferramentas que usam o emulador.
+- `tools/descomp/confere_som.c` (`toca` e `sorteia`) compara memória, escritas no chip e respostas com o programa da ROM, volta por volta: mais de 10 milhões iguais, com todas as músicas, músicas inventadas e pedidos ao acaso. Ficaram sem exercício só o desligamento (FF/F0), o modo que joga fora um envio e um comando que o jogo não alcança. `tests/test_som_em_c.py` repete uma parte e tem controle negativo.
+- O original perde um tique do relógio quando um passo demora demais (uns 1,4% deles). O C gasta um tempo calculado por tipo de trabalho para acompanhar; sem isso a música corria 0,6% mais depressa. O tempo é aproximado (erro médio de 54 em 1.625 ciclos), então a onda do áudio não sai idêntica: em geral uns 0,6 ms adiantada, e às vezes uma nota cai um passo (5 ms) ou mais fora.
 
 ## O jogo ligado (28/12/2026)
 `native/src/magitek_game.c`: `mg_game(w, rom)` e o jogo inteiro, desde ligar o console, com campo, batalha, menus, mapa-mundi, titulo e final chamados uns pelos outros (`mg_game_link`). O programa que usa a biblioteca fornece o video, o som, o controle e as esperas por `magitek_hw.h` (quadro: `mg_hw_set_wait`; linha: `mg_hw_set_wait_line`; imagem comecada: `mg_hw_set_wait_picture`; som: `mg_hw_set_sound_reader`).
-- `tools/descomp/jogo_em_c.c` roda isso sobre o video e o som do LakeSnes, com o processador parado, e tambem roda a ROM normal para comparar as telas.
+- `tools/descomp/jogo_em_c.c` roda isso pelo motor do programa e tambem roda a ROM no emulador, para comparar as telas.
 - Ja visto em C, com as mesmas telas do original: titulo, creditos da neve, Narshe, conversas, varias batalhas e a volta ao campo; com saves carregados: todas as opcoes do menu principal, gravar, mapa-mundi a pe, luta no mapa, entrada em lugares, loja, fim de jogo, cena do navio e a aeronave nos dois mundos. A comparacao aqui e de imagem, a olho: o jogo em C carrega mais rapido, entao os quadros e os sorteios nao coincidem.
 - O menu precisa de `mg_hw_set_wait_picture`: o original desliga o HDMA com a imagem ja comecada, e $212C guarda o valor daquela linha. Sem a espera, Item, Skills, Equip e Relic ficam pretos.
 - Na nave, as linhas marcadas do quadro vem antes da interrupcao de video na espera (`marked_lines`): a rotina principal prepara o ceu no comeco do quadro. O oraculo segue a mesma ordem.

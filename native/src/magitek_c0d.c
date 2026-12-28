@@ -8,6 +8,7 @@
  * 17 direcao do passo; 18 para onde olha; 19/1A prioridade de cima e de baixo;
  * 1B espera; 1C roteiro; 1F passos que faltam; 20 pulo; 21 andar; 22 cena. */
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c0.h"
 #include "magitek_hw.h"
 
@@ -584,7 +585,7 @@ unsigned mg_c0_step_try(uint8_t *w, const uint8_t *rom, uint8_t side){
     uint8_t kind, level = w[0xb8] & 3;
     w[0xb3] = side;
     kind = ahead(w, rom, 0x4f8d);
-    w[0x875 + o] = !(w[0x1eb8] & 2) && w[0x11df] & 0x20 ? 3 : 2;           /* sapatos de corrida */
+    w[0x875 + o] = !(w[0x1eb8] & 2) && (w[0x11df] & 0x20 || mg_mod_run_always(rom)) ? 3 : 2;           /* sapatos de corrida */
     w[0x1a] = rom[0x4f0f + side];
     if(!(w[0xb9] & 15 & w[0x1a]) || (kind & 7) == 7) return 0;
     if(w[0xb8] & 4){ if(kind & (w[0xb2] & 1 ? 2 : 1)) return 0; }

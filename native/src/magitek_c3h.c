@@ -1339,6 +1339,8 @@ void mg_c3_ending(uint8_t *w, const uint8_t *rom){
     wr16(w + 0x12, 1);
     wr16(w + 0x14, 0x7fff);
     video_off();
+    /* O console leva este tempo carregando a cena, no escuro; sem ele a musica do fim se atrasa das cenas. */
+    for(i = w[0x201] < 0x28 ? 84 : 37; i; i--) mg_hw_wait();
     mg_d4_video_menu();
     mg_c3_pad_reset(w);
     mg_c3_tasks_reset(w);

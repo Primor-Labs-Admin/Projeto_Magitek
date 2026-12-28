@@ -53,6 +53,15 @@ void mg_hw_wait_picture(void);
 /* O ultimo valor gravado em $4200: quais interrupcoes estao ligadas. */
 uint8_t mg_hw_interrupts(void);
 void mg_hw_set_interrupts(uint8_t value);
+/* Tudo o que este arquivo guarda. Quem roda mais de um jogo no mesmo programa guarda e repoe ao trocar de um para outro. */
+typedef struct {
+    MgHwOut out; void *user; uint8_t *sram; uint32_t at;
+    MgHwWait frame_wait, line_wait, picture_wait; void *frame_user, *line_user, *picture_user;
+    MgHwPort reader_read; void *reader_user;
+    uint16_t pad[2]; uint8_t sound_ports[4], interrupts, resting;
+} MgHwState;
+void mg_hw_keep(MgHwState *state);
+void mg_hw_put(const MgHwState *state);
 #ifdef __cplusplus
 }
 #endif

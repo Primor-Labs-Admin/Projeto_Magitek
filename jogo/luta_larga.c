@@ -1,4 +1,4 @@
-/* Batalha na tela larga. Entra em nucleo_ppu.c, depois de largo.c, e usa as mesmas contas de video.
+/* Batalha na tela larga. Entra em imagem.c, depois de largo.c, e usa as mesmas contas de video.
  *
  * O jogo guarda o lugar de cada um e desenha quase tudo em sprites. A cada quadro, antes de desenhar, descobre-se de quem
  * e cada sprite; a equipe anda para um lado, os inimigos para o outro, e o que esta solto (magias, golpes, numeros) anda
@@ -137,17 +137,17 @@ static void acha_sprites(const uint8_t* w, const uint8_t* rom) {
   }
 }
 
-static void luta_prepara(const Snes* s) {
+static void luta_prepara(const Console* s) {
   const uint8_t* w = s->ram;
   memset(ente, 0, sizeof ente);
   memset(nucleo_lugar, 0, sizeof nucleo_lugar);
   memset(nucleo_desvio, 0, sizeof nucleo_desvio);
   if (w[0x1500] != 0x5c || w[0x1503] != 0xc1 || !nucleo_afasta || largo_confere) return;
   acha_equipe(w);
-  acha_inimigos(w, s->cart->rom);
+  acha_inimigos(w, s->rom);
   escolhe_lados(w[0x201f]);
   acompanha_corrida(w);
-  acha_sprites(w, s->cart->rom);
+  acha_sprites(w, s->rom);
 }
 
 /* Distancia (ao quadrado) de um ponto ate a figura mais proxima. */
@@ -180,26 +180,26 @@ static int fecha_volta(uint32_t tem, int resto, int linha, bool era, int antes, 
 }
 
 /* Onde esta o desenho de uma camada de magia, olhando os blocos que nao sao vazios. */
-static Efeito olha_camada(const Ppu* p, int i, Aviso v) {
-  const BgLayer* b = &p->bgLayer[i];
-  int bits = bitDepthsPerMode[p->mode][i];
+static Efeito olha_camada(const Video* v, int i, Aviso q) {
+  const Fundo* b = &v->fundo[i];
+  int bits = video_bits(v, i);
   Caixa toda = { 9999, -9999, 9999, -9999 };
   Efeito f = { 0, 0, false, true };
   uint32_t colunas = 0;
-  if (!(p->layer[i].mainScreenEnabled || p->layer[i].subScreenEnabled) || (bits != 2 && bits != 4)) return f;
+  if (!((v->tela | v->outra) >> i & 1) || (bits != 2 && bits != 4)) return f;
   for (int y = 0; y <= ARENA_A / 8; y++) for (int x = 0; x <= 32; x++) {
-    int lx = x * 8 + (b->hScroll & ~7), ly = ARENA_Y + y * 8 + (b->vScroll & ~7), cx = lx >> 3 & 31, cy = ly >> 3 & 31;
-    if (v.l && (i == 2 || (cx >= v.x && cx < v.x + v.l && cy >= v.y && cy < v.y + v.a))) continue; /* a janela de aviso */
-    int a = b->tileAdr + (bloco_em(p, b, lx, ly) & 0x3ff) * 4 * bits;
+    int lx = x * 8 + (b->h & ~7), ly = ARENA_Y + y * 8 + (b->v & ~7), cx = lx >> 3 & 31, cy = ly >> 3 & 31;
+    if (q.l && (i == 2 || (cx >= q.x && cx < q.x + q.l && cy >= q.y && cy < q.y + q.a))) continue; /* a janela de aviso */
+    int a = b->letras + (video_bloco(v, b, lx, ly) & 0x3ff) * 4 * bits;
     uint16_t tem = 0;
-    for (int k = 0; k < 4 * bits; k++) tem |= p->vram[(a + k) & 0x7fff];
-    int px = x * 8 - (b->hScroll & 7), py = ARENA_Y + y * 8 - (b->vScroll & 7);
+    for (int k = 0; k < 4 * bits; k++) tem |= v->vram[(a + k) & 0x7fff];
+    int px = x * 8 - (b->h & 7), py = ARENA_Y + y * 8 - (b->v & 7);
     if (tem) { junta(&toda, (Caixa){ px, px + 8, py, py + 8 }); colunas |= 1u << (x & 31); }
   }
   if (toda.d < toda.e) return f;
   f.vazia = false;
-  if (!b->tilemapWider && !b->bigTiles) { /* os outros mapas so dao a volta em 512 */
-    int largo = fecha_volta(colunas, -(b->hScroll & 7), (toda.c + toda.b) / 2, !efeito[i].vazia && !efeito[i].cheia, efeito[i].de + 128, &toda.e);
+  if (!b->largo && !b->grande) { /* os outros mapas so dao a volta em 512 */
+    int largo = fecha_volta(colunas, -(b->h & 7), (toda.c + toda.b) / 2, !efeito[i].vazia && !efeito[i].cheia, efeito[i].de + 128, &toda.e);
     toda.d = toda.e + largo;
     f.de = toda.e + largo / 2 - 128;
   }
@@ -227,7 +227,7 @@ static void move_recorte(int k, int linha, int* e, int* d) {
 }
 
 /* Dos lados, o que esta a vista no meio; num mapa de 512 colunas, o resto costuma estar vazio. */
-static void espelha(Tira* t) {
+static void espelha(Faixa* t) {
   for (int k = 0; k < BEIRA; k++) {
     t->cor[BEIRA - 1 - k] = t->cor[BEIRA + k]; t->prio[BEIRA - 1 - k] = t->prio[BEIRA + k];
     t->cor[BEIRA + TELA_L + k] = t->cor[BEIRA + TELA_L - 1 - k]; t->prio[BEIRA + TELA_L + k] = t->prio[BEIRA + TELA_L - 1 - k];
@@ -235,40 +235,33 @@ static void espelha(Tira* t) {
 }
 
 /* Uma linha da arena com COMP_L colunas. O cenario continua no espelho; uma magia que cobre a tela cobre tambem os lados. */
-static void luta_linha(Ppu* p, int linha, Aviso v, uint32_t* s) {
-  static Tira t[5];
-  if (p->forcedBlank || (p->mode != 1 && p->mode != 2)) {
-    copia_linha(p, linha, s + BEIRA);
+static void luta_linha(Video* v, int linha, Aviso a, uint32_t* s) {
+  static Faixa f[5];
+  if (v->apagado || (v->modo != 1 && v->modo != 2)) {
+    video_linha(v, linha, s + BEIRA, NULL);
     for (int k = 0; k < BEIRA; k++) { s[BEIRA - 1 - k] = s[BEIRA + k]; s[BEIRA + TELA_L + k] = s[BEIRA + TELA_L - 1 - k]; }
     return;
   }
   if (linha == ARENA_Y + 1) {
-    for (int i = 0; i < 3; i += 2) efeito[i] = olha_camada(p, i, v);
+    for (int i = 0; i < 3; i += 2) efeito[i] = olha_camada(v, i, a);
     for (int k = 0; k < 2; k++) { recorte[k] = recorte_novo[k]; recorte_novo[k] = sem_recorte; }
   }
-  static const Lados nenhum;
-  int modo = p->mode == 1 && p->bg3priority ? 8 : p->mode;
-  bool usa[5];
-  for (int i = 0; i < 5; i++) usa[i] = p->layer[i].mainScreenEnabled || p->layer[i].subScreenEnabled;
+  const int usa = v->tela | v->outra;
   for (int i = 0; i < 3; i++) {
-    if (!usa[i] || (p->mode == 2 && i == 2)) continue;
+    const Fundo* b = &v->fundo[i];
+    if (!(usa >> i & 1) || !video_bits(v, i)) continue;
     int d = i == 1 ? 0 : efeito[i].desvio;
-    tira_fundo(p, &nenhum, i, linha, -BEIRA - d, &t[i]);
-    if (i == 1 || (efeito[i].cheia && (p->bgLayer[i].bigTiles || p->bgLayer[i].tilemapWider))) espelha(&t[i]);
-    else if (!efeito[i].cheia) for (int k = 0; k < COMP_L; k++) if (k < BEIRA + d + efeito[i].de || k >= BEIRA + d + efeito[i].de + TELA_L) t[i].cor[k] = 0;
+    video_fundo(v, i, linha, -BEIRA - d, COMP_L, b->h, b->v, NULL, NULL, &f[i]);
+    if (i == 1 || (efeito[i].cheia && (b->grande || b->largo))) espelha(&f[i]);
+    else if (!efeito[i].cheia) for (int k = 0; k < COMP_L; k++) if (k < BEIRA + d + efeito[i].de || k >= BEIRA + d + efeito[i].de + TELA_L) f[i].cor[k] = 0;
   }
-  memset(t[4].cor, 0, sizeof t[4].cor);
-  if (usa[4]) for (int i = 127; i >= 0; i--) tira_sprite(p, p->oam, p->highOam, nucleo_desvio[i], i, linha - 1, -BEIRA, COMP_L, t[4].cor, t[4].prio);
-  int j[4] = { p->window1left, p->window1right, p->window2left, p->window2right };
+  memset(f[4].cor, 0, sizeof f[4].cor);
+  if (usa >> C_FIGURAS & 1) for (int i = 127; i >= 0; i--) video_figura(v, v->lista, v->lista_alta, nucleo_desvio[i], i, linha - 1, -BEIRA, COMP_L, &f[4]);
+  int j[4] = { v->janela[0], v->janela[1], v->janela[2], v->janela[3] };
   for (int k = 0; k < 2; k++) move_recorte(k, linha, &j[2 * k], &j[2 * k + 1]);
-  uint32_t luz = bright_lut[p->brightness & 15];
-  for (int k = 0; k < COMP_L; k++) {
-    bool corta[6];
-    for (int i = 0; i < 6; i++) corta[i] = na_janela(&p->windowLayer[i], k - BEIRA, j);
-    s[k] = tinta(p, k, modo, corta, t, luz);
-  }
+  video_mistura(v, f, -BEIRA, COMP_L, j, s, NULL);
   if (!largo_confere) return;
-  static uint32_t certo[TELA_L];
-  copia_linha(p, linha, certo);
+  uint32_t certo[TELA_L];
+  video_linha(v, linha, certo, NULL);
   for (int x = 8; x < 248; x++) { largo_pontos++; largo_erros += ((s[BEIRA + x] ^ certo[x]) & 0xffffff) != 0; }
 }

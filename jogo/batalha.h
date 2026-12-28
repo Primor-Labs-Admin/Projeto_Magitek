@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "nucleo.h"
 
-void batalha_depois(Snes* jogo); /* depois de cada quadro emulado */
+void batalha_depois(Console* jogo); /* depois de cada quadro */
 bool batalha_ativa(void);        /* a arena deste quadro pode ser mostrada? */
 void batalha_desenha(const uint32_t* original);
 
@@ -23,6 +23,6 @@ extern char bat_fala[4][64]; /* conversa no meio da luta, na janela de baixo */
 extern int bat_falas;         /* -1: ha uma fala, mas nao deu para ler */
 extern bool bat_aviso_cru;    /* parte do texto nao foi reconhecida */
 extern bool bat_aviso_curto;  /* nome de golpe, e nao fala */
-void bat_le(const Ppu* p);
+void bat_le(const Video* v);
 void bat_mostra(void);
 #endif

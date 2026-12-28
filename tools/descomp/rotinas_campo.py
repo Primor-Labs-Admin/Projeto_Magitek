@@ -246,7 +246,7 @@ def registra(K):
     AC = lambda q: q.a & 255
     for e, f, args in ((0x0505, "page_keep", "w"), (0x0515, "page_restore", "w"), (0x0374, "screen_off", ""), (0x0386, "screen_on", ""), (0x0573, "vectors", "w"), (0x7091, "party_order_keep", "w"), (0x7077, "party_order_restore", "w"),
                        (0x6E88, "party_places_keep", "w"), (0x6EBF, "party_maps_restore", "w"), (0x6EDA, "party_places_restore", "w"), (0x6F21, "party_palettes_keep", "w"), (0x6F3D, "party_palettes_restore", "w"), (0x520C, "party_layer_reset", "w"),
-                       (0x70B6, "object_table", "w"), (0x711D, "party_map_set", "w"), (0x6CF3, "party_equip", "wr"), (0x714A, "object_order", "w"), (0x6F67, "party_leader", "w"), (0xBB0C, "flags_clear", "w"), (0xBB18, "chests_clear", "w"),
+                       (0x70B6, "object_table", "w"), (0x711D, "party_map_set", "w"), (0x6CF3, "party_equip", "wr"), (0x714A, "object_order", "w"), (0x6F67, "party_leader", "w"), (0xBB0C, "flags_clear", "w"), (0xBB18, "chests_clear", "wr"),
                        (0x5228, "flags_initial", "wr"), (0xBA81, "facing_flags", "wr"), (0xBD20, "party_load", "w"), (0x068D, "lines_reset", "w"), (0x0F56, "fade_out", "w"), (0xCD2C, "timers_clear", "w"), (0x1A46, "return_step", "wr"), (0x1A2A, "return_keep", "w")): R(e, f, args)
     R(0x6D77, "party_next", prep=proximo); R(0x6D26, "party_next_button", prep=proximo)
     R(0x70D8, "party_line_cut", "wu", prep=fila); R(0x5592, "sprite_take", "wu", prep=fila); R(0x55B1, "sprite_free", "wu", prep=fila)

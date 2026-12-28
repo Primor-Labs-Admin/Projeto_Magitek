@@ -20,20 +20,27 @@ F1             menu inicial
 F2, F3         filtro de imagem, cores
 F4             tela larga
 F5, F9         guardar no ponto 1, voltar a ele
+F6             mostrar o número da música e do efeito que tocam
 F10            trocar entre a interface nova e a original
 F11            tela cheia
 Ctrl+Q         sair
 Controles funcionam pela posição dos botões, como no Super Nintendo.
 
-O JOGO EM C (EM TESTE)
-Em Ajustes, "Motor do jogo" troca o emulador pelo jogo reescrito em C.
-Precisa da mesma ROM. Vale na próxima vez que o jogo abrir, e os saves são os
-mesmos. Se algo sair errado, volte para "Emulador" e conte no endereço abaixo.
+O JOGO EM C
+O programa roda o jogo reescrito em C, sem emulador. A
+ROM continua necessária: textos, mapas e músicas vêm dela. Pontos guardados no
+meio de luta ou menu por versões até a 0.10.0 não abrem; os saves abrem. Se
+algo sair errado, conte no endereço abaixo.
 
 ONDE FICAM SEUS SAVES
 @DADOS@
 O programa não envia nada para a internet. Ele guarda nessa pasta os botões
 apertados em cada partida; dá para desligar em Ajustes, "Gravar partidas".
+
+MÚSICAS E EFEITOS SEUS
+Coloque arquivos .mp3, .ogg ou .wav na pasta "sons", dentro da pasta dos saves.
+O nome diz o que trocar: "musica-24.mp3" é a música das batalhas. O LEIA-ME de
+lá explica o resto e traz uma lista de músicas.
 
 MODS
 Vêm seis, em "mods". Outros pacotes .magimod: arraste para a janela.

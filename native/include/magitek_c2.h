@@ -134,7 +134,7 @@ void mg_c2_show_numbers_block(uint8_t *w, unsigned many);           /* C2:63B4 *
 void mg_c2_damage_apply_all(uint8_t *w, uint8_t x);                 /* C2:62EF */
 uint8_t mg_c2_dodge_pick(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:23BF */
 unsigned mg_c2_stamina_check(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:239C */
-unsigned mg_c2_hit_check(uint8_t *w, const uint8_t *rom, uint8_t y);/* C2:220D */
+unsigned mg_c2_hit_check(uint8_t *w, const uint8_t *rom, uint8_t x, uint8_t y);/* C2:220D */
 void mg_c2_cover_candidate(uint8_t *w, uint8_t x);                  /* C2:12C0 */
 void mg_c2_cover_assign(uint8_t *w, uint8_t y);                     /* C2:12A8 */
 void mg_c2_cover_check(uint8_t *w, uint8_t x);                      /* C2:123B */

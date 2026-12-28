@@ -8,7 +8,7 @@ O jogo não vem aqui: o programa usa a ROM do próprio jogador (Final Fantasy II
 
 *Final Fantasy VI with a start menu, mods and a new interface, for Windows and Linux. The game is not included: bring your own ROM (Final Fantasy III, SNES, USA 1.0). The program's text is in Brazilian Portuguese.*
 
-O repositório tem dois trabalhos: o programa acima (`jogo/`), que roda o jogo original num emulador, e a reescrita do jogo em C (`native/`), ainda incompleta e descrita abaixo. Andamento: [docs/descompilacao](docs/descompilacao).
+O repositório tem dois trabalhos: o programa acima (`jogo/`), para jogar, e o jogo reescrito em C (`native/`) que ele usa. O texto abaixo é o histórico da reescrita. Andamento: [docs/descompilacao](docs/descompilacao).
 
 ---
 

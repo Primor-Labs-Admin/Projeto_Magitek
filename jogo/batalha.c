@@ -16,7 +16,7 @@
 enum { M_COMANDOS = 0x05, M_CACA_NIQUEIS = 0x08, M_FILEIRA = 0x24, M_DEFENDER = 0x27, M_ESPADA = 0x37, M_ALVO = 0x38, M_GOLPES = 0x3d };
 
 static bool ativa;
-static Snes* jogo;
+static Console* jogo;
 static unsigned quadro;
 static char comando[4][4][40];   /* nomes como o jogo os escreveu; as janelas de fileira e defesa cobrem parte deles */
 static int menu_de = -1;         /* quem abriu o menu de comandos; antes disso as janelas podem ter sobras na memoria de video */
@@ -25,7 +25,7 @@ static void guarda_comandos(void);
 static int par(int a) { return ram[a] | ram[a + 1] << 8; }
 static bool membro(int i) { return ram[0x2eae + 32 * i] != 0xff && par(0x3c1c + 2 * i) > 0; }
 
-void batalha_depois(Snes* s) {
+void batalha_depois(Console* s) {
   jogo = s;
   quadro++;
   bool em_batalha = menu_moderno && ram[0x1500] == 0x5c && ram[0x1503] == 0xc1;
@@ -33,7 +33,7 @@ void batalha_depois(Snes* s) {
   nucleo_quer_arena = em_batalha;
   nucleo_sem_mao = em_batalha && MENU == M_ALVO && VEZ < 4;
   if (!ativa || VEZ != menu_de) menu_de = -1;
-  if (ativa) { bat_le(s->ppu); guarda_comandos(); }
+  if (ativa) { bat_le(&s->video); guarda_comandos(); }
 }
 
 bool batalha_ativa(void) { return ativa && menu_moderno; }
@@ -43,10 +43,10 @@ bool batalha_ativa(void) { return ativa && menu_moderno; }
 typedef struct { int x, y; } Ponto;
 
 static int maos(Ponto* p, int max, bool na_arena) {
-  const Ppu* v = jogo->ppu;
+  const Video* v = &jogo->video;
   int n = 0;
   for (int i = 0; i < 128 && n < max; i++) {
-    int a = v->oam[2 * i], b = v->oam[2 * i + 1], h = v->highOam[i / 4] >> (i % 4 * 2);
+    int a = v->lista[2 * i], b = v->lista[2 * i + 1], h = v->lista_alta[i / 4] >> (i % 4 * 2);
     int x = (a & 255) - (h & 1 ? 256 : 0), y = a >> 8;
     if ((b & 0x1ff) != MAO || y >= TELA_A || (y < ARENA_Y + ARENA_A - 4) != na_arena) continue;
     p[n].x = x + nucleo_desvio[i]; p[n++].y = y;
@@ -489,7 +489,7 @@ static void desenha_aviso(const uint32_t* original) {
   if (!bat_avisos) { op = 0.3f; return; }
   op += (1 - op) * 0.35f;
   if (bat_aviso_cru) { /* desenho que nao e texto conhecido: mostra o original, menor */
-    Aviso v = nucleo_aviso(jogo->ppu);
+    Aviso v = nucleo_aviso(&jogo->video);
     float l = v.l * 8 * 2.6f, a = v.a * 8 * 2.6f;
     recorte_original(original, (SDL_Rect){ v.x * 8, v.y * 8, v.l * 8, v.a * 8 }, (tela_l - l) / 2, 12, l, a, 0.95f);
     return;

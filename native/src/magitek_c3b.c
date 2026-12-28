@@ -2,6 +2,7 @@
  * a lista de saves, a tela Config e a carga de desenhos e cores. */
 #include <stddef.h>
 #include <string.h>
+#include "magitek_mods.h"
 #include "magitek_c3.h"
 #include "magitek_c2.h"
 #include "magitek_hw.h"
@@ -52,6 +53,7 @@ void mg_c3_esper_name_lit(uint8_t *w, const uint8_t *rom){ w[0x29] = LIT; mg_c3_
 /* Equipa o esper escolhido ($E0) no personagem da tela. */
 void mg_c3_esper_set(uint8_t *w, const uint8_t *rom){
     w[slot_sheet(w, w[0x28]) + 0x1e] = w[0xe0];
+    if(mg_mod_espers(rom)) mg_c3_caster_equip(w, rom);                     /* PV e PM maximos mudam na hora */
     mg_c3_esper_name_lit(w, rom);
 }
 /* Maximo de PV ou PM em $F3 com o bonus das reliquias (bits 14 e 15). */

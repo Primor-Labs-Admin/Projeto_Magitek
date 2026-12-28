@@ -605,6 +605,8 @@ void mods_relacoes(int k, char* s, size_t tam) {
 
 /* ---- ROM ---- */
 
+long (*mods_recusa)(const uint8_t* limpa, const uint8_t* nova);
+
 uint8_t* mods_aplica(const uint8_t* rom, size_t tam) {
   uint8_t *nova = malloc(tam), *dono = calloc(tam, 1); /* dono: numero do mod + 1 */
   if (!nova || !dono) { free(nova); free(dono); return NULL; }
@@ -626,6 +628,10 @@ uint8_t* mods_aplica(const uint8_t* rom, size_t tam) {
         nova[onde] = s[b];
         dono[onde] = (uint8_t)(i + 1);
       }
+    }
+    if (o->trocas && mods_recusa && mods_recusa(rom, nova) >= 0) {
+      snprintf(m->erro, sizeof m->erro, "troca código do processador original, que este programa não usa");
+      for (size_t k = 0; k < tam; k++) if (dono[k] == i + 1) { nova[k] = rom[k]; dono[k] = 0; }
     }
   }
   free(dono);

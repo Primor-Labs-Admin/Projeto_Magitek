@@ -18,6 +18,9 @@ cp "$sdl/LICENSE.txt" "$p/licencas/SDL2 (zlib).txt"
 cp "$raiz/docs/pacote/zlib.txt" "$p/licencas/zlib.txt"
 sed -n '/^This software is available under 2 licenses/,/^\*\//p' "$raiz/jogo/externo/stb_truetype.h" > "$p/licencas/stb_truetype (MIT ou dominio publico).txt"
 [ -s "$p/licencas/stb_truetype (MIT ou dominio publico).txt" ]
+sed -n '/^This software is available under 2 licenses/,/^\*\//p' "$raiz/jogo/externo/stb_vorbis.c" > "$p/licencas/stb_vorbis (MIT ou dominio publico).txt"
+sed -n '/^This software is available as a choice/,/^\*\//p' "$raiz/jogo/externo/dr_mp3.h" > "$p/licencas/dr_libs, MP3 e WAV (MIT-0 ou dominio publico).txt"
+[ -s "$p/licencas/stb_vorbis (MIT ou dominio publico).txt" ] && [ -s "$p/licencas/dr_libs, MP3 e WAV (MIT-0 ou dominio publico).txt" ]
 if [ "$sistema" = windows ]; then
   nome=Windows
   cp "$raiz/jogo/build/win/Magitek.exe" "$p/"

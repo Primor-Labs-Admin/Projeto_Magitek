@@ -545,7 +545,7 @@ rotina(0xC263B4, "show_numbers_block", "wc", larg="08")
 rotina(0xC262EF, "damage_apply_all", "wx", larg="08", prep=lote_dano)
 rotina(0xC223BF, "dodge_pick", "wry", B, A8)
 rotina(0xC2239C, "stamina_check", "wry", U, CY)
-rotina(0xC2220D, "hit_check", "wry", U, CY, prep=acerto)
+rotina(0xC2220D, "hit_check", "wrxy", U, CY, prep=acerto)
 rotina(0xC212C0, "cover_candidate", "wx", larg="08", prep=cobertura)
 rotina(0xC212A8, "cover_assign", "wy", larg="08", prep=cobertura)
 rotina(0xC2123B, "cover_check", "wx", larg="08", prep=cobertura)
@@ -1354,6 +1354,8 @@ class Conferidor:
     def __init__(self, rom, semente=20261224):
         self.rom, self.orac = rom, compila_oraculo()
         self.c = C.CDLL(str(RAIZ / "native/build/libmagitek.so"))
+        self.rom_c = None                            # outra ROM so para a versao em C
+        self.fora = []                               # pedacos da WRAM que nao contam (rascunho de um mod)
         self.gfx = []                                # pedidos ao modulo grafico na versao em C
         self.gancho = GFX(lambda _u, _w, comando: self.gfx.append(comando))
         self.c.mg_c2_gfx_set_hook(self.gancho, None)
@@ -1424,7 +1426,7 @@ class Conferidor:
                     e = {"R": B, "I": B, "H": U, "X": B, "Y": B}[l](k.x if l == "X" else k.y if l == "Y" else 0)
                     extra.append(e); args.append(C.byref(e)); tipos.append(C.c_void_p)
                 else:
-                    args.append({"w": wc, "r": self.rom, "x": k.x, "y": k.y, "v": k.v, "n": k.v, "h": k.a >> 8, "l": k.a & 255, "a": k.a, "o": k.x, "u": k.y, "K": t["k"], "c": k.c, "k": t["k"]}[l])
+                    args.append({"w": wc, "r": self.rom_c or self.rom, "x": k.x, "y": k.y, "v": k.v, "n": k.v, "h": k.a >> 8, "l": k.a & 255, "a": k.a, "o": k.x, "u": k.y, "K": t["k"], "c": k.c, "k": t["k"]}[l])
                     tipos.append(TIPO[l])
             f.argtypes = tipos
             self.gfx.clear()
@@ -1434,6 +1436,7 @@ class Conferidor:
             esp = t["saida"](q) if t["saida"] else ()
             esp = esp if isinstance(esp, tuple) else (esp,)
             mo, mc = bytes(wo), bytes(wc)
+            for ini, fim in self.fora: mo, mc = (m[:ini] + bytes(fim - ini) + m[fim:] for m in (mo, mc))
             pedidos = list(q.gfx[:q.ngfx])
             pilha = 0x1500 if t["end"] >> 16 == 0xC1 or t["end"] in (0xC00019, 0xC0FF00) or desenho_c2(t["end"]) else 0x100
             if pedidos != self.gfx or obt != esp or mo[:pilha] != mc[:pilha] or mo[pilha + 0x100:] != mc[pilha + 0x100:]:

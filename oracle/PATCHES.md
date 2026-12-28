@@ -1,6 +1,6 @@
 # Alteracoes sobre o LakeSnes original (commit em UPSTREAM_COMMIT)
 
-O codigo em `lakesnes/` e o do upstream (MIT, ver LICENSE-LakeSnes-MIT.txt), com **duas** alteracoes:
+O codigo em `lakesnes/` e o do upstream (MIT, ver LICENSE-LakeSnes-MIT.txt), com **tres** alteracoes:
 
 1. `snes.c`, `free_accesstime()`: zera o ponteiro global `access_time` depois do `free`. No original, criar uma
    segunda instancia do emulador no mesmo processo (o que o host de testes faz a cada ramo da rota) escrevia em

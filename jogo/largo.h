@@ -17,10 +17,10 @@
 typedef struct { int lado; uint32_t px[TELA_A][LARGO_L]; } Quadro;
 
 extern int largo_quer;                      /* colunas de cada lado que a janela pede; 0 = desligado */
-void largo_pega(const Snes* s, Quadro* q, const uint32_t* meio); /* o ultimo quadro deste nucleo; meio = TELA_L x TELA_A */
+void largo_pega(const Console* s, Quadro* q, const uint32_t* meio); /* o ultimo quadro deste nucleo; meio = TELA_L x TELA_A */
 void largo_estreito(Quadro* q, const uint32_t* imagem);          /* uma imagem comum, sem lados */
 void largo_centro(const Quadro* q, uint32_t* imagem);            /* as TELA_L colunas do centro */
-extern bool largo_confere;                  /* teste: refaz tambem o meio e compara com o emulador */
+extern bool largo_confere;                  /* teste: compara o meio com a tela original */
 extern long largo_pontos, largo_erros;
 
 /* ---- entre largo.c e campo_fora.c ---- */
