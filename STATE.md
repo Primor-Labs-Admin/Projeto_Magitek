@@ -158,5 +158,6 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 - Na nave, as linhas marcadas do quadro vem antes da interrupcao de video na espera (`marked_lines`): a rotina principal prepara o ceu no comeco do quadro. O oraculo segue a mesma ordem.
 - Som: um pedido de musica logo depois de outro pode se perder enquanto o processador de som zera as portas; `ring_song` repete o pedido.
 - `tests/test_jogo_em_c.py` joga do titulo ate a neve em C e na ROM e compara mapa, fichas, itens e dinheiro.
-- Ainda nao visto no jogo ligado: chocobo, canal submarino, opera, final e a maior parte da historia.
+- 48 saves de pontos diferentes, de Narshe ate o incendio de Thamasa, rodaram 1.700 quadros cada (com carga e titulo) no C e na ROM: nenhum travamento. Em 36 os dois terminaram no mesmo mapa e programa; nos outros 12 o piloto automatico seguiu caminhos diferentes, o que se espera porque o C carrega antes, mas nao foi investigado caso a caso.
+- Ainda nao visto no jogo ligado: chocobo, opera, Mundo da Ruina alem da nave, final, e jogar a historia inteira de seguida.
 - Nada disto esta ligado a `jogo/` ainda.
