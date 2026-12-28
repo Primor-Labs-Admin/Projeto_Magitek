@@ -1,0 +1,60 @@
+{
+ "id": "encontros",
+ "name": "Encontros aleatórios",
+ "description": "Com que frequência as batalhas aparecem ao andar. Batalhas da história e chefes não mudam. Sem encontros o grupo não ganha experiência, então deixe para os trechos em que você só quer passar.",
+ "options": [
+  {
+   "id": "normal",
+   "name": "Normal",
+   "patches": []
+  },
+  {
+   "id": "metade",
+   "name": "Metade",
+   "patches": [
+    {
+     "addr": "C0:C29F",
+     "bytes": "60 00 30 00 C0 00 00 00 30 00 18 00 60 00 00 00",
+     "orig_sha256": "d77488f299bda1bdf57160d8efaf83241c80a1ed03206bed8143d4b3f4480121"
+    },
+    {
+     "addr": "C0:C2BF",
+     "bytes": "38 00 20 00 B0 00 00 01 1C 00 10 00 58 00 80 00",
+     "orig_sha256": "d50e99c9f971a3bff7fe24e936198975aa968e0fdebdbb891927de79a3f12360"
+    }
+   ]
+  },
+  {
+   "id": "nenhum",
+   "name": "Nenhum",
+   "patches": [
+    {
+     "addr": "C0:C29F",
+     "bytes": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+     "orig_sha256": "d77488f299bda1bdf57160d8efaf83241c80a1ed03206bed8143d4b3f4480121"
+    },
+    {
+     "addr": "C0:C2BF",
+     "bytes": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+     "orig_sha256": "d50e99c9f971a3bff7fe24e936198975aa968e0fdebdbb891927de79a3f12360"
+    }
+   ]
+  },
+  {
+   "id": "dobro",
+   "name": "Dobro",
+   "patches": [
+    {
+     "addr": "C0:C29F",
+     "bytes": "80 01 C0 00 00 03 00 00 C0 00 60 00 80 01 00 00",
+     "orig_sha256": "d77488f299bda1bdf57160d8efaf83241c80a1ed03206bed8143d4b3f4480121"
+    },
+    {
+     "addr": "C0:C2BF",
+     "bytes": "E0 00 80 00 C0 02 00 04 70 00 40 00 60 01 00 02",
+     "orig_sha256": "d50e99c9f971a3bff7fe24e936198975aa968e0fdebdbb891927de79a3f12360"
+    }
+   ]
+  }
+ ]
+}

@@ -3,7 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dados.h"
+#include "filtro.h"
 #include "nucleo.h"
+#include "png.h"
 #define STBTT_STATIC
 #define STB_TRUETYPE_IMPLEMENTATION
 #if defined(__GNUC__)
@@ -15,12 +17,21 @@
 #pragma GCC diagnostic pop
 #endif
 
-/* fontes dentro do programa, para ele ser um arquivo so */
-#define EMBUTE(nome, arquivo) __asm__(".section .rodata\n.global " #nome "\n.balign 16\n" #nome ":\n.incbin \"" arquivo "\"\n.byte 0\n.previous\n"); \
-  extern const uint8_t nome[];
 EMBUTE(fonte_cinzel, "fontes/Cinzel.ttf")
 EMBUTE(fonte_media, "fontes/BarlowSemiCondensed-Medium.ttf")
 EMBUTE(fonte_forte, "fontes/BarlowSemiCondensed-SemiBold.ttf")
+EMBUTE(arte_cristal, "arte/cristal.png")
+EMBUTE(arte_moldura, "arte/moldura.png")
+EMBUTE(arte_emblema, "arte/emblema.png")
+EMBUTE(arte_icones, "arte/icones.png")
+EMBUTE(arte_pecas, "arte/pecas.png")
+EMBUTE(arte_fundo, "arte/fundo.png")
+EMBUTE(arte_texto, "arte/latao-texto.png")
+EMBUTE(arte_loja, "arte/latao-loja.png")
+EMBUTE(arte_comando, "arte/latao-comando.png")
+EMBUTE(arte_cartao, "arte/latao-cartao.png")
+EMBUTE(arte_medidor, "arte/latao-medidor.png")
+EMBUTE(arte_retratos, "arte/retratos.png")
 
 #define PEQ_L 428 /* imagem pequena do mundo, para os desfoques; largura maxima (21:9) */
 #define PEQ_A 180
@@ -30,7 +41,7 @@ float tela_l = 1280;
 static SDL_Renderer* R;
 static float esc = 1;
 static stbtt_fontinfo fonte[3];
-static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida;
+static SDL_Texture *t_jogo, *t_nitido, *t_leve, *t_forte, *t_original, *t_atlas, *t_retrato[19], *t_vinheta, *t_arena, *t_arena_nitida, *t_fino, *t_linhas, *t_grade;
 static int peq_l = 320;
 
 /* o jogo deixa uma borda preta de 8 pixels em volta, feita para sobrar fora das TVs de tubo: a imagem comeca depois dela */
@@ -48,6 +59,9 @@ typedef struct { uint32_t chave; short x, y, l, a, dx, dy; float avanco; } Letra
 static Letra letras[N_LETRAS];
 static int at_x, at_y, at_linha;
 
+static void arte_inicia(void);
+static void arte_escala(void);
+
 static SDL_Texture* textura(int l, int a, int acesso, bool suave) {
   SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, suave ? "1" : "0");
   SDL_Texture* t = SDL_CreateTexture(R, SDL_PIXELFORMAT_ARGB8888, acesso, l, a);
@@ -60,6 +74,122 @@ static void atlas_limpa(void) {
   SDL_UpdateTexture(t_atlas, NULL, zero, ATLAS * 4);
   memset(letras, 0, sizeof letras);
   at_x = at_y = at_linha = 0;
+}
+
+/* ---- arte do menu ---- */
+
+/* cortes de arte/moldura.png, feitos por tools/prepara_arte.py */
+enum { AM_CANTO = 278, AM_TIRA = 4, AM_CENTRO = 448, AM_TOPO = 398, AM_MEIO = 95, AM_PE = 392,
+       AM_L = 2 * (AM_CANTO + AM_TIRA) + AM_CENTRO, AM_A = AM_TOPO + AM_MEIO + AM_PE + 2 * AM_TIRA };
+/* da beira da figura ate a chapa do canto: canos dos lados, coroa em cima, engrenagem embaixo */
+#define AM_FORA_X 10
+#define AM_FORA_Y 105
+#define AM_FORA_PE 65
+#define AM_ESCALA 0.5f   /* unidades da tela por pixel da figura */
+#define CRISTAL_ALTO 300.0f
+
+#define ICONE_LADO 34.0f
+#define N_ICONES 6
+
+typedef struct { uint32_t* px; int l, a; SDL_Texture* t; } Figura;
+static Figura f_cristal, f_moldura, f_emblema, f_icones;
+static SDL_Texture* t_brilho;
+
+/* Molduras finas de arte/latao-*.png, cortadas por tools/prepara_arte.py. col e lin: canto, centro e canto, com tiras de
+ * AM_TIRA entre eles; fora: da beira da figura ate a linha do vidro (esquerda e direita, em cima, embaixo). */
+typedef struct { const uint8_t *d, *fim; short col[3], lin[3], fora[3]; Figura f; } Latao;
+static Latao latoes[N_LATOES] = {
+  { arte_texto, arte_texto_fim, { 165, 208, 165 }, { 163, 192, 163 }, { 38, 38, 38 }, { 0 } },
+  { arte_loja, arte_loja_fim, { 115, 314, 115 }, { 179, 0, 138 }, { 22, 86, 42 }, { 0 } },
+  { arte_comando, arte_comando_fim, { 58, 83, 58 }, { 58, 83, 58 }, { 18, 19, 19 }, { 0 } },
+  { arte_cartao, arte_cartao_fim, { 59, 78, 59 }, { 59, 0, 59 }, { 20, 20, 19 }, { 0 } },
+  { arte_medidor, arte_medidor_fim, { 106, 87, 106 }, { 84, 0, 0 }, { 79, 22, 22 }, { 0 } } };
+
+/* as pecas soltas aparecem em varios tamanhos: cada um e reduzido uma vez, do original */
+#define N_TAMANHOS 8
+static Figura f_pecas, f_fundo;
+static struct { int lado; SDL_Texture* t; } peca_t[N_TAMANHOS];
+
+/* rostos pintados: folha de 5 x 4; quem ainda nao tem pintura usa o retrato da ROM */
+#define ROSTO_COLUNAS 5
+#define ROSTO_LINHAS 4
+static Figura f_retratos;
+static struct { int n, l, a; unsigned uso; SDL_Texture* t; } rosto_t[24];
+static unsigned rosto_uso;
+
+static void le_figura(Figura* f, const uint8_t* d, const uint8_t* fim) { f->px = png_le(d, (size_t)(fim - d), &f->l, &f->a); }
+
+static void figura_inteira(Figura* f) {
+  if (f->px && (f->t = textura(f->l, f->a, SDL_TEXTUREACCESS_STATIC, true))) SDL_UpdateTexture(f->t, NULL, f->px, f->l * 4);
+  free(f->px);
+  f->px = NULL;
+}
+
+/* Recorte de uma figura que aparece bem menor que o original: reduzido aqui pela media da area, para nao serrilhar. */
+static SDL_Texture* reduzida(const Figura* f, SDL_Rect o, int l, int a) {
+  if (a > o.h || l > o.w) { l = o.w; a = o.h; }
+  uint32_t* p = malloc((size_t)l * (size_t)a * 4);
+  if (!p) return NULL;
+  float passo = (float)o.h / a, passo_x = (float)o.w / l;
+  for (int y = 0; y < a; y++) for (int x = 0; x < l; x++) {
+    float y0 = y * passo, y1 = y0 + passo, x0 = x * passo_x, x1 = x0 + passo_x, c[4] = { 0 }, area = 0;
+    for (int j = (int)y0; j < o.h && j < y1; j++) for (int i = (int)x0; i < o.w && i < x1; i++) {
+      float w = (fminf(y1, j + 1) - fmaxf(y0, j)) * (fminf(x1, i + 1) - fmaxf(x0, i));
+      uint32_t q = f->px[(o.y + j) * f->l + o.x + i];
+      float wa = w * (q >> 24);
+      area += w; c[3] += wa;
+      for (int k = 0; k < 3; k++) c[k] += wa * (q >> (8 * k) & 255);
+    }
+    uint32_t v = area > 0 ? (uint32_t)(c[3] / area + 0.5f) << 24 : 0;
+    if (c[3] > 0) for (int k = 0; k < 3; k++) v |= (uint32_t)(c[k] / c[3] + 0.5f) << (8 * k);
+    p[y * l + x] = v;
+  }
+  SDL_Texture* t = textura(l, a, SDL_TEXTUREACCESS_STATIC, true);
+  if (t) SDL_UpdateTexture(t, NULL, p, l * 4);
+  free(p);
+  return t;
+}
+
+static void figura_reduz(Figura* f, int l, int a) {
+  if (f->t) SDL_DestroyTexture(f->t);
+  f->t = f->px ? reduzida(f, (SDL_Rect){ 0, 0, f->l, f->a }, l, a) : NULL;
+}
+
+static void arte_escala(void) {
+  int a = (int)roundf(CRISTAL_ALTO * esc), i = (int)roundf(ICONE_LADO * esc);
+  if (f_cristal.px) figura_reduz(&f_cristal, f_cristal.l * a / f_cristal.a, a);
+  figura_reduz(&f_icones, i * N_ICONES, i);
+  for (int k = 0; k < N_TAMANHOS; k++) { if (peca_t[k].t) SDL_DestroyTexture(peca_t[k].t); peca_t[k].t = NULL; peca_t[k].lado = 0; }
+  for (size_t k = 0; k < SDL_arraysize(rosto_t); k++) { if (rosto_t[k].t) SDL_DestroyTexture(rosto_t[k].t); rosto_t[k].t = NULL; }
+}
+
+static void arte_inicia(void) {
+  le_figura(&f_moldura, arte_moldura, arte_moldura_fim);
+  if (f_moldura.l == AM_L && f_moldura.a == AM_A) figura_inteira(&f_moldura);
+  le_figura(&f_emblema, arte_emblema, arte_emblema_fim);
+  figura_inteira(&f_emblema);
+  le_figura(&f_cristal, arte_cristal, arte_cristal_fim);
+  le_figura(&f_icones, arte_icones, arte_icones_fim);
+  le_figura(&f_pecas, arte_pecas, arte_pecas_fim);
+  le_figura(&f_retratos, arte_retratos, arte_retratos_fim);
+  le_figura(&f_fundo, arte_fundo, arte_fundo_fim);
+  if (f_fundo.px && (f_fundo.t = textura(f_fundo.l, f_fundo.a, SDL_TEXTUREACCESS_STATIC, true))) SDL_UpdateTexture(f_fundo.t, NULL, f_fundo.px, f_fundo.l * 4);
+  for (int k = 0; k < N_LATOES; k++) {
+    Latao* m = &latoes[k];
+    le_figura(&m->f, m->d, m->fim);
+    int l = m->col[0] + m->col[1] + m->col[2] + 2 * AM_TIRA, a = m->lin[0] + m->lin[1] + m->lin[2] + (!!m->lin[1] + !!m->lin[2]) * AM_TIRA;
+    if (m->f.l == l && m->f.a == a) figura_inteira(&m->f);
+  }
+  if ((t_brilho = textura(64, 64, SDL_TEXTUREACCESS_STATIC, true))) {
+    uint32_t v[64 * 64];
+    for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+      float dx = (x - 31.5f) / 31.5f, dy = (y - 31.5f) / 31.5f, d = 1 - sqrtf(dx * dx + dy * dy);
+      v[y * 64 + x] = (uint32_t)(d > 0 ? 255 * d * d : 0) << 24 | 0xffffff;
+    }
+    SDL_UpdateTexture(t_brilho, NULL, v, 64 * 4);
+    SDL_SetTextureBlendMode(t_brilho, SDL_BLENDMODE_ADD);
+  }
+  arte_escala();
 }
 
 bool tela_inicia(SDL_Renderer* r) {
@@ -85,6 +215,7 @@ bool tela_inicia(SDL_Renderer* r) {
   }
   SDL_UpdateTexture(t_vinheta, NULL, v, 64 * 4);
   atlas_limpa();
+  arte_inicia();
   return true;
 }
 
@@ -94,7 +225,7 @@ void tela_comeca(void) {
   float e = (float)a / 720;
   if (e < 0.25f) e = 0.25f;
   if (l / e < 960) e = l / 960.0f; /* janela mais estreita que 4:3: sobra faixa embaixo */
-  if (fabsf(e - esc) > 0.0001f) { esc = e; atlas_limpa(); }
+  if (fabsf(e - esc) > 0.0001f) { esc = e; atlas_limpa(); arte_escala(); }
   tela_l = l / e;
   peq_l = (int)(tela_l / 4);
   if (peq_l > PEQ_L) peq_l = PEQ_L;
@@ -301,7 +432,13 @@ void moldura(float x, float y, float l, float a, float op) {
   }
 }
 
-void painel(float x, float y, float l, float a, float op) {
+static Cor vidro_alto = 0xc6232a66u, vidro_baixo = 0xcc12152fu;
+void tela_vidro(uint32_t c) {
+  vidro_alto = c ? 0xc6000000u | (c & 0xffffff) : 0xc6232a66u;
+  vidro_baixo = c ? 0xcc000000u | (c >> 1 & 0x7f7f7f) : 0xcc12152fu;
+}
+
+static void vidro(float x, float y, float l, float a, float op) {
   if (op <= 0) return;
   SDL_FRect d = ret(x, y, l, a);
   float q = peq_l / tela_l;
@@ -316,8 +453,136 @@ void painel(float x, float y, float l, float a, float op) {
     SDL_RenderCopyF(R, t_forte, &o, &p);
     SDL_RenderSetClipRect(R, NULL);
   }
-  degrade(x, y, l, a, alfa(0xc6232a66u, op), alfa(0xcc12152fu, op), false);
-  moldura(x, y, l, a, op);
+  degrade(x, y, l, a, alfa(vidro_alto, op), alfa(vidro_baixo, op), false);
+}
+
+void painel(float x, float y, float l, float a, float op) {
+  vidro(x, y, l, a, op);
+  if (op > 0) moldura(x, y, l, a, op);
+}
+
+static void figura(const Figura* f, const SDL_Rect* o, float x, float y, float l, float a, float op) {
+  if (!f->t || op <= 0) return;
+  SDL_FRect d = ret(x, y, l, a);
+  int tl, ta;
+  SDL_QueryTexture(f->t, NULL, NULL, &tl, &ta);
+  if (ta == (int)roundf(a * esc)) { d.w = o ? o->w : tl; d.h = ta; } /* um pixel da figura por pixel da tela */
+  SDL_SetTextureAlphaMod(f->t, (uint8_t)(255 * (op > 1 ? 1 : op)));
+  SDL_RenderCopyF(R, f->t, o, &d);
+}
+
+void cristal(float cx, float y, float op) {
+  if (!f_cristal.t || op <= 0) return;
+  float l = CRISTAL_ALTO * f_cristal.l / f_cristal.a, pulso = 0.5f + 0.5f * sinf(SDL_GetTicks() / 1400.0f);
+  if (t_brilho) {
+    SDL_FRect b = ret(cx - l * 0.95f, y - 10, l * 1.9f, CRISTAL_ALTO + 20);
+    SDL_SetTextureColorMod(t_brilho, 70, 96, 230);
+    SDL_SetTextureAlphaMod(t_brilho, (uint8_t)(255 * op * (0.35f + 0.35f * pulso)));
+    SDL_RenderCopyF(R, t_brilho, NULL, &b);
+  }
+  figura(&f_cristal, NULL, cx - l / 2, y, l, CRISTAL_ALTO, op);
+}
+
+float emblema(float cx, float y, float l, float op) {
+  float a = f_emblema.l ? l * f_emblema.a / f_emblema.l : 0;
+  figura(&f_emblema, NULL, cx - l / 2, y, l, a, op);
+  return a;
+}
+
+void icone_menu(int n, float x, float y, float op) {
+  int tl, ta;
+  if (!f_icones.t) return;
+  SDL_QueryTexture(f_icones.t, NULL, NULL, &tl, &ta);
+  SDL_Rect o = { n * ta, 0, ta, ta };
+  figura(&f_icones, &o, x, y, ICONE_LADO, ICONE_LADO, op);
+}
+
+/* Moldura de latao: cantos, coroa, pe e canos no tamanho certo; so os trechos retos entre eles esticam. */
+void painel_nobre(float x, float y, float l, float a, float op) {
+  const float e = AM_ESCALA;
+  if (!f_moldura.t || l < (2 * (AM_CANTO - AM_FORA_X) + AM_CENTRO) * e || a < (AM_TOPO + AM_MEIO + AM_PE - AM_FORA_Y - AM_FORA_PE) * e) {
+    painel(x, y, l, a, op);
+    return;
+  }
+  if (op <= 0) return;
+  vidro(x + 13, y + 9, l - 26, a - 18, op); /* a beira fica escondida atras do latao */
+  float fx = x - AM_FORA_X * e, fy = y - AM_FORA_Y * e, fl = l + 2 * AM_FORA_X * e, fa = a + (AM_FORA_Y + AM_FORA_PE) * e;
+  float vao_x = (fl - (2 * AM_CANTO + AM_CENTRO) * e) / 2, vao_y = (fa - (AM_TOPO + AM_MEIO + AM_PE) * e) / 2;
+  const int cx[6] = { 0, AM_CANTO, AM_CANTO + AM_TIRA, AM_CANTO + AM_TIRA + AM_CENTRO, AM_L - AM_CANTO, AM_L };
+  const int cy[6] = { 0, AM_TOPO, AM_TOPO + AM_TIRA, AM_TOPO + AM_TIRA + AM_MEIO, AM_A - AM_PE, AM_A };
+  float px[6] = { fx, fx + AM_CANTO * e }, py[6] = { fy, fy + AM_TOPO * e };
+  px[2] = px[1] + vao_x; px[3] = px[2] + AM_CENTRO * e; px[4] = px[3] + vao_x; px[5] = fx + fl;
+  py[2] = py[1] + vao_y; py[3] = py[2] + AM_MEIO * e; py[4] = py[3] + vao_y; py[5] = fy + fa;
+  SDL_SetTextureAlphaMod(f_moldura.t, (uint8_t)(255 * (op > 1 ? 1 : op)));
+  for (int j = 0; j < 5; j++) for (int i = 0; i < 5; i++) {
+    if (j > 0 && j < 4 && i > 0 && i < 4) continue; /* o vidro */
+    SDL_Rect o = { cx[i], cy[j], cx[i + 1] - cx[i], cy[j + 1] - cy[j] };
+    if (i & 1) { o.x += 1; o.w = 2; } /* longe das pecas vizinhas, que a suavizacao misturaria */
+    if (j & 1) { o.y += 1; o.h = 2; }
+    if (((i & 1) && px[i + 1] - px[i] < 0.01f) || ((j & 1) && py[j + 1] - py[j] < 0.01f)) continue;
+    SDL_FRect d = ret(px[i], py[j], px[i + 1] - px[i], py[j + 1] - py[j]);
+    SDL_RenderCopyF(R, f_moldura.t, &o, &d);
+  }
+}
+
+/* Divide um lado da moldura em ate cinco trechos: canto, tira, centro, tira, canto. Sem espaco para o centro, a tira
+ * cobre tudo. o: de onde sai na figura; d: onde fica na tela; devolve quantos. */
+static int trechos_latao(const short* p, float de, float ate, float centro, int* o, int* ol, float* d) {
+  const float e = AM_ESCALA;
+  int n = 0, fim = p[0] + AM_TIRA + (p[1] ? p[1] + AM_TIRA : 0);
+  d[0] = de; o[0] = 0; ol[0] = p[0]; d[++n] = de + p[0] * e;
+  if (!p[2]) return n;
+  float ultimo = ate - p[2] * e, c0 = (centro < 0 ? (de + ate) / 2 : centro) - p[1] * e / 2, c1 = c0 + p[1] * e;
+  o[n] = p[0] + 1; ol[n] = 2;
+  if (p[1] && c0 >= d[1] && c1 <= ultimo) {
+    d[++n] = c0; o[n] = p[0] + AM_TIRA; ol[n] = p[1];
+    d[++n] = c1; o[n] = p[0] + AM_TIRA + p[1] + 1; ol[n] = 2;
+  }
+  d[++n] = ultimo; o[n] = fim; ol[n] = p[2];
+  d[++n] = ate;
+  return n;
+}
+
+void latao(int qual, float x, float y, float l, float a, float centro, float op) {
+  const Latao* m = &latoes[qual];
+  const float e = AM_ESCALA;
+  float x0 = x - m->fora[0] * e, x1 = x + l + m->fora[0] * e, y0 = y - m->fora[1] * e, y1 = y + a + m->fora[2] * e;
+  if (!m->f.t || x1 - x0 < (m->col[0] + m->col[2]) * e || y1 - y0 < (m->lin[0] + m->lin[2]) * e - 0.5f) { painel(x, y, l, a, op); return; }
+  if (op <= 0) return;
+  int ox[5], ol[5], oy[5], oa[5];
+  float dx[6], dy[6];
+  int nx = trechos_latao(m->col, x0, x1, centro, ox, ol, dx), ny = trechos_latao(m->lin, y0, y1, -1, oy, oa, dy);
+  vidro(x, y, l, a, op);
+  SDL_SetTextureAlphaMod(m->f.t, (uint8_t)(255 * (op > 1 ? 1 : op)));
+  for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) {
+    if (dx[i + 1] - dx[i] < 0.01f || dy[j + 1] - dy[j] < 0.01f) continue;
+    SDL_Rect o = { ox[i], oy[j], ol[i], oa[j] };
+    SDL_FRect d = ret(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+    SDL_RenderCopyF(R, m->f.t, &o, &d);
+  }
+}
+
+void peca(int n, float x, float y, float lado, float op) {
+  int px = (int)roundf(lado * esc), k = 0;
+  if (px < 1 || op <= 0 || !f_pecas.px) return;
+  while (k < N_TAMANHOS - 1 && peca_t[k].t && peca_t[k].lado != px) k++;
+  if (peca_t[k].lado != px || !peca_t[k].t) {
+    if (peca_t[k].t) SDL_DestroyTexture(peca_t[k].t);
+    Figura f = { f_pecas.px, f_pecas.l, f_pecas.a, NULL };
+    figura_reduz(&f, px * N_PECAS, px);
+    peca_t[k].t = f.t; peca_t[k].lado = px;
+    if (!f.t) return;
+  }
+  int ta;
+  SDL_QueryTexture(peca_t[k].t, NULL, NULL, NULL, &ta);
+  SDL_Rect o = { n * ta, 0, ta, ta };
+  SDL_FRect d = { roundf(x * esc), roundf(y * esc), (float)px, (float)px };
+  SDL_SetTextureAlphaMod(peca_t[k].t, (uint8_t)(255 * (op > 1 ? 1 : op)));
+  SDL_RenderCopyF(R, peca_t[k].t, &o, &d);
+}
+
+void mao(float x, float y, float lado, float op) { /* x, y: ponta do dedo, que fica a 37% da altura da peca */
+  peca(P_MAO, x - lado * 0.97f + 2 * sinf(SDL_GetTicks() / 170.0f), y - lado * 0.37f, lado, op);
 }
 
 /* ---- mundo ---- */
@@ -344,10 +609,82 @@ static void desfoca(uint32_t* p, int l, int a, int raio) {
   }
 }
 
+/* Contornos lisos: a imagem ja ampliada 4 vezes; a textura so existe depois do primeiro uso */
+static void sobe_contorno(const uint32_t* p, int l, int a) {
+  static uint32_t grande[COMP_L * 4 * TELA_A * 4];
+  if (!t_fino && !(t_fino = textura(COMP_L * 4, TELA_A * 4, SDL_TEXTUREACCESS_STREAMING, true))) return;
+  filtro_contorno(p, l, a, grande);
+  SDL_UpdateTexture(t_fino, &(SDL_Rect){ 0, 0, l * 4, a * 4 }, grande, l * 16);
+}
+
+/* amplia 4 vezes para a textura alvo: pixels nitidos, ou misturados com os vizinhos */
+static void amplia(SDL_Texture* de, const SDL_Rect* o, SDL_Texture* alvo, const SDL_Rect* d) {
+  bool mistura = filtro_atual == F_SUAVE || filtro_atual == F_TUBO;
+  SDL_SetTextureScaleMode(de, mistura ? SDL_ScaleModeLinear : SDL_ScaleModeNearest);
+  SDL_SetRenderTarget(R, alvo);
+  SDL_RenderCopy(R, de, o, d);
+  SDL_SetRenderTarget(R, NULL);
+  SDL_SetTextureScaleMode(de, SDL_ScaleModeNearest);
+}
+
+/* Linhas de TV sobre a imagem: duas texturas de um pixel de espessura, esticadas, que escurecem o que esta embaixo.
+ * d comeca no alto da tela; linha = altura de uma linha do jogo, em pixels da tela. */
+static void linhas_de_tv(SDL_FRect d, float linha) {
+  static int feita_l, feita_a, feito_filtro;
+  static float feita_linha;
+  if (filtro_atual != F_LINHAS && filtro_atual != F_TUBO) return;
+  int l = (int)ceilf(d.w), a = (int)ceilf(d.h);
+  if (l < 1 || a < 1) return;
+  if (!t_linhas || !t_grade || l != feita_l || a != feita_a || linha != feita_linha || filtro_atual != feito_filtro) {
+    if (t_linhas) SDL_DestroyTexture(t_linhas);
+    if (t_grade) SDL_DestroyTexture(t_grade);
+    t_linhas = textura(1, a, SDL_TEXTUREACCESS_STATIC, false);
+    t_grade = textura(l, 1, SDL_TEXTUREACCESS_STATIC, false);
+    uint32_t* p = malloc((size_t)(l > a ? l : a) * 4);
+    if (!t_linhas || !t_grade || !p) { free(p); return; }
+    /* onda suave, para nao formar faixas quando a linha nao tem um numero inteiro de pixels; some na janela pequena demais */
+    float forca = (filtro_atual == F_TUBO ? 0.42f : 0.34f) * SDL_clamp((linha - 2) / 1.2f, 0, 1);
+    for (int y = 0; y < a; y++) {
+      uint32_t v = (uint32_t)(255 * (1 - forca * (0.5f + 0.5f * cosf(6.2831853f * (y + 0.5f) / linha))) + 0.5f);
+      p[y] = 0xff000000u | v * 0x010101u;
+    }
+    SDL_UpdateTexture(t_linhas, NULL, p, 4);
+    int fio = SDL_max(1, (int)roundf(esc / 1.5f)); /* fosforo vermelho, verde e azul */
+    for (int x = 0; x < l; x++) p[x] = 0xffd8d8d8u | 0xffu << (16 - 8 * (x / fio % 3));
+    SDL_UpdateTexture(t_grade, NULL, p, l * 4);
+    free(p);
+    SDL_SetTextureBlendMode(t_linhas, SDL_BLENDMODE_MOD);
+    SDL_SetTextureBlendMode(t_grade, SDL_BLENDMODE_MOD);
+    feita_l = l; feita_a = a; feita_linha = linha; feito_filtro = filtro_atual;
+  }
+  SDL_RenderCopyF(R, t_linhas, NULL, &d);
+  if (filtro_atual != F_TUBO) return;
+  SDL_RenderCopyF(R, t_grade, NULL, &d);
+  /* a luz que vaza em volta do que e claro: o desfoque que os paineis ja usam, somado */
+  SDL_Rect corte = { (int)d.x, (int)d.y, l, a }, q = { 0, 0, peq_l, PEQ_A };
+  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc };
+  SDL_RenderSetClipRect(R, &corte);
+  SDL_SetTextureBlendMode(t_forte, SDL_BLENDMODE_ADD);
+  SDL_SetTextureAlphaMod(t_forte, 46);
+  SDL_RenderCopyF(R, t_forte, &q, &tudo);
+  SDL_SetTextureAlphaMod(t_forte, 255);
+  SDL_SetTextureBlendMode(t_forte, SDL_BLENDMODE_BLEND);
+  SDL_RenderSetClipRect(R, NULL);
+}
+
+static float desloca;
+void mundo_desloca(float dx) { desloca = dx; }
+
 void mundo_atualiza(const uint32_t* argb) {
-  static uint32_t p[PEQ_L * PEQ_A];
-  SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
-  float margem = (peq_l - 240) / 2.0f; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
+  static uint32_t p[PEQ_L * PEQ_A], cor[TELA_L * TELA_A];
+  filtro_cores(argb, cor, TELA_L * TELA_A);
+  /* a mistura com os vizinhos nao pode puxar o preto da borda */
+  memcpy(cor + (BORDA - 1) * TELA_L, cor + BORDA * TELA_L, TELA_L * 4);
+  memcpy(cor + (TELA_A - BORDA) * TELA_L, cor + (TELA_A - BORDA - 1) * TELA_L, TELA_L * 4);
+  argb = cor;
+  if (filtro_atual == F_CONTORNO) sobe_contorno(argb, TELA_L, TELA_A);
+  else SDL_UpdateTexture(t_jogo, NULL, argb, TELA_L * 4);
+  float margem = (peq_l - 240) / 2.0f + desloca / 4; /* o jogo ocupa 960 de largura, 240 na imagem pequena */
   for (int x = 0; x < peq_l; x++) {
     int gx = (int)floorf((x + 0.5f - margem) * VIS_L / 240);
     if (gx < 0) gx = -1 - gx; /* os lados espelham o cenario */
@@ -367,24 +704,81 @@ void mundo_desenha(float d, bool inteiro) {
   float larg = 960.0f * vis / VIS_L, lado;
   if (larg > tela_l) larg = tela_l;
   lado = (tela_l - larg) / 2;
-  SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 };
+  SDL_Rect visivel = { (TELA_L - vis) / 2, BORDA, vis, VIS_A }, ampla = { 0, 0, vis * 4, VIS_A * 4 }, fina = { visivel.x * 4, BORDA * 4, vis * 4, VIS_A * 4 };
+  bool lisa = filtro_atual == F_CONTORNO && t_fino;
   SDL_Rect q = { 0, 0, peq_l, PEQ_A };
-  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf(lado * esc), 0, roundf(larg * esc), roundf(720 * esc) };
+  SDL_FRect tudo = { 0, 0, tela_l * esc, 720 * esc }, meio = { roundf((lado + desloca) * esc), 0, roundf(larg * esc), roundf(720 * esc) };
   /* ampliacao inteira sem filtro e depois reducao suave: pixels nitidos e do mesmo tamanho */
-  SDL_SetRenderTarget(R, t_nitido);
-  SDL_RenderCopy(R, t_jogo, &visivel, &ampla);
-  SDL_SetRenderTarget(R, NULL);
+  if (!lisa) amplia(t_jogo, &visivel, t_nitido, &ampla);
   SDL_SetTextureAlphaMod(t_forte, 255);
   SDL_RenderCopyF(R, t_forte, &q, &tudo);
-  caixa(0, 0, lado, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
-  caixa(tela_l - lado, 0, lado, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
-  SDL_RenderCopyF(R, t_nitido, &ampla, &meio);
+  caixa(0, 0, lado + desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  caixa(tela_l - lado + desloca, 0, lado - desloca, 720, alfa(0xff04050cu, 0.62f - 0.5f * d));
+  SDL_RenderCopyF(R, lisa ? t_fino : t_nitido, lisa ? &fina : &ampla, &meio);
+  linhas_de_tv(meio, 720 * esc / VIS_A);
   if (d <= 0) return;
   SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
   SDL_RenderCopyF(R, t_leve, &q, &tudo);
   caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
   SDL_SetTextureAlphaMod(t_vinheta, (uint8_t)(255 * d));
   SDL_RenderCopyF(R, t_vinheta, NULL, &tudo);
+}
+
+/* ---- a pintura do menu inicial ---- */
+
+static void luz(float x, float y, float raio, uint8_t r, uint8_t g, uint8_t b, float forca) {
+  if (!t_brilho || forca <= 0) return;
+  SDL_FRect d = { (x - raio) * esc, (y - raio) * esc, 2 * raio * esc, 2 * raio * esc };
+  SDL_SetTextureColorMod(t_brilho, r, g, b);
+  SDL_SetTextureAlphaMod(t_brilho, (uint8_t)(255 * (forca > 1 ? 1 : forca)));
+  SDL_RenderCopyF(R, t_brilho, NULL, &d);
+}
+
+static float sorte(int n) { uint32_t v = (uint32_t)n * 2654435761u; v = (v ^ v >> 15) * 2246822519u; return (float)((v ^ v >> 13) & 0xffff) / 65536; }
+
+/* tres distancias: os flocos de longe sao miudos e lentos */
+static void neve(float t) {
+  for (int i = 0; i < 260; i++) {
+    int longe = i % 13 < 7 ? 2 : i % 13 < 11 ? 1 : 0;
+    float raio = (longe == 2 ? 1.5f : longe == 1 ? 2.6f : 4.6f) * (0.8f + 0.5f * sorte(i * 4)), cai = (longe == 2 ? 26 : longe == 1 ? 46 : 84) * (0.8f + 0.4f * sorte(i * 4 + 1));
+    float larg = tela_l + 40, x = sorte(i * 4 + 2) * larg - t * cai * 0.45f + 9 * sinf(t * (0.5f + sorte(i * 4 + 1)) + i), y = fmodf(sorte(i * 4 + 3) * 740 + t * cai, 740) - 10;
+    x = fmodf(x, larg);
+    luz((x < 0 ? x + larg : x) - 20, y, raio, 214, 226, 255, longe == 2 ? 0.75f : longe == 1 ? 0.9f : 0.65f);
+  }
+}
+
+bool pintura_desenha(float d) {
+  static uint32_t p[PEQ_L * PEQ_A];
+  if (!f_fundo.t) return false;
+  /* cobre a tela com uma sobra, por onde a imagem passeia devagar; o que nao cabe sai do ceu e da esquerda */
+  float t = SDL_GetTicks() / 1000.0f, kx = tela_l / f_fundo.l, ky = 720.0f / f_fundo.a, k = (kx > ky ? kx : ky) * 1.035f;
+  float l = f_fundo.l * k, a = f_fundo.a * k, folga = (tela_l < l / 1.034f ? l / 1.035f : tela_l) * 0.035f;
+  float x = tela_l - l + folga * (0.5f - 0.5f * cosf(t * 0.07f)), y = (720 - a) * (0.7f + 0.3f * sinf(t * 0.05f));
+  for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
+    int u = (int)((i * tela_l / peq_l - x) / k), v = (int)((j * 4 + 2 - y) / k);
+    p[j * peq_l + i] = f_fundo.px[(v < 0 ? 0 : v >= f_fundo.a ? f_fundo.a - 1 : v) * f_fundo.l + (u < 0 ? 0 : u >= f_fundo.l ? f_fundo.l - 1 : u)];
+  }
+  SDL_Rect q = { 0, 0, peq_l, PEQ_A };
+  desfoca(p, peq_l, PEQ_A, 1);
+  SDL_UpdateTexture(t_leve, &q, p, peq_l * 4);
+  desfoca(p, peq_l, PEQ_A, 4);
+  SDL_UpdateTexture(t_forte, &q, p, peq_l * 4);
+  SDL_FRect onde = { x * esc, y * esc, l * esc, a * esc }, tudo = { 0, 0, tela_l * esc, 720 * esc };
+  SDL_RenderCopyF(R, f_fundo.t, NULL, &onde);
+  /* o cristal da mina respira; farois e fornalhas tremem. Lugares em pixels da pintura */
+  static const struct { short x, y, raio; uint8_t r, g, b; float ritmo; } foco[] = {
+    { 1040, 300, 150, 96, 70, 235, 0.7f }, { 1010, 385, 90, 60, 110, 235, 0.9f }, { 1064, 470, 34, 255, 190, 90, 5 }, { 1137, 527, 30, 255, 140, 50, 7 },
+    { 882, 480, 24, 255, 190, 90, 6 }, { 924, 514, 18, 255, 140, 50, 8 }, { 762, 492, 18, 255, 190, 90, 5.5f }, { 815, 378, 60, 255, 150, 60, 1.3f }, { 1130, 385, 60, 255, 150, 60, 1.1f } };
+  for (size_t i = 0; i < SDL_arraysize(foco); i++)
+    luz(x + foco[i].x * k, y + foco[i].y * k, foco[i].raio * k, foco[i].r, foco[i].g, foco[i].b, 0.3f + 0.13f * sinf(t * foco[i].ritmo + i) + 0.07f * sinf(t * foco[i].ritmo * 2.7f + 2 * i));
+  neve(t);
+  if (d <= 0) return true;
+  SDL_SetTextureAlphaMod(t_leve, (uint8_t)(150 * d));
+  SDL_RenderCopyF(R, t_leve, &q, &tudo);
+  caixa(0, 0, tela_l, 720, alfa(0xff070919u, 0.16f * d));
+  SDL_SetTextureAlphaMod(t_vinheta, (uint8_t)(255 * d));
+  SDL_RenderCopyF(R, t_vinheta, NULL, &tudo);
+  return true;
 }
 
 /* ---- arena ---- */
@@ -407,7 +801,9 @@ void arena_atualiza(void) {
     for (int x = 0; x < BEIRA; x++) { d[x] = nucleo_chao[o][BEIRA - 1 - x]; d[COMP_L - 1 - x] = nucleo_chao[o][TELA_L - BEIRA + x]; }
     memcpy(d + BEIRA, dentro ? nucleo_arena[o] : nucleo_chao[o], TELA_L * 4);
   }
-  SDL_UpdateTexture(t_arena, NULL, composta, COMP_L * 4);
+  filtro_cores(composta, composta, COMP_L * COMP_A);
+  if (filtro_atual == F_CONTORNO) sobe_contorno(composta, COMP_L, COMP_A);
+  else SDL_UpdateTexture(t_arena, NULL, composta, COMP_L * 4);
   float e = arena_escala();
   for (int j = 0; j < PEQ_A; j++) for (int i = 0; i < peq_l; i++) {
     int x = (int)((i + 0.5f) * 4 / e + (COMP_L - tela_l / e) / 2), y = (int)((j + 0.5f) * 4 / e);
@@ -420,12 +816,13 @@ void arena_atualiza(void) {
 
 void arena_desenha(void) {
   float e = arena_escala(), l = comp_l();
-  SDL_SetRenderTarget(R, t_arena_nitida);
-  SDL_RenderCopy(R, t_arena, NULL, NULL);
-  SDL_SetRenderTarget(R, NULL);
+  bool lisa = filtro_atual == F_CONTORNO && t_fino;
+  if (!lisa) amplia(t_arena, NULL, t_arena_nitida, NULL);
   SDL_Rect o = { (int)roundf((COMP_L - l) / 2 * 4), 0, (int)roundf(l * 4), COMP_A * 4 };
   SDL_FRect d = ret((tela_l - l * e) / 2, 0, l * e, COMP_A * e);
-  SDL_RenderCopyF(R, t_arena_nitida, &o, &d);
+  SDL_RenderCopyF(R, lisa ? t_fino : t_arena_nitida, &o, &d);
+  if (d.h > 720 * esc) d.h = roundf(720 * esc);
+  linhas_de_tv(d, e * esc);
   float lado = arena_x(0), pe = arena_y(ARENA_Y + ARENA_A);
   degrade(0, 0, lado, 720, 0x80040610u, 0x00040610u, true);
   degrade(tela_l - lado, 0, lado, 720, 0x00040610u, 0x80040610u, true);
@@ -451,8 +848,41 @@ void imagem_original(const uint32_t* argb, float x, float y, float l, float a, f
   SDL_RenderCopyF(R, t_original, &miolo, &d);
 }
 
+void tela_esquece_retratos(void) {
+  for (size_t i = 0; i < SDL_arraysize(t_retrato); i++) { if (t_retrato[i]) SDL_DestroyTexture(t_retrato[i]); t_retrato[i] = NULL; }
+}
+
+bool retrato_pintado(int n) {
+  if (n < 0 || n > 18 || !f_retratos.px) return false;
+  int l = f_retratos.l / ROSTO_COLUNAS, a = f_retratos.a / ROSTO_LINHAS;
+  return f_retratos.px[(n / ROSTO_COLUNAS * a + a / 2) * f_retratos.l + n % ROSTO_COLUNAS * l + l / 2] >> 24;
+}
+
+void rosto_desenha(int n, float x, float y, float l, float a, float op) {
+  if (!retrato_pintado(n)) return;
+  SDL_FRect d = ret(x, y, l, a);
+  int dl = (int)d.w, da = (int)d.h, k = 0;
+  for (int i = 0; i < (int)SDL_arraysize(rosto_t); i++) {
+    if (rosto_t[i].t && rosto_t[i].n == n && rosto_t[i].l == dl && rosto_t[i].a == da) { k = i; break; }
+    if (!rosto_t[i].t || (rosto_t[k].t && rosto_t[i].uso < rosto_t[k].uso)) k = i;
+  }
+  if (!rosto_t[k].t || rosto_t[k].n != n || rosto_t[k].l != dl || rosto_t[k].a != da) {
+    /* o maior recorte do meio com a proporcao pedida */
+    int cl = f_retratos.l / ROSTO_COLUNAS, ca = f_retratos.a / ROSTO_LINHAS, ol = cl, oa = ca;
+    if ((float)dl / da < (float)cl / ca) ol = SDL_max(1, ca * dl / da); else oa = SDL_max(1, cl * da / dl);
+    if (rosto_t[k].t) SDL_DestroyTexture(rosto_t[k].t);
+    rosto_t[k].t = reduzida(&f_retratos, (SDL_Rect){ n % ROSTO_COLUNAS * cl + (cl - ol) / 2, n / ROSTO_COLUNAS * ca + (ca - oa) / 2, ol, oa }, dl, da);
+    rosto_t[k].n = n; rosto_t[k].l = dl; rosto_t[k].a = da;
+  }
+  if (!rosto_t[k].t) return;
+  rosto_t[k].uso = ++rosto_uso;
+  SDL_SetTextureAlphaMod(rosto_t[k].t, (uint8_t)(255 * op));
+  SDL_RenderCopyF(R, rosto_t[k].t, NULL, &d);
+}
+
 void retrato_desenha(int n, float x, float y, float lado, float op) {
   if (n < 0 || n > 18) return;
+  if (retrato_pintado(n)) { rosto_desenha(n, x, y, lado, lado, op); return; }
   if (!t_retrato[n]) {
     uint32_t p[1600];
     retrato(n, p);

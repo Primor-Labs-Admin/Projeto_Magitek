@@ -40,6 +40,9 @@ jogo/build/
 *.jpg
 *.jpeg
 *.webp
+# arte original do menu, feita para o projeto
+!/jogo/arte/*.png
+!/jogo/arte/musica.wav
 .env
 .env.*
 private/

@@ -1,0 +1,44 @@
+{
+ "id": "recompensas",
+ "name": "Experiência e Gil",
+ "description": "Multiplica a experiência e o Gil ganhos em cada vitória. Pontos de magia e itens continuam iguais.",
+ "options": [
+  {
+   "id": "normal",
+   "name": "Normal",
+   "patches": []
+  },
+  {
+   "id": "dobro",
+   "name": "Em dobro",
+   "patches": [
+    {
+     "addr": "C2:5DE2",
+     "bytes": "20 B0 FA",
+     "orig_sha256": "4c579bb78a7f2a600f56ffd6945ae4d8fec248bfdc1527b0d417bea34e09f8aa"
+    },
+    {
+     "addr": "C2:FAB0",
+     "bytes": "0E 35 2F 2E 37 2F 0E 3E 2F 2E 40 2F AD 35 2F 60",
+     "orig_sha256": "5ac6a5945f16500911219129984ba8b387a06f24fe383ce4e81a73294065461b"
+    }
+   ]
+  },
+  {
+   "id": "quadruplo",
+   "name": "4 vezes",
+   "patches": [
+    {
+     "addr": "C2:5DE2",
+     "bytes": "20 B0 FA",
+     "orig_sha256": "4c579bb78a7f2a600f56ffd6945ae4d8fec248bfdc1527b0d417bea34e09f8aa"
+    },
+    {
+     "addr": "C2:FAB0",
+     "bytes": "0E 35 2F 2E 37 2F 0E 3E 2F 2E 40 2F 0E 35 2F 2E 37 2F 0E 3E 2F 2E 40 2F AD 35 2F 60",
+     "orig_sha256": "326a8ca97825794cbe04eb7e9ac623ed0335ada08fec52df0140973f3c11bf48"
+    }
+   ]
+  }
+ ]
+}

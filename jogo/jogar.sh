@@ -3,9 +3,9 @@
 aqui=$(dirname "$(readlink -f "$0")")
 prog="$aqui/build/magitek"
 if [ ! -x "$prog" ] || ldd "$prog" 2>&1 | grep -q "not found"; then
-  if ! { command -v make && command -v cc && pkg-config --exists sdl2; } >/dev/null 2>&1; then
-    echo "Faltam ferramentas. No CachyOS/Arch, rode:  sudo pacman -S --needed base-devel sdl2-compat"
-    echo "No Ubuntu/Debian:  sudo apt install build-essential pkg-config libsdl2-dev"
+  if ! { command -v make && command -v cc && pkg-config --exists sdl2 zlib; } >/dev/null 2>&1; then
+    echo "Faltam ferramentas. No CachyOS/Arch, rode:  sudo pacman -S --needed base-devel sdl2-compat zlib"
+    echo "No Ubuntu/Debian:  sudo apt install build-essential pkg-config libsdl2-dev zlib1g-dev"
     echo "Depois abra este script de novo."
     exit 1
   fi

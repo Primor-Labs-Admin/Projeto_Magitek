@@ -1,0 +1,28 @@
+{
+ "id": "esquiva",
+ "name": "Esquiva consertada",
+ "description": "No jogo de 1994 a esquiva física (Evade) não faz nada: todo golpe usa a esquiva mágica. Aqui os golpes físicos passam a usar a esquiva certa, e estados como a cegueira voltam a pesar na mira.",
+ "options": [
+  {
+   "id": "nao",
+   "name": "Não",
+   "patches": []
+  },
+  {
+   "id": "sim",
+   "name": "Sim",
+   "patches": [
+    {
+     "addr": "C2:233F",
+     "bytes": "20 E0 FA",
+     "orig_sha256": "aaffd753bdc0921c73d522acba009929eaad99f479ff628b13e25ac4c0442f08"
+    },
+    {
+     "addr": "C2:FAE0",
+     "bytes": "AD A2 11 4A B9 54 3B 60",
+     "orig_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca"
+    }
+   ]
+  }
+ ]
+}

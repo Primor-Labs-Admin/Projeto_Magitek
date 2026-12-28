@@ -5,15 +5,16 @@ SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
 LAKE = ../oracle/lakesnes
-FONTES = principal.c menu.c batalha.c batalha_leitura.c tela.c dados.c gravador.c nucleo.c nucleo_ppu.c
+FONTES = principal.c inicio.c mods.c menu.c conversa.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c nucleo_ppu.c
 # ppu.c entra por nucleo_ppu.c
 NUCLEO = $(filter-out ppu.c,$(notdir $(wildcard $(LAKE)/*.c)))
 OBJ = $(addprefix build/,$(FONTES:.c=.o)) $(addprefix build/lake_,$(NUCLEO:.c=.o))
 
 build/magitek: $(OBJ)
-	$(CC) $(CFLAGS) -o $@ $(OBJ) $(SDL_LIBS) -lm
+	$(CC) $(CFLAGS) -o $@ $(OBJ) $(SDL_LIBS) -lz -lm
 
-build/tela.o: $(wildcard fontes/*.ttf)
+build/tela.o: $(wildcard fontes/*.ttf arte/*.png)
+build/musica.o: arte/musica.wav
 build/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h | build
 	$(CC) -std=gnu99 $(CFLAGS) -w -I$(LAKE) -c -o $@ $<
 build/%.o: %.c $(wildcard *.h) | build

@@ -17,7 +17,11 @@ void menu_depois(int brilho);
 /* Imagem que deve ficar atras da interface (NULL = a do proprio jogo) */
 const uint32_t* menu_cenario(void);
 float menu_abertura(void); /* 0 fechado, 1 aberto */
+int menu_pressa(void);     /* quantos quadros do jogo rodar para cada um da tela */
 void menu_desenha(const uint32_t* original);
+bool menu_parado(void);    /* fechado, ou aberto na lista principal: hora em que da para pausar */
+void menu_retoma(const uint32_t* fundo); /* o estado carregado foi guardado com o menu aberto? volta a ele, com este cenario */
 void menu_esquece(void);   /* depois de carregar um estado ou religar */
 extern bool menu_moderno;  /* false = menu de 1994 */
+void icone_do_item(int id, float x, float y, float lado, float opaco); /* pelo tipo: arma, protecao, consumivel... */
 #endif

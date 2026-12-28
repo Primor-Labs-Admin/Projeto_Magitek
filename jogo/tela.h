@@ -19,6 +19,10 @@ enum { ESQUERDA, CENTRO, DIREITA };
 #define COR_BAIXO 0xffe8a04cu
 #define COR_RUIM 0xffe0705cu
 
+/* arquivo dentro do programa, para ele ser um so */
+#define EMBUTE(nome, arquivo) __asm__(".section .rodata\n.global " #nome "\n.balign 16\n" #nome ":\n.incbin \"" arquivo "\"\n.global " #nome "_fim\n" #nome "_fim:\n.byte 0\n.previous\n"); \
+  extern const uint8_t nome[], nome##_fim[];
+
 extern float tela_l; /* largura atual, em unidades (1280 numa tela 16:9) */
 
 bool tela_inicia(SDL_Renderer* r);
@@ -34,9 +38,24 @@ void barra(float x, float y, float l, float a, float parte, Cor c);
 void anel(float cx, float cy, float raio, float parte, Cor c);
 void icone(const char* desenho, float x, float y, float lado, Cor c);
 void painel(float x, float y, float l, float a, float opaco); /* vidro + moldura de latao */
+void painel_nobre(float x, float y, float l, float a, float opaco); /* o mesmo vidro na moldura grande; x, y, l, a sao das chapas dos cantos, e a coroa sobe 53 acima e o pe desce 33 */
+void cristal(float cx, float y, float opaco);  /* o emblema, com 300 de altura */
+float emblema(float cx, float y, float l, float opaco); /* a placa do titulo; devolve a altura */
+void icone_menu(int n, float x, float y, float opaco);  /* 34 x 34, na ordem de arte/icones.png */
+enum { L_TEXTO, L_LOJA, L_COMANDO, L_CARTAO, L_MEDIDOR, N_LATOES };
+/* vidro + moldura fina de latao; x, y, l, a sao da linha do vidro, e a moldura passa um pouco dela. centro: onde fica o
+ * enfeite do meio (no cartao, a divisa do retrato), ou -1 para o meio mesmo. O medidor tem altura fixa: 20. */
+void latao(int qual, float x, float y, float l, float a, float centro, float opaco);
+enum { P_MAO, P_SETA, P_MOEDA, P_ESPADA, P_ESCUDO, P_POCAO, N_PECAS }; /* a ordem de arte/pecas.png */
+void peca(int n, float x, float y, float lado, float opaco);
+void mao(float x, float y, float lado, float opaco); /* o cursor: x, y e onde ele aponta */
+bool pintura_desenha(float desfoque);         /* o fundo do menu inicial, com luzes e neve; serve de mundo para os paineis */
+void tela_vidro(uint32_t rgb);                /* cor dos paineis; 0 = a de fabrica */
+void tela_esquece_retratos(void);             /* a ROM mudou */
 void moldura(float x, float y, float l, float a, float opaco);
 
 /* mundo: recebe a imagem do jogo e desenha */
+void mundo_desloca(float dx);                 /* o jogo fora do meio da tela; vale ate mudar */
 void mundo_atualiza(const uint32_t* argb);
 void mundo_desenha(float desfoque, bool inteiro); /* desfoque 0 = jogo normal, 1 = fundo de menu; inteiro = sem cortar os lados */
 void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float opaco);
@@ -47,5 +66,8 @@ float arena_escala(void);
 float arena_x(float x);                    /* ponto da imagem do jogo (256x224) -> tela */
 float arena_y(float y);
 void recorte_original(const uint32_t* argb, SDL_Rect o, float x, float y, float l, float a, float opaco);
+/* o rosto pintado, ou o da ROM para quem ainda nao tem pintura */
 void retrato_desenha(int n, float x, float y, float lado, float opaco);
+bool retrato_pintado(int n);
+void rosto_desenha(int n, float x, float y, float l, float a, float opaco); /* so o pintado, cortado para encher a area */
 #endif

@@ -1,6 +1,6 @@
-# Final Fantasy VI com interface moderna
+# The Magitek Project
 
-Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo e as janelas da batalha por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
+Final Fantasy VI com menu inicial, mods e a interface **Esper Glass**. Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fantasy III, SNES, USA 1.0), no emulador LakeSnes, e troca o menu de campo, as janelas da batalha, as conversas e as lojas por uma interface translúcida sobre o cenário vivo. Nem a ROM nem os saves fazem parte do repositório ou do pacote.
 
 ## Rodar
 
@@ -8,9 +8,9 @@ Programa para Linux que roda o jogo original inteiro, com a sua ROM (Final Fanta
 
 A ROM é procurada (pelo CRC32 `A27F1C7A`) na pasta do programa e na pasta pessoal, até quatro pastas de profundidade. Também dá para informar o caminho: `./jogar.sh caminho/da/rom.sfc`.
 
-Para compilar: `make -C jogo`, que gera `jogo/build/magitek`. Precisa de compilador C, `pkg-config` e SDL2.
+Para compilar: `make -C jogo`, que gera `jogo/build/magitek`. Precisa de compilador C, `pkg-config`, SDL2 e zlib.
 
-Opções: `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
+O programa abre no menu inicial. Opções: `--direto` abre o jogo sem passar por ele, `--mod id=opcao,id=opcao` escolhe mods só desta vez, `--save X.srm` traz um save de outro lugar (o anterior é guardado ao lado), `--estado X.state` começa de um estado do LakeSnes, `--janela`, `--sem-gravar`, `--menu-original`, `--dados PASTA`, `--tamanho LxA`.
 
 ## Teclas
 
@@ -22,26 +22,49 @@ Opções: `--save X.srm` traz um save de outro lugar (o anterior é guardado ao 
 | S | X, abrir e fechar o menu |
 | A | Y |
 | Q, W | L, R |
-| Enter, Shift | Start, Select |
+| Enter, Shift | Start (pausa e pontos guardados), Select |
 | Tab | acelerar |
-| F5, F9 | guardar um ponto, voltar a ele |
+| F1 (ou botão central do controle) | menu inicial, com a partida parada |
+| F2, F3 | trocar o filtro de imagem, trocar as cores |
+| F5, F9 | guardar no ponto 1, voltar a ele, sem passar pela pausa |
 | F10 | alternar entre a interface moderna e a original |
-| F11 ou Esc | tela cheia |
+| F11 ou Esc | tela cheia (no menu inicial, Esc volta) |
 | Ctrl+R, Ctrl+Q | reiniciar, sair |
 
 Controles são reconhecidos pela posição dos botões, como no Super Nintendo.
 
 ## Onde ficam os dados
 
-Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state` (F5) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
+Em `~/.local/share/PrimorLabs/Magitek/`: `ff6.srm` (o save do jogo), `ponto.state`, `ponto-2.state` e `ponto-3.state` (os pontos guardados; cada um tem a `.ficha`, com foto, lugar e data, e o `.anterior`, que ele substituiu), `mods/` (pacotes instalados), `mods.txt` e `ajustes.txt` (escolhas), `abertura.state` (cena do menu inicial) e `gravacoes/` (uma gravação por partida, no formato da Bancada, só com os botões apertados). Nada é enviado para a internet.
 
-## Como o menu funciona
+## Menu inicial e mods
+
+Atrás do menu fica uma pintura com neve caindo, com uma valsa em laço. Em *Ajustes* dá para trocar a pintura pela cena do jogo e desligar a música. Com a cena do jogo, roda a abertura do jogo, os Magitek andando na neve, com a música, tudo da ROM do jogador. Na primeira vez o programa leva cerca de meio minuto para chegar escondido até essa cena, e já dá para jogar enquanto isso; depois ela fica guardada em `abertura.state`.
+
+*Mods* liga e desliga cada um; a escolha vale quando o jogo abre ou recomeça. Vêm cinco com o programa, em `mods/`: correr sempre, encontros aleatórios, experiência e Gil, esquiva consertada e cor do vidro. Para instalar outro, arraste o pacote `.magimod` para a janela ou coloque-o na pasta de mods. Como fazer um: [docs/MODS.md](../docs/MODS.md).
+
+O arquivo da ROM nunca é alterado: as trocas são feitas na cópia em memória. Sem mods, o jogo é idêntico ao original. Uma gravação feita com mods anota quais eram, porque só se repete com os mesmos.
+
+## Filtros de imagem
+
+Em *Ajustes*, ou com F2 e F3 durante o jogo. A escolha fica guardada; de fábrica, a imagem sai como antes.
+
+- Filtro: nítido (de fábrica), suave, contornos lisos, linhas de TV, TV de tubo.
+- Cores: originais (de fábrica), vivas, quentes, suaves, sépia.
+
+Valem para a imagem do jogo no campo e na batalha, inclusive com a interface original. Os textos, molduras e retratos da Esper Glass e as telas originais dentro da moldura (técnicas, status, ajustes e salvar) não mudam. Tudo é desenho: o jogo, os saves e as gravações não percebem.
+
+Só entram filtros leves. As cores e os contornos são calculados na imagem pequena, antes da ampliação (na batalha, a maior delas, cerca de 0,4 ms e 0,8 ms por quadro em um núcleo do servidor de testes; um quadro tem 16,6 ms). As linhas são duas texturas prontas esticadas sobre a tela, e o brilho da TV reaproveita o desfoque dos painéis. Filtros que recalculam cada ponto da tela cheia, como xBRZ em 4K e tubo curvo, ficaram de fora.
+
+## Como o menu do jogo funciona
 
 O menu original continua rodando, escondido, e aplica todas as regras. O programa lê a memória do jogo para desenhar a tela nova e só aperta os botões que uma pessoa apertaria. Nada é escrito na memória, por isso as gravações se repetem em qualquer núcleo igual. O cenário atrás do menu é uma segunda cópia do jogo, sem botões apertados.
 
 - Redesenhados: barra lateral, dock da equipe, formação, itens, magia, espers, equipamento e relíquias.
+- Espers: Y filtra pelo bônus de nível (PV, PM, vigor, velocidade, resistência, magia). O anel mostra quanto a pessoa já aprendeu de cada esper.
+- Transferir: passa as relíquias e a esper de uma pessoa para outra da equipe (A), ou troca os dois conjuntos (Y). O programa percorre as telas originais mais depressa que o normal e confere a ficha a cada passo. O que a outra pessoa não pode usar fica onde estava. Quem está fora da equipe não entra, porque o menu original não o alcança.
 - Tela original dentro da moldura nova: técnicas, status, ajustes e salvar.
-- Sem mudança: lojas e título.
+- Sem mudança: título.
 
 ## Como a batalha funciona
 
@@ -49,18 +72,53 @@ Na batalha os botões vão direto para o jogo; só o desenho muda. `nucleo_ppu.c
 
 F10 volta às janelas originais na hora.
 
+## Pausa e pontos guardados
+
+Como no The Rainbow Shell, o Start para o jogo e abre: continuar, guardar ponto, carregar ponto, guardar e sair, menu inicial. São três pontos, cada um com o estado completo da partida, e valem em qualquer lugar: campo, conversa, loja, batalha. Trocar um ponto já usado e voltar a um ponto pedem confirmação.
+
+- Os saves do próprio jogo são separados. Voltar a um ponto antigo não apaga um save mais novo.
+- Se o arquivo do ponto não abrir, o programa usa o anterior, que fica guardado ao lado.
+- No mapa-múndi, a função original do Start (mostrar o mapa pequeno) está na pausa. Nas telas de dar nome e escolher grupo, o Start continua sendo do jogo. Com uma gaveta do menu aberta, o Start não pausa.
+- Em *Ajustes*, "Botão Start: Original" desliga a pausa. No menu inicial, *Pontos guardados* abre os mesmos três.
+
+A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
+
+## Conversas e lojas
+
+`conversa.c` acompanha o texto na memória, no mesmo passo do jogo, e o escreve em vidro: fala, escolhas com a mão, seta quando espera o A, nome de quem fala em dourado e nome do lugar ao entrar. Atrás do vidro aparece a cena sem a janela original: `nucleo_ppu.c` redesenha aquelas linhas com os registros da última linha livre. Se o texto não bater com o que o jogo está escrevendo, volta a janela original.
+
+`loja.c` desenha a loja por cima da última cena do campo: vitrine, bolsa, quantidade e total, o que já se tem e, para equipamento, quem pode usar e se é melhor, pior ou igual ao que veste. Essa comparação é a do próprio jogo. Os botões vão direto para a loja original, escondida.
+
 | Arquivo | Conteúdo |
 |---|---|
 | `principal.c` | janela, som, controles, saves |
+| `inicio.c` | menu inicial e a abertura ao vivo |
+| `mods.c` | motor de mods: pacotes, conferência, relações, trocas na ROM em memória |
 | `menu.c` | fases do menu, fila de botões, gavetas |
 | `batalha.c`, `batalha_leitura.c` | interface da batalha, leitura das janelas escondidas |
-| `tela.c` | texto, painéis de vidro, ícones, desfoque |
+| `conversa.c` | janela de texto e nome do lugar |
+| `loja.c` | lojas |
+| `pausa.c` | pausa pelo Start e fichas dos pontos guardados |
+| `musica.c` | música do menu inicial |
+| `tela.c` | texto, painéis de vidro, ícones, desfoque, molduras e peças de arte |
+| `filtro.c` | cores e contornos da imagem do jogo |
+| `png.c` | leitor de PNG para a arte embutida |
 | `dados.c` | leitura de nomes, fichas e retratos da ROM e da memória |
 | `nucleo.c`, `nucleo_ppu.c` | ligação com `oracle/lakesnes`, sem alterá-lo |
 | `gravador.c` | gravação da partida |
 
 Ao carregar um estado, o LakeSnes não refaz a tabela de tempos de acesso à memória; `nucleo_carrega_estado` a refaz. Sem isso, uma gravação iniciada de um estado diverge um pouco num núcleo recém-aberto.
 
+## Arte e música
+
+`arte/retratos.png` tem os 19 rostos pintados (os 14 personagens, Leo, Banon, soldado, imp e fantasma), numa folha de 5 x 4 na ordem dos retratos do jogo. Aparecem no menu, na batalha, na loja e em Transferir. Quem ficar com a casa transparente usa o retrato da ROM. Originais: `retratos/NN-nome.png`, de 01 a 19, na pasta dos originais.
+
+As figuras de `arte/` entram no executável. São geradas por `tools/prepara_arte.py` a partir das imagens originais (fora do repositório): a pintura do fundo, o cristal, a moldura, a placa do título, os ícones, as molduras finas (texto, loja, comandos, cartão, medidor) e as peças soltas (mão, seta, moeda, espada, escudo, poção). Uso: `python3 tools/prepara_arte.py PASTA_DOS_ORIGINAIS jogo/arte`. A moldura é cortada em peças: cantos, coroa, pé e canos ficam sempre do mesmo tamanho, e só os trechos retos do latão esticam. O vidro do meio continua sendo o do programa, então a cor dos mods vale e o texto fica legível. Os textos são escritos pelo programa.
+
+`arte/musica.wav` sai de `tools/prepara_musica.py`, que acha o ponto de volta (32 compassos) e comprime em IMA ADPCM.
+
 ## Teste por roteiro
 
-`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `texto` (mostra o que foi lido das janelas da batalha), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes).
+`--roteiro ARQUIVO` roda sem janela. Uma ordem por linha: `4 X` (segura X por 4 quadros), `60` (espera), `foto X.bmp`, `wram X`, `mede`, `filtro N` e `cores N`, `texto` (mostra o que foi lido das janelas da batalha ou da conversa), `poe ENDERECO BYTES` (escreve na memória, em hexadecimal; só para testes), `abertura` (espera a cena do menu inicial), `inicio` (abre o menu inicial, como F1). O roteiro vai direto ao jogo; com `--inicio`, começa no menu inicial.
+
+Em `tools/jogo/`: `sonda.py` examina memória e vídeo de qualquer tela do jogo, e `compara_interfaces.sh` confirma que a batalha, a conversa ou a loja termina igual nas duas interfaces. `testa_transferencia.py` sorteia conjuntos e confere a opção Transferir.
