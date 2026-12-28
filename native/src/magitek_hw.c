@@ -3,13 +3,17 @@
 
 static struct { MgHwOut out; void *user; uint8_t *sram; uint32_t at; } hw;
 static struct { MgHwWait wait; void *user; uint16_t pad[2]; } turn;
-static uint8_t sound_ports[4];
+static uint8_t sound_ports[4], interrupts;
 static uint8_t no_sram[MG_HW_SRAM_SIZE];
 
 void mg_hw_set_hook(MgHwOut out, void *user){ hw.out = out; hw.user = user; }
 void mg_hw_set_sram(uint8_t *sram){ hw.sram = sram; }
 uint8_t *mg_hw_sram(void){ return hw.sram ? hw.sram : no_sram; }
-void mg_hw_out(uint16_t reg, uint8_t value){ if(hw.out) hw.out(hw.user, reg, value); }
+void mg_hw_out(uint16_t reg, uint8_t value){
+    if(reg == 0x4200) interrupts = value;
+    if(hw.out) hw.out(hw.user, reg, value);
+}
+uint8_t mg_hw_interrupts(void){ return interrupts; }
 void mg_hw_out16(uint16_t reg, unsigned value){
     mg_hw_out(reg, (uint8_t)value);
     mg_hw_out((uint16_t)(reg + 1), (uint8_t)(value >> 8));

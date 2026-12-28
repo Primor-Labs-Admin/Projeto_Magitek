@@ -1,8 +1,8 @@
 inicio	fim	motivo
 C1332C	C13335	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
 C1336E	C13376	ramo de um desvio pelo sinal de valores de uma tabela que nunca tem valor positivo ali
-C14771	C14780	rotina que nenhum codigo chama
 C1476D	C14771	tabela, nao codigo
+C14771	C14780	rotina que nenhum codigo chama
 C197A1	C197A7	tabela, nao codigo
 C1C821	C1C823	depois de um salto sem condicao; nenhum desvio chega aqui
 C1C872	C1C873	depois de um salto sem condicao; nenhum desvio chega aqui
@@ -13,3 +13,12 @@ C2643E	C26469	rotina que nenhum codigo chama
 C2E7A7	C2E7FC	passo de cena que nenhum dos roteiros da tabela usa
 C2F97F	C2F98B	rotina que nenhum codigo chama
 C396E4	C396E6	desvio para si mesmo; nenhum codigo chega aqui
+EE0C03	EE0C0D	a cena e sempre a mesma e o angulo dela nunca da a volta
+EE0C19	EE0C1C	idem
+EE1D8D	EE1D90	depois de um teste que ali sempre da igual
+EE4566	EE4606	tabela e, depois dela, uma tarefa que nenhum codigo chama
+EE4ECC	EE4EDC	as tres poses do salto dao sempre a primeira forma
+EE74A4	EE74B0	ordens de roteiro E1 a F2: chamam com JSR uma cena que volta com RTL, o que travaria o console
+EE97E1	EE97E2	a luz so sobe nesta cena
+EE97E8	EE97EA	idem
+EE9886	EE988D	o horizonte desta cena nao sai do lugar

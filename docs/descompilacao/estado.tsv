@@ -1,7 +1,7 @@
 endereco	tamanho_bytes	estado	onde
-C00000	4	parcial	magitek_gfx.h
-C00008	3	falta	
-C0000B	3	falta	
+C00000	4	conferida	mg_ee_video_flying
+C00008	3	conferida	mg_ee_foot_frame
+C0000B	3	conferida	mg_ee_walk_frame
 C00015	4	conferida	mg_c0_timers
 C00019	338	falta	
 C0007F	6	falta	
@@ -3371,277 +3371,277 @@ E5FCA5	29	falta
 E5FCC2	29	falta	
 E5FCDF	310	falta	
 E5FE15	1	falta	
-EE0000	3	falta	
-EE0003	3	falta	
-EE0006	3	falta	
-EE0009	3	falta	
-EE000C	3	falta	
-EE000F	3	falta	
-EE0012	3	falta	
-EE0015	3	falta	
-EE0018	569	falta	
-EE0251	602	falta	
-EE04B1	184	falta	
-EE0569	246	falta	
-EE065F	222	falta	
-EE073D	61	falta	
-EE077A	36	falta	
-EE079E	37	falta	
-EE07C3	858	falta	
-EE0B30	321	falta	
-EE0C71	229	falta	
-EE0DBC	239	falta	
-EE0EAB	353	falta	
-EE107A	264	falta	
-EE1186	494	falta	
-EE1378	587	falta	
-EE15C7	56	falta	
-EE1608	77	falta	
-EE165F	215	falta	
-EE174E	266	falta	
-EE1864	17	falta	
-EE1875	89	falta	
-EE18CE	57	falta	
-EE1930	68	falta	
-EE1978	8	falta	
-EE1980	8	falta	
-EE1988	8	falta	
-EE1990	4	falta	
-EE1994	4	falta	
-EE1998	475	falta	
-EE1B9A	188	falta	
-EE1C56	42	falta	
-EE1C80	49	falta	
-EE1CB5	50	falta	
-EE1CEF	31	falta	
-EE1D0E	391	falta	
-EE1EAD	518	falta	
-EE20B3	44	falta	
-EE20DF	135	falta	
-EE216C	102	falta	
-EE21D7	49	falta	
-EE2208	68	falta	
-EE2292	36	falta	
-EE22B6	33	falta	
-EE22D7	79	falta	
-EE2326	53	falta	
-EE235B	659	falta	
-EE25F5	145	falta	
-EE31F6	3	falta	
-EE31F9	28	falta	
-EE3217	25	falta	
-EE3232	27	falta	
-EE3257	33	falta	
-EE327A	74	falta	
-EE32C8	74	falta	
-EE3316	50	falta	
-EE334A	3	falta	
-EE334D	3	falta	
-EE3350	3	falta	
-EE3353	3	falta	
-EE3356	13	falta	
-EE3363	316	falta	
-EE34D5	167	falta	
-EE358B	316	falta	
-EE36FA	174	falta	
-EE37B6	196	falta	
-EE3888	357	falta	
-EE39FF	123	falta	
-EE3A80	977	falta	
-EE3E51	250	falta	
-EE3F4F	105	falta	
-EE3FC4	73	falta	
-EE4015	25	falta	
-EE4032	66	falta	
-EE4074	74	falta	
-EE40BE	50	falta	
-EE40F0	36	falta	
-EE4118	21	falta	
-EE412D	98	falta	
-EE418F	38	falta	
-EE41B5	167	falta	
-EE426C	16	falta	
-EE427C	134	falta	
-EE4302	187	falta	
-EE43BD	28	falta	
-EE440F	343	falta	
-EE4566	142	falta	
-EE4606	134	falta	
-EE468E	313	falta	
-EE47E3	14	falta	
-EE47F3	79	falta	
-EE4A04	137	falta	
-EE4A8D	69	falta	
-EE4AD4	2	falta	
-EE4AD6	129	falta	
-EE4B57	95	falta	
-EE4BBA	161	falta	
-EE4C5B	103	falta	
-EE4CC2	114	falta	
-EE4D34	175	falta	
-EE4DE8	291	falta	
-EE4F16	16	falta	
-EE4F26	67	falta	
-EE4F69	2	falta	
-EE4F6B	358	falta	
-EE50D6	185	falta	
-EE51C1	78	falta	
-EE5211	2	falta	
-EE5213	315	falta	
-EE5354	60	falta	
-EE5394	2	falta	
-EE5396	70	falta	
-EE53DC	49	falta	
-EE540D	2	falta	
-EE540F	288	falta	
-EE552F	85	falta	
-EE5584	2	falta	
-EE5586	388	falta	
-EE5711	41	falta	
-EE6BEC	319	falta	
-EE6D45	307	falta	
-EE6E7E	223	falta	
-EE6F6D	275	falta	
-EE7084	15	falta	
-EE7093	9	falta	
-EE709C	10	falta	
-EE70A6	2	falta	
-EE70A8	92	falta	
-EE7107	114	falta	
-EE7181	114	falta	
-EE71FB	14	falta	
-EE7209	19	falta	
-EE721C	19	falta	
-EE722F	19	falta	
-EE7242	19	falta	
-EE7255	19	falta	
-EE7268	19	falta	
-EE727B	23	falta	
-EE7292	36	falta	
-EE72BB	42	falta	
-EE72EA	65	falta	
-EE732F	11	falta	
-EE733A	11	falta	
-EE7345	81	falta	
-EE73A2	84	falta	
-EE7402	9	falta	
-EE740B	7	falta	
-EE7412	17	falta	
-EE7423	11	falta	
-EE742E	11	falta	
-EE7439	21	falta	
-EE744E	19	falta	
-EE7461	18	falta	
-EE7473	49	falta	
-EE74A4	12	falta	
-EE74B0	20	falta	
-EE74C4	121	falta	
-EE753D	20	falta	
-EE7551	12	falta	
-EE755D	11	falta	
-EE7568	12	falta	
+EE0000	3	conferida	mg_ee_load
+EE0003	3	conferida	mg_ee_view_straight
+EE0006	3	conferida	mg_ee_view_turned
+EE0009	3	conferida	mg_ee_field_keep
+EE000C	3	conferida	mg_ee_field_restore
+EE000F	3	conferida	mg_ee_circle_widths
+EE0012	3	conferida	mg_ee_load_trench
+EE0015	3	conferida	mg_ee_opening
+EE0018	569	conferida	mg_ee_ship_frame
+EE0251	602	conferida	mg_ee_walk_start
+EE04B1	184	conferida	mg_ee_trench_frame
+EE0569	246	conferida	mg_ee_lines_flying
+EE065F	222	conferida	mg_ee_lines_walking
+EE073D	61	conferida	mg_ee_tilts_build
+EE077A	36	conferida	mg_ee_sky_colors
+EE079E	37	conferida	mg_ee_sky_clear
+EE07C3	858	conferida	mg_ee_scene_ending
+EE0B30	321	conferida	mg_ee_scene_spin
+EE0C71	229	conferida	mg_ee_scene_smoking
+EE0DBC	239	conferida	mg_ee_scene_glide
+EE0EAB	353	conferida	mg_ee_light_open
+EE107A	264	conferida	mg_ee_light_frame
+EE1186	494	conferida	mg_ee_scene_split
+EE1378	587	conferida	mg_ee_scene_chase
+EE15C7	56	conferida	mg_ee_shades_split
+EE1608	77	conferida	mg_ee_shades_scale
+EE165F	215	conferida	mg_ee_ray
+EE174E	266	conferida	mg_ee_move
+EE1864	17	conferida	mg_ee_mosaic_step
+EE1875	89	conferida	mg_ee_ship_frame
+EE18CE	57	conferida	mg_ee_trench_frame
+EE1930	68	conferida	mg_ee_lines_glow
+EE1978	8	conferida	mg_ee_view_straight
+EE1980	8	conferida	mg_ee_view_turned
+EE1988	8	conferida	mg_ee_circle_widths
+EE1990	4	conferida	mg_ee_field_keep
+EE1994	4	conferida	mg_ee_field_restore
+EE1998	475	conferida	mg_ee_ride_frame
+EE1B9A	188	conferida	mg_ee_slide
+EE1C56	42	conferida	mg_ee_settle_height
+EE1C80	49	conferida	mg_ee_settle_heading
+EE1CB5	50	conferida	mg_ee_ground_ahead
+EE1CEF	31	conferida	mg_ee_step_back
+EE1D0E	391	conferida	mg_ee_walk_frame
+EE1EAD	518	conferida	mg_ee_walk_controls
+EE20B3	44	conferida	mg_ee_count_step
+EE20DF	135	conferida	mg_ee_doors
+EE216C	102	conferida	mg_ee_triggers
+EE21D7	49	conferida	mg_ee_ground_near
+EE2208	68	conferida	mg_ee_zoom_out
+EE2292	36	conferida	mg_ee_foot_frame
+EE22B6	33	conferida	mg_ee_foot_frame
+EE22D7	79	conferida	mg_ee_ship_frame
+EE2326	53	conferida	mg_ee_trench_step
+EE235B	659	conferida	mg_ee_trench_step
+EE25F5	145	conferida	mg_ee_trench_stretch
+EE31F6	3	conferida	mg_ee_trench_step
+EE31F9	28	conferida	mg_ee_trench_step
+EE3217	25	conferida	mg_ee_trench_step
+EE3232	27	conferida	mg_ee_trench_step
+EE3257	33	conferida	mg_ee_trench_step
+EE327A	74	conferida	mg_ee_trench_step
+EE32C8	74	conferida	mg_ee_trench_step
+EE3316	50	conferida	mg_ee_trench_step
+EE334A	3	conferida	mg_ee_trench_step
+EE334D	3	conferida	mg_ee_trench_step
+EE3350	3	conferida	mg_ee_trench_step
+EE3353	3	conferida	mg_ee_trench_step
+EE3356	13	conferida	mg_ee_trench_step
+EE3363	316	conferida	mg_ee_ground_edges
+EE34D5	167	conferida	mg_ee_ground_all
+EE358B	316	conferida	mg_ee_ground_edges_small
+EE36FA	174	conferida	mg_ee_ground_all_small
+EE37B6	196	conferida	mg_ee_horizon_lines
+EE3888	357	conferida	mg_ee_haze
+EE39FF	123	conferida	mg_ee_sky_edge
+EE3A80	977	conferida	mg_ee_view_turned
+EE3E51	250	conferida	mg_ee_view_straight
+EE3F4F	105	conferida	mg_ee_ground_art
+EE3FC4	73	conferida	mg_ee_haze_start
+EE4015	25	conferida	mg_ee_pieces_hide
+EE4032	66	conferida	mg_ee_sizes_flying
+EE4074	74	conferida	mg_ee_sizes_trench
+EE40BE	50	conferida	mg_ee_sizes_walking
+EE40F0	36	conferida	mg_ee_pieces_hide_rest
+EE4118	21	conferida	mg_ee_things_clear
+EE412D	98	conferida	mg_ee_minimap_show
+EE418F	38	conferida	mg_ee_minimap_hide
+EE41B5	167	conferida	mg_ee_minimap_dot
+EE426C	16	conferida	mg_ee_minimap_dot_hide
+EE427C	134	conferida	mg_ee_things_draw
+EE4302	187	conferida	mg_ee_things_draw_clipped
+EE43BD	28	conferida	mg_ee_tasks
+EE440F	343	conferida	mg_ee_task_airship
+EE4566	142	sem uso	
+EE4606	134	conferida	mg_ee_task_chocobo
+EE468E	313	conferida	mg_ee_task_walker
+EE47E3	14	conferida	mg_ee_person_pose
+EE47F3	79	conferida	mg_ee_person_draw
+EE4A04	137	conferida	mg_ee_task_arrow
+EE4A8D	69	conferida	mg_ee_task_falcon_start
+EE4AD4	2	conferida	mg_ee_task_falcon
+EE4AD6	129	conferida	mg_ee_task_falcon
+EE4B57	95	conferida	mg_ee_task_swimmer
+EE4BBA	161	conferida	mg_ee_task_landing
+EE4C5B	103	conferida	mg_ee_task_descend
+EE4CC2	114	conferida	mg_ee_task_ascend
+EE4D34	175	conferida	mg_ee_task_takeoff
+EE4DE8	291	conferida	mg_ee_task_jump
+EE4F16	16	conferida	mg_ee_task_nobody
+EE4F26	67	conferida	mg_ee_task_smoking_start
+EE4F69	2	conferida	mg_ee_task_smoking
+EE4F6B	358	conferida	mg_ee_task_smoking
+EE50D6	185	conferida	mg_ee_task_leaving
+EE51C1	78	conferida	mg_ee_task_storm_start
+EE5211	2	conferida	mg_ee_task_storm
+EE5213	315	conferida	mg_ee_task_storm
+EE5354	60	conferida	mg_ee_task_esper_start
+EE5394	2	conferida	mg_ee_task_esper
+EE5396	70	conferida	mg_ee_task_esper
+EE53DC	49	conferida	mg_ee_task_fumes_start
+EE540D	2	conferida	mg_ee_task_fumes
+EE540F	288	conferida	mg_ee_task_fumes
+EE552F	85	conferida	mg_ee_task_falling_start
+EE5584	2	conferida	mg_ee_task_falling
+EE5586	388	conferida	mg_ee_scene_glide
+EE5711	41	conferida	mg_ee_shapes_load
+EE6BEC	319	conferida	mg_ee_ride_controls
+EE6D45	307	conferida	mg_ee_ride_controls
+EE6E7E	223	conferida	mg_ee_ride_controls
+EE6F6D	275	conferida	mg_ee_ride_frame
+EE7084	15	conferida	mg_ee_ship_script
+EE7093	9	conferida	mg_ee_ship_script
+EE709C	10	conferida	mg_ee_ship_script
+EE70A6	2	conferida	mg_ee_ship_script
+EE70A8	92	conferida	mg_ee_ship_script
+EE7107	114	conferida	mg_ee_ship_script
+EE7181	114	conferida	mg_ee_ship_script
+EE71FB	14	conferida	mg_ee_ship_script
+EE7209	19	conferida	mg_ee_ship_script
+EE721C	19	conferida	mg_ee_ship_script
+EE722F	19	conferida	mg_ee_ship_script
+EE7242	19	conferida	mg_ee_ship_script
+EE7255	19	conferida	mg_ee_ship_script
+EE7268	19	conferida	mg_ee_ship_script
+EE727B	23	conferida	mg_ee_ship_script
+EE7292	36	conferida	mg_ee_ship_script
+EE72BB	42	conferida	mg_ee_ship_script
+EE72EA	65	conferida	mg_ee_ship_script
+EE732F	11	conferida	mg_ee_ship_script
+EE733A	11	conferida	mg_ee_ship_script
+EE7345	81	conferida	mg_ee_ship_script
+EE73A2	84	conferida	mg_ee_ship_script
+EE7402	9	conferida	mg_ee_ship_script
+EE740B	7	conferida	mg_ee_ship_script
+EE7412	17	conferida	mg_ee_ship_script
+EE7423	11	conferida	mg_ee_ship_script
+EE742E	11	conferida	mg_ee_ship_script
+EE7439	21	conferida	mg_ee_ship_script
+EE744E	19	conferida	mg_ee_ship_script
+EE7461	18	conferida	mg_ee_ship_script
+EE7473	49	conferida	mg_ee_ship_script
+EE74A4	12	sem uso	
+EE74B0	20	conferida	mg_ee_ship_script
+EE74C4	121	conferida	mg_ee_ship_script
+EE753D	20	conferida	mg_ee_ship_script
+EE7551	12	conferida	mg_ee_ship_script
+EE755D	11	conferida	mg_ee_ship_script
+EE7568	12	conferida	mg_ee_ship_script
 EE7574	12	falta	
-EE7580	12	falta	
-EE758C	15	falta	
-EE759B	20	falta	
-EE75AF	11	falta	
-EE75BA	14	falta	
-EE75C8	11	falta	
-EE75D3	292	falta	
-EE78FB	18	falta	
-EE790D	9	falta	
-EE7916	10	falta	
-EE7920	2	falta	
-EE7922	16	falta	
-EE7932	161	falta	
-EE79D5	47	falta	
-EE7A04	42	falta	
-EE7A2E	47	falta	
-EE7A5D	47	falta	
-EE7A8C	48	falta	
-EE7ABC	50	falta	
-EE7AEE	43	falta	
-EE7B19	43	falta	
-EE7B44	50	falta	
-EE7B76	48	falta	
-EE7BA6	48	falta	
-EE7BD6	48	falta	
-EE7C06	114	falta	
-EE7C80	114	falta	
-EE7D02	9	falta	
-EE7D0B	9	falta	
-EE7D14	9	falta	
-EE7D1D	9	falta	
-EE7D26	9	falta	
-EE7D2F	23	falta	
-EE7D46	36	falta	
-EE7D6F	42	falta	
-EE7D9E	16	falta	
-EE7DAE	16	falta	
-EE7DBE	16	falta	
-EE7DCE	16	falta	
-EE7DDE	11	falta	
-EE7DE9	11	falta	
-EE7DF4	84	falta	
-EE7E4C	87	falta	
-EE7EA7	49	falta	
-EE7EDB	48	falta	
-EE7F0E	9	falta	
-EE7F17	7	falta	
-EE7F1E	21	falta	
-EE7F33	18	falta	
-EE7F45	49	falta	
-EE7F76	9	falta	
-EE7F7F	222	falta	
-EE808A	235	falta	
-EE817E	11	falta	
-EE8399	89	falta	
-EE83F6	44	falta	
-EE8422	657	falta	
-EE86CC	747	falta	
-EE89E0	594	falta	
-EE8C48	256	falta	
-EE8D48	388	falta	
-EE8ED4	209	falta	
-EE8FAF	219	falta	
-EE908C	19	falta	
-EE909F	19	falta	
-EE90B2	74	falta	
-EE90FC	74	falta	
-EE9146	59	falta	
-EE9181	39	falta	
-EE91A8	42	falta	
-EE91D2	178	falta	
-EE9284	150	falta	
-EE931A	27	falta	
-EE9335	57	falta	
-EE936E	185	falta	
-EE942F	154	falta	
-EE94D4	111	falta	
-EE9543	272	falta	
-EE9653	287	falta	
-EE9776	136	falta	
-EE97FE	239	falta	
-EE9A05	228	falta	
-EE9AF1	35	falta	
-EE9F14	1334	falta	
-EEA476	144	falta	
-EEA509	430	falta	
-EEA6B7	24	falta	
-EEA6CF	56	falta	
-EEA707	33	falta	
-EEA728	530	falta	
-EEA93A	19	falta	
-EEA94D	232	falta	
-EEAA35	120	falta	
-EEAAAD	157	falta	
-EEAB4D	203	falta	
-EEAC18	133	falta	
-EEACA1	147	falta	
-EEAD42	62	falta	
-EEAD80	40	falta	
-EEADA8	40	falta	
-EEADD0	40	falta	
-EEADF8	49	falta	
-EEAE29	76	falta	
-EEAE75	140	falta	
+EE7580	12	conferida	mg_ee_ship_script
+EE758C	15	conferida	mg_ee_ship_script
+EE759B	20	conferida	mg_ee_ship_script
+EE75AF	11	conferida	mg_ee_ship_script
+EE75BA	14	conferida	mg_ee_ship_script
+EE75C8	11	conferida	mg_ee_ship_script
+EE75D3	292	conferida	mg_ee_ride_script_controls
+EE78FB	18	conferida	mg_ee_walk_script
+EE790D	9	conferida	mg_ee_walk_frame
+EE7916	10	conferida	mg_ee_walk_frame
+EE7920	2	conferida	mg_ee_walk_frame
+EE7922	16	conferida	mg_ee_walk_script
+EE7932	161	conferida	mg_ee_walk_frame
+EE79D5	47	conferida	mg_ee_walk_script
+EE7A04	42	conferida	mg_ee_walk_script
+EE7A2E	47	conferida	mg_ee_walk_script
+EE7A5D	47	conferida	mg_ee_walk_frame
+EE7A8C	48	conferida	mg_ee_walk_script
+EE7ABC	50	conferida	mg_ee_walk_script
+EE7AEE	43	conferida	mg_ee_walk_script
+EE7B19	43	conferida	mg_ee_walk_script
+EE7B44	50	conferida	mg_ee_walk_script
+EE7B76	48	conferida	mg_ee_walk_script
+EE7BA6	48	conferida	mg_ee_walk_frame
+EE7BD6	48	conferida	mg_ee_walk_script
+EE7C06	114	conferida	mg_ee_walk_script
+EE7C80	114	conferida	mg_ee_walk_script
+EE7D02	9	conferida	mg_ee_walk_script
+EE7D0B	9	conferida	mg_ee_walk_script
+EE7D14	9	conferida	mg_ee_walk_script
+EE7D1D	9	conferida	mg_ee_walk_script
+EE7D26	9	conferida	mg_ee_walk_script
+EE7D2F	23	conferida	mg_ee_walk_script
+EE7D46	36	conferida	mg_ee_walk_script
+EE7D6F	42	conferida	mg_ee_walk_script
+EE7D9E	16	conferida	mg_ee_walk_script
+EE7DAE	16	conferida	mg_ee_walk_script
+EE7DBE	16	conferida	mg_ee_walk_script
+EE7DCE	16	conferida	mg_ee_walk_script
+EE7DDE	11	conferida	mg_ee_walk_script
+EE7DE9	11	conferida	mg_ee_walk_script
+EE7DF4	84	conferida	mg_ee_walk_script
+EE7E4C	87	conferida	mg_ee_walk_script
+EE7EA7	49	conferida	mg_ee_walk_script
+EE7EDB	48	conferida	mg_ee_walk_script
+EE7F0E	9	conferida	mg_ee_walk_script
+EE7F17	7	conferida	mg_ee_walk_frame
+EE7F1E	21	conferida	mg_ee_walk_script
+EE7F33	18	conferida	mg_ee_walk_script
+EE7F45	49	conferida	mg_ee_foot_frame
+EE7F76	9	conferida	mg_ee_walk_script
+EE7F7F	222	conferida	mg_ee_walk_script
+EE808A	235	conferida	mg_ee_walk_script
+EE817E	11	conferida	mg_ee_walk_frame
+EE8399	89	conferida	mg_ee_load
+EE83F6	44	conferida	mg_ee_load_again
+EE8422	657	conferida	mg_ee_load_ship
+EE86CC	747	conferida	mg_ee_load_chocobo
+EE89E0	594	conferida	mg_ee_load_walking
+EE8C48	256	conferida	mg_ee_load_trench
+EE8D48	388	conferida	mg_ee_load_undersea
+EE8ED4	209	conferida	mg_ee_opening
+EE8FAF	219	conferida	mg_ee_console_setup
+EE908C	19	conferida	mg_ee_field_keep
+EE909F	19	conferida	mg_ee_field_restore
+EE90B2	74	conferida	mg_ee_page_save
+EE90FC	74	conferida	mg_ee_page_restore
+EE9146	59	conferida	mg_ee_load
+EE9181	39	conferida	mg_ee_load_walking
+EE91A8	42	conferida	mg_ee_load_trench
+EE91D2	178	conferida	mg_ee_ship_frame
+EE9284	150	conferida	mg_ee_leave_walk
+EE931A	27	conferida	mg_ee_leave_trench
+EE9335	57	conferida	mg_ee_leave_beaten
+EE936E	185	conferida	mg_ee_land
+EE942F	154	conferida	mg_ee_map_changes
+EE94D4	111	conferida	mg_ee_board
+EE9543	272	conferida	mg_ee_swing_up
+EE9653	287	conferida	mg_ee_swing_down
+EE9776	136	conferida	mg_ee_set_down
+EE97FE	239	conferida	mg_ee_dismount
+EE9A05	228	conferida	mg_ee_trench_art
+EE9AF1	35	conferida	mg_ee_sea_colors
+EE9F14	1334	conferida	mg_ee_trench_draw
+EEA476	144	conferida	mg_ee_unpack
+EEA509	430	conferida	mg_ee_video_flying
+EEA6B7	24	conferida	mg_ee_line_flying
+EEA6CF	56	conferida	mg_ee_load_chocobo
+EEA707	33	conferida	mg_ee_line_ending
+EEA728	530	conferida	mg_ee_video_walking
+EEA93A	19	conferida	mg_ee_load_walking
+EEA94D	232	conferida	mg_ee_video_trench
+EEAA35	120	conferida	mg_ee_line_trench
+EEAAAD	157	conferida	mg_ee_water
+EEAB4D	203	conferida	mg_ee_video_opening
+EEAC18	133	conferida	mg_ee_circle_widths
+EEACA1	147	conferida	mg_ee_circle
+EEAD42	62	conferida	mg_ee_colors_fetch
+EEAD80	40	conferida	mg_ee_send_sky
+EEADA8	40	conferida	mg_ee_send_sky_map
+EEADD0	40	conferida	mg_ee_send_pieces
+EEADF8	49	conferida	mg_ee_send_plain
+EEAE29	76	conferida	mg_ee_send_trench_lines
+EEAE75	140	conferida	mg_ee_water_start

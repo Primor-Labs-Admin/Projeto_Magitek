@@ -21,14 +21,15 @@ import rotinas_janelas
 import rotinas_mapa
 import rotinas_luta
 import rotinas_menu
+import rotinas_mundo
 import rotinas_movimento
 import rotinas_telas
 
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
-PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B), (0xEE0000, 0xEEB200))  # codigo que ja tem versao em C, em parte
+PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_", 0xEE: "mg_ee_"}
 def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF or end in (0xC26411, 0xC26828)                    # desenho da batalha guardado no banco C2
 
 
@@ -1339,6 +1340,7 @@ rotinas_desenho.registra(sys.modules[__name__])
 rotinas_efeitos.registra(sys.modules[__name__])
 rotinas_mapa.registra(sys.modules[__name__])
 rotinas_luta.registra(sys.modules[__name__])
+rotinas_mundo.registra(sys.modules[__name__])
 
 TIPO = dict(w=C.c_void_p, r=P, x=B, y=B, v=B, n=B, h=B, l=B, a=W, o=W, u=W, c=U, k=B, K=W)
 GFX = C.CFUNCTYPE(None, C.c_void_p, C.c_void_p, B)
@@ -1391,7 +1393,7 @@ class Conferidor:
         res = dict(end=t["end"], func=nome, casos=0, iguais=0, erro=None)
         for i in range(n):
             k = Caso(self.r, self.wram(), self.rom)
-            k.t, k.lib = t, self.c
+            k.t, k.lib, k.gancho = t, self.c, (C.cast(self.orac.hw_anota, C.c_void_p), C.byref(self.hw_c))
             k.sram, k.wm = bytearray(self.wram()[:0x2000]) if tela else b"", 0x9000 + self.r.randrange(0x2000)
             k.pad = [self.r.choice((0, 0x80, 0x8000, 1 << self.r.randrange(4, 16), self.r.randrange(65536))) for _ in range(2)]
             if t["prep"]: t["prep"](k)
@@ -1402,7 +1404,7 @@ class Conferidor:
             if tela:
                 so = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram)); sc = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram))
                 q.tela, q.wm, q.sram, q.reg = 1, k.wm, C.addressof(so), C.addressof(self.hw_o)
-                q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.hw_c.n = self.hw_c.h = 0
+                q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.c.mg_hw_out(0x4200, 0); self.hw_c.n = self.hw_c.h = 0
                 self.segue(k.roteiro, q)
             st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
             if st:
@@ -1550,6 +1552,7 @@ def main():
             vistas = mapa
         linhas = [s for s in linhas if s["end"] != end]
         linhas.append(dict(end=end, func=dono[2], iguais=o.n, instr=len(vistas), vistas=len(vistas)))
+    linhas.sort(key=lambda s: s["vistas"] / max(1, s["instr"]))                  # com mais de um teste para a mesma rotina, vale o mais completo
     linhas = list({s["end"]: s for s in linhas if s["end"] in c.uso or s["vistas"] == s["instr"]}.values())
     if o.grava and not falhas:
         novas = {f"{s['end']:06X}": f"{s['end']:06X}\t{s['func']}\t{s['iguais']}\t{s['instr']}\t{s['vistas']}\n" for s in linhas}

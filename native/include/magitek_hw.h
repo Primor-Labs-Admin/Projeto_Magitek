@@ -32,6 +32,8 @@ uint8_t mg_hw_sound_port(unsigned which);
 typedef void (*MgHwWait)(void *user);
 void mg_hw_set_wait(MgHwWait wait, void *user);
 void mg_hw_wait(void);
+/* O ultimo valor gravado em $4200: quais interrupcoes estao ligadas. */
+uint8_t mg_hw_interrupts(void);
 #ifdef __cplusplus
 }
 #endif
