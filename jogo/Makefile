@@ -8,7 +8,7 @@ SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
 LAKE = ../oracle/lakesnes
-FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c nucleo_ppu.c campo_fora.c
+FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c nucleo_ppu.c campo_fora.c
 # ppu.c, largo.c e luta_larga.c entram por nucleo_ppu.c
 # o jogo reescrito em C (native/), opcao nos Ajustes. So estes arquivos: os antigos de native/ sao GPL-3.0 (THIRD_PARTY_NOTICES.md).
 PARTES_C = $(notdir $(wildcard $(foreach b,c0 c1 c2 c3 c5 d4 e5 ee 7e game hw,../native/src/magitek_$(b).c ../native/src/magitek_$(b)?.c)))

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "dados.h"
+#include "fala.h"
 #include "menu.h"
 #include "tela.h"
 
@@ -516,15 +517,80 @@ static void desenha_aviso(const uint32_t* original) {
 }
 
 /* A conversa toma o lugar dos cartoes, como no jogo; o nome de quem fala vem sozinho na primeira linha. */
+static void poe_letra(Fala* f, int l, const char* t) {
+  if (f->n[l] < 80) { Sinal* s = &f->s[l][f->n[l]++]; snprintf(s->t, sizeof s->t, "%s", t); s->cru = -1; }
+}
+
+/* uma linha lida da tela, letra a letra */
+static void poe_lida(Fala* f, int l, const char* t) {
+  while (*t) {
+    char c[5] = { *t++ };
+    for (int k = 1; k < 4 && (*t & 0xc0) == 0x80; k++) c[k] = *t++;
+    poe_letra(f, l, c);
+  }
+}
+
+/* quantas letras de "tem" cabem no comeco de "toda", sem contar espacos; -1 se diferem */
+static int comeca(const Fala* toda, int l, const Fala* tem, int k) {
+  int i = 0;
+  for (int j = 0; j < tem->n[k]; j++) {
+    if (*tem->s[k][j].t == ' ') continue;
+    while (i < toda->n[l] && *toda->s[l][i].t == ' ') i++;
+    if (i == toda->n[l] || strcmp(toda->s[l][i++].t, tem->s[k][j].t)) return -1;
+  }
+  return i;
+}
+
+/* A fala inteira, do texto que a luta esta mostrando ($48: a proxima letra), para a caixa nao se mexer enquanto as letras aparecem.
+ * false se o que esta na tela nao e um pedaco dela. */
+static bool fala_da_rom(const Fala* tem, int linhas, Fala* f, int visto[4]) {
+  enum { MAX = 16 };
+  static Fala t[MAX / 4];
+  uint32_t agora = ram[0x48] | (uint32_t)ram[0x49] << 8, p = 0;
+  int l = 0;
+  if (ram[0x4a] != 0xd0) return false;
+  for (int i = 0; i < 256; i++) { uint32_t q = rom[0x10d000 + 2 * i] | (uint32_t)rom[0x10d001 + 2 * i] << 8; if (q <= agora && q > p) p = q; }
+  if (p < 0xd200) return false;
+  memset(t, 0, sizeof t);
+  for (int c; p < 0xffff && (c = rom[0x100000 + p]); p++) {
+    if (c == 1) { if (++l == MAX) break; }
+    else if (c == 2) {
+      const uint8_t* q = ram + 0x1602 + 37 * (rom[0x100000 + ++p] & 15);
+      for (int i = 0; i < 6 && q[i] != 0xff; i++) poe_letra(&t[l / 4], l % 4, letra_do_jogo(q[i]));
+    } else if (c >= 0x20) poe_letra(&t[l / 4], l % 4, letra_do_jogo(c));
+  }
+  int total = l < MAX ? l + 1 : MAX;
+  for (int de = 0; de + linhas <= total; de++) {
+    int k = 0;
+    memset(visto, 0, 4 * sizeof *visto);
+    for (; k < linhas; k++) {
+      const Fala* x = &t[(de + k) / 4];
+      if ((visto[k] = comeca(x, (de + k) % 4, tem, k)) < 0) break;
+    }
+    if (k < linhas) continue;
+    memset(f, 0, sizeof *f);
+    for (k = 0; k < 4 && de + k < total; k++) { const Fala* x = &t[(de + k) / 4]; f->n[k] = x->n[(de + k) % 4]; memcpy(f->s[k], x->s[(de + k) % 4], sizeof f->s[k]); }
+    return true;
+  }
+  return false;
+}
+
 static void desenha_fala(const uint32_t* original) {
   if (bat_falas < 0) { recorte_original(original, (SDL_Rect){ 0, ARENA_Y + ARENA_A, TELA_L, TELA_A - ARENA_Y - ARENA_A }, (tela_l - 900) / 2, 540, 900, 176, 0.95f); return; }
-  const float l = tela_l < 860 ? tela_l - 40 : 820, a = 176, x = (tela_l - l) / 2, y = 720 - 14 - a;
+  static Fala tem, f;
+  int visto[4];
+  const float l = tela_l < 900 ? tela_l - 40 : 860, a = 190, x = (tela_l - l) / 2, y = 720 - 14 - a;
   latao(L_TEXTO, x, y, l, a, -1, 1);
-  for (int i = 0; i < bat_falas; i++) {
-    size_t n = strlen(bat_fala[i]);
-    bool nome = n > 1 && n < 24 && bat_fala[i][n - 1] == ':';
-    escreve(nome ? FORTE : CORPO, 27, x + 54, y + 19 + 35 * i, ESQUERDA, nome ? 0xffecc987u : CREME, bat_fala[i]);
+  memset(&tem, 0, sizeof tem);
+  for (int i = 0; i < bat_falas; i++) poe_lida(&tem, i, bat_fala[i]);
+  if (!fala_da_rom(&tem, bat_falas, &f, visto)) { f = tem; memcpy(visto, tem.n, sizeof visto); }
+  /* aqui o texto nunca quebra sozinho: a linha seguinte so e outra frase se a de antes terminou */
+  for (int i = 1; i < 4; i++) {
+    int n = f.n[i - 1];
+    while (n && *f.s[i - 1][n - 1].t == ' ') n--;
+    f.dura[i] = !n || strstr(".!?:…”", f.s[i - 1][n - 1].t);
   }
+  fala_desenha(&f, visto, x + 66, y + 18, l - 132, a - 36, 38, 1, -1);
 }
 
 void batalha_desenha(const uint32_t* original) {
