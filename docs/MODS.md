@@ -28,13 +28,14 @@ Exemplo.magimod
 - `id`: igual ao nome da pasta, só `a-z`, `0-9` e `_`, até 40 letras.
 - `options`: duas ou mais. A primeira é a desligada e não muda nada.
 - `patches`: cada troca tem `addr` (banco C0 a EF e endereço), `orig_sha256` (dos bytes que ela cobre) e `bytes`, ou `copiar` e `tamanho` para mover um trecho da ROM de quem joga. `passo` (padrão 1) anda de tantos em tantos bytes.
-- `interface`: `{"vidro": "#rrggbb"}` muda a cor dos painéis da Esper Glass.
+- `interface`: `{"vidro": "#rrggbb"}` muda a cor dos painéis da Esper Glass. `letras` e `letras_falas` dizem à Esper Glass que letra o mod desenhou em cada código, na fonte do menu e na das conversas: `{"letras": {"C9": "ã"}, "letras_falas": {"69": "ã"}}`.
+- O mod com o id `idioma` é a escolha *Idioma do jogo*, em *Ajustes*, e entra ligado na primeira vez que o programa o encontra. Como fazer uma tradução: [TRADUCAO.md](TRADUCAO.md).
 - `requer`: ligar este liga os listados; desligar um deles desliga este.
 - `conflita`: ligar este desliga os listados, e vale nos dois sentidos.
 
 Um mod entra inteiro ou não entra. Se dois mexem no mesmo byte, o segundo fica de fora e a tela de mods diz por quê.
 
-Limites: 64 MiB, 2.000 arquivos, só `.json`, `.txt` e `.md`, nenhum caminho com `..`. **Ainda não há** troca de imagens, música ou texto por arquivo, como no Rainbow Shell; pacotes `.trsmod` são de Chrono Trigger e são recusados.
+Limites: 64 MiB, 2.000 arquivos, só `.json`, `.txt` e `.md`, nenhum caminho com `..`. **Ainda não há** troca de imagens ou música por arquivo, como no Rainbow Shell; pacotes `.trsmod` são de Chrono Trigger e são recusados.
 
 ## Fazer e distribuir
 
@@ -53,5 +54,6 @@ python3 -I tools/magimod.py conferir MeuMod.magimod --rom SUA_ROM.sfc    # distr
 | C2:FAB0 a C2:FACF | experiência e Gil (chamado de C2:5DE2) |
 | C2:FAE0 a C2:FAE7 | esquiva consertada (chamado de C2:233F) |
 | C2:FAF0 em diante, C3:F091 em diante e a tabela em C3:F800 | evolução dos espers ([ESPERS.md](ESPERS.md)) |
+| C2:A670 a C2:A7EF, C3:FC00 a C3:FFAF | idioma ([TRADUCAO.md](TRADUCAO.md)): cargos dos créditos e palavras de menu que não cabem onde estavam |
 
 Os trechos livres vão de C2:FAA4 a C2:FC6C e de C3:F091 a C3:FFFF.

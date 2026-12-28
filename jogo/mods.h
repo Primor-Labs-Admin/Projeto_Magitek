@@ -12,7 +12,7 @@
 #define MODS_ID 41
 #define MODS_RELACOES 16
 typedef struct { uint32_t onde, de; int n, passo; uint8_t* novos; uint8_t sha[32]; } Troca; /* novos = NULL: copia da ROM, a partir de `de` */
-typedef struct { char id[MODS_ID], nome[64]; Troca* troca; int trocas; uint32_t vidro; } Opcao; /* vidro: 0 = nao muda */
+typedef struct { char id[MODS_ID], nome[64]; Troca* troca; int trocas; uint32_t vidro; char (*letras)[256][5]; } Opcao; /* vidro: 0 = nao muda; letras: [0] menu, [1] conversas, ou NULL */
 typedef struct {
   char id[MODS_ID], nome[64], desc[600], origem[128];
   Opcao* opcao; int opcoes;
@@ -40,6 +40,9 @@ void mods_relacoes(int mod, char* s, size_t tam);     /* "Precisa de: A. Conflit
 /* ROM nova com os mods ligados; `rom` fica como esta. Um mod entra inteiro ou nao entra. */
 uint8_t* mods_aplica(const uint8_t* rom, size_t tam);
 uint32_t mods_vidro(void);                            /* cor pedida para a interface, ou 0 */
+void mods_letras(char t[2][256][5]);                   /* letras novas dos mods que entraram; "" onde nada muda */
+#define MODS_IDIOMA "idioma"                          /* o mod com este id e a escolha de idioma em Ajustes */
+int mods_acha(const char* id);                        /* -1 se nao houver */
 /* Confere um pacote e copia para a pasta. */
 bool mods_instala(const char* pacote, const char* pasta, const uint8_t* rom, size_t tam, char* diz, size_t tam_diz);
 #endif

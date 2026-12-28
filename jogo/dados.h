@@ -8,6 +8,9 @@ extern const uint8_t* rom; /* 3 MiB, sem cabecalho */
 extern const uint8_t* ram; /* WRAM do jogo de verdade */
 extern const uint8_t* ficha; /* de onde ler a equipe: a WRAM ou uma copia dela */
 
+/* Letras que um mod de idioma acrescentou: [0] na fonte do menu, [1] na das conversas; "" = como no original. Trocar so junto com a ROM. */
+typedef char Letras[2][256][5];
+extern Letras letra_nova;
 const char* letra_do_jogo(int c);         /* um codigo da fonte do jogo em UTF-8; "" se for simbolo */
 /* As funcoes de texto devolvem um buffer rotativo: vale por algumas chamadas. */
 const char* nome_item(int i);

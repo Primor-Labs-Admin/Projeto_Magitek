@@ -515,12 +515,23 @@ static void desenha_aviso(const uint32_t* original) {
   for (int i = 0; i < bat_avisos; i++) escreve(CORPO, 23, x + 32, 18 + 9 + 30 * i, ESQUERDA, alfa(CREME, op), bat_aviso[i]);
 }
 
+/* A conversa toma o lugar dos cartoes, como no jogo; o nome de quem fala vem sozinho na primeira linha. */
+static void desenha_fala(const uint32_t* original) {
+  if (bat_falas < 0) { recorte_original(original, (SDL_Rect){ 0, ARENA_Y + ARENA_A, TELA_L, TELA_A - ARENA_Y - ARENA_A }, (tela_l - 900) / 2, 540, 900, 176, 0.95f); return; }
+  const float l = tela_l < 860 ? tela_l - 40 : 820, a = 176, x = (tela_l - l) / 2, y = 720 - 14 - a;
+  latao(L_TEXTO, x, y, l, a, -1, 1);
+  for (int i = 0; i < bat_falas; i++) {
+    size_t n = strlen(bat_fala[i]);
+    bool nome = n > 1 && n < 24 && bat_fala[i][n - 1] == ':';
+    escreve(nome ? FORTE : CORPO, 27, x + 54, y + 19 + 35 * i, ESQUERDA, nome ? 0xffecc987u : CREME, bat_fala[i]);
+  }
+}
+
 void batalha_desenha(const uint32_t* original) {
   for (int m = 0; m < 6; m++) if (monstro_vivo(m)) desenha_estados(4 + m, false);
   for (int i = 0; i < 4; i++) if (membro(i)) desenha_estados(i, VEZ == i && MENU);
   desenha_monstros();
-  desenha_cartoes();
-  desenha_janelas(original);
-  desenha_alvo();
+  if (bat_falas) desenha_fala(original);
+  else { desenha_cartoes(); desenha_janelas(original); desenha_alvo(); }
   desenha_aviso(original);
 }

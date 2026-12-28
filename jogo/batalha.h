@@ -19,6 +19,8 @@ extern LinhaTexto bat_linha[BAT_LINHAS];
 extern int bat_linhas;
 extern char bat_aviso[4][64]; /* janela de cima, uma frase por linha */
 extern int bat_avisos;
+extern char bat_fala[4][64]; /* conversa no meio da luta, na janela de baixo */
+extern int bat_falas;         /* -1: ha uma fala, mas nao deu para ler */
 extern bool bat_aviso_cru;    /* parte do texto nao foi reconhecida */
 extern bool bat_aviso_curto;  /* nome de golpe, e nao fala */
 void bat_le(const Ppu* p);

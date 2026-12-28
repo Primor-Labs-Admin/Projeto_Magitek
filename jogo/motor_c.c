@@ -137,6 +137,7 @@ bool motor_c_prepara_estado(void) {
 
 long motor_c_troca_codigo(const uint8_t* limpa, const uint8_t* nova) {
   for (size_t i = 0; i < sizeof codigo_da_rom / sizeof *codigo_da_rom; i++)
-    for (uint32_t a = codigo_da_rom[i].ini; a < codigo_da_rom[i].fim; a++) if (limpa[a] != nova[a]) return (long)a;
+    for (uint32_t a = codigo_da_rom[i].ini; a < codigo_da_rom[i].fim; a++)
+      if (limpa[a] != nova[a] && (a < 0x31a24 || a >= 0x31a8e)) return (long)a; /* 31a24: letreiros da tela de salvar, no meio do codigo; o C os le da ROM */
   return -1;
 }

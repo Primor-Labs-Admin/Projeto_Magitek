@@ -110,10 +110,11 @@ static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Jogar", "Abre o Final Fantasy VI da sua ROM, com os mods ligados." },
   { "Pontos guardados", "Volta a um dos três pontos guardados pelo Start ou com F5." },
   { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
-  { "Ajustes", "Interface, tela e gravações." },
+  { "Ajustes", "Idioma, interface, tela e gravações." },
   { "Sair", "Fecha o programa." } };
-enum { A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, A_MOTOR, N_AJUSTES };
+enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, A_MOTOR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
+  { "Idioma do jogo", "O idioma das conversas, dos menus, dos itens e das batalhas. A tradução é um pacote de mods à parte. Vale na próxima vez que o jogo abrir.", NULL, NULL },
   { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
   { "Botão Start", "Pausa e pontos para o jogo e deixa guardar ou carregar em qualquer lugar. Original devolve ao Start a função de 1994. F5 e F9 valem sempre.", "Pausa e pontos", "Original" },
   { "Tela larga", "No campo e no mapa-múndi, mostra o pedaço do mapa que fica dos lados, sem esticar a imagem. F4 troca durante o jogo.", "Sim", "Não" },
@@ -199,8 +200,9 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
-    static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
+    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
     if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
+    if (lado < 0 && sel_ajuste == A_IDIOMA) return I_IDIOMA_ANTES;
     if (lado < 0 && sel_ajuste == A_FILTRO) return I_FILTRO_ANTES;
     if (lado < 0 && sel_ajuste == A_CORES) return I_CORES_ANTES;
     return muda[sel_ajuste];
@@ -342,13 +344,13 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
+  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
   float y = v.y + 76;
-  for (int i = 0; i < N_AJUSTES; i++, y += 32) {
+  for (int i = 0; i < N_AJUSTES; i++, y += 29) {
     bool aqui = i == sel_ajuste;
     if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
     escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);
-    const char* qual = i == A_FILTRO ? filtro_nome[filtro_atual] : i == A_CORES ? cores_nome[cores_atual] : liga[i] ? ajuste[i].sim : ajuste[i].nao;
+    const char* qual = i == A_IDIOMA ? s->idioma : i == A_FILTRO ? filtro_nome[filtro_atual] : i == A_CORES ? cores_nome[cores_atual] : liga[i] ? ajuste[i].sim : ajuste[i].nao;
     valor(v.x + v.l - 34, y + 3, qual, aqui, liga[i], v.op);
   }
   escreve_quebrado(CORPO, 20, v.x + 34, y + 8, v.l - 68, alfa(SUAVE, v.op), ajuste[sel_ajuste].desc);
