@@ -181,15 +181,15 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             interrompe(c, w, vetor(w, 0x1501));
             if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
         }
-        if(mapa && r->tela){                                                 /* mapa-mundi: a cada quadro, a de video e depois as das linhas marcadas */
+        if(mapa && r->tela){                                                 /* mapa-mundi: a cada quadro, as das linhas marcadas e depois a de video */
+            if(!parada && espera(&b, c)){ parada = c->pc; linhas = !(b.ligadas & 0x30) ? 0 : vetor(w, 0x1505) == 0xeea6cf || vetor(w, 0x1505) == 0xeeaa35 ? 2 : 1; }
             if(parada && c->k == 0xee && c->pc == parada){
-                if(linhas && b.ligadas & 0x30){ b.linha = linhas == 2 ? 0 : 0xa0; linhas--; interrompe(c, w, vetor(w, 0x1505)); }
-                else parada = 0;
-            }
-            if(!parada && espera(&b, c)){
-                parada = c->pc; linhas = vetor(w, 0x1505) == 0xeea6cf || vetor(w, 0x1505) == 0xeeaa35 ? 2 : 1;
-                interrompe(c, w, vetor(w, 0x1501));
-                if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
+                if(linhas){ b.linha = linhas == 2 ? 0 : 0xa0; linhas--; interrompe(c, w, vetor(w, 0x1505)); }
+                else {
+                    parada = 0;
+                    interrompe(c, w, vetor(w, 0x1501));
+                    if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
+                }
             }
         }
         if(c->k == 0xe5 && c->pc == 0xf983) break;                          /* daqui em diante a tela se repete para sempre */

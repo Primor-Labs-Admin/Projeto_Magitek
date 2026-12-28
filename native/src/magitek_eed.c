@@ -198,15 +198,8 @@ void mg_ee_line_trench(uint8_t *w){
     mg_hw_out(0x2100, 0x80);
     if(w[FRAME_DONE]) send_trench(0x9618, 0xb18, 0xa618);
 }
-/* Um quadro: a parte de video e depois a das linhas marcadas, conforme o programa em $1500 e $1504. */
-static void one_frame(uint8_t *w, const uint8_t *rom){
-    mg_hw_wait();
-    switch(rd16(w + 0x1501)){
-    case 0xa509: mg_ee_video_flying(w, rom); break;
-    case 0xa728: mg_ee_video_walking(w, rom); break;
-    case 0xa94d: mg_ee_video_trench(w); break;
-    case 0xab4d: mg_ee_video_opening(w); break;
-    }
+/* As linhas marcadas do quadro que esta na tela, conforme o programa em $1504. */
+static void marked_lines(uint8_t *w){
     if(!(mg_hw_interrupts() & 0x30)) return;
     mg_hw_wait_line();
     switch(rd16(w + 0x1505)){
@@ -214,6 +207,18 @@ static void one_frame(uint8_t *w, const uint8_t *rom){
     case 0xa6cf: mg_ee_line_riding(0); mg_hw_wait_line(); mg_ee_line_riding(0xa0); break;
     case 0xa707: mg_ee_line_ending(); break;
     case 0xaa35: mg_ee_line_trench(w); mg_hw_wait_line(); mg_ee_line_trench(w); break;
+    }
+}
+/* Uma volta da espera. As linhas vem primeiro: quem espera ja preparou a tela ($2105 do ceu, altura da linha) no comeco
+ * deste quadro, e a parte de video, no fim dele, ja e a do seguinte. */
+static void one_frame(uint8_t *w, const uint8_t *rom){
+    marked_lines(w);
+    mg_hw_wait();
+    switch(rd16(w + 0x1501)){
+    case 0xa509: mg_ee_video_flying(w, rom); break;
+    case 0xa728: mg_ee_video_walking(w, rom); break;
+    case 0xa94d: mg_ee_video_trench(w); break;
+    case 0xab4d: mg_ee_video_opening(w); break;
     }
 }
 void mg_ee_wait(uint8_t *w, const uint8_t *rom){ mg_ee_wait_frames(w, rom, 1); }

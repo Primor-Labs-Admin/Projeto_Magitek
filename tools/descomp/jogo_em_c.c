@@ -54,9 +54,10 @@ static void ate_apagar(void *u){
     if(quadro >= total) longjmp(fim, 1);
     mg_hw_set_pads((uint16_t)botoes(), 0);
 }
-static void ate_linha(void *u){ (void)u; if(!(mg_hw_interrupts() & 0x30)) return; while(s->vPos == s->vTimer) passa(); while(s->vPos != s->vTimer) passa(); }
+static void ate_linha(void *u){ (void)u; if(!(mg_hw_interrupts() & 0x30) || (!s->inVblank && s->vPos > s->vTimer)) return; while(s->vPos == s->vTimer) passa(); while(s->vPos != s->vTimer) passa(); }
 static void ate_imagem(void *u){ (void)u; while(s->inVblank || s->vPos < 30) passa(); }
-static uint8_t porta(void *u, unsigned qual){ (void)u; passa(); return snes_read(s, 0x2140 + qual); }
+/* Uma volta do laco de espera do original leva uns 70 ciclos. */
+static uint8_t porta(void *u, unsigned qual){ unsigned i; (void)u; for(i = 0; i < 12; i++) passa(); return snes_read(s, 0x2140 + qual); }
 static void escreve(void *u, uint16_t reg, uint8_t v){
     (void)u;
     if(reg == MG_HW_SOUND_START){ mg_c5_start(s->ram, rom); return; }

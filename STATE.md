@@ -153,6 +153,10 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 ### O jogo ligado (28/12/2026)
 `native/src/magitek_game.c`: `mg_game(w, rom)` e o jogo inteiro, desde ligar o console, com campo, batalha, menus, mapa-mundi, titulo e final chamados uns pelos outros (`mg_game_link`). O programa que usa a biblioteca fornece o video, o som, o controle e as esperas por `magitek_hw.h` (quadro: `mg_hw_set_wait`; linha: `mg_hw_set_wait_line`; imagem comecada: `mg_hw_set_wait_picture`; som: `mg_hw_set_sound_reader`).
 - `tools/descomp/jogo_em_c.c` roda isso sobre o video e o som do LakeSnes, com o processador parado, e tambem roda a ROM normal para comparar as telas.
-- Ja visto em C, com as mesmas telas do original: titulo, creditos da neve, Narshe, conversas, varias batalhas e a volta ao campo; com saves carregados: todas as opcoes do menu principal, gravar, mapa-mundi a pe, luta no mapa e entrada numa cidade. A comparacao aqui e de imagem, a olho: o jogo em C carrega mais rapido, entao os quadros e os sorteios nao coincidem.
+- Ja visto em C, com as mesmas telas do original: titulo, creditos da neve, Narshe, conversas, varias batalhas e a volta ao campo; com saves carregados: todas as opcoes do menu principal, gravar, mapa-mundi a pe, luta no mapa, entrada em lugares, loja, fim de jogo, cena do navio e a aeronave nos dois mundos. A comparacao aqui e de imagem, a olho: o jogo em C carrega mais rapido, entao os quadros e os sorteios nao coincidem.
 - O menu precisa de `mg_hw_set_wait_picture`: o original desliga o HDMA com a imagem ja comecada, e $212C guarda o valor daquela linha. Sem a espera, Item, Skills, Equip e Relic ficam pretos.
+- Na nave, as linhas marcadas do quadro vem antes da interrupcao de video na espera (`marked_lines`): a rotina principal prepara o ceu no comeco do quadro. O oraculo segue a mesma ordem.
+- Som: um pedido de musica logo depois de outro pode se perder enquanto o processador de som zera as portas; `ring_song` repete o pedido.
+- `tests/test_jogo_em_c.py` joga do titulo ate a neve em C e na ROM e compara mapa, fichas, itens e dinheiro.
+- Ainda nao visto no jogo ligado: chocobo, canal submarino, opera, final e a maior parte da historia.
 - Nada disto esta ligado a `jogo/` ainda.

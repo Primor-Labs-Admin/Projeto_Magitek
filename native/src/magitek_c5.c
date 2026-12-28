@@ -23,6 +23,15 @@ static void ring_briefly(uint8_t v){
     mg_hw_out(0x2140, v);
     for(n = PATIENCE; n && mg_hw_sound_live() && mg_hw_sound_port(0) != v; n--);
 }
+/* Comeca uma musica. Depois de receber a anterior, o processador de som zera as portas; no console a CPU leva mais
+ * tempo que isso para pedir outra. Aqui o pedido pode chegar cedo e se perder: sem resposta, vai de novo inteiro. */
+static void ring_song(const uint8_t *w){
+    unsigned n;
+    do {
+        mg_hw_out(0x2142, V(2)); mg_hw_out(0x2141, V(1)); mg_hw_out(0x2140, V(0));
+        for(n = PATIENCE; n && mg_hw_sound_live() && mg_hw_sound_port(0) != V(0); n--);
+    } while(!n);
+}
 static void next(uint8_t *w){ ring(V(0x1e)); V(0x1e) = (V(0x1e) + 1) & 0x7f; }
 static void send_to(uint8_t *w, unsigned at){ mg_hw_out16(0x2142, at); mg_hw_out(0x2141, 2); next(w); }
 static void send_word(uint8_t *w, unsigned v){ mg_hw_out16(0x2142, v); next(w); }
@@ -153,7 +162,7 @@ static void song_play(uint8_t *w, const uint8_t *rom){
     if(V(1) == V(5) || V(1) >= rom[BANK + 0x3c5e]) return;
     song_kind(w, rom);
     if(!(V(1) == 0x54 && V(5) == 0x53) && V(0xf3)) effects_restore(w, rom);
-    mg_hw_out(0x2142, V(2)); mg_hw_out(0x2141, V(1)); ring(V(0)); V(0x1e) = (V(0) + 1) & 0x7f;
+    ring_song(w); V(0x1e) = (V(0) + 1) & 0x7f;
     for(i = 0x141f; i < 0x1440; i++) w[i] = 0;
     for(i = 0; i < 0x20; i += 2){                                          /* quais ainda nao estao na memoria de som */
         unsigned id = table(rom, 0x3f95, V(1) * 0x20u + i);
