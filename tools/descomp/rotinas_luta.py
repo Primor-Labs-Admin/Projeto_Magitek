@@ -444,7 +444,8 @@ def montado(k):
         if fichas(k.rom, 0x107FB2 + 14 * v + base): break
     par(w, 0x1E, base); m = (C.c_uint8 * len(w)).from_buffer(w); f = k.lib.mg_c1_blow_load; f.argtypes = [C.c_void_p, C.c_char_p, C.c_uint8]; f(m, k.rom, v); del m
     if le(w, 0x6273) == 0x11D: w[p + 2] |= 1; w[p + 4], w[p + 5] = w[p + 2], w[p + 3]; w[p + 6] = w[p + 7] = w[p + 10] = 0        # neste as pecas esperam a onda do fundo, que some quando ninguem e atingido
-    papel(k, w[0x627D] & 0x7F)
+    papel(k, w[0x627D] & 0x7F); vivo = 32 * r.randrange(4)                    # sem ninguem de pe em lado nenhum o cursor procura para sempre
+    w[0x2EBD + vivo:0x2EC5 + vivo] = bytes(8); w[0x201D] = w[0x61AC] = w[0x61AD] = 0xFF
 
 
 def uma_peca(k):
@@ -640,4 +641,4 @@ def registra(K):
     X(0xB399, "piece_clear", "w", uma_peca); X(0xC48E, "point_end", "wro", uma_peca, vezes=1000); X(0xC499, "point_start", "wro", uma_peca, vezes=1000); X(0xB2A4, "piece_build", "wr", uma_peca, vezes=1000)
     X(0xB23E, "pieces_target", "wro", uma_peca, vezes=1000); X(0xB208, "piece_actor", "wro", uma_peca, vezes=1000); X(0xAAEA, "pieces_layers", "wr", montado, vezes=1000); X(0xAE2F, "pieces_trim", "w", montado, vezes=1000)
     X(0xB13C, "blow_screen", "wr", montado, vezes=100); X(0xAC6B, "blow_build", "wr", montado, vezes=1000); X(0xB085, "blow_finish", "wr", montado, vezes=300); X(0xAF5A, "foes_dissolve", "wr", montado, vezes=20)
-    R(0xB05F, "waves_slope", prep=numeros); R(0xB02D, "foe_colors_fade"); K.rotina(0xC1AC5B, "blow", "wr", larg="80", prep=com(montado, a=0), vezes=400, passos=200000000)
+    R(0xB05F, "waves_slope", prep=numeros); R(0xB02D, "foe_colors_fade"); K.rotina(0xC1AC5B, "blow", "wr", larg="80", prep=com(montado, a=0), vezes=1000, passos=200000000)

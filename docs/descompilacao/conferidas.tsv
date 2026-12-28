@@ -3462,7 +3462,7 @@ C1B085	mg_c1_blow_finish	300	46	45
 C1AF5A	mg_c1_foes_dissolve	20	66	66
 C1B05F	mg_c1_waves_slope	1000	17	17
 C1B02D	mg_c1_foe_colors_fade	1000	19	19
-C1AC5B	mg_c1_blow	400	4	4
+C1AC5B	mg_c1_blow	1000	4	4
 C1AE2F	mg_c1_pieces_trim	1000	125	125
 C1B01A	mg_c1_foes_dissolve	1000	12	12
 C1B052	mg_c1_waves_slope	1000	5	5
