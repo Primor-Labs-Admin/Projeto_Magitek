@@ -10,18 +10,23 @@
 #define V(o) w[0x1300 + (o)]
 #define BANK 0x050000u
 #define PATIENCE 0x400u
+#define SETTLE 8u
 
 static unsigned rd16(const uint8_t *p){ return p[0] | (unsigned)p[1] << 8; }
 static void wr16(uint8_t *p, unsigned v){ p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 static unsigned table(const uint8_t *rom, unsigned at, unsigned index){ return rd16(rom + BANK + at + (uint16_t)index); }
 
+/* O processador de som responde antes de ler $2141 a $2143. No console a CPU demora a por os proximos dados; aqui e
+ * preciso dar esse tempo, senao ele le metade de um envio e metade do outro. */
+static void settle(void){ unsigned n; if(mg_hw_sound_live()) for(n = 0; n < SETTLE; n++) mg_hw_sound_port(0); }
 /* Poe o numero e espera a resposta. */
-static void ring(uint8_t v){ mg_hw_out(0x2140, v); while(mg_hw_sound_live() && mg_hw_sound_port(0) != v); }
+static void ring(uint8_t v){ mg_hw_out(0x2140, v); while(mg_hw_sound_live() && mg_hw_sound_port(0) != v); settle(); }
 /* O mesmo, mas desiste depois de um tempo. */
 static void ring_briefly(uint8_t v){
     unsigned n;
     mg_hw_out(0x2140, v);
     for(n = PATIENCE; n && mg_hw_sound_live() && mg_hw_sound_port(0) != v; n--);
+    settle();
 }
 /* Comeca uma musica. Depois de receber a anterior, o processador de som zera as portas; no console a CPU leva mais
  * tempo que isso para pedir outra. Aqui o pedido pode chegar cedo e se perder: sem resposta, vai de novo inteiro. */
@@ -31,6 +36,7 @@ static void ring_song(const uint8_t *w){
         mg_hw_out(0x2142, V(2)); mg_hw_out(0x2141, V(1)); mg_hw_out(0x2140, V(0));
         for(n = PATIENCE; n && mg_hw_sound_live() && mg_hw_sound_port(0) != V(0); n--);
     } while(!n);
+    settle();
 }
 static void next(uint8_t *w){ ring(V(0x1e)); V(0x1e) = (V(0x1e) + 1) & 0x7f; }
 static void send_to(uint8_t *w, unsigned at){ mg_hw_out16(0x2142, at); mg_hw_out(0x2141, 2); next(w); }

@@ -157,7 +157,9 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 - O menu precisa de `mg_hw_set_wait_picture`: o original desliga o HDMA com a imagem ja comecada, e $212C guarda o valor daquela linha. Sem a espera, Item, Skills, Equip e Relic ficam pretos.
 - Na nave, as linhas marcadas do quadro vem antes da interrupcao de video na espera (`marked_lines`): a rotina principal prepara o ceu no comeco do quadro. O oraculo segue a mesma ordem.
 - Som: um pedido de musica logo depois de outro pode se perder enquanto o processador de som zera as portas; `ring_song` repete o pedido.
-- `tests/test_jogo_em_c.py` joga do titulo ate a neve em C e na ROM e compara mapa, fichas, itens e dinheiro.
+- O processador de som responde ao envio antes de ler os dados: `settle` da esse tempo. Sem isso toda musica chegava com bytes trocados, a tela nao mostrava nada e o final parava esperando um ponto da musica.
+- `tests/test_jogo_em_c.py` joga do titulo ate a neve em C e na ROM e compara mapa, fichas, itens e dinheiro, e a memoria do som (programa, notas e instrumentos).
 - 48 saves de pontos diferentes, de Narshe ate o incendio de Thamasa, rodaram 1.700 quadros cada (com carga e titulo) no C e na ROM: nenhum travamento. Em 36 os dois terminaram no mesmo mapa e programa; nos outros 12 o piloto automatico seguiu caminhos diferentes, o que se espera porque o C carrega antes, mas nao foi investigado caso a caso.
-- Ainda nao visto no jogo ligado: chocobo, opera, Mundo da Ruina alem da nave, final, e jogar a historia inteira de seguida.
+- Tambem vistos, postos direto na cena: creditos finais com a nave, chocobo, Mundo da Ruina a pe e a opera (chegada, plateia, palco e passarelas).
+- Ainda nao visto no jogo ligado: as cenas dos personagens no final (o save de teste nao tem o grupo completo) e jogar a historia inteira de seguida.
 - Nada disto esta ligado a `jogo/` ainda.

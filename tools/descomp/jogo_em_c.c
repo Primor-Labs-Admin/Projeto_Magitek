@@ -7,7 +7,7 @@
  * Compilar: make -C native; depois cc -O2 -Ioracle/lakesnes -Inative/include tools/descomp/jogo_em_c.c oracle/lakesnes/*.c
  * native/src/magitek_{c0,c1,c2,c3,ee}*.c native/src/magitek_{c5,e5,7e,d4,game,hw}.c -lm -o jogo_em_c (com bash)
  *
- * Grava em PASTA uma imagem a cada `cada` quadros (PPM) e, no fim, a WRAM. roteiro: arquivo de linhas "quadro botoes"
+ * Grava em PASTA uma imagem a cada `cada` quadros (PPM) e, no fim, a WRAM e a memoria do som. roteiro: arquivo de linhas "quadro botoes"
  * (em hexadecimal, como $4218), que valem ate a linha seguinte, ou a palavra piloto, para o jogo andar sozinho.
  * save: os 8 KB da bateria (.srm). As imagens tem arte do jogo: nao vao para o repositorio. */
 #include <setjmp.h>
@@ -41,17 +41,21 @@ static void imagem(void){
     for(y = 0; y < 224; y++) for(x = 0; x < 256; x++){ const uint8_t *p = tela + ((y * 2 + 16) * 512 + x * 2) * 4; fputc(p[2], f); fputc(p[1], f); fputc(p[0], f); }
     fclose(f);
 }
+static void grava(const char *qual, const uint8_t *de, size_t n){
+    char nome[512]; FILE *f;
+    snprintf(nome, sizeof nome, "%s/%s", pasta, qual); f = fopen(nome, "wb");
+    if(!f){ perror(nome); exit(1); }
+    fwrite(de, 1, n, f); fclose(f);
+}
 static void fim_do_quadro(void){
     quadro++; snes_setSamples(s, som, 534);
     if(quadro % cada == 0) imagem();
 }
-static void passa(void){ snes_cpuIdle(s, false); }
+static void passa(void){ bool antes = s->inVblank; snes_cpuIdle(s, false); if(s->inVblank && !antes){ fim_do_quadro(); if(quadro >= total) longjmp(fim, 1); } }
 static void ate_apagar(void *u){
     (void)u;
     while(s->inVblank) passa();
     while(!s->inVblank) passa();
-    fim_do_quadro();
-    if(quadro >= total) longjmp(fim, 1);
     mg_hw_set_pads((uint16_t)botoes(), 0);
 }
 static void ate_linha(void *u){ (void)u; if(!(mg_hw_interrupts() & 0x30) || (!s->inVblank && s->vPos > s->vTimer)) return; while(s->vPos == s->vTimer) passa(); while(s->vPos != s->vTimer) passa(); }
@@ -67,7 +71,7 @@ static void escreve(void *u, uint16_t reg, uint8_t v){
     if(reg == 0x420b) while(s->dma->dmaState) passa();
 }
 int main(int n, char **a){
-    FILE *f; uint8_t *dados = malloc(0x310000); size_t t; char nome[512]; bool original;
+    FILE *f; uint8_t *dados = malloc(0x310000); size_t t; bool original;
     if(n < 5) return 2;
     f = fopen(a[1], "rb"); if(!f){ perror(a[1]); return 1; }
     t = fread(dados, 1, 0x310000, f); fclose(f);
@@ -86,6 +90,6 @@ int main(int n, char **a){
         mg_hw_set_hook(escreve, NULL); mg_hw_set_wait(ate_apagar, NULL); mg_hw_set_wait_line(ate_linha, NULL); mg_hw_set_wait_picture(ate_imagem, NULL); mg_hw_set_sound_reader(porta, NULL); mg_hw_set_sram(sram);
         if(!setjmp(fim)) mg_game(s->ram, rom);
     }
-    imagem(); snprintf(nome, sizeof nome, "%s/wram.bin", pasta); f = fopen(nome, "wb"); fwrite(s->ram, 1, sizeof s->ram, f); fclose(f);
+    imagem(); grava("wram.bin", s->ram, sizeof s->ram); grava("som.bin", s->apu->ram, 0x10000);
     return 0;
 }
