@@ -1,0 +1,13 @@
+Item em luta	Rename Card	sem o bit de uso em luta (20h) na tabela de itens
+Item em luta	Sleeping Bag	sem o bit de uso em luta (20h) na tabela de itens
+Item em luta	Tent	sem o bit de uso em luta (20h) na tabela de itens
+Loja	068 Dirk	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	069 Dirk	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	070 Dirk	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	071 Potion, Tincture, Fenix Down, Revivify, Remedy, Echo Screen, Sleeping Bag, Tent	so existiria no Mundo da Ruina em Narshe, mas o vendedor (bit 600) e apagado e nenhum evento do jogo o liga de volta
+Loja	086 Potion, Tincture, Fenix Down, Revivify, Remedy, Warp Stone, Sleeping Bag, Tent	nenhum evento da ROM chama a loja 86
+Rage	Siegfried	o monstro 55 nao aparece em nenhuma das 576 formacoes da ROM; o Gau nunca o encontra no Veldt
+Rage	Chupon	o monstro 64 nao aparece em nenhuma das 576 formacoes da ROM; o Gau nunca o encontra no Veldt
+Rage	Allo Ver	so ha luta com ele na arca da torre (formacao 515); o codigo em C2/49EC so marca no Veldt formacoes abaixo de 512, e a 126 nao e usada por sala, mundo nem evento
+Item no menu	Echo Screen	so tira Mute, e no fim da luta o codigo em C2/4960 grava em $1614 apenas o estado 1 e dois bits do estado 4; o Mute (estado 2) nunca existe fora da luta, entao o menu nao aceita o item
+Historia	Vargas com grupo diferente	o grupo ate o Vargas e sempre Terra, Locke e Edgar: o jogo so junta os tres no castelo de Figaro e nao ha tela de escolha de grupo nem saida de personagem antes da base dos Returners; a luta (formacao 435) so abre no evento CA/8314, que nao se repete

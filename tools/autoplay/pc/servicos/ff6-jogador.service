@@ -1,0 +1,12 @@
+[Unit]
+Description=FF6 autoplay: Claude no OpenCode jogando
+After=ff6-jogo.service
+Wants=ff6-jogo.service
+[Service]
+ExecStart=%h/magitek/ff6/jogador.sh
+ExecStopPost=%h/magitek/ff6/jogador.sh --interrompe
+Restart=on-failure
+RestartSec=60
+Nice=5
+[Install]
+WantedBy=default.target

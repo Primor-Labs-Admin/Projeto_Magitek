@@ -139,7 +139,7 @@ def goto(tx,ty,maxsteps=400,near=False):
             return r
         if not idle(): return 'evento'
     return 'limite'
-def view(name='/tmp/ap/s.png'):
+def view(name=RUN+'/s.png'):
     E.draw(); E.shot(name); print('q',E.frames,'mapa',mapid(),'pos',pos(),'ev',hex(evp()))
 def mash(n=10,b='A',gap=12):
     for i in range(n): E.press(b,3,gap)
@@ -214,7 +214,7 @@ import heapq
 wimp=S.G.get('wimp',set()); wpas=S.G.get('wpas',set())
 def wtile(x,y): return E.r8(0x10000+((y&255)<<8)+(x&255))
 def wgoto(tx,ty,maxsteps=400):
-    avoid={(e[0],e[1]) for e in exits(0)}-{(tx,ty)}
+    avoid=({(e[0],e[1]) for e in exits(0)}|{(e[0],e[1]) for e in triggers(0)})-{(tx,ty)}
     for n in range(maxsteps):
         s=wpos()
         if mapid() not in (0,1): return 'mapa %d'%mapid()
@@ -449,11 +449,11 @@ S.G.update(fight=fight)
 import zipfile, json
 def pack(path):
     z=zipfile.ZipFile(path,'w',zipfile.ZIP_STORED)
-    z.writestr('trecho-001-inicio.srm',E.srm0)
+    z.writestr('trecho-001-inicio.state',E.state0) if E.state0 else z.writestr('trecho-001-inicio.srm',E.srm0)
     z.writestr('trecho-001.txt',E.trecho_txt())
     z.writestr('save-atual.srm',E.sram())
     z.writestr('LEIA-ME.txt',"Pacote de gravação da Bancada FF6 (Projeto Magitek), feito pelo jogador automático.\n\ntrecho-001.txt: o que foi apertado, quadro a quadro.\ntrecho-001-inicio.srm: save de onde o trecho começou (console ligado do zero).\nsave-atual.srm: o save do cartucho no fim.\n\nNão contém a ROM.\n")
-    z.close(); json.dump(E.log,open('/tmp/ap/log.json','w')); return E.frames
+    z.close(); json.dump(E.log,open(RUN+'/log.json','w')); return E.frames
 S.G.update(pack=pack)
 
 # ---- lib17

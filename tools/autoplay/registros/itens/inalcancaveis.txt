@@ -1,0 +1,20 @@
+# Itens que a partida de opc_b_gravado (Mundo da Ruina) nao tem mais como obter. Conferido em 27/12/2026 com
+# repo/tools/autoplay/fontes.py (lojas abertas, baus ainda fechados, roubos e quedas de formacoes alcancaveis ou ja vistas no Veldt, Coliseu).
+# nome	motivo	o que foi tentado
+Epee	so em loja do Mundo do Equilibrio	todas as lojas da Ruina visitadas; nenhuma vende; sem bau, roubo, queda ou premio aberto
+Kodachi	so em loja do Mundo do Equilibrio	idem
+Blossom	so em loja do Mundo do Equilibrio	idem
+Kotetsu	so em loja do Mundo do Equilibrio	idem
+Forged	so em loja do Mundo do Equilibrio	idem
+Morning Star	so em loja do Mundo do Equilibrio	idem
+Hawk Eye	so em loja do Mundo do Equilibrio	idem
+Leather Hat	equipamento inicial de personagem; a ROM nao tem loja, bau, roubo, queda nem premio dele	procurado em todas as fontes lidas da ROM
+Hair Band	so em loja do Mundo do Equilibrio	idem
+Magus Hat	so em loja do Mundo do Equilibrio	idem
+Mithril Helm	so em loja do Mundo do Equilibrio	idem
+LeatherArmor	equipamento inicial de personagem; a ROM nao tem loja, bau, roubo, queda nem premio dele	procurado em todas as fontes lidas da ROM
+Kung Fu Suit	so em loja do Mundo do Equilibrio	idem
+White Dress	so em loja do Mundo do Equilibrio	idem
+Coin Toss	unico bau (mapa 385 (3,8)) ja estava aberto no ponto-base e a reliquia nao esta com o grupo	sem loja, roubo, queda ou premio
+Cursed Ring	premio do Coliseu apostando o Cursed Shld	so existe um Cursed Shld na partida e ele virou o Paladin Shld; os dois se excluem
+Illumina	premio do Coliseu apostando a espada Ragnarok	a unica espada Ragnarok saiu do roubo na luta final, depois da qual o jogo nao volta; a outra exigia recusar o esper Ragnarok

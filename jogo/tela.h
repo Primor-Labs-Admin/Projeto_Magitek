@@ -21,7 +21,14 @@ enum { ESQUERDA, CENTRO, DIREITA };
 #define COR_RUIM 0xffe0705cu
 
 /* arquivo dentro do programa, para ele ser um so */
-#define EMBUTE(nome, arquivo) __asm__(".section .rodata\n.global " #nome "\n.balign 16\n" #nome ":\n.incbin \"" arquivo "\"\n.global " #nome "_fim\n" #nome "_fim:\n.byte 0\n.previous\n"); \
+#ifdef _WIN32
+#define SECAO_FIXA ".section .rdata,\"dr\"\n"
+#define SECAO_VOLTA ".text\n"
+#else
+#define SECAO_FIXA ".section .rodata\n"
+#define SECAO_VOLTA ".previous\n"
+#endif
+#define EMBUTE(nome, arquivo) __asm__(SECAO_FIXA ".global " #nome "\n.balign 16\n" #nome ":\n.incbin \"" arquivo "\"\n.global " #nome "_fim\n" #nome "_fim:\n.byte 0\n" SECAO_VOLTA); \
   extern const uint8_t nome[], nome##_fim[];
 
 extern float tela_l; /* largura atual, em unidades (1280 numa tela 16:9) */

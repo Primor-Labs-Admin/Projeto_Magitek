@@ -1,0 +1,41 @@
+diff --color -ruN -x '*.o' -x '*.so' oracle/lakesnes/ppu.c ../ff6/nucleo/lakesnes/ppu.c
+--- oracle/lakesnes/ppu.c	2026-12-23 10:44:29.764272615 -0300
++++ ../ff6/nucleo/lakesnes/ppu.c	2026-12-23 10:45:02.823390601 -0300
+@@ -288,12 +288,13 @@
+   ppu->evenFrame = !ppu->evenFrame;
+ }
+ 
++int g_skip_render = 0;
+ void ppu_runLine(Ppu* ppu, int line) {
+   // called for lines 1-224/239
+   // evaluate sprites
+   memset(ppu->objPixelBuffer, 0, sizeof(ppu->objPixelBuffer));
+   if(!ppu->forcedBlank) ppu_evaluateSprites(ppu, line - 1);
+-  // NOTE: if frameskipping, return here. (ppu_evaluateSprites() must run regardless)
++  if(g_skip_render) return;
+   // actual line
+   if(ppu->mode == 7) ppu_calculateMode7Starts(ppu, line);
+   layerCache[0] = layerCache[1] = layerCache[2] = layerCache[3] = -1;
+diff --color -ruN -x '*.o' -x '*.so' oracle/lakesnes/snes.c ../ff6/nucleo/lakesnes/snes.c
+--- oracle/lakesnes/snes.c	2026-12-24 05:45:03.423871052 -0300
++++ ../ff6/nucleo/lakesnes/snes.c	2026-12-23 10:45:02.811017970 -0300
+@@ -114,7 +114,6 @@
+   input_handleState(snes->input1, sh);
+   input_handleState(snes->input2, sh);
+   cart_handleState(snes->cart, sh);
+-  if(!sh->saving) build_accesstime(snes, true); /* PATCH Magitek (PATCHES.md #2): a tabela depende de fastMem, que acabou de mudar */
+ }
+ 
+ void snes_runFrame(Snes* snes) {
+--- bancada/bench_ff6.c	2026-12-23 10:44:29.762699242 -0300
++++ ../ff6/nucleo/bench_ff6.c	2026-12-23 10:45:02.823390601 -0300
+@@ -71,3 +71,9 @@
+   free(data);
+   return ok;
+ }
++
++#include "cpu.h"
++extern int g_skip_render;
++void bench_skip(int v){g_skip_render=v;}
++void bench_run_n(uint32_t mask,int n){bench_set_buttons(mask);for(int i=0;i<n;i++)snes_runFrame(g);}
++uint32_t bench_pc(void){return ((uint32_t)g->cpu->k<<16)|g->cpu->pc;}

@@ -1,0 +1,39 @@
+THE MAGITEK PROJECT @VERSAO@ (@SISTEMA@)
+Final Fantasy VI com menu inicial, mods e a interface Esper Glass.
+
+O JOGO NÃO VEM AQUI
+Este programa precisa da sua cópia do jogo: a ROM de Final Fantasy III,
+Super Nintendo, versão USA 1.0 (arquivo .sfc de 3 MB, CRC32 A27F1C7A).
+
+COMO ABRIR
+@ABRIR@
+
+TECLAS
+Setas          andar e escolher
+X / Z          confirmar / voltar
+S              abrir e fechar o menu
+A, Q, W        Y, L e R do Super Nintendo
+Enter          pausa e pontos guardados (Start)
+Shift          Select
+Tab            acelerar
+F1             menu inicial
+F2, F3         filtro de imagem, cores
+F5, F9         guardar no ponto 1, voltar a ele
+F10            trocar entre a interface nova e a original
+F11            tela cheia
+Ctrl+Q         sair
+Controles funcionam pela posição dos botões, como no Super Nintendo.
+
+ONDE FICAM SEUS SAVES
+@DADOS@
+O programa não envia nada para a internet. Ele guarda nessa pasta os botões
+apertados em cada partida; dá para desligar em Ajustes, "Gravar partidas".
+
+MODS
+Vêm cinco, em "mods". Outros pacotes .magimod: arraste para a janela.
+Como fazer um: docs/MODS.md no endereço abaixo.
+
+Código, avisos e versões novas:
+https://github.com/Primor-Labs-Admin/Projeto_Magitek
+Projeto independente, sem ligação com a Square Enix, dona de Final Fantasy VI.
+Licenças: pasta "licencas".

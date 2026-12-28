@@ -1,6 +1,18 @@
 # Projeto Magitek
 
-**Status / Estado: MGAS-INT-02 — experimental, not playable / experimental, não jogável.**
+**The Magitek Project**: Final Fantasy VI com menu inicial, mods e uma interface nova, para Windows e Linux.
+
+### [Baixar a versão mais nova](https://github.com/Primor-Labs-Admin/Projeto_Magitek/releases/latest)
+
+O jogo não vem aqui: o programa usa a ROM do próprio jogador (Final Fantasy III, Super Nintendo, USA 1.0). Como usar, teclas e detalhes: [jogo/README.md](jogo/README.md). Mods: [docs/MODS.md](docs/MODS.md).
+
+*Final Fantasy VI with a start menu, mods and a new interface, for Windows and Linux. The game is not included: bring your own ROM (Final Fantasy III, SNES, USA 1.0). The program's text is in Brazilian Portuguese.*
+
+O repositório tem dois trabalhos: o programa acima (`jogo/`), que roda o jogo original num emulador, e a reescrita do jogo em C (`native/`), ainda incompleta e descrita abaixo. Andamento: [docs/descompilacao](docs/descompilacao).
+
+---
+
+**Motor nativo / Native engine — MGAS-INT-02: experimental, não jogável / not playable.**
 
 ## Português
 Motor nativo independente em desenvolvimento para Final Fantasy VI (Final Fantasy III, SNES USA 1.0). O objetivo é executar lógica reconstruída em C99 e utilizar recursos importados localmente da cópia legítima do jogador, sem exigir a ROM durante a execução final. Essa independência ainda não foi atingida para o jogo completo.

@@ -1,0 +1,52 @@
+def foge_(lim=5000):
+    f0=E.frames
+    while inbattle() and E.frames-f0<lim: E.run('L+R',30)
+    if inbattle(): q_(S.G['bfight'],30000)
+    E.run(0,60)
+    if not idle() and mode(4)!='mundo': q_(segue,3000)
+    refresh()
+    if any(hp(c)[0]<.5*hp(c)[1] for c in ORDER): q_(cuida,.8)
+def volta_gau(a,b,seg=300):
+    """vence lutas no Veldt ate o Gau voltar"""
+    t0=_time.time()
+    while 11 not in ORDER and _time.time()-t0<seg:
+        st=foto_estado()
+        if not ate_luta(a,b): return False
+        if 'Intangir' in mons() or 'Cactrot' in mons(): foge_(); continue
+        q_(S.G['bfight'],30000); E.run(0,60); q_(segue,3000) if not idle() and mode(4)!='mundo' else 0; refresh()
+        if not any(hp(c)[0] for c in ORDER) or mapid()>1: volta_estado(st); E.run(0,31); refresh(); continue
+        q_(cuida,.8)
+    return 11 in ORDER
+def veldt_alvo(base,k,ab,fora_,nome,seg=500):
+    """vai de 'base' ate aprender o rage k. ab=(a,b) casas no Veldt; fora_=(pouso,a,b) terreno com encontro fora do Veldt"""
+    t0=_time.time(); S.abre(base); refresh(); q_(cuida,.9); q_(descansa); refresh()
+    if 11 not in ORDER: print('sem o Gau; traz de volta',volta_gau(*ab),salva(nome+'g'),flush=True)
+    F={f for f in range(512) if E.r8(0x1DDD+f//8)>>(f&7)&1 and k in forma_mons(f)}
+    P=plano_veldt(F,30,160); print('formacoes',F,'planos',P,flush=True)
+    if not P: return 'sem plano'
+    n=P[0][1]
+    if n:
+        print(embarca(),pousa(*fora_[0]),wpos(),flush=True); E.run(0,60); refresh(); a5=E.r8(0x1FA5); i=0
+        while i<n:
+            if not ate_luta(*fora_[1:]): return 'sem luta fora',wpos()
+            i+=1; print('fora',i,E.r16(0x11E0),mons(),flush=True); foge_()
+            if E.r8(0x1FA5)!=a5: return 'era Veldt'
+        print(embarca(),pousa(*ab[0]),wpos(),salva(nome+'f'),flush=True); E.run(0,60); refresh(); q_(cuida,.9)
+        if wpos() not in ab: q_(mundo,*ab[0])
+    while _time.time()-t0<seg:
+        P=plano_veldt(F,0,160); st=foto_estado(); prox=veldt_seq(0,1)[0]
+        if not ate_luta(*ab): return 'sem luta'
+        f=E.r16(0x11E0)
+        if f!=prox: print('  esperava',prox,'veio',f,P)
+        if f in F and 11 in [E.r8(0x3ED8+2*i) for i in range(4)]:
+            ORDER[:]=[E.r8(0x3ED8+2*i) for i in range(4)]; s=var_menu(11,6000); print('ALVO',f,mons(),s,flush=True)
+            if s is not None and sel(s,1):
+                E.press('A',4,20); E.press('A',4,20)
+                for i in range(200):
+                    if not inbattle(): break
+                    E.run(0,20)
+            E.run(0,60); q_(segue,3000) if not idle() and mode(4)!='mundo' else 0; refresh(); print(salva(nome+'l'),ORDER,flush=True)
+            r=volta_gau(ab[0],ab[1]); refresh(); print('Gau voltou',r,k in rages(),salva(nome),flush=True); return r and k in rages()
+        foge_()
+        if mapid()>1 or not any(hp(c)[0] for c in ORDER): volta_estado(st); E.run(0,23); refresh(); print('  derrota desfeita',f,flush=True)
+    return 'tempo',plano_veldt(F,0,160)
