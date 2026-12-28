@@ -1,6 +1,7 @@
 /* Desenho da interface: texto, vidro fosco, molduras e icones. Unidades: a tela tem sempre 720 de altura. */
 #ifndef JOGO_TELA_H
 #define JOGO_TELA_H
+#include "largo.h"
 #include <SDL.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -63,7 +64,7 @@ void moldura(float x, float y, float l, float a, float opaco);
 
 /* mundo: recebe a imagem do jogo e desenha */
 void mundo_desloca(float dx);                 /* o jogo fora do meio da tela; vale ate mudar */
-void mundo_atualiza(const uint32_t* argb);
+void mundo_atualiza(const Quadro* q);        /* com lados, a imagem vai ate onde eles alcancam */
 void mundo_desenha(float desfoque, bool inteiro); /* desfoque 0 = jogo normal, 1 = fundo de menu; inteiro = sem cortar os lados */
 void imagem_original(const uint32_t* argb, float x, float y, float l, float a, float opaco);
 /* batalha: a arena inteira, com a paisagem continuada ate as bordas da tela */

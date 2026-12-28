@@ -113,10 +113,11 @@ static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
   { "Ajustes", "Interface, tela e gravações." },
   { "Sair", "Fecha o programa." } };
-enum { A_INTERFACE, A_START, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, A_MOTOR, N_AJUSTES };
+enum { A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, A_MOTOR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
   { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
   { "Botão Start", "Pausa e pontos para o jogo e deixa guardar ou carregar em qualquer lugar. Original devolve ao Start a função de 1994. F5 e F9 valem sempre.", "Pausa e pontos", "Original" },
+  { "Tela larga", "No campo e no mapa-múndi, mostra o pedaço do mapa que fica dos lados, sem esticar a imagem. F4 troca durante o jogo.", "Sim", "Não" },
   { "Filtro de imagem", "Vale para a imagem do jogo; os textos e as molduras continuam limpos. F2 troca durante o jogo, para comparar.", NULL, NULL },
   { "Cores da imagem", "O tom da imagem do jogo, com qualquer filtro. F3 troca durante o jogo.", NULL, NULL },
   { "Fundo do menu inicial", "A pintura da neve ou a cena de abertura do jogo, ao vivo da sua ROM.", "Pintura", "Cena do jogo" },
@@ -200,7 +201,7 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   if (d) anda(&sel_ajuste, d, N_VISIVEIS);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
-    static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_START, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
+    static const Acao muda[N_AJUSTES] = { I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR, I_MOTOR };
     if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
     if (lado < 0 && sel_ajuste == A_FILTRO) return I_FILTRO_ANTES;
     if (lado < 0 && sel_ajuste == A_CORES) return I_CORES_ANTES;
@@ -343,14 +344,14 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->moderna, s->start, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
+  const bool liga[N_AJUSTES] = { s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar, s->motor_c };
   float y = v.y + 76;
-  for (int i = 0; i < N_VISIVEIS; i++, y += 38) {
+  for (int i = 0; i < N_VISIVEIS; i++, y += motor_c_existe ? 34 : 35) {
     bool aqui = i == sel_ajuste;
-    if (aqui) realce(v.x + 16, y, v.l - 32, 35, v.op);
-    escreve(CORPO, 22, v.x + 34, y + 3, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);
+    if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
+    escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);
     const char* qual = i == A_FILTRO ? filtro_nome[filtro_atual] : i == A_CORES ? cores_nome[cores_atual] : liga[i] ? ajuste[i].sim : ajuste[i].nao;
-    valor(v.x + v.l - 34, y + 4, qual, aqui, liga[i], v.op);
+    valor(v.x + v.l - 34, y + 3, qual, aqui, liga[i], v.op);
   }
   escreve_quebrado(CORPO, 20, v.x + 34, y + 8, v.l - 68, alfa(SUAVE, v.op), ajuste[sel_ajuste].desc);
 }
@@ -366,8 +367,9 @@ static void titulo(void) {
   escreve(CORPO, 20, cx, 14 + alt + 2, CENTRO, alfa(SUAVE, op), "Final Fantasy VI, a partir da sua ROM");
 }
 
-void inicio_desenha(const uint32_t* partida, const Situacao* s) {
+void inicio_desenha(const Quadro* partida, const Situacao* s) {
   static uint32_t noite[TELA_L * TELA_A];
+  static Quadro sozinha;
   bool pintada = !partida && s->pintura, viva = !partida && !pintada && cena && cena_fase == NEVE;
   if (!noite[0]) for (int y = 0; y < TELA_A; y++) for (int x = 0; x < TELA_L; x++) {
     int k = y * 34 / TELA_A;
@@ -377,7 +379,8 @@ void inicio_desenha(const uint32_t* partida, const Situacao* s) {
   float livre = tela_l - lateral_l();
   if (!pintada || !pintura_desenha(gaveta)) {
     mundo_desloca(!viva ? 0 : livre > 960 ? lateral_l() / 2 : (tela_l - 960) / 2);
-    mundo_atualiza(partida ? partida : viva ? img_cena : noite);
+    if (!partida) largo_estreito(&sozinha, viva ? img_cena : noite);
+    mundo_atualiza(partida ? partida : &sozinha);
     mundo_desenha(partida ? entra : 0.35f + 0.65f * gaveta, false);
     mundo_desloca(0);
   }

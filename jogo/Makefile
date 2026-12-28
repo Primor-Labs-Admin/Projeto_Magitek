@@ -8,8 +8,8 @@ SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
 LAKE = ../oracle/lakesnes
-FONTES = principal.c inicio.c mods.c menu.c conversa.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c nucleo_ppu.c
-# ppu.c entra por nucleo_ppu.c
+FONTES = principal.c inicio.c mods.c menu.c conversa.c pausa.c loja.c batalha.c batalha_leitura.c tela.c filtro.c musica.c png.c dados.c gravador.c nucleo.c nucleo_ppu.c campo_fora.c
+# ppu.c e largo.c entram por nucleo_ppu.c
 # make MOTOR_C=1: o jogo reescrito em C (native/) como opcao nos Ajustes. Fora dos pacotes para baixar, por isso com outro nome.
 PROGRAMA = build/magitek$(if $(MOTOR_C),-c)
 PROGRAMA_WIN = build/win/Magitek$(if $(MOTOR_C),-C).exe
@@ -25,8 +25,10 @@ $(PROGRAMA): $(OBJ)
 
 build/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/musica.o: arte/musica.wav
-build/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h | build
+build/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h | build
 	$(CC) -std=gnu99 $(CFLAGS) -w -I$(LAKE) -c -o $@ $<
+build/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h | build
+	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -Wno-parentheses -isystem $(LAKE) -I../native/include -c -o $@ $<
 build/%.o: %.c $(wildcard *.h) | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -isystem $(LAKE) $(SDL_CFLAGS) -c -o $@ $<
 build/codigo_da_rom.h: ../docs/descompilacao/rotinas.tsv | build
@@ -35,7 +37,7 @@ build/motor_c_ligado.o: motor_c.c motor_c.h build/codigo_da_rom.h $(wildcard ../
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -DMOTOR_C $(INC_C) -isystem $(LAKE) -c -o $@ $<
 build/magitek_%.o: ../native/src/magitek_%.c $(wildcard ../native/include/*.h) | build
 	$(CC) -std=c99 $(CFLAGS) $(AVISOS) $(INC_C) -c -o $@ $<
-build/confere_motor: ../tools/jogo/confere_motor.c build/nucleo.o build/nucleo_ppu.o $(addprefix build/lake_,$(NUCLEO:.c=.o)) $(addprefix build/,$(MOTOR) $(PARTES_C:.c=.o))
+build/confere_motor: ../tools/jogo/confere_motor.c build/nucleo.o build/nucleo_ppu.o build/campo_fora.o $(addprefix build/lake_,$(NUCLEO:.c=.o)) $(addprefix build/,$(MOTOR) $(PARTES_C:.c=.o))
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -isystem $(LAKE) -o $@ $^ -lm
 build/lake_%.o: $(LAKE)/%.c $(wildcard $(LAKE)/*.h) | build
 	$(CC) -std=gnu99 $(CFLAGS) -w -I$(LAKE) -c -o $@ $<
@@ -53,8 +55,10 @@ $(PROGRAMA_WIN): $(OBJ_WIN)
 	$(MINGW)strip $@
 build/win/tela.o: $(wildcard fontes/*.ttf arte/*.png)
 build/win/musica.o: arte/musica.wav
-build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h | build/win
+build/win/nucleo_ppu.o: nucleo_ppu.c $(wildcard $(LAKE)/*) nucleo.h largo.c largo.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) -w -I$(LAKE) -c -o $@ $<
+build/win/campo_fora.o: campo_fora.c ../native/src/magitek_c0e.c largo.h nucleo.h | build/win
+	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -Wno-parentheses -isystem $(LAKE) -I../native/include -c -o $@ $<
 build/win/%.o: %.c $(wildcard *.h windows/*.h) | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(LAKE) -isystem $(SDL_WIN)/include/SDL2 -c -o $@ $<
 build/win/escolhe.o: windows/escolhe.c windows/escolhe.h | build/win

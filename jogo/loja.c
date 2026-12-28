@@ -22,7 +22,7 @@
 
 enum { E_OPCOES = 0x25, E_COMPRA = 0x26, E_COMPRA_N = 0x27, E_PAUSA = 0x28, E_VENDA = 0x29, E_VENDA_N = 0x2a, E_VENDEU = 0x2b };
 
-static uint32_t campo[TELA_L * TELA_A];
+static Quadro campo;
 static bool tem_campo, dentro;
 static float abre, abre_n, alto;
 static int estado, antes, brilhou;          /* o ultimo estado conhecido e o que veio antes dele */
@@ -46,18 +46,18 @@ static int vestidos(int item) { /* so de quem ja entrou, como o jogo conta */
 }
 
 void loja_esquece(void) { dentro = tem_campo = false; abre = abre_n = 0; estado = antes = 0; }
-void loja_retoma(const uint32_t* fundo) { memcpy(campo, fundo, sizeof campo); tem_campo = true; }
-void loja_lembra(const uint32_t* o) {
+void loja_retoma(const uint32_t* fundo) { largo_estreito(&campo, fundo); tem_campo = true; }
+void loja_lembra(const Quadro* o) {
   if (dentro || !ram || ram[0x1500] != 0x5c || (ram[0x1503] != 0xc0 && ram[0x1503] != 0xee) || brilhou < 15) return;
-  memcpy(campo, o, sizeof campo);
+  campo = *o;
   tem_campo = true;
 }
 float loja_abertura(void) { return dentro ? 1 : 0; }
 
-const uint32_t* loja_fundo(void) {
+const Quadro* loja_fundo(void) {
   if (!dentro) return NULL;
-  if (!tem_campo) for (int i = 0; i < TELA_L * TELA_A; i++) campo[i] = 0xff141833u;
-  return campo;
+  if (!tem_campo) for (int i = 0; i < LARGO_L * TELA_A; i++) campo.px[i / LARGO_L][i % LARGO_L] = 0xff141833u;
+  return &campo;
 }
 
 static const char* recusa(int item, int preco) {

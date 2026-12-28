@@ -2,6 +2,7 @@
  * Roda a ROM do proprio jogador (Final Fantasy III, SNES USA 1.0) no LakeSnes. Nada do jogo vem neste programa. */
 #include <SDL.h>
 #include <dirent.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,7 +37,7 @@ static char recado[120];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
 static bool motor_em_c; /* so quando o programa foi montado com ele; o de fabrica e o emulador */
-static bool cheia = true, pintura = true, musica = true, start_pausa = true;
+static bool cheia = true, pintura = true, musica = true, start_pausa = true, larga = true;
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
 
@@ -145,8 +146,8 @@ static void guarda_mods(void) {
 }
 
 static void guarda_ajustes(void) {
-  char s[140];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\nmotor_c=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa, motor_em_c);
+  char s[150];
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\nlarga=%d\nmotor_c=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa, larga, motor_em_c);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -161,6 +162,7 @@ static void le_ajustes(void) {
     else if (sscanf(l, "pintura=%d", &v) == 1) pintura = v;
     else if (sscanf(l, "musica=%d", &v) == 1) musica = v;
     else if (sscanf(l, "start=%d", &v) == 1) start_pausa = v;
+    else if (sscanf(l, "larga=%d", &v) == 1) larga = v;
     else if (sscanf(l, "motor_c=%d", &v) == 1) motor_em_c = v;
     else if (sscanf(l, "filtro=%d", &v) == 1 && v >= 0 && v < N_FILTROS) filtro_atual = v;
     else if (sscanf(l, "cores=%d", &v) == 1 && v >= 0 && v < N_CORES) cores_atual = v;
@@ -242,9 +244,9 @@ static bool carrega_estado(const char* c) {
 /* a cena que o jogador ve, sem janelas onde da para tirar */
 static const uint32_t* cena_agora(void) {
   static uint32_t foto[TELA_L * TELA_A];
-  const uint32_t* f = loja_fundo();
+  const Quadro* f = loja_fundo();
   if (!f) f = menu_cenario();
-  if (f) return f;
+  if (f) { largo_centro(f, foto); return foto; }
   nucleo_imagem(jogo, foto);
   conversa_cena(foto);
   return foto;
@@ -285,7 +287,7 @@ static int start_original; /* quadros de Start a passar ao jogo */
 static SDL_Window* janela;
 
 static Situacao situacao(void) {
-  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa, .motor_c = motor_em_c };
+  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa, .larga = larga, .motor_c = motor_em_c };
 }
 
 static void vai_ao_inicio(void) {
@@ -323,6 +325,7 @@ static void faz(Acao a) {
     case I_GRAVAR: gravar = !gravar; guarda_ajustes(); return;
     case I_MOTOR: motor_em_c = !motor_em_c; guarda_ajustes(); return;
     case I_START: start_pausa = !start_pausa; guarda_ajustes(); return;
+    case I_LARGA: larga = !larga; guarda_ajustes(); return;
     case I_FUNDO: pintura = !pintura; guarda_ajustes(); return;
     case I_MUSICA: musica = !musica; guarda_ajustes(); return;
     case I_FILTRO: muda_filtro(1); return;
@@ -412,6 +415,12 @@ static uint32_t le_botoes(void) {
 /* ---- quadro ---- */
 
 static uint32_t imagem[TELA_L * TELA_A];
+static Quadro quadro;
+
+static void pede_lados(void) { /* quantas colunas a mais cabem na janela de agora */
+  int l = (int)ceilf((tela_l * LARGO_MEIO / 960 - LARGO_MEIO) / 2);
+  largo_quer = !larga || l < 0 ? 0 : l > LARGO_LADO ? LARGO_LADO : l;
+}
 
 static void um_quadro(uint32_t jogador) {
   if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
@@ -437,6 +446,7 @@ static void um_quadro(uint32_t jogador) {
   if (start_original) { start_original--; b |= B_START; }
   if (gravando) gravador_quadro(b);
   conversa_antes();
+  pede_lados();
   int brilho = nucleo_quadro(jogo, b);
   conversa_depois();
   menu_depois(brilho);
@@ -459,16 +469,17 @@ static void desenha_recado(void) {
 static void desenha_jogo(void) {
   if (no_inicio) {
     Situacao s = situacao();
-    if (jogo) nucleo_imagem(jogo, imagem);
+    if (jogo) { nucleo_imagem(jogo, imagem); largo_pega(jogo, &quadro, imagem); }
     tela_comeca();
-    inicio_desenha(jogo ? imagem : NULL, &s);
+    inicio_desenha(jogo ? &quadro : NULL, &s);
     return;
   }
   nucleo_imagem(jogo, imagem);
   conversa_cena(imagem);
-  loja_lembra(imagem);
-  const uint32_t* loja = loja_fundo();
-  const uint32_t* fundo = loja ? loja : menu_cenario();
+  largo_pega(jogo, &quadro, imagem);
+  loja_lembra(&quadro);
+  const Quadro* loja = loja_fundo();
+  const Quadro* fundo = loja ? loja : menu_cenario();
   tela_comeca();
   if (batalha_ativa()) {
     arena_atualiza();
@@ -476,7 +487,7 @@ static void desenha_jogo(void) {
     batalha_desenha(imagem);
     return;
   }
-  mundo_atualiza(fundo ? fundo : imagem);
+  mundo_atualiza(fundo ? fundo : &quadro);
   /* nas telas proprias do jogo (menu original) a mao do cursor usa a borda dos lados */
   mundo_desenha(loja ? loja_abertura() : menu_abertura(), !fundo && ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
   if (!fundo) conversa_desenha();
@@ -498,13 +509,14 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "guarda ARQUIVO.state"; "estado ARQUIVO.state"; "motor" diz quem roda o jogo; "mede"; "filtro N"; "cores N"; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "guarda ARQUIVO.state"; "estado ARQUIVO.state"; "motor" diz quem roda o jogo; "mede"; "filtro N"; "cores N"; "larga 0 ou 1"; "confere" a tela larga; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
   if (!f) { fprintf(stderr, "roteiro: %s nao abre\n", c); return 1; }
   char linha[1100];
   int erros = 0;
+  if (!no_inicio) desenha(); /* para o primeiro quadro ja conhecer a largura da janela */
   while (fgets(linha, sizeof linha, f)) {
     linha[strcspn(linha, "\n")] = 0;
     if (!linha[0] || linha[0] == '#') continue;
@@ -513,6 +525,15 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     if (!strcmp(linha, "inicio")) { if (!no_inicio) vai_ao_inicio(); continue; }
     if (sscanf(linha, "filtro %d", &filtro_atual) == 1) { filtro_atual = SDL_clamp(filtro_atual, 0, N_FILTROS - 1); continue; }
     if (sscanf(linha, "cores %d", &cores_atual) == 1) { cores_atual = SDL_clamp(cores_atual, 0, N_CORES - 1); continue; }
+    int liga_larga;
+    if (sscanf(linha, "larga %d", &liga_larga) == 1) { larga = liga_larga; continue; }
+    if (!strcmp(linha, "confere")) { /* 60 quadros com o meio refeito pela tela larga e comparado com o do emulador */
+      largo_confere = true; largo_pontos = largo_erros = 0;
+      for (int i = 0; i < 60; i++) um_quadro(0);
+      largo_confere = false;
+      printf("tela larga: %ld pontos conferidos, %ld diferentes\n", largo_pontos, largo_erros);
+      continue;
+    }
     if (!strcmp(linha, "mede")) {
       Uint64 t = SDL_GetPerformanceCounter();
       for (int i = 0; i < 120; i++) um_quadro(0);
@@ -706,6 +727,7 @@ int main(int argc, char** argv) {
           else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
           else if (k == SDLK_F2) { muda_filtro(1); snprintf(recado, sizeof recado, "Filtro de imagem: %s", filtro_nome[filtro_atual]); recado_t = 120; }
           else if (k == SDLK_F3) { muda_cores(1); snprintf(recado, sizeof recado, "Cores: %s", cores_nome[cores_atual]); recado_t = 120; }
+          else if (k == SDLK_F4) { larga = !larga; guarda_ajustes(); diz(larga ? "Tela larga" : "Tela original, 4:3"); }
           else if (k == SDLK_F5) salva_estado(0);
           else if (k == SDLK_F9) { if (pausa_tem(0)) carrega_ponto(0); else diz("O ponto 1 está vazio (F5 guarda nele)"); }
           else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
