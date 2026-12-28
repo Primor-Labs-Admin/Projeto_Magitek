@@ -1,11 +1,11 @@
-/* Roda o jogo inteiro em C (mg_game) sobre o video e o som do LakeSnes, sem o processador: o 65816 fica parado e
+/* Roda o jogo inteiro em C (mg_game) sobre o video e o som do LakeSnes, sem os processadores: o 65816 e o SPC700 ficam parados e
  * so o codigo de native/ decide o que acontece. Com `original` no lugar de `c`, roda a ROM no nucleo completo, para
  * comparar as duas telas.
  *
  *   jogo_em_c ROM c|original QUADROS PASTA [cada] [roteiro] [save]
  *
- * Compilar: make -C native; depois cc -O2 -Ioracle/lakesnes -Inative/include tools/descomp/jogo_em_c.c oracle/lakesnes/*.c
- * native/src/magitek_{c0,c1,c2,c3,ee}*.c native/src/magitek_{c5,e5,7e,d4,game,hw}.c -lm -o jogo_em_c (com bash)
+ * Compilar: make -C native; depois cc -O2 -Ioracle/lakesnes -Inative/include -Ijogo tools/descomp/jogo_em_c.c jogo/som_c.c oracle/lakesnes/*.c
+ * native/src/magitek_{c0,c1,c2,c3,ee}*.c native/src/magitek_{c5,e5,7e,d4,game,hw,spc}.c -lm -o jogo_em_c (com bash)
  *
  * Grava em PASTA uma imagem a cada `cada` quadros (PPM) e, no fim, a WRAM e a memoria do som. roteiro: arquivo de linhas "quadro botoes"
  * (em hexadecimal, como $4218), que valem ate a linha seguinte, ou a palavra piloto, para o jogo andar sozinho.
@@ -18,6 +18,7 @@
 #include "magitek_c5.h"
 #include "magitek_game.h"
 #include "magitek_hw.h"
+#include "som_c.h"
 
 static Snes *s; static const uint8_t *rom; static jmp_buf fim;
 static unsigned piloto, quadro, total, cada = 60, nrot; static const char *pasta;
@@ -88,6 +89,7 @@ int main(int n, char **a){
         for(; quadro < total;){ for(i = 0; i < 12; i++) snes_setButtonState(s, 1, 15 - ordem[i], botoes() >> ordem[i] & 1); snes_runFrame(s); fim_do_quadro(); }
     } else {
         mg_hw_set_hook(escreve, NULL); mg_hw_set_wait(ate_apagar, NULL); mg_hw_set_wait_line(ate_linha, NULL); mg_hw_set_wait_picture(ate_imagem, NULL); mg_hw_set_sound_reader(porta, NULL); mg_hw_set_sram(sram);
+        som_c_liga(s, true);
         if(!setjmp(fim)) mg_game(s->ram, rom);
     }
     imagem(); grava("wram.bin", s->ram, sizeof s->ram); grava("som.bin", s->apu->ram, 0x10000);

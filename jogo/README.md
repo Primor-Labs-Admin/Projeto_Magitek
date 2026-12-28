@@ -67,7 +67,7 @@ O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colu
 
 ## Motor do jogo: emulador ou C
 
-De fábrica, a ROM roda no LakeSnes. Em *Ajustes*, "Motor do jogo" (ou `--motor-c`) troca o processador emulado pelo jogo reescrito em C (`native/`); vídeo e som continuam os do LakeSnes, e a ROM do jogador continua necessária. Está em teste.
+De fábrica, a ROM roda no LakeSnes. Em *Ajustes*, "Motor do jogo" (ou `--motor-c`) troca os dois processadores emulados (o do jogo e o do som) pelo que foi reescrito em C (`native/`); o chip de vídeo e o de áudio continuam os do LakeSnes, e a ROM do jogador continua necessária. Está em teste.
 
 - Saves e pontos guardados valem nos dois motores. Um ponto feito numa luta ou num menu abre no emulador, e o C assume quando a cena volta ao mapa. Com o C, guardar ponto só no mapa ou no mapa-múndi.
 - Mods que trocam código do jogo (não dados) só funcionam no emulador; com um deles ligado, a partida usa o emulador e avisa.

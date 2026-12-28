@@ -154,11 +154,20 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 
 O jogo reescrito em C é uma opção do programa (Ajustes, "Motor do jogo", ou `--motor-c`). O padrão continua o emulador. Por decisão do autor, entra nos pacotes para baixar; o núcleo antigo de `native/`, feito com a desmontagem GPL-3.0, foi marcado e fica fora (THIRD_PARTY_NOTICES.md).
 
-- `jogo/motor_c.c` roda `mg_game` numa pilha própria que para no fim de cada quadro. Vídeo e som são os do LakeSnes.
+- `jogo/motor_c.c` roda `mg_game` numa pilha própria que para no fim de cada quadro. O vídeo e o chip de áudio são os do LakeSnes; o programa de som é o nosso (abaixo).
 - **Estados valem nos dois motores.** Parado no mapa, a pé no mapa-múndi ou na nave, tudo o que o jogo sabe está na WRAM e no vídeo (`mg_hw_resting`), e `mg_game_resume` continua dali. Um estado feito numa luta ou menu abre no emulador, e o C assume no primeiro quadro em que puder. Guardar no meio de luta, menu ou loja ainda não dá no C, e o programa avisa.
 - Mods que trocam dados valem no C. Se um mod troca código (`docs/descompilacao/rotinas.tsv`), a partida usa o emulador e o programa avisa.
 - `tools/jogo/confere_motor.c` compara a WRAM quadro a quadro. Em 226 estados, o C entrou em 215; em todos, a memória ficou igual até o original atrasar numa carga (ou até o fim, 400 quadros). Os outros 11 estados não chegam ao mapa sozinhos em 600 quadros.
 - Os mesmos botões dão cenas mais adiantadas no C depois de uma carga, porque ele não gasta tempo de processador. Por isso a gravação leva `# motor: C` e `bancada_replay.py` a recusa.
+
+### O programa de som em C (28/12/2026)
+
+`native/src/magitek_spc.c` é o programa que o original manda para o processador de som (C5:070E, 6.071 bytes): notas, volumes, efeitos, eco e a conversa com o jogo. Com o motor em C ligado, o SPC700 do LakeSnes fica parado e só o chip que faz as ondas (DSP) continua sendo dele. `jogo/som_c.c` faz a ligação.
+
+- **Para trocar músicas e efeitos:** o programa avisa cada início, fim, parada, volta, pausa e mudança de volume (`MgSpcTell`), e `mg_spc_mute` cala a música sem parar a contagem, para o jogo continuar esperando os pontos certos dela. A troca por arquivos próprios ainda não existe; estes são os lugares onde ela entra.
+- A memória do som tem a mesma arrumação do original, então os estados continuam valendo nos dois motores.
+- `tools/descomp/confere_som.c` (`toca` e `sorteia`) compara memória, escritas no chip e respostas com o programa da ROM, volta por volta: mais de 10 milhões iguais, com todas as músicas, músicas inventadas e pedidos ao acaso. Ficaram sem exercício só o desligamento (FF/F0), o modo que joga fora um envio e um comando que o jogo não alcança. `tests/test_som_em_c.py` repete uma parte e tem controle negativo.
+- O original perde um tique do relógio quando um passo demora demais (uns 1,4% deles). O C gasta um tempo calculado por tipo de trabalho para acompanhar; sem isso a música corria 0,6% mais depressa. O tempo é aproximado (erro médio de 54 em 1.625 ciclos), então a onda do áudio não sai idêntica: em geral uns 0,6 ms adiantada, e às vezes uma nota cai um passo (5 ms) ou mais fora.
 
 ## O jogo ligado (28/12/2026)
 `native/src/magitek_game.c`: `mg_game(w, rom)` e o jogo inteiro, desde ligar o console, com campo, batalha, menus, mapa-mundi, titulo e final chamados uns pelos outros (`mg_game_link`). O programa que usa a biblioteca fornece o video, o som, o controle e as esperas por `magitek_hw.h` (quadro: `mg_hw_set_wait`; linha: `mg_hw_set_wait_line`; imagem comecada: `mg_hw_set_wait_picture`; som: `mg_hw_set_sound_reader`).

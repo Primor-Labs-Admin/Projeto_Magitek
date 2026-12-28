@@ -6,6 +6,7 @@
 #include "magitek_c5.h"
 #include "magitek_game.h"
 #include "magitek_hw.h"
+#include "som_c.h"
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -84,13 +85,14 @@ static void comeca(unsigned onde) {
   mg_hw_set_hook(escreve, NULL); mg_hw_set_wait(ate_apagar, NULL); mg_hw_set_wait_line(ate_linha, NULL);
   mg_hw_set_wait_picture(ate_imagem, NULL); mg_hw_set_sound_reader(porta, NULL); mg_hw_set_sram(snes->cart->ram);
   no_fim = false;
+  som_c_liga(snes, onde == MG_HW_REST_NONE);
   cria_pilha();
   ativo = true;
 }
 
 void motor_c_liga(Snes* s, const uint8_t* rom) { snes = s; dados = rom; mg_hw_set_interrupts(0); mg_hw_wram_seek(0); comeca(MG_HW_REST_NONE); }
-void motor_c_desliga(void) { ativo = false; snes = NULL; }
-void motor_c_espera(void) { ativo = false; }
+void motor_c_desliga(void) { ativo = false; som_c_desliga(); snes = NULL; }
+void motor_c_espera(void) { ativo = false; som_c_desliga(); }
 bool motor_c_dono(const Snes* s) { return ativo && s == snes; }
 
 void motor_c_quadro(void) {
@@ -119,7 +121,7 @@ void motor_c_confere(Snes* s) {
 bool motor_c_prepara_estado(void) {
   if (!ativo) return true;
   unsigned onde = no_fim ? mg_hw_resting() : MG_HW_REST_NONE;
-  if (onde == MG_HW_REST_NONE) return false;
+  if (onde == MG_HW_REST_NONE || !som_c_prepara_estado()) return false;
   uint8_t* p = snes->ram + 0x1500;
   Cpu* c = snes->cpu;
   c->k = (uint8_t)(espera[onde].laco >> 16); c->pc = (uint16_t)espera[onde].laco; c->sp = espera[onde].pilha;
@@ -139,5 +141,7 @@ long motor_c_troca_codigo(const uint8_t* limpa, const uint8_t* nova) {
   for (size_t i = 0; i < sizeof codigo_da_rom / sizeof *codigo_da_rom; i++)
     for (uint32_t a = codigo_da_rom[i].ini; a < codigo_da_rom[i].fim; a++)
       if (limpa[a] != nova[a] && (a < 0x31a24 || a >= 0x31a8e)) return (long)a; /* 31a24: letreiros da tela de salvar, no meio do codigo; o C os le da ROM */
+  /* o programa de som vai da ROM para o processador de som; as tabelas dele, dali em diante, o C le da memoria */
+  for (uint32_t a = 0x50710; a < 0x50710 + 0x178f - 0x200; a++) if (limpa[a] != nova[a]) return (long)a;
   return -1;
 }

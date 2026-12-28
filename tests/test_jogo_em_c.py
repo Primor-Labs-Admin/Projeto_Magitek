@@ -7,7 +7,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[1]
 ROM = os.environ.get("MAGITEK_TEST_ROM")
-MODULOS = [f"magitek_{m}.c" for m in ("c5", "e5", "7e", "d4", "game", "hw")]
+MODULOS = [f"magitek_{m}.c" for m in ("c5", "e5", "7e", "d4", "game", "hw", "spc")]
 
 pytestmark = pytest.mark.skipif(not ROM, reason="defina MAGITEK_TEST_ROM")
 
@@ -15,11 +15,11 @@ pytestmark = pytest.mark.skipif(not ROM, reason="defina MAGITEK_TEST_ROM")
 @pytest.fixture(scope="module")
 def jogo(tmp_path_factory):
     destino = tmp_path_factory.mktemp("jogo") / "jogo_em_c"
-    fontes = [RAIZ / "tools/descomp/jogo_em_c.c", *sorted((RAIZ / "oracle/lakesnes").glob("*.c"))]
+    fontes = [RAIZ / "tools/descomp/jogo_em_c.c", RAIZ / "jogo/som_c.c", *sorted((RAIZ / "oracle/lakesnes").glob("*.c"))]
     for banco in ("c0", "c1", "c2", "c3", "ee"):
         fontes += sorted((RAIZ / "native/src").glob(f"magitek_{banco}*.c"))
     fontes += [RAIZ / "native/src" / m for m in MODULOS]
-    subprocess.run(["cc", "-O1", "-w", "-I", RAIZ / "oracle/lakesnes", "-I", RAIZ / "native/include", *fontes, "-lm", "-o", destino], check=True)
+    subprocess.run(["cc", "-O1", "-w", "-I", RAIZ / "oracle/lakesnes", "-I", RAIZ / "native/include", "-I", RAIZ / "jogo", *fontes, "-lm", "-o", destino], check=True)
     return destino
 
 
