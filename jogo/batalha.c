@@ -22,6 +22,20 @@ static char comando[4][4][40];   /* nomes como o jogo os escreveu; as janelas de
 static int menu_de = -1;         /* quem abriu o menu de comandos; antes disso as janelas podem ter sobras na memoria de video */
 static void guarda_comandos(void);
 
+/* Ao fechar, o jogo desfaz o caminho: do alvo volta a lista, da lista aos comandos, um quadro em cada, e so entao some.
+ * Dentro da janela dele quase nao se ve; num painel solto, ele piscava. A janela que volta espera ficar parada para aparecer. */
+static bool voltando;
+static void acompanha_menu(void) {
+  static int m, vez, parado;
+  int novo = MENU;
+  if (VEZ != vez) voltando = false;
+  else if (novo != m && (m == M_ALVO || (novo == M_COMANDOS && menu_de >= 0))) voltando = true;
+  parado = novo == m && VEZ == vez ? parado + 1 : 1;
+  m = novo; vez = VEZ;
+  bool passagem = novo <= 0x01 || novo == 0x04 || novo == 0x0f || novo == 0x10; /* abrir e fechar: ninguem escolhe nada */
+  if (voltando && parado >= 3 && !passagem) voltando = false;
+}
+
 static int par(int a) { return ram[a] | ram[a + 1] << 8; }
 static bool membro(int i) { return ram[0x2eae + 32 * i] != 0xff && par(0x3c1c + 2 * i) > 0; }
 
@@ -33,6 +47,7 @@ void batalha_depois(Console* s) {
   nucleo_quer_arena = em_batalha;
   nucleo_sem_mao = em_batalha && MENU == M_ALVO && VEZ < 4;
   if (!ativa || VEZ != menu_de) menu_de = -1;
+  acompanha_menu();
   if (ativa) { bat_le(&s->video); guarda_comandos(); }
 }
 
@@ -431,7 +446,7 @@ static void desenha_espada(void) {
 }
 
 static void desenha_janelas(const uint32_t* original) {
-  if (menu_de < 0 || !membro(menu_de)) { entra_tipo = 0; return; }
+  if (menu_de < 0 || !membro(menu_de) || voltando) { entra_tipo = 0; return; }
   bool equipe = tem_equipe();
   switch (MENU) {
     case M_COMANDOS: case M_FILEIRA: case M_DEFENDER: desenha_comandos(); return;
