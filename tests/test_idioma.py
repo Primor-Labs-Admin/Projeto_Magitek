@@ -30,10 +30,11 @@ def le_fala(rom, i):
 
 
 def test_troca_e_confere(tmp_path):
-    r = monta(tmp_path, "[falas]\n20 Ação à toa.\n3083 Até já!\n[itens]\n0 Pão\n[lugares]\n1 Cidade\n[menus]\n337DB Equipamento\n")
+    r = monta(tmp_path, "[falas]\n20 Ação à toa.\n3083 Até já!\n[itens]\n0 Pão\n[ataques]\n50 Raio Bom\n[lugares]\n1 Cidade\n[menus]\n337DB Equipamento\n")
     assert r.returncode == 0, r.stdout + r.stderr
     rom, limpa = (tmp_path / "rom").read_bytes(), Path(ROM).read_bytes()[-3145728:]
     assert rom[0x12B300] == limpa[0x12B300] and rom[0x12B301:0x12B30D] == bytes([0x8F, 0xC9, 0xA8]) + b"\xff" * 9
+    assert rom[0x26F7B9 + 500:0x26F7B9 + 510] == bytes([0x91, 0x9A, 0xA2, 0xA8, 0xFE, 0x81, 0xA8, 0xA6, 0xFF, 0xFF])     # FF no meio cortaria o nome no aviso da luta
     assert le_fala(rom, 20) == [0x20, 0x68, 0x69, 0x48, 0x7F, 0x7E, 0x7F, 0x4D, 0x48, 0x3A, 0x65]
     assert le_fala(rom, 3083)[:7] == [0x20, 0x4D, 0x71, 0x7F, 0x43, 0x70, 0x5E]
     assert le_fala(rom, 100) == le_fala(limpa, 100)
