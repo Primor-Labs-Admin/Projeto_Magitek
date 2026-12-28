@@ -191,7 +191,7 @@ static void acha_raios(Efeito* f, const uint32_t* cheios, int dx, int dy) {
     int n = 0;
     for (uint32_t b = m; b; b &= b - 1) n++;
     fim = y + 1;
-    if (!borda || n < 10 || n > 29 || (y > 0 && cheios[y - 1] & m)) continue;
+    if (!borda || n < 7 || n > 29 || (y > 0 && cheios[y - 1] & m)) continue;
     const uint32_t ponta = 1u << (borda < 0 ? n - 1 : 32 - n);
     while (fim < FILEIRAS && cheios[fim] & ponta && !(cheios[fim] & ~m)) fim++;
     if (cheios[fim - 1] != m || fim - y < 2 || fim - y > MAIS_ALTO || (fim < FILEIRAS && cheios[fim] & m)) continue;
@@ -257,8 +257,9 @@ static void move_recorte(int k, int linha, int* e, int* d) {
   float meio = (c.e + c.d) / 2.0f, t = (c.d - c.e) / 240.0f, sobra = (TELA_L + 2 * nucleo_margem) / 240.0f - 1;
   if (t > 1) t = 1;
   float novo = meio + anda_caixa(c) * (1 - t) + (meio - TELA_L / 2) * sobra * t, escala = 1 + sobra * t;
-  *e = (int)floorf(novo + (*e - meio) * escala + 0.5f);
-  *d = (int)floorf(novo + (*d - meio) * escala + 0.5f);
+  /* o lado que encosta na borda velha vai ate a nova */
+  *e = *e <= 8 ? -9999 : (int)floorf(novo + (*e - meio) * escala + 0.5f);
+  *d = *d >= 0xf7 ? 9999 : (int)floorf(novo + (*d - meio) * escala + 0.5f);
 }
 
 /* Dos lados, o que esta a vista no meio; num mapa de 512 colunas, o resto costuma estar vazio. */
@@ -267,6 +268,20 @@ static void espelha(Faixa* t) {
     t->cor[BEIRA - 1 - k] = t->cor[BEIRA + k]; t->prio[BEIRA - 1 - k] = t->prio[BEIRA + k];
     t->cor[BEIRA + TELA_L + k] = t->cor[BEIRA + TELA_L - 1 - k]; t->prio[BEIRA + TELA_L + k] = t->prio[BEIRA + TELA_L - 1 - k];
   }
+}
+
+/* O mesmo para uma magia que cobre a tela. A que ondula (Bio Blast) deixa ate 16 colunas vazias na borda velha, e o espelho
+ * as dobraria em buracos: numa linha cheia no resto, ele comeca depois delas. */
+static void espelha_magia(Faixa* t) {
+  enum { FALHA = 16 };
+  int e = BEIRA, d = BEIRA + TELA_L - 1;
+  while (e < BEIRA + FALHA && !t->cor[e]) e++;
+  while (d >= BEIRA + TELA_L - FALHA && !t->cor[d]) d--;
+  bool cheia = true;
+  for (int k = e; k <= d && cheia; k++) cheia = t->cor[k] != 0;
+  if (!cheia || (e == BEIRA && d == BEIRA + TELA_L - 1)) { espelha(t); return; }
+  for (int k = e - 1, de = e; k >= 0; k--, de++) { t->cor[k] = t->cor[de]; t->prio[k] = t->prio[de]; }
+  for (int k = d + 1, de = d; k < COMP_L; k++, de--) { t->cor[k] = t->cor[de]; t->prio[k] = t->prio[de]; }
 }
 
 /* Uma linha da arena com COMP_L colunas. O cenario continua no espelho; uma magia que cobre a tela cobre tambem os lados. */
@@ -289,7 +304,8 @@ static void luta_linha(Video* v, int linha, Aviso a, uint32_t* s) {
     int d = i == 1 ? 0 : raio ? efeito[i].raio[fila].desvio : efeito[i].desvio;
     video_fundo(v, i, linha, -BEIRA - d, COMP_L, b->h, b->v, NULL, NULL, &f[i]);
     if (raio) estica_raio(&f[i], raio, efeito[i].raio[fila].ponta, d);
-    else if (i == 1 || (efeito[i].cheia && (b->grande || b->largo))) espelha(&f[i]);
+    else if (i == 1) espelha(&f[i]);
+    else if (efeito[i].cheia && (b->grande || b->largo)) espelha_magia(&f[i]);
     else if (!efeito[i].cheia) for (int k = 0; k < COMP_L; k++) if (k < BEIRA + d + efeito[i].de || k >= BEIRA + d + efeito[i].de + TELA_L) f[i].cor[k] = 0;
   }
   memset(f[4].cor, 0, sizeof f[4].cor);
