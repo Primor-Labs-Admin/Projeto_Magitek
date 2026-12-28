@@ -39,6 +39,7 @@ typedef struct {
     uint8_t wait, after, kind, last, count, heard_song, heard_effects;
     uint16_t at;
     unsigned spent;
+    uint32_t taken;                      /* quantas vezes ja leu e atendeu o que o jogo pos nas portas */
 } MgSpc;
 
 /* Console recem-ligado: espera o jogo enviar o programa e as tabelas. */

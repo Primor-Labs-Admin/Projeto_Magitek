@@ -48,6 +48,7 @@ struct Console {
   void (*desenha)(Console* c, int linha);
   /* o programa de som: faz um pouco e diz quantos ciclos levou */
   unsigned (*programa_som)(void* quem); void* quem_som;
+  void (*ouve_porta)(void* quem, unsigned qual, uint8_t v); void* quem_porta; /* o que o jogo pede ao som, para quem quer saber */
 };
 
 Console* console_cria(const uint8_t* rom, size_t n);

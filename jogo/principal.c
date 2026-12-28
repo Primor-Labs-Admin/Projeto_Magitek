@@ -22,6 +22,7 @@
 #include "ritmo.h"
 #include "sistema.h"
 #include "sons.h"
+#include "linha.h"
 #include "tela.h"
 #ifdef _WIN32
 #include "windows/escolhe.h"
@@ -227,6 +228,7 @@ static bool liga(void) {
   if (!nova) return false;
   inicio_fecha();
   sons_liga(NULL);
+  linha_liga(NULL);
   nucleo_solta(cenario);
   nucleo_solta(jogo);
   cenario = jogo = NULL;
@@ -248,6 +250,7 @@ static bool liga(void) {
   ram = jogo->ram;
   menu_inicia(jogo, cenario);
   sons_liga(jogo);
+  linha_liga(jogo);
   conversa_esquece();
   loja_esquece();
   gravando = gravar;
@@ -649,7 +652,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       long quadros = strtol(linha + 5, &q, 10);
       FILE* o = *q == ' ' ? fopen(q + 1, "wb") : NULL;
       int16_t a[800 * 2];
-      for (long i = 0; o && i < quadros; i++) { um_quadro(0); chip_entrega(&jogo->som, a, 800); sons_mistura(a, 800, TAXA); fwrite(a, sizeof a, 1, o); }
+      for (long i = 0; o && i < quadros; i++) { um_quadro(0); chip_entrega(&jogo->som, a, 800); sons_mistura(a, 800, TAXA); sons_quadro(); fwrite(a, sizeof a, 1, o); }
       if (o) fclose(o); else erros++;
       continue;
     }
@@ -795,7 +798,7 @@ int main(int argc, char** argv) {
   else {
     SDL_AudioSpec quero = { .freq = TAXA, .format = AUDIO_S16SYS, .channels = 2, .samples = 512 };
     SDL_AudioDeviceID som = SDL_OpenAudioDevice(NULL, 0, &quero, NULL, 0);
-    if (som) SDL_PauseAudioDevice(som, 0); else fprintf(stderr, "sem som: %s\n", SDL_GetError());
+    if (som) { SDL_PauseAudioDevice(som, 0); linha_abre(som); } else fprintf(stderr, "sem som: %s\n", SDL_GetError());
     SDL_ShowCursor(cheia ? SDL_DISABLE : SDL_ENABLE);
     for (int i = 0; i < SDL_NumJoysticks() && !controle; i++) if (SDL_IsGameController(i)) controle = SDL_GameControllerOpen(i);
     double freq = (double)SDL_GetPerformanceFrequency(), devido = 0;
@@ -851,29 +854,29 @@ int main(int argc, char** argv) {
       for (int i = 0; i < n && !sair; i++) {
         bool era = no_inicio;
         um_quadro(b);
-        if (som && era != no_inicio) { SDL_ClearQueuedAudio(som); ritmo.parou = 1; }
+        sons_quadro();
+        if (era != no_inicio && som) { SDL_ClearQueuedAudio(som); ritmo.parou = 1; }
+        if (!no_inicio) continue; /* o som da partida e da linha; o do menu inicial sai daqui */
         /* o tamanho de cada bloco compensa a diferenca entre os relogios do som e do video */
         int fila = som ? (int)(SDL_GetQueuedAudioSize(som) / 4) : 0;
         int16_t a[1024 * 2];
         static const int16_t silencio[SOM_MAIOR * 2];
         Situacao s = situacao();
-        bool toca = no_inicio || (!pausa_aberta() && jogo);
-        if (!toca) { ritmo.parou = 1; continue; }
         int calado, quer = ritmo_som(&ritmo, fila, n - 1 - i, &calado);
-        bool soa = no_inicio ? inicio_som(a, quer, TAXA, &s) : true;
-        if (!no_inicio) { chip_entrega(&jogo->som, a, quer); sons_mistura(a, quer, TAXA); }
-        if (!soa) { ritmo.parou = 1; continue; }
-        if (!som || fila >= 2 * SOM_MAIOR) continue; /* so com Tab, que faz som demais */
+        if (!inicio_som(a, quer, TAXA, &s)) { ritmo.parou = 1; continue; }
+        if (!som) continue;
         SDL_QueueAudio(som, silencio, (Uint32)calado * 4);
         SDL_QueueAudio(som, a, (Uint32)quer * 4);
       }
       for (int i = n; !no_inicio && i < menu_pressa() * n; i++) um_quadro(b); /* a transferencia de conjunto passa por varias telas */
+      linha_quadro(jogo && !no_inicio && !pausa_aberta(), n);
       Uint64 meio = SDL_GetPerformanceCounter();
       desenha();
-      soma_custo(meio - agora, SDL_GetPerformanceCounter() - meio, n, ritmo.secou);
+      soma_custo(meio - agora, SDL_GetPerformanceCounter() - meio, n, ritmo.secou + linha_faltas());
       SDL_RenderPresent(r);
       if (no_inicio && !pintura) inicio_adianta(10);
     }
+    linha_fecha();
     if (som) SDL_CloseAudioDevice(som);
   }
   if (jogo) {

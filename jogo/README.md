@@ -62,6 +62,8 @@ Na pasta de dados há uma pasta `sons`. Um arquivo `.mp3`, `.ogg` ou `.wav` post
 
 `sons.c` recebe os avisos do programa de som em C, cala só as vozes trocadas e soma o arquivo ao resto. O jogo continua contando o tempo pela música original, então as cenas não mudam. A música do mapa volta de onde parou depois da luta, como no original.
 
+Quem se ouve é uma cópia do programa de som e do chip, que anda num núcleo só dela (`linha.c`). O jogo continua com o som dele, calado, porque os pontos guardados dependem de ele ser exato, e passa à cópia cada pedido com a hora em que foi feito (`espelho.c`). Se o jogo parar por um instante, a cópia segue tocando por até meio segundo; os pedidos atrasados entram assim que chegam, na mesma ordem. `make build/confere_espelho` compara as duas, amostra por amostra, e depois faz o jogo parar a toda hora.
+
 ## Tela larga
 
 O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colunas em vez de 240, e em 21:9, 420. Vem ligada; F4 ou *Ajustes* desliga. A largura segue a da janela.
@@ -147,6 +149,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `motor_c.c` | roda o jogo em C quadro a quadro; pontos guardados |
 | `som_c.c` | liga o programa de som em C ao chip de áudio |
 | `sons.c` | músicas e efeitos do jogador, no lugar dos do jogo |
+| `espelho.c`, `linha.c` | a cópia do som que anda em outro núcleo do processador, e a que se ouve |
 | `video.c` | registradores do vídeo e o desenho das linhas |
 | `chip_som.c` | o chip que faz as ondas do som |
 | `console.c` | memórias, cópias em bloco, relógio da tela, arquivo de estado |

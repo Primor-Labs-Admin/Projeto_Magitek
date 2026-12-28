@@ -16,4 +16,9 @@ bool som_c_parado(const Console* s);
 MgSpc* som_c(const Console* s);
 /* Quem recebe os avisos de musica e efeito (magitek_spc.h) desta copia. Vale ate som_c_desliga. */
 void som_c_ouve(const Console* s, MgSpcTell tell, void* user);
+/* Copia do programa e do chip de um console, que anda por conta propria. */
+typedef struct { ChipSom chip; MgSpc p; unsigned ocupado; } SomCopia;
+bool som_c_copia(const Console* s, SomCopia* c);
+void som_copia_ajeita(SomCopia* c); /* depois de mudar a copia de lugar na memoria */
+void som_copia_anda(SomCopia* c);   /* um passo, do mesmo tamanho que no console: os mesmos pedidos dao o mesmo som */
 #endif

@@ -20,7 +20,11 @@ static void anda_som(Console* c) {
 /* registradores de $2100 a $21FF, que as copias tambem alcancam */
 static void escreve_b(Console* c, uint8_t reg, uint8_t v) {
   if (reg < 0x40) video_escreve(&c->video, reg, v, c->linha, c->apagando);
-  else if (reg < 0x80) { anda_som(c); c->som.entra[reg & 3] = v; }
+  else if (reg < 0x80) {
+    anda_som(c);
+    c->som.entra[reg & 3] = v;
+    if (c->ouve_porta) c->ouve_porta(c->quem_porta, reg & 3, v);
+  }
   else if (reg == 0x80) { c->ram[c->ram_em] = v; c->ram_em = (c->ram_em + 1) & 0x1ffff; }
   else if (reg == 0x81) c->ram_em = (c->ram_em & 0x1ff00) | v;
   else if (reg == 0x82) c->ram_em = (c->ram_em & 0x100ff) | (uint32_t)v << 8;
