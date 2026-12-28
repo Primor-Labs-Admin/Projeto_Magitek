@@ -30,8 +30,8 @@ import rotinas_telas
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xC50000, 0xC506B9), (0xD4CA00, 0xD4CF5B), (0xE5F400, 0xE5FE16), (0xEE0000, 0xEEB200))  # codigo que ja tem versao em C, em parte
-PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xC5: "mg_c5_", 0xD4: "mg_d4_", 0xE5: "mg_e5_", 0xEE: "mg_ee_"}
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC2686C), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xC50000, 0xC506B9), (0xD4CA00, 0xD4CF5B), (0xE5F400, 0xE5FE16), (0xEE0000, 0xEEB200), (0xF05000, 0xF07C63))  # codigo que ja tem versao em C, em parte
+PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xC5: "mg_c5_", 0xD4: "mg_d4_", 0xE5: "mg_e5_", 0xEE: "mg_ee_", 0xF0: "mg_7e_"}
 def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF or end in (0xC26411, 0xC26828)                    # desenho da batalha guardado no banco C2
 
 
@@ -1362,7 +1362,9 @@ class Conferidor:
         self.c.mg_hw_wram_tell.restype = C.c_uint32
         self.r = random.Random(semente)
         self.uso = {int(l["endereco"], 16): int(l["tamanho_bytes"]) for l in
-                    csv.DictReader(open(RAIZ / "docs/descompilacao/rotinas.tsv"), delimiter="\t")}
+                    [*csv.DictReader(open(RAIZ / "docs/descompilacao/rotinas.tsv"), delimiter="\t"), *csv.DictReader(open(RAIZ / "docs/descompilacao/modulo.tsv"), delimiter="\t")]}
+        w = (B * WRAM)(); self.c.mg_c1_extra_load(w, rom)            # o programa compactado, como um banco F0 depois da ROM
+        self.rom = rom + bytes(0x5000) + bytes(w[0x5000:0x7C63]) + bytes(0x10000 - 0x7C63)
         self.blocos, self.donos = {}, {}
         self.fundo = self.r.randbytes(WRAM * 4)
         self.borda = bytes(self.r.choice(BORDA) for _ in range(0x10000))
@@ -1486,7 +1488,9 @@ def instrucoes(rom, ini, fim, larg, cover, paradas=()):
     while fila:
         o, m, x, pilha = fila.pop()
         while ini <= o < fim and o not in visto and (o == ini or o not in paradas):
-            op = rom[o]; n = tamanho(op, m, x); viu = bool(cover[o])
+            viu = bool(cover[o])
+            if viu and o >= 0x300000: m, x = bool(cover[o] & 2), bool(cover[o] & 4)
+            op = rom[o]; n = tamanho(op, m, x)
             visto[o] = (n, viu)
             if op == 0x08: pilha += ((m, x),)
             if op == 0x28 and pilha: (m, x), pilha = pilha[-1], pilha[:-1]
@@ -1553,7 +1557,7 @@ def main():
         if sum(tam for tam, _m in vistas.values()) < c.uso[end]:        # a rotina atravessa outras entradas da lista
             mapa = instrucoes(c.rom, e, fim_da_faixa(e), "".join("8" if larguras[e] & b else "0" for b in (2, 4)), larguras)
             # o que falta do tamanho tem de estar em outras entradas: daqui ate a proxima, tudo visto ou inalcancavel
-            prox = min((i for i in c.uso if i > end), default=0xF00000) - 0xC00000
+            prox = min((i for i in c.uso if i > end), default=0xF07C63) - 0xC00000
             trecho = sum(tam for tam, _m in vistas.values()) + sum(o in MORTOS for o in range(e, prox))
             if not all(v for _t, v in mapa.values()) or max(trecho, sum(tam for tam, _v in mapa.values())) < min(c.uso[end], prox - e): continue
             vistas = mapa

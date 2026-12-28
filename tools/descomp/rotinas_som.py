@@ -1,4 +1,6 @@
-"""O som (banco C5) e a ultima tela (banco E5): casos sorteados e enderecos."""
+"""O som (banco C5), a ultima tela (banco E5) e as telas compactadas (7E:5000): casos sorteados e enderecos."""
+import ctypes
+
 SOM = [0xC50131, 0xC50146, 0xC50171, 0xC50180, 0xC5031C, 0xC50374, 0xC503EA, 0xC505A6, 0xC50608, 0xC5061F, 0xC50640, 0xC506A9]
 FIM = [0xE5F98E, 0xE5FA16, 0xE5FA28, 0xE5FA57, 0xE5FA6B, 0xE5FAEB, 0xE5FB6B, 0xE5FBEB, 0xE5FC6B, 0xE5FC88, 0xE5FCA5, 0xE5FCC2, 0xE5FCDF]
 
@@ -39,7 +41,17 @@ def estrelas(k):
     k.roteiro = (0x100,) * a + (0x101,) * (55 + b) + (0x102,) * (150 + c) + (2,) * 4
 
 
+def tela(k):
+    """Uma tela compactada, as vezes pulada com o botao A."""
+    r = k.r; k.lib.mg_c1_extra_load((ctypes.c_uint8 * len(k.w)).from_buffer(k.w), k.rom); k.roteiro = [0] * r.choice((r.randrange(4, 60), r.randrange(300, 900)))
+    if r.random() < .5: k.roteiro += [r.choice((0x80, 0xC0))] * 3
+    k.roteiro += [0] * 4
+
+
 def registra(K):
     K.rotina(0xC50000, "start", "wr", prep=lambda k: k.porta.__setitem__(0, 0), larg="80", db=0, vezes=4, passos=8000000, cobre={0xC50034: [(0xC50034, "80")]})
     K.rotina(0xC50004, "command", "wr", larg="80", db=0, prep=pedido, passos=8000000, cobre={e: [(e, "80")] for e in SOM})
     K.rotina(0xE5F400, "open", "wr", larg="80", db=0, prep=estrelas, vezes=6, passos=200000000, cobre={e: [(e, "80")] for e in FIM})
+    for e, c2, func in ((0xF05000, 0xC26803, "title"), (0xF05003, 0xC26800, "credits"), (0xF05006, 0xC26806, "island"), (0xF05009, 0xC26809, "ruin")):
+        K.rotina(e, func, "wr", larg="80", db=0, prep=tela, vezes=12, passos=300000000)
+        K.rotina(c2, "screen_" + func, "wr", larg="80", db=0, vezes=1, passos=300000000)

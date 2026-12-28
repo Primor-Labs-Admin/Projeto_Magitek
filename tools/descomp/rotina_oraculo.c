@@ -71,7 +71,7 @@ static void wr(void *m, uint32_t a, uint8_t v){
         }
         if(b->reg && ((o >= 0x2100 && o < 0x2144) || o == 0x4200 || o == 0x4201 || (o >= 0x4207 && o <= 0x420d) || (o >= 0x4300 && o < 0x4380))){
             if(o == 0x4200) b->ligadas = v;
-            if((o == 0x211b || o == 0x211c) && b->pc < 0xe50000 && !(b->pc >= 0xc3d263 && b->pc < 0xc3d2a0) && !(b->pc >= 0xc10c23 && b->pc < 0xc10c50)){   /* o multiplicador do video usado para contas */
+            if((o == 0x211b || o == 0x211c) && b->pc < 0xe50000 && !(b->pc >= 0xc3d263 && b->pc < 0xc3d2a0) && !(b->pc >= 0xc10c23 && b->pc < 0xc10c50) && !(b->pc >= 0x7e6acf && b->pc < 0x7e6b18)){   /* o multiplicador do video usado para contas */
                 if(o == 0x211b) b->m7a = (uint16_t)(v << 8 | b->m7ant);
                 else b->m7 = (int16_t)b->m7a * (int8_t)v;
                 b->m7ant = v;
@@ -120,7 +120,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
     cpu_runOpcode(c);              /* consome o reset */
     b.bad = 0;
     c->e = false; c->i = true; c->d = false; c->c = r->c; c->z = !(r->m8 ? r->a & 0xff : r->a); c->mf = r->m8; c->xf = r->x8;
-    c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16; c->pc = (uint16_t)pc;
+    c->a = r->a; c->x = r->x; c->y = r->y; c->dp = 0; c->db = r->db; c->k = pc >> 16 == 0xf0 ? 0x7e : pc >> 16; c->pc = (uint16_t)pc;     /* F0 = o programa aberto em 7E */
     desenho = (pc >> 16 == 0xc1 || (pc >= 0xc2a88f && pc < 0xc2de00) || (pc >= 0xc2e63d && pc < 0xc2faaf) || pc == 0xc26411 || pc == 0xc26828) ? 0x1400 : 0;      /* o desenho da batalha usa a pagina $0100; a pilha dele fica em $15xx */
     b.batalha = desenho != 0;
     c->sp = 0x01ef + desenho;
@@ -177,6 +177,10 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
             c->i = true; c->pc = 0x0ba7;
             if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
         }
+        if(r->tela && c->k == 0x7e && c->pc == 0x7206 && w[0x17]){          /* e nas telas do programa aberto em 7E:5000 */
+            interrompe(c, w, vetor(w, 0x1501));
+            if(r->nrot){ b.pad[0] = r->roteiro[quadro < r->nrot ? quadro : r->nrot - 4 + quadro % 4]; b.pad[1] = 0; quadro++; }
+        }
         if(mapa && r->tela){                                                 /* mapa-mundi: a cada quadro, a de video e depois as das linhas marcadas */
             if(parada && c->k == 0xee && c->pc == parada){
                 if(linhas && b.ligadas & 0x30){ b.linha = linhas == 2 ? 0 : 0xa0; linhas--; interrompe(c, w, vetor(w, 0x1505)); }
@@ -199,6 +203,7 @@ int rotina_run(const uint8_t *rom, uint8_t *w, uint32_t pc, Regs *r, uint8_t *co
         if(n && c->k == 0xc2 && (c->pc == 0x0019 || c->pc == 0x0081 || (c->pc == 0x0016 && (uint16_t)pc > 0x16))) break;   /* recomeco do laco, teste de fim da luta e nova formacao */
         if(r->tela && n && c->k == 0xc0 && (c->pc == 0x007f || c->pc == 0x0085 || (c->pc == 0x0179 && pc == 0xc0c62b) || c->pc == 0xff00)) break;   /* recomeco do laco do campo e religar o console */
         if(cover && c->k >= 0xc0 && c->k < 0xf0) cover[((c->k - 0xc0u) << 16) | c->pc] = (uint8_t)(1 | c->mf << 1 | c->xf << 2);   /* e a largura de A e X */
+        if(cover && c->k == 0x7e) cover[0x300000 | c->pc] = (uint8_t)(1 | c->mf << 1 | c->xf << 2);
         cpu_runOpcode(c);
         if(b.bad) break;
     }

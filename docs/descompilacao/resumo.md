@@ -6,13 +6,14 @@ Gerado por `tools/descomp/estado.py`; nao editar a mao. Cada celula: rotinas (by
 |---|---|---|---|---|
 | C0 campo | 530 (44936) | 0 (0) | 0 (0) | 13 (676) |
 | C1 graficos de batalha | 784 (61183) | 0 (0) | 0 (0) | 1 (13) |
-| C2 batalha | 604 (36457) | 0 (0) | 8 (40) | 2 (55) |
+| C2 batalha | 612 (36497) | 0 (0) | 0 (0) | 2 (55) |
 | C3 menus | 1383 (52737) | 0 (0) | 0 (0) | 3 (33) |
 | C5 som | 15 (1618) | 0 (0) | 0 (0) | 2 (8) |
 | D4 | 12 (882) | 0 (0) | 0 (0) | 0 (0) |
 | E5 | 14 (2511) | 0 (0) | 0 (0) | 1 (1) |
-| EE mapa-mundi | 271 (32229) | 0 (0) | 1 (12) | 2 (154) |
-| **Total** | 3613 (232553) | 0 (0) | 9 (52) | 24 (940) |
+| EE mapa-mundi | 272 (32241) | 0 (0) | 0 (0) | 2 (154) |
+| 7E:5000 telas compactadas | 180 (7310) | 0 (0) | 0 (0) | 1 (1) |
+| **Total** | 3802 (239915) | 0 (0) | 0 (0) | 25 (941) |
 
 conferida: ha versao em C igual a original em docs/descompilacao/conferidas.tsv, com
            todas as instrucoes exercitadas.
@@ -23,3 +24,4 @@ falta:     nenhuma das anteriores.
 
 A conferencia sorteia a memoria e compara com a rotina original no nucleo LakeSnes, sem video, som ou interrupcoes. Nao prova o jogo integrado.
 `rotinas.tsv` traz enderecos, tamanhos e uso medidos pelo mapa da ROM (branch claude/autoplay-pc, commit e3703c1).
+`modulo.tsv` traz as rotinas do programa compactado em C2:686C: F0xxxx e o endereco 7E:xxxx depois de aberto.

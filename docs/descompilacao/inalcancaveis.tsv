@@ -53,6 +53,13 @@ EE1D8D	EE1D90	depois de um teste que ali sempre da igual
 EE4566	EE4606	tabela e, depois dela, uma tarefa que nenhum codigo chama
 EE4ECC	EE4EDC	as tres poses do salto dao sempre a primeira forma
 EE74A4	EE74B0	ordens de roteiro E1 a F2: chamam com JSR uma cena que volta com RTL, o que travaria o console
+EE7579	EE7580	a cena da luz do julgamento nunca volta
 EE97E1	EE97E2	a luz so sobe nesta cena
 EE97E8	EE97EA	idem
 EE9886	EE988D	o horizonte desta cena nao sai do lugar
+F055C2	F055C8	a tela termina antes de a tarefa rodar com o relogio em zero
+F05ECB	F05ED2	nenhum texto dos creditos usa a quebra curta
+F07264	F07265	interrupcao de linha, que estas telas nunca ligam
+F07506	F0750E	as telas nunca enchem as 128 tarefas; o original travaria aqui
+F07622	F0762F	nenhuma tarefa destas telas liga essa opcao de desenho
+F0767B	F07681	nenhuma tarefa destas telas liga essa opcao de desenho

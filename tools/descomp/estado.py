@@ -19,7 +19,7 @@ def tsv(nome):
 
 
 def main():
-    rot = sorted(tsv("rotinas.tsv"), key=lambda l: l["endereco"])
+    rot = sorted(tsv("rotinas.tsv") + tsv("modulo.tsv"), key=lambda l: l["endereco"])
     inicio = [int(l["endereco"], 16) for l in rot]
     conf = {l["endereco"]: l for l in tsv("conferidas.tsv") if l["instrucoes"] == l["instrucoes_exercitadas"]}
     cit = {}
@@ -40,7 +40,7 @@ def main():
             for k in (e[:2], "total"):
                 s = soma.setdefault(k, {}).setdefault(est, [0, 0]); s[0] += 1; s[1] += b
     nomes = {"C0": "C0 campo", "C1": "C1 graficos de batalha", "C2": "C2 batalha", "C3": "C3 menus", "C5": "C5 som",
-             "D4": "D4", "E5": "E5", "EE": "EE mapa-mundi", "total": "**Total**"}
+             "D4": "D4", "E5": "E5", "EE": "EE mapa-mundi", "F0": "7E:5000 telas compactadas", "total": "**Total**"}
     with open(DOC / "resumo.md", "w") as f:
         f.write("# Descompilacao: situacao das rotinas\n\nGerado por `tools/descomp/estado.py`; nao editar a mao. "
                 "Cada celula: rotinas (bytes de instrucao).\n\n| Banco | Conferidas | Parciais | Faltam | Sem uso |\n|---|---|---|---|---|\n")
@@ -48,7 +48,8 @@ def main():
             f.write(f"| {nomes[k]} | " + " | ".join("{} ({})".format(*soma[k].get(e, (0, 0))) for e in ("conferida", "parcial", "falta", "sem uso")) + " |\n")
         f.write("\n" + __doc__.split("\n\n", 1)[1].strip() + "\n\nA conferencia sorteia a memoria e compara com a rotina original "
                 "no nucleo LakeSnes, sem video, som ou interrupcoes. Nao prova o jogo integrado.\n"
-                "`rotinas.tsv` traz enderecos, tamanhos e uso medidos pelo mapa da ROM (branch claude/autoplay-pc, commit e3703c1).\n")
+                "`rotinas.tsv` traz enderecos, tamanhos e uso medidos pelo mapa da ROM (branch claude/autoplay-pc, commit e3703c1).\n"
+                "`modulo.tsv` traz as rotinas do programa compactado em C2:686C: F0xxxx e o endereco 7E:xxxx depois de aberto.\n")
     print(open(DOC / "resumo.md").read())
 
 

@@ -244,7 +244,7 @@ def registra(K):
     E(0x0018, "ship_start", chegada, **carga); E(0x0251, "walk_start", chegada, vezes=100, passos=80000000); E(0x2208, "zoom_out", chegada, vezes=20, passos=80000000)
     for end, func in ((0x94D4, "board"), (0x9543, "swing_up"), (0x9653, "swing_down"), (0x9776, "set_down"), (0x97FE, "dismount")): E(end, func, voo_claro if func == "swing_up" else voo, vezes=6, passos=400000000)
     for end, func in ((0x91D2, "leave_ship"), (0x9284, "leave_walk"), (0x931A, "leave_trench"), (0x9335, "leave_beaten")): E(end, func, saida, vezes=200, passos=400000000)
-    E(0x07C3, "scene_ending", voo, vezes=1, passos=2000000000); E(0x0B30, "scene_spin", voo, **cena); E(0x0C71, "scene_smoking", voo, **cena); E(0x0DBC, "scene_glide", voo, **cena); E(0x0EAB, "light_open", voo_claro, **{**cena, "vezes": 12}); E(0x10A4, "light_frame", raios, vezes=100, passos=80000000)
+    E(0x07C3, "scene_ending", voo, vezes=1, passos=2000000000); E(0x0B30, "scene_spin", voo, **cena); E(0x0C71, "scene_smoking", voo, **cena); E(0x0DBC, "scene_glide", voo, **cena); E(0x0EAB, "light_open", voo_claro, **{**cena, "vezes": 12}); E(0x7574, "light_open", voo_claro, **{**cena, "vezes": 4}); E(0x10A4, "light_frame", raios, vezes=100, passos=80000000)
     E(0x1186, "scene_split", voo, **cena); E(0x1378, "scene_chase", voo, **cena); E(0x8ED4, "opening", chegada, **cena)
     for n in (0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE): E(0x7084, "ship_script", cena_do_roteiro(n), vezes=1, passos=2000000000)
     E(0x0122, "ship_frame", quadro, vezes=400, passos=80000000); E(0x0395, "foot_frame", quadro_a_pe, vezes=400, passos=80000000); E(0x04FD, "trench_frame", canal, vezes=200, passos=80000000)
