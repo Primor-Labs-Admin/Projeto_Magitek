@@ -67,3 +67,19 @@ bool som_c_prepara_estado(Console* c) {
 
 MgSpc* som_c(const Console* c) { Som* s = de(c); return s ? &s->p : NULL; }
 void som_c_ouve(const Console* c, MgSpcTell tell, void* user) { Som* s = de(c); if (s) { s->ouvinte = tell; s->de_quem = user; } }
+
+/* ---- copias ---- */
+static uint8_t copia_le(void* u, uint16_t onde) { return chip_le(&((SomCopia*)u)->chip, onde); }
+static void copia_escreve(void* u, uint16_t onde, uint8_t v) { chip_escreve(&((SomCopia*)u)->chip, onde, v); }
+void som_copia_ajeita(SomCopia* c) { c->p.m = c->chip.ram; c->p.in = copia_le; c->p.out = copia_escreve; c->p.tell = NULL; c->p.user = c; }
+bool som_c_copia(const Console* de_onde, SomCopia* c) {
+  const Som* s = de(de_onde);
+  if (!s) return false;
+  c->chip = de_onde->som; c->p = s->p; c->ocupado = s->ocupado;
+  som_copia_ajeita(c);
+  return true;
+}
+void som_copia_anda(SomCopia* c) {
+  if (c->ocupado > PASSO) c->ocupado -= PASSO; else c->ocupado = mg_spc_run(&c->p);
+  chip_anda(&c->chip, PASSO);
+}

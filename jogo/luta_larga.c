@@ -12,7 +12,8 @@ int nucleo_lugar[10];
 typedef struct { bool tem; int e, d, c, b, lado; } Ente; /* figura: colunas e a d, linhas c a b; lado: -1, 0 ou 1 */
 static Ente ente[10];
 
-typedef struct { int desvio, de; bool cheia, vazia; } Efeito; /* camadas 0 e 2, das magias grandes; de: primeira das 256 colunas que valem */
+enum { FILEIRAS = (ARENA_Y + ARENA_A + 7) / 8 + 1 }; /* fileiras de blocos de 8 linhas que a arena alcanca, desde a linha 0 */
+typedef struct { int desvio, de; bool cheia, vazia; struct { int borda, ponta, desvio; } raio[FILEIRAS]; } Efeito; /* camadas 0 e 2, das magias grandes; de: primeira das 256 colunas que valem */
 static Efeito efeito[3];
 
 static int com_sinal(int v) { return (int16_t)v; }
@@ -179,22 +180,56 @@ static int fecha_volta(uint32_t tem, int resto, int linha, bool era, int antes, 
   return largo;
 }
 
+/* Um raio (os do Magitek) sai de alguem e passa da borda da tela: um bloco de fileiras cheias, sem falha, de uma borda ate a
+ * mesma coluna. O miolo pode ser oco, so com a ponta. Se algo mais encosta nele, e pedaco de um desenho maior. O raio anda
+ * com quem dispara, que esta na ponta de dentro, e continua ate a borda nova. */
+static void acha_raios(Efeito* f, const uint32_t* cheios, int dx, int dy) {
+  enum { MAIS_ALTO = 11 };
+  for (int y = 0, fim; y < FILEIRAS; y = fim) {
+    const uint32_t m = cheios[y];
+    const int borda = !(m & (m + 1)) ? -1 : !(~m & (~m + 1)) ? 1 : 0;
+    int n = 0;
+    for (uint32_t b = m; b; b &= b - 1) n++;
+    fim = y + 1;
+    if (!borda || n < 10 || n > 29 || (y > 0 && cheios[y - 1] & m)) continue;
+    const uint32_t ponta = 1u << (borda < 0 ? n - 1 : 32 - n);
+    while (fim < FILEIRAS && cheios[fim] & ponta && !(cheios[fim] & ~m)) fim++;
+    if (cheios[fim - 1] != m || fim - y < 2 || fim - y > MAIS_ALTO || (fim < FILEIRAS && cheios[fim] & m)) continue;
+    const int coluna = (borda < 0 ? n : 32 - n) * 8 + dx, desvio = anda(coluna, (y + fim) * 4 + dy);
+    for (int k = y; k < fim; k++) { f->raio[k].borda = borda; f->raio[k].ponta = coluna; f->raio[k].desvio = desvio; }
+  }
+}
+
+/* A linha de um raio: o que o mapa nao tem alem da borda velha repete o pedaco ao lado. */
+static void estica_raio(Faixa* t, int borda, int ponta, int desvio) {
+  enum { TRECHO = 32 };
+  const int velha = BEIRA + desvio + (borda < 0 ? 0 : TELA_L), dentro = BEIRA + desvio + ponta;
+  for (int k = 0; k < COMP_L; k++) if (borda < 0 ? k >= dentro : k < dentro) t->cor[k] = 0;
+  if (borda < 0) for (int k = velha - 1; k >= 0; k--) { t->cor[k] = t->cor[k + TRECHO]; t->prio[k] = t->prio[k + TRECHO]; }
+  else for (int k = velha; k < COMP_L; k++) { t->cor[k] = t->cor[k - TRECHO]; t->prio[k] = t->prio[k - TRECHO]; }
+}
+
 /* Onde esta o desenho de uma camada de magia, olhando os blocos que nao sao vazios. */
 static Efeito olha_camada(const Video* v, int i, Aviso q) {
   const Fundo* b = &v->fundo[i];
   int bits = video_bits(v, i);
   Caixa toda = { 9999, -9999, 9999, -9999 };
-  Efeito f = { 0, 0, false, true };
-  uint32_t colunas = 0;
+  Efeito f = { .vazia = true };
+  uint32_t colunas = 0, cheios[FILEIRAS] = { 0 };
   if (!((v->tela | v->outra) >> i & 1) || (bits != 2 && bits != 4)) return f;
-  for (int y = 0; y <= ARENA_A / 8; y++) for (int x = 0; x <= 32; x++) {
-    int lx = x * 8 + (b->h & ~7), ly = ARENA_Y + y * 8 + (b->v & ~7), cx = lx >> 3 & 31, cy = ly >> 3 & 31;
+  for (int y = 0; y < FILEIRAS; y++) for (int x = 0; x <= 32; x++) {
+    int lx = x * 8 + (b->h & ~7), ly = y * 8 + (b->v & ~7), cx = lx >> 3 & 31, cy = ly >> 3 & 31;
     if (q.l && (i == 2 || (cx >= q.x && cx < q.x + q.l && cy >= q.y && cy < q.y + q.a))) continue; /* a janela de aviso */
     int a = b->letras + (video_bloco(v, b, lx, ly) & 0x3ff) * 4 * bits;
     uint16_t tem = 0;
     for (int k = 0; k < 4 * bits; k++) tem |= v->vram[(a + k) & 0x7fff];
-    int px = x * 8 - (b->h & 7), py = ARENA_Y + y * 8 - (b->v & 7);
-    if (tem) { junta(&toda, (Caixa){ px, px + 8, py, py + 8 }); colunas |= 1u << (x & 31); }
+    if (tem && x < 32) cheios[y] |= 1u << x;
+    else if (tem && !(cheios[y] >> 31)) cheios[y] |= 1u << 31; /* as poucas colunas do bloco cortado na borda */
+  }
+  acha_raios(&f, cheios, -(b->h & 7), -(b->v & 7));
+  for (int y = 0; y < FILEIRAS; y++) for (int x = 0; x < 32; x++) if (!f.raio[y].borda && cheios[y] >> x & 1) {
+    int px = x * 8 - (b->h & 7), py = y * 8 - (b->v & 7);
+    junta(&toda, (Caixa){ px, px + 8, py, py + 8 }); colunas |= 1u << x;
   }
   if (toda.d < toda.e) return f;
   f.vazia = false;
@@ -250,9 +285,11 @@ static void luta_linha(Video* v, int linha, Aviso a, uint32_t* s) {
   for (int i = 0; i < 3; i++) {
     const Fundo* b = &v->fundo[i];
     if (!(usa >> i & 1) || !video_bits(v, i)) continue;
-    int d = i == 1 ? 0 : efeito[i].desvio;
+    const int fila = (linha + (b->v & 7)) >> 3, raio = i == 1 || largo_confere ? 0 : efeito[i].raio[fila].borda;
+    int d = i == 1 ? 0 : raio ? efeito[i].raio[fila].desvio : efeito[i].desvio;
     video_fundo(v, i, linha, -BEIRA - d, COMP_L, b->h, b->v, NULL, NULL, &f[i]);
-    if (i == 1 || (efeito[i].cheia && (b->grande || b->largo))) espelha(&f[i]);
+    if (raio) estica_raio(&f[i], raio, efeito[i].raio[fila].ponta, d);
+    else if (i == 1 || (efeito[i].cheia && (b->grande || b->largo))) espelha(&f[i]);
     else if (!efeito[i].cheia) for (int k = 0; k < COMP_L; k++) if (k < BEIRA + d + efeito[i].de || k >= BEIRA + d + efeito[i].de + TELA_L) f[i].cor[k] = 0;
   }
   memset(f[4].cor, 0, sizeof f[4].cor);

@@ -62,13 +62,15 @@ Na pasta de dados há uma pasta `sons`. Um arquivo `.mp3`, `.ogg` ou `.wav` post
 
 `sons.c` recebe os avisos do programa de som em C, cala só as vozes trocadas e soma o arquivo ao resto. O jogo continua contando o tempo pela música original, então as cenas não mudam. A música do mapa volta de onde parou depois da luta, como no original.
 
+Quem se ouve é uma cópia do programa de som e do chip, que anda num núcleo só dela (`linha.c`). O jogo continua com o som dele, calado, porque os pontos guardados dependem de ele ser exato, e passa à cópia cada pedido com a hora em que foi feito (`espelho.c`). Se o jogo parar por um instante, a cópia segue tocando por até meio segundo; os pedidos atrasados entram assim que chegam, na mesma ordem. `make build/confere_espelho` compara as duas, amostra por amostra, e depois faz o jogo parar a toda hora.
+
 ## Tela larga
 
 O jogo mostra mais mapa dos lados, sem esticar nem cortar: em 16:9 são 320 colunas em vez de 240, e em 21:9, 420. Vem ligada; F4 ou *Ajustes* desliga. A largura segue a da janela.
 
 - Campo: os lados saem do mapa inteiro, que o jogo mantém na memória, e as pessoas que estão ali aparecem e andam. Perto da borda do mapa a imagem para, e é o grupo que anda até a beira. Um mapa mais estreito que a janela aparece inteiro, com as sobras desfocadas. Em interiores, uma sala vizinha pode aparecer, porque o jogo guarda várias no mesmo mapa.
 - Mapa-múndi e voo: o terreno, o céu e a névoa continuam, também com o horizonte inclinado. O mapinha fica onde estava.
-- Batalha: a arena fica do tamanho do campo e ganha 32 colunas de cada lado em 16:9 (87 em 21:9). A equipe vai para um lado e os inimigos para o outro, até 64 colunas além do lugar original; quando os inimigos cercam a equipe, são eles que se abrem; quando a equipe cerca os inimigos, é ela. Golpes, magias, números, mãos e menus acompanham quem estiver perto, e as magias que tomam a tela crescem até as bordas novas. O cenário original só tem a largura da tela, então o fundo dos lados continua espelhado.
+- Batalha: a arena fica do tamanho do campo e ganha 32 colunas de cada lado em 16:9 (87 em 21:9). A equipe vai para um lado e os inimigos para o outro, até 64 colunas além do lugar original; quando os inimigos cercam a equipe, são eles que se abrem; quando a equipe cerca os inimigos, é ela. Golpes, magias, números, mãos e menus acompanham quem estiver perto, e as magias que tomam a tela crescem até as bordas novas. Os raios (Magitek e AuraBolt) saem de quem dispara e continuam até a borda nova. O cenário original só tem a largura da tela, então o fundo dos lados continua espelhado.
 - Telas próprias do jogo (título, abertura, menus originais) ficam no tamanho original.
 
 `largo.c` refaz cada linha a partir dos mesmos registradores do vídeo; no campo, o meio é sempre a imagem original. Na batalha, `luta_larga.c` redesenha a arena toda: descobre de quem é cada sprite e muda só o lugar em que ele aparece. As pessoas de fora vêm da rotina original já descompilada (`native/src/magitek_c0e.c`), rodada em uma cópia da memória com a câmera deslocada. Nada é escrito no jogo, e as gravações se repetem com a tela larga ligada ou não.
@@ -147,6 +149,7 @@ A foto e a ficha são de `pausa.c`; guardar e carregar, de `principal.c`.
 | `motor_c.c` | roda o jogo em C quadro a quadro; pontos guardados |
 | `som_c.c` | liga o programa de som em C ao chip de áudio |
 | `sons.c` | músicas e efeitos do jogador, no lugar dos do jogo |
+| `espelho.c`, `linha.c` | a cópia do som que anda em outro núcleo do processador, e a que se ouve |
 | `video.c` | registradores do vídeo e o desenho das linhas |
 | `chip_som.c` | o chip que faz as ondas do som |
 | `console.c` | memórias, cópias em bloco, relógio da tela, arquivo de estado |

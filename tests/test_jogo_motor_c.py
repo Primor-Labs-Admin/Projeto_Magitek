@@ -22,7 +22,7 @@ AVISOS = "AVISOS=-Wall -Wextra -Wno-format-truncation -Werror"
 def pronto():
     if shutil.which("pkg-config") is None or subprocess.run(["pkg-config", "--exists", "sdl2"]).returncode:
         pytest.skip("precisa da SDL2")
-    subprocess.run(["make", "-C", JOGO, "-j4", AVISOS, "all", "build/confere_motor", "build/confere_ponto"], check=True, capture_output=True, text=True)
+    subprocess.run(["make", "-C", JOGO, "-j4", AVISOS, "all", "build/confere_motor", "build/confere_ponto", "build/confere_espelho"], check=True, capture_output=True, text=True)
     return JOGO / "build"
 
 
@@ -143,3 +143,10 @@ def test_viajante(pronto, tmp_path):
     subprocess.run([sys.executable, RAIZ / "tools/autoplay/viaja.py", JOGO / "build/jogador.so", ROM, saida, "--quadros", "12000", "novo"], check=True, capture_output=True, timeout=300)
     r = json.loads(saida.read_text())
     assert "caiu" not in r and not r["presas"] and len(r["mapas"]) >= 3 and len(r["eventos"]) > 20, r
+
+
+@pytest.mark.skipif(not ROM, reason="defina MAGITEK_TEST_ROM")
+def test_som_em_outro_nucleo(pronto):
+    """A copia do som toca o mesmo que o jogo, e nao se cala quando ele para (jogo/espelho.c)."""
+    r = subprocess.run([pronto / "confere_espelho", ROM, "60"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr

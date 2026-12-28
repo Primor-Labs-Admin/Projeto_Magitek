@@ -7,12 +7,12 @@ CFLAGS ?= -O2
 SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
 AVISOS ?= -Wall -Wextra -Wno-format-truncation
-FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c placa.c filtro.c musica.c sons.c png.c dados.c gravador.c nucleo.c ritmo.c imagem.c console.c video.c chip_som.c campo_fora.c
+FONTES = principal.c inicio.c mods.c menu.c arvore.c conversa.c fala.c pausa.c loja.c batalha.c batalha_leitura.c tela.c placa.c filtro.c musica.c sons.c linha.c png.c dados.c gravador.c nucleo.c ritmo.c imagem.c console.c video.c chip_som.c campo_fora.c
 # largo.c e luta_larga.c entram por imagem.c
 # o jogo reescrito em C (native/). So estes arquivos: os antigos de native/ sao GPL-3.0 (THIRD_PARTY_NOTICES.md).
 PARTES_C = $(notdir $(wildcard $(foreach b,c0 c1 c2 c3 c5 d4 e5 ee 7e game hw spc mods,../native/src/magitek_$(b).c ../native/src/magitek_$(b)?.c)))
 INC_C = -I../native/include -Ibuild
-OBJ = $(addprefix build/,$(FONTES:.c=.o)) $(addprefix build/,motor_c.o som_c.o $(PARTES_C:.c=.o) audio.o)
+OBJ = $(addprefix build/,$(FONTES:.c=.o)) $(addprefix build/,motor_c.o som_c.o espelho.o $(PARTES_C:.c=.o) audio.o)
 
 all: build/magitek
 build/magitek: $(OBJ)
@@ -27,17 +27,19 @@ build/%.o: %.c $(wildcard *.h) | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) $(SDL_CFLAGS) -c -o $@ $<
 build/audio.o: externo/audio.c $(wildcard externo/*) | build
 	$(CC) -std=gnu99 $(CFLAGS) -w -c -o $@ $<
-build/sons.o: sons.c sons.h sons_texto.h som_c.h console.h sistema.h ../native/include/magitek_spc.h | build
+build/sons.o build/linha.o: build/%.o: %.c sons.h linha.h espelho.h sons_texto.h som_c.h console.h sistema.h ../native/include/magitek_spc.h | build
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) $(SDL_CFLAGS) $(INC_C) -c -o $@ $<
 build/codigo_da_rom.h: ../docs/descompilacao/rotinas.tsv | build
 	awk 'BEGIN { print "static const struct { uint32_t ini, fim; } codigo_da_rom[] = {" } /^[C-F]/ { print "{0x" $$1 " - 0xC00000, 0x" $$1 " - 0xC00000 + " $$2 "}," } END { print "};" }' $< > $@
-build/motor_c.o build/som_c.o: build/%.o: %.c motor_c.h som_c.h nucleo.h console.h video.h chip_som.h build/codigo_da_rom.h $(wildcard ../native/include/*.h)
+build/motor_c.o build/som_c.o build/espelho.o: build/%.o: %.c motor_c.h som_c.h espelho.h ritmo.h nucleo.h console.h video.h chip_som.h build/codigo_da_rom.h $(wildcard ../native/include/*.h)
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) $(INC_C) -c -o $@ $<
 build/magitek_%.o: ../native/src/magitek_%.c $(wildcard ../native/include/*.h) | build
 	$(CC) -std=c99 $(CFLAGS) $(AVISOS) $(INC_C) -c -o $@ $<
 JOGO_SO = $(addprefix build/,nucleo.o imagem.o console.o video.o chip_som.o campo_fora.o motor_c.o som_c.o $(PARTES_C:.c=.o))
 build/confere_ponto: ../tools/jogo/confere_ponto.c $(JOGO_SO)
 	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) -o $@ $^ -lm
+build/confere_espelho: ../tools/jogo/confere_espelho.c build/espelho.o $(JOGO_SO)
+	$(CC) -std=gnu99 $(CFLAGS) $(AVISOS) $(INC_C) -I. -o $@ $^ -lm
 build/confere_motor: ../tools/jogo/confere_motor.c $(JOGO_SO)
 build/jogo_em_c: ../tools/descomp/jogo_em_c.c $(JOGO_SO)
 build/confere_maquina: ../tools/jogo/confere_maquina.c build/video.o build/chip_som.o
@@ -59,7 +61,7 @@ build/pic/%.o: %.c build/codigo_da_rom.h $(wildcard *.h ../native/include/*.h) |
 MINGW ?= x86_64-w64-mingw32-
 VERSAO ?= 0.0.0
 virgula := ,
-OBJ_WIN = $(addprefix build/win/,$(FONTES:.c=.o) escolhe.o magitek.res audio.o) $(addprefix build/win/,motor_c.o som_c.o $(PARTES_C:.c=.o))
+OBJ_WIN = $(addprefix build/win/,$(FONTES:.c=.o) escolhe.o magitek.res audio.o) $(addprefix build/win/,motor_c.o som_c.o espelho.o $(PARTES_C:.c=.o))
 AVISOS_WIN ?= $(AVISOS)
 CFLAGS_WIN = -std=gnu99 $(CFLAGS) -D__USE_MINGW_ANSI_STDIO=1
 windows: build/win/Magitek.exe
@@ -76,13 +78,13 @@ build/win/%.o: %.c $(wildcard *.h windows/*.h) | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(SDL_WIN)/include/SDL2 -c -o $@ $<
 build/win/audio.o: externo/audio.c $(wildcard externo/*) | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) -w -c -o $@ $<
-build/win/sons.o: sons.c sons.h sons_texto.h som_c.h console.h sistema.h ../native/include/magitek_spc.h | build/win
+build/win/sons.o build/win/linha.o: build/win/%.o: %.c sons.h linha.h espelho.h sons_texto.h som_c.h console.h sistema.h ../native/include/magitek_spc.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -isystem $(SDL_WIN)/include/SDL2 $(INC_C) -c -o $@ $<
 build/win/escolhe.o: windows/escolhe.c windows/escolhe.h | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) -c -o $@ $<
 build/win/magitek.res: windows/magitek.rc windows/magitek.manifest windows/magitek.ico | build/win
 	$(MINGW)windres -Iwindows -DVERSAO_NUM=$(subst .,$(virgula),$(VERSAO)) -O coff -o $@ $<
-build/win/motor_c.o build/win/som_c.o: build/win/%.o: %.c motor_c.h som_c.h nucleo.h console.h video.h chip_som.h build/codigo_da_rom.h $(wildcard ../native/include/*.h) | build/win
+build/win/motor_c.o build/win/som_c.o build/win/espelho.o: build/win/%.o: %.c motor_c.h som_c.h espelho.h ritmo.h nucleo.h console.h video.h chip_som.h build/codigo_da_rom.h $(wildcard ../native/include/*.h) | build/win
 	$(MINGW)gcc $(CFLAGS_WIN) $(AVISOS_WIN) $(INC_C) -c -o $@ $<
 build/win/magitek_%.o: ../native/src/magitek_%.c $(wildcard ../native/include/*.h) | build/win
 	$(MINGW)gcc -std=c99 $(CFLAGS) $(AVISOS_WIN) $(INC_C) -c -o $@ $<

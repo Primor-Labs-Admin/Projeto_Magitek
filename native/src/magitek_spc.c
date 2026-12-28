@@ -897,7 +897,7 @@ static Outcome special_request(MgSpc *s, uint8_t what){
 static Outcome request(MgSpc *s, unsigned after){
     uint8_t what = in(s, PORT0);
     if(!what) return DONE;
-    SPEND(REQUEST);
+    SPEND(REQUEST); s->taken++;
     M(REQUEST + 2) = in(s, PORT2); M(REQUEST + 3) = in(s, PORT3); M(REQUEST) = what; M(REQUEST + 1) = in(s, PORT1);
     ports_clear(s); out(s, PORT0, what);
     s->after = (uint8_t)after;
@@ -1034,7 +1034,11 @@ void mg_spc_adopt(MgSpc *s){
 }
 unsigned mg_spc_run(MgSpc *s){
     s->spent = 0;
-    while(s->wait) if(!wait_step(s)){ ends_tell(s); return s->spent; }
+    while(s->wait){
+        int ports = s->wait != WAIT_ECHO_OLD && s->wait != WAIT_ECHO_NEW;
+        if(!wait_step(s)){ ends_tell(s); return s->spent; }
+        s->taken += (uint32_t)ports;
+    }
     if(request(s, AFTER_MAIN) == DONE && in(s, TICKS0)) step(s);
     ends_tell(s);
     return s->spent;

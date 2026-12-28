@@ -130,6 +130,11 @@ static Console* de_quem;
 static float vol_musica = 1, vol_efeito = 1, lado = 0.5f;
 static bool pausa;
 static int ouviu[TIPOS] = { -1, -1, -1 };
+static SDL_mutex* trava;     /* as faixas e os sons fixos sao dos dois nucleos */
+static bool acabou_faixa;    /* a mistura chegou ao fim de um arquivo: o som do jogo pode voltar */
+void (*sons_calou)(int quais);
+static void tranca(void) { SDL_LockMutex(trava); }
+static void destranca(void) { SDL_UnlockMutex(trava); }
 
 static void solta(Toque* f) {
   fecha(&f->agora); fecha(&f->depois);
@@ -155,11 +160,12 @@ static bool toca(Toque* f, int tipo, int som) {
   return true;
 }
 
+static void solta_vozes(MgSpc* p, bool m, bool e, bool x) { mg_spc_mute(p, m, e, x); if (sons_calou) sons_calou(m | e << 1 | x << 2); }
 static void cala(void) {
   MgSpc* p = de_quem ? som_c(de_quem) : NULL;
   if (!p) return;
   bool m = na_vez >= 0, e = faixa[F_EFEITO].som >= 0, x = faixa[F_FIXO].som >= 0;
-  if (p->mute_song != m || p->mute_effects != e || p->mute_system != x) mg_spc_mute(p, m, e, x);
+  if (p->mute_song != m || p->mute_effects != e || p->mute_system != x) solta_vozes(p, m, e, x);
 }
 
 static void para_musica(void) { if (na_vez >= 0) faixa[na_vez].parado = true; na_vez = -1; }
@@ -181,6 +187,7 @@ static void musica(int som, bool volta) {
 
 static void ouve(void* u, MgSpcEvent o_que, unsigned a, unsigned b) {
   (void)u;
+  tranca();
   switch (o_que) {
   case MG_SPC_SONG_START: case MG_SPC_SONG_RESUME:
     ouviu[MUSICA] = (int)(a & 255); vol_musica = (float)b / 255; pausa = false;
@@ -198,11 +205,13 @@ static void ouve(void* u, MgSpcEvent o_que, unsigned a, unsigned b) {
   case MG_SPC_PAUSE: pausa = a != 0; break;
   }
   cala();
+  destranca();
 }
 
 void sons_situa(void) {
   MgSpc* p = de_quem ? som_c(de_quem) : NULL;
   if (!p) return;
+  tranca();
   som_c_ouve(de_quem, ouve, NULL); /* abrir o ponto pode ter religado o programa de som */
   MgSpcNow n = mg_spc_now(p);
   vol_musica = (float)n.song_level / 255; vol_efeito = (float)n.effect_level / 255; lado = (float)n.side / 255; pausa = n.paused;
@@ -212,7 +221,8 @@ void sons_situa(void) {
   /* um ponto feito com o som do jogo calado tem as vozes dele em zero */
   int soa = 0;
   for (int i = 0; i < 128; i += 16) soa |= de_quem->som.reg[i] | de_quem->som.reg[i + 1];
-  if (quantos || (n.song >= 0 && !soa)) mg_spc_mute(p, na_vez >= 0, 0, 0);
+  if (quantos || (n.song >= 0 && !soa)) solta_vozes(p, na_vez >= 0, 0, 0);
+  destranca();
 }
 
 /* ---- sons fixos pedidos pela interface ---- */
@@ -222,41 +232,36 @@ static int16_t* fixo[16];  /* cada um guardado na primeira vez; NULL: ainda nao 
 static int fixo_qual = -1;
 static double fixo_em;
 
-static uint8_t copia_le(void* u, uint16_t onde) { return chip_le(u, onde); }
-static void copia_escreve(void* u, uint16_t onde, uint8_t v) { chip_escreve(u, onde, v); }
-
 /* Toca o som numa copia do chip, com o resto calado: pedir ao jogo mudaria a partida, e os pontos guardados a refazem. */
 static bool grava_fixo(int qual) {
   const MgSpc* p = de_quem ? som_c(de_quem) : NULL;
-  ChipSom* c = p && mg_spc_idle(p) ? malloc(sizeof *c) : NULL;
-  int16_t* d = c ? calloc(FIXO_TAM, 4) : NULL;
-  if (!d) { free(c); return false; }
-  *c = de_quem->som;
-  MgSpc q = *p;
-  q.m = c->ram; q.in = copia_le; q.out = copia_escreve; q.tell = NULL; q.user = c;
-  mg_spc_mute(&q, 1, 1, 0);
+  SomCopia* s = p && mg_spc_idle(p) ? malloc(sizeof *s) : NULL;
+  int16_t* d = s && som_c_copia(de_quem, s) ? calloc(FIXO_TAM, 4) : NULL;
+  if (!d) { free(s); return false; }
+  ChipSom* c = &s->chip;
+  mg_spc_mute(&s->p, 1, 1, 0);
   for (int i = 0; i < 8; i++) { c->voz[i].fase = SOLTANDO; c->voz[i].volume = 0; c->voz[i].liga = false; }
-  unsigned ocupado = 0;
   bool pediu = false;
   for (int n = -FIXO_TAXA / 50; n < FIXO_TAM; n++) { /* 20 ms antes, para o que tocava calar */
     if (n >= 0 && !pediu && !c->entra[0]) { c->entra[1] = c->entra[2] = c->entra[3] = 0; c->entra[0] = (uint8_t)(0x20 + qual); pediu = true; }
     uint16_t era = c->fila_em;
     while (c->fila_em == era) {
-      if (ocupado > 16) ocupado -= 16; else ocupado = mg_spc_run(&q);
       c->eco_geral[0] = c->eco_geral[1] = 0; /* o eco ainda traz a musica */
-      chip_anda(c, 16);
+      som_copia_anda(s);
     }
     if (n >= 0) memcpy(d + 2 * n, c->fila[era % CHIP_GUARDADAS], 4);
   }
-  free(c);
+  free(s);
   fixo[qual] = d;
   return true;
 }
 
 void sons_fixo(int qual) {
-  if (toca(&faixa[F_FIXO], FIXO, qual)) { cala(); return; }
-  if (!fixo[qual] && !grava_fixo(qual)) return;
-  fixo_qual = qual; fixo_em = 0;
+  bool pronto = fixo[qual] || trocas[FIXO][qual].arquivo || grava_fixo(qual); /* gravar demora: fora da trava */
+  tranca();
+  if (toca(&faixa[F_FIXO], FIXO, qual)) cala();
+  else if (pronto && fixo[qual]) { fixo_qual = qual; fixo_em = 0; }
+  destranca();
 }
 
 static void mistura_fixo(int16_t* a, int n, int taxa) {
@@ -271,6 +276,7 @@ static void mistura_fixo(int16_t* a, int n, int taxa) {
 }
 
 void sons_liga(Console* jogo) {
+  tranca();
   for (int i = 0; i < 16; i++) { free(fixo[i]); fixo[i] = NULL; }
   fixo_qual = -1;
   if (de_quem && de_quem != jogo) som_c_ouve(de_quem, NULL, NULL);
@@ -279,6 +285,8 @@ void sons_liga(Console* jogo) {
   na_vez = -1; pausa = false; vol_musica = vol_efeito = 1; lado = 0.5f;
   for (int t = 0; t < TIPOS; t++) ouviu[t] = -1;
   if (jogo) som_c_ouve(jogo, ouve, NULL);
+  acabou_faixa = false;
+  destranca();
 }
 
 /* Enche o conversor ate ter n quadros na taxa da saida. */
@@ -312,8 +320,9 @@ static int puxa(Toque* f, float* s, int n, int taxa) {
 void sons_mistura(int16_t* a, int n, int taxa) {
   static float antes = 1; /* o volume anda de um bloco ao outro sem degraus */
   float s[2048 * 2];
+  tranca();
   mistura_fixo(a, n, taxa);
-  if (pausa || n <= 0 || n > 2048) return;
+  if (pausa || n <= 0 || n > 2048) { destranca(); return; }
   for (int i = 0; i < FAIXAS; i++) {
     Toque* f = &faixa[i];
     bool m = i < ESPERAM;
@@ -326,9 +335,16 @@ void sons_mistura(int16_t* a, int n, int taxa) {
       a[2 * j] = (int16_t)SDL_clamp((float)a[2 * j] + s[2 * j] * g * e * 32767, -32768, 32767);
       a[2 * j + 1] = (int16_t)SDL_clamp((float)a[2 * j + 1] + s[2 * j + 1] * g * d * 32767, -32768, 32767);
     }
-    if (!m && f->acabou && !k) { solta(f); cala(); }
+    if (!m && f->acabou && !k) { solta(f); acabou_faixa = true; }
   }
   antes = vol_musica;
+  destranca();
+}
+
+void sons_quadro(void) {
+  tranca();
+  if (acabou_faixa) { acabou_faixa = false; cala(); }
+  destranca();
 }
 
 const char* sons_agora(void) {
@@ -344,8 +360,11 @@ void sons_prepara(const char* onde) {
   char* nomes[1024];
   int n = 0;
   char c[1100];
+  if (!trava) trava = SDL_CreateMutex();
+  tranca();
   for (int i = 0; i < FAIXAS; i++) solta(&faixa[i]);
   na_vez = -1;
+  destranca();
   for (int t = 0; t < TIPOS; t++) for (int i = 0; i < 256; i++) { free(trocas[t][i].arquivo); free(trocas[t][i].entrada); memset(&trocas[t][i], 0, sizeof trocas[t][i]); }
   quantos = 0;
   snprintf(pasta, sizeof pasta, "%s", onde);
