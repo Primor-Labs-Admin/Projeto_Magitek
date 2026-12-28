@@ -27,19 +27,19 @@ import rotinas_telas
 RAIZ = Path(__file__).resolve().parents[2]
 WRAM = 0x20000
 P, B, W, U = C.c_char_p, C.c_uint8, C.c_uint16, C.c_uint
-FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E8D0, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
+FAIXAS = ((0xC00000, 0xC0D800), (0xC10000, 0xC20000), (0xC20000, 0xC26800), (0xC2A88F, 0xC2DE00), (0xC2E63D, 0xC2FAAF), (0xC2FF6D, 0xC30000), (0xC30000, 0xC3F200), (0xD4CA00, 0xD4CF5B))  # codigo que ja tem versao em C, em parte
 PREFIXO = {0xC0: "mg_c0_", 0xC1: "mg_c1_", 0xC2: "mg_c2_", 0xC3: "mg_c3_", 0xD4: "mg_d4_"}
-def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E8D0 <= end < 0xC2FAAF                    # desenho da batalha guardado no banco C2
+def desenho_c2(end): return 0xC2A88F <= end < 0xC2DE00 or 0xC2E63D <= end < 0xC2FAAF                    # desenho da batalha guardado no banco C2
 
 
 BORDA = bytes([0, 1, 2, 4, 0x10, 0x20, 0x7F, 0x80, 0xFE, 0xFF])
 
 
 class Registro(C.Structure):
-    """Escritas nos registradores do console, na ordem: registrador << 8 | valor."""
-    _fields_ = [("n", C.c_uint32), ("v", C.c_uint32 * 0x400000)]
+    """Escritas nos registradores do console, na ordem: registrador << 8 | valor. `n` e `h` valem para todas; `v` guarda as primeiras 4 milhoes."""
+    _fields_ = [("n", C.c_uint32), ("h", C.c_uint32), ("v", C.c_uint32 * 0x400000)]
 
-    def lista(self): return self.v[:self.n]
+    def lista(self): return self.v[:min(self.n, 0x400000)]
 
 
 class Regs(C.Structure):
@@ -1401,7 +1401,7 @@ class Conferidor:
             if tela:
                 so = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram)); sc = (C.c_uint8 * 0x2000).from_buffer(bytearray(k.sram))
                 q.tela, q.wm, q.sram, q.reg = 1, k.wm, C.addressof(so), C.addressof(self.hw_o)
-                q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.hw_c.n = 0
+                q.pad[:] = k.pad; q.porta[:] = k.porta; self.c.mg_hw_set_sound_ports(bytes(k.porta)); self.c.mg_hw_set_pads(*k.pad); self.c.mg_hw_set_sram(sc); self.c.mg_hw_wram_seek(k.wm); self.hw_c.n = self.hw_c.h = 0
                 self.segue(k.roteiro, q)
             st = self.orac.rotina_run(self.rom, wo, t["end"], C.byref(q), cover, t.get("passos", 2000000))
             if st:
@@ -1427,7 +1427,7 @@ class Conferidor:
             if pedidos != self.gfx or obt != esp or mo[:pilha] != mc[:pilha] or mo[pilha + 0x100:] != mc[pilha + 0x100:]:
                 dif = [f"{e:04X}:{mo[e]:02X}/{mc[e]:02X}" for e in range(WRAM) if mo[e] != mc[e] and not pilha <= e < pilha + 0x100][:8]
                 res["erro"] = f"caso {i} x={k.x} y={k.y} a={a:04X}: retorno original {esp} C {obt}; graficos {pedidos}/{self.gfx}; WRAM original/C {dif}"; break
-            if tela and (self.hw_o.n != self.hw_c.n or C.string_at(self.hw_o.v, self.hw_o.n * 4) != C.string_at(self.hw_c.v, self.hw_o.n * 4)):
+            if tela and ((self.hw_o.n, self.hw_o.h) != (self.hw_c.n, self.hw_c.h) or C.string_at(self.hw_o.v, min(self.hw_o.n, 0x400000) * 4) != C.string_at(self.hw_c.v, min(self.hw_o.n, 0x400000) * 4)):
                 a, b = self.hw_o.lista(), self.hw_c.lista(); p = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
                 res["erro"] = f"caso {i}: escritas no console {len(a)}/{len(b)}, primeira diferenca na {p}: original {[f'{v:06X}' for v in a[p:p + 4]]} C {[f'{v:06X}' for v in b[p:p + 4]]}"; break
             if tela and (bytes(so) != bytes(sc) or q.wm != self.c.mg_hw_wram_tell()):
@@ -1437,7 +1437,7 @@ class Conferidor:
         ini = t["end"] - 0xC00000
         prox = min((e for e in self.uso if e > t["end"]), default=t["end"] + 1) - 0xC00000
         mapa = self.trecho(ini, t["bloco"], t["larg"], cover) if t["bloco"] else instrucoes(self.rom, ini, prox, t["larg"], cover)
-        res["instr"], res["vistas"] = len(mapa), sum(v for _n, v in mapa.values())
+        res["instr"], res["vistas"] = len(mapa), sum(v for _n, v in mapa.values()); res["faltam"] = [o for o, (_n, v) in sorted(mapa.items()) if not v]
         for bloco, entradas in t["cobre"].items():
             for e in entradas: self.trecho((e if isinstance(e, int) else e[0]) & 0x3FFFFF, bloco, "88" if isinstance(e, int) else e[1], cover, t["func"])
         return res
@@ -1503,7 +1503,7 @@ def confere_parte(parte, partes, n, so):
                     if larg:
                         p = pedacos.setdefault(e - 0xC00000, [(0, 0, ""), {}]); p[0] = max(p[0], (len(larg), -total, nome))
                         for o, m in larg.items(): p[1][o + ini - 0xC00000] = (tamanho(c.rom[o + ini - 0xC00000], m & 2, m & 4), m)
-        print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{s['casos']} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ''}", flush=True)
+        print(f"{'FALHA' if s['erro'] else 'ok   '} {s['end']:06X} {s['func'][6:]:24} {s['iguais']}/{s['casos']} instrucoes {s['vistas']}/{s['instr']} {s['erro'] or ' '.join(f'{e & 0xFFFF:04X}' for e in s['faltam'][:12])}", flush=True)
     return linhas, c.blocos, c.donos, pedacos
 
 

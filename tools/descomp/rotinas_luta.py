@@ -258,6 +258,16 @@ def inteiro(k):
     for e in (0x7BDE, 0x7BE0, 0x7BE2, 0x7BE4, 0x7BE7, 0x7BE9): par(k.w, e, k.r.randrange(0x5100, 0x5500))
 
 
+def baloes(k, nome=False):
+    """Os nomes do grupo e os valores que uma fala usa."""
+    r, w = k.r, k.w
+    for i in range(16): x = 0x1600 + 37 * i; w[x] = i; w[x + 2:x + 8] = bytes(r.choice((0xFF, r.randrange(0x80, 0xC0))) for _ in range(6))
+    w[0x7A] = r.randrange(200); w[0x62AC] = r.choice((1, 1, 1, 0)); w[0x2F38] = r.randrange(4) if nome or r.random() < .5 else r.randrange(256); w[0x2F35] = r.choice((0xFF, r.randrange(256), r.randrange(0x60))); w[0x2F37] = w[0x2F3A] = w[0x2F3D] = w[0x2F40] = r.randrange(16)
+    if r.random() < .5: w[0x2F36] = w[0x2F37] = 0
+    for i in range(4): w[0x2EAF + 32 * i:0x2EB5 + 32 * i] = bytes(r.choice((0xFF, r.randrange(0x80, 0xC0))) for _ in range(6))
+    w[0xE9C1], w[0xE9C2], w[0xE9C3] = r.randrange(5), r.randrange(3), r.choice((0, 0x80, 0x80)); par(w, 0xE9BF, r.choice((0x5800, 0x5A00, 0x5C00, 0x5E00))); w[0x64D5] = r.randrange(2)
+
+
 def fala(k):
     """Uma fala curta com todos os codigos."""
     inteiro(k); r, w = k.r, k.w; t = []
@@ -269,11 +279,7 @@ def fala(k):
         if r.random() < .5: t.append(r.randrange(0x80, 0x100))
     nome = 18 in t
     w[0x5F00:0x5F00 + len(t) + 1] = bytes(t + [0]); w[0x88D7:0x88DA] = bytes((0, 0x5F, 0x7E)); w[0x48:0x4C] = bytes((0, 0x5F, 0x7E, r.randrange(2)))
-    for i in range(16): x = 0x1600 + 37 * i; w[x] = i; w[x + 2:x + 8] = bytes(r.choice((0xFF, r.randrange(0x80, 0xC0))) for _ in range(6))
-    w[0x7A] = r.randrange(200); w[0x62AC] = r.choice((1, 1, 1, 0)); w[0x2F38] = r.randrange(4) if nome or r.random() < .5 else r.randrange(256); w[0x2F35] = r.choice((0xFF, r.randrange(256), r.randrange(0x60))); w[0x2F37] = w[0x2F3A] = w[0x2F3D] = w[0x2F40] = r.randrange(16)
-    if r.random() < .5: w[0x2F36] = w[0x2F37] = 0
-    for i in range(4): w[0x2EAF + 32 * i:0x2EB5 + 32 * i] = bytes(r.choice((0xFF, r.randrange(0x80, 0xC0))) for _ in range(6))
-    w[0xE9C1], w[0xE9C2], w[0xE9C3] = r.randrange(5), r.randrange(3), r.choice((0, 0x80, 0x80)); par(w, 0xE9BF, r.choice((0x5800, 0x5A00, 0x5C00, 0x5E00))); w[0x64D5] = r.randrange(2)
+    baloes(k, nome)
     k.v = r.randrange(0x80, 0x100); w[0x8000] = 0; k.roteiro = [r.choice((0, 0x80)) for _ in range(9)] + [0x80, 0, 0x80, 0]; w[0x7BC2] = w[0x7BF0] = w[0x7BF1] = w[0x7BCA] = w[0x1D4F] = 0; w[0x1D54] &= 7; w[0x4001:0x4005] = b"\xFF" * 4
 
 
@@ -311,7 +317,7 @@ def volta(k): k.y = k.r.randrange(16); k.w[0] = k.w[1] = 0
 
 def fichas(rom, x):
     """A ficha de 14 bytes de um golpe em D0:7FB2 so vale se os desenhos existem."""
-    return all(n == 0xFFFF or ((n & 0x7FFF) < 650 and rom[0x14D000 + 6 * (n & 0x7FFF)] & 63) for n in (rom[x + i] | rom[x + i + 1] << 8 for i in (0, 2, 4, 12)))
+    return all(n == 0xFFFF or ((n & 0x7FFF) < 650 and rom[0x14D000 + 6 * (n & 0x7FFF)] & 63) for n in (rom[x + i] | rom[x + i + 1] << 8 for i in (0, 2, 4, 11)))
 
 
 def golpe(k):
@@ -440,7 +446,7 @@ def montado(k):
     if r.random() < .8: w[0x62D0] = w[0x62D1] = 0
     par(w, 0x6082, 0); w[0xE9EE] = w[0x60AA] = w[0x60AC] = w[0x60AD] = w[0x99] = w[0x62B0] = 0; w[0x7B0E] = w[0x7B0F] = 1
     while 1:
-        v, base = r.randrange(256), r.choice((0, 0, 0xF50, 0x1022))
+        base = 14 * (r.randrange(150) if r.random() < .5 else 0); v = r.randrange(256)       # 406 fichas ao todo
         if fichas(k.rom, 0x107FB2 + 14 * v + base): break
     par(w, 0x1E, base); m = (C.c_uint8 * len(w)).from_buffer(w); f = k.lib.mg_c1_blow_load; f.argtypes = [C.c_void_p, C.c_char_p, C.c_uint8]; f(m, k.rom, v); del m
     if le(w, 0x6273) == 0x11D: w[p + 2] |= 1; w[p + 4], w[p + 5] = w[p + 2], w[p + 3]; w[p + 6] = w[p + 7] = w[p + 10] = 0        # neste as pecas esperam a onda do fundo, que some quando ninguem e atingido
@@ -448,9 +454,171 @@ def montado(k):
     w[0x2EBD + vivo:0x2EC5 + vivo] = bytes(8); w[0x201D] = w[0x61AC] = w[0x61AD] = 0xFF
 
 
+def abertura(k):
+    """A luta por comecar: a formacao, o cenario e os aliados que as regras ja prepararam, e o resto zerado como o original zera."""
+    entrada(k); r, w = k.r, k.w; quem = r.sample(range(14), 4); w[0x26] = 0; par(w, 0x11E2, r.choice((0x35, r.randrange(55), r.randrange(55)))); n = r.choice((0x1D7, 0x1E5, r.randrange(512), r.randrange(512), r.randrange(512)))
+    while 1:                                         # so as formacoes com alguem, e os inimigos que o jogo guarda para elas
+        f = k.rom[0xF6200 + 15 * n:][:15]; ids = [f[2 + i] | (f[14] >> i & 1) << 8 if f[1] >> i & 1 else 0xFFFF for i in range(6)]
+        if f[1] & 63 and all(i == 0xFFFF or i < 384 for i in ids): break
+        n = r.randrange(512)
+    par(w, 0x11E0, n)
+    w[0x201D] = r.randrange(1, 16); w[0x201E] = f[1] & 63; w[0x2F44] = r.choice((0, 0, r.randrange(63))); w[0x2F48] = r.randrange(9); w[0x2F49] = r.choice((0, 2, 0x80)); w[0x2F2F] = w[0x201E]
+    for i in range(6): par(w, 0x2001 + 2 * i, ids[i])
+    for i in range(4): w[0x2EAE + 32 * i] = w[0x2EC6 + 32 * i] = quem[i] if w[0x201D] >> i & 1 else 0xFF; w[0x2EBD + 32 * i:0x2EC5 + 32 * i] = bytes(8)
+    for a, b in ((0, 0x9C), (0x3000, 0x4000), (0x6178, 0x8D13), (0x7E00, 0x8000)): w[a:b] = bytes(b - a)       # no 3000 ficam os relogios das regras: aqui todos parados
+
+
+ABERTAS = []
+
+
+def aberta(k):
+    """Uma luta de verdade ja aberta na tela: o comeco escrito em C (conferido a parte) prepara a memoria."""
+    import ctypes as C
+    if len(ABERTAS) < 60 or k.r.random() < .02:
+        abertura(k); k.w[0x1D4F] = 0; k.w[0x1D54] &= 7; k.lib.mg_hw_set_wait(None, None); k.lib.mg_hw_set_pads(0, 0); f = k.lib.mg_c1_battle_open; f.argtypes = [C.c_void_p, C.c_char_p]
+        for i in range(4): k.w[0x2EBD + 32 * i:0x2EC5 + 32 * i] = bytes(8)
+        m = (C.c_uint8 * len(k.w)).from_buffer(k.w); f(m, k.rom); del m
+        ABERTAS[59:] = []; ABERTAS.append(bytes(k.w))
+    k.w[:] = k.r.choice(ABERTAS); r, w = k.r, k.w; w[0x46] = w[0x47] = 0; w[0xE9EF] = 1; w[0x0E] = r.randrange(256); w[0x98] = r.randrange(256); w[0x1D4D] = r.randrange(256); w[0x7B78] = r.randrange(256)
+    w[0x62A4] = r.choice((0, 0, 1)); w[0x628A] = 1; w[0x220:0x224] = b"\x12\x34\x56\x06"; w[0x4001:0x4005] = b"\xFF" * 4; k.roteiro = [r.choice((0, 0x80)) for _ in range(9)] + [0x80, 0, 0x80, 0]          # sem poder pausar
+    baloes(k)
+
+
+def presentes(k):
+    """Os alvos sorteados passam a ser gente que esta na luta."""
+    w = k.w; p = 0x2C6E; al = [i for i in range(4) if (w[0x201D] & w[0x61AC]) >> i & 1] or [0]; ini = [i for i in range(6) if (w[0x201E] & w[0x61AB]) >> i & 1] or [0]
+    leva = lambda m, l: sum({1 << l[i % len(l)] for i in range(8) if m >> i & 1})
+    for q in (2, 4, 6): w[p + q], w[p + q + 1] = leva(w[p + q], al), leva(w[p + q + 1], ini)
+    w[p + 6] &= ~w[p + 4]; w[p + 7] &= ~w[p + 5]
+    quem = lambda v: 4 + ini[(v - 4) % len(ini)] if v >= 4 else al[v % len(al)]
+    w[p + 1] = quem(w[p + 1]); w[p + 8] = (quem(w[p + 8] & 0x7F) | (w[p + 8] & 0x80)) * any(w[p + 2:p + 6])
+    for i in range(4): w[p + 10 + i] *= i in al
+
+
+def acao(k, comando=None):
+    """Uma acao inteira por fazer: quem age, em quem, quem foi atingido e quem se pos na frente."""
+    if comando is None: comando = k.r.randrange(0x27)
+    aberta(k); r, w = k.r, k.w; a, p = 0x2D6E, 0x2C6E; par(w, 0x76, a); par(w, 0x78, p)
+    w[0x62D0] = w[0x62D1] = w[0x62C0] = w[0x890B] = w[0xE9EE] = w[0x60AE] = w[0x60AA] = w[0x60AC] = w[0x60AD] = w[0x99] = 0; w[0x7B0E] = w[0x7B0F] = 1; par(w, 0x6080, 0); par(w, 0x6082, 0)
+    foi = r.random() < .35; w[p] = r.choice((0, 0, 0x10, 0x20, r.randrange(128))) | 128 * foi; w[p + 1] = r.randrange(4, 10) if foi else r.randrange(4)
+    w[p + 2], w[p + 3] = r.choice(((1 << r.randrange(4), 0), (0, 1 << r.randrange(6)), (0, 1 << r.randrange(6)), (0, 1 + r.randrange(63)), (1 + r.randrange(15), 0)))
+    w[p + 4], w[p + 5] = r.choice(((0, 0), (w[p + 2], w[p + 3]), (w[p + 2], w[p + 3]), (w[p + 2] & r.randrange(16), w[p + 3] & r.randrange(64)))); w[p + 6], w[p + 7] = r.choice(((0, 0), (0, 0), (1 << r.randrange(4), 0), (0, 1 << r.randrange(6)))); w[p + 8] = r.choice((r.randrange(4), 0x84 + r.randrange(6))); w[p + 9] = 0
+    for i in range(10, 14): w[p + i] = r.choice((0, 0, 0, r.randrange(8)))
+    for i in range(6): w[0x618B + i] = r.choice((0, 1)); w[0x617E + 2 * i] = r.randrange(2)
+    w[a] = 6; w[a + 1] = comando; w[a + 3] = r.randrange(93)
+    while 1:
+        w[a + 2] = r.randrange(8 if w[a + 1] in (7, 9, 10) else 256)
+        if fichas(k.rom, 0x107FB2 + 14 * w[a + 2] + {7: 0x4A6, 9: 0x11F0, 10: 0x516}.get(w[a + 1], 0)): break
+    if comando == 0x13: w[a + 3] = r.choice((0xFF, r.randrange(56), r.randrange(56))); w[0xECB8] = r.randrange(56)
+    if 0x36 <= w[a + 2] <= 0x50: w[p + 4], w[p + 5] = w[p + 2], w[p + 3]; w[p + 6] = w[p + 7] = 0; w[p + 10:p + 14] = bytes(4)        # um esper acerta todos: ha pecas que esperam a de quem foi atingido
+    if comando == 1: w[a + 2] = r.randrange(0xE0, 0xFF)
+    if comando == 0x1C: w[p + 2], w[p + 3] = 0, 1 << r.randrange(6); w[p + 4], w[p + 5] = 0, w[p + 3] * r.randrange(2); w[p + 6], w[p + 7] = 0, w[p + 3] ^ w[p + 5]
+    if comando == 0x0D: w[a + 3] = i = r.randrange(6); par(w, 0x2001 + 2 * i, r.randrange(416))
+    for i in range(4): w[p + 4] &= 255 ^ (1 << i if w[p + 10 + i] else 0)      # quem aparou nao foi atingido
+    if r.random() < .1 and comando != 0x24: w[p + 2:p + 14] = bytes(12)                          # ninguem para atingir
+    if k.t["func"] == "spell" and r.random() < .05 and any(w[p + 2:p + 14]): w[a + 2] = 0xF9
+    if k.t["func"] == "act_pose": w[a + 1] = r.choice((0x16, 0x16, 0xFF, r.randrange(0x27)))
+    if comando == 8: w[p] &= 254                     # a arma arremessada e sempre da tabela comum
+    if comando == 0 and w[p] & 1 or comando == 6 and w[p] & 1: w[a + 3] = r.randrange(35)
+    if r.random() < .3:                              # os casos raros de alguns comandos
+        if comando == 0 and foi: i = r.randrange(4); w[p + 2], w[p + 3] = 1 << i, 0; w[p + 4:p + 8] = bytes(4); w[p + 6] = r.randrange(2) << i; w[p + 10 + i] = r.randrange(1, 8) * (w[p + 6] == 0); w[a + 3] = r.choice([v for v in range(93) if k.rom[0x2CE405 + 8 * v] & 127 == 1])
+        if comando == 7: w[a + 2] = 3; w[0x60AE] = 1
+        if comando == 8: w[a + 2] = r.choice([v for v in range(93) if k.rom[0x110041 + v] & 128])
+        if comando == 0x24: w[p] &= 127; w[p + 1] &= 3; w[p + 2:p + 14] = bytes(12); w[0x2EC6 + 32 * r.randrange(4)] = r.choice((13, 0, 0xFF))
+    if comando == 7:                                 # so aliados usam as espadas; as de quatro golpes esperam a de quem foi atingido
+        w[p] &= 127; w[p + 1] &= 3
+        if w[a + 2] in (3, 6): w[p + 4], w[p + 5] = w[p + 2], w[p + 3]; w[p + 6] = w[p + 7] = 0; w[p + 10:p + 14] = bytes(4)
+    w[0x64DE:0x7A1E] = bytes(0x1540)                 # a luta apaga as pecas antes de cada comando
+    presentes(k); w[0x632E] = r.randrange(4); w[0x618A] = w[0x6196] = 0
+
+
+def ficha_pronta(k):
+    """Qualquer das 406 fichas de golpe, ja carregada pelo proprio C (conferido a parte)."""
+    import ctypes as C
+    acao(k); r, w = k.r, k.w; n = r.randrange(406); v = min(n, r.randrange(256)); par(w, 0x1E, 14 * (n - v))
+    m = (C.c_uint8 * len(w)).from_buffer(w); f = k.lib.mg_c1_blow_load; f.argtypes = [C.c_void_p, C.c_char_p, C.c_uint8]; f(m, k.rom, v); del m; p = 0x2C6E
+    if not w[p + 2] | w[p + 3]: w[p + 2] = 1; presentes(k)                    # sem alvo nenhum varios roteiros esperam para sempre
+    if le(w, 0x6273) == 0x11D: w[p + 4], w[p + 5] = w[p + 2], w[p + 3]; w[p + 6] = w[p + 7] = 0; w[p + 10:p + 14] = bytes(4)
+    papel(k, w[0x627D] & 0x7F)
+
+
+def arma(k):
+    """Uma arma ja escolhida, sem os desenhos."""
+    acao(k, 0); r, w = k.r, k.w; w[0x618A] = r.randrange(2);  par(w, 0x7AF6, 16 * r.randrange(38)); w[0x7AF4] = 128 * r.randrange(2); k.v = r.randrange(35 if w[0x618A] else 93); w[0x6270] = r.randrange(5) | r.choice((0, 128)); w[0x10] = r.choice((r.randrange(4), 0x84 + r.randrange(6))); w[0x11] = 0
+
+
+def grupo(k):
+    """Cada um dos dez com o seu alvo, ou nenhum."""
+    acao(k); r, w = k.r, k.w; p = 0x2C6E; um = k.t["func"] == "act_volley"; quem = r.randrange(10)
+    for i in range(10): w[p + i] = r.randrange(10) if r.random() < .5 else 0xFF
+    w[p + r.randrange(10)] = r.randrange(10)
+    ha = list(range(4)) + [4 + i for i in range(6) if le(w, 0x2001 + 2 * i) != 0xFFFF]
+    for i in range(10): w[p + i] = 0xFF if i not in ha else w[p + i] if w[p + i] in ha or w[p + i] == 0xFF else r.choice(ha)        # so quem esta na luta
+    w[p + 14], w[p + 15] = r.randrange(16), r.randrange(64)
+
+
+def cena(k):
+    """Inimigos que entram e saem, com a formacao da partida."""
+    acao(k, 0); r, w = k.r, k.w; a = 0x2D6E; f = k.t["func"]; masc = lambda: r.choice((1 << r.randrange(6), 1 + r.randrange(63)))
+    w[a + 1] = r.randrange(18) if f != "act_scene" else r.randrange(14)
+    w[a + 2], w[a + 3] = r.choice(((0, masc()), (masc(), 0), (masc(), masc())))
+    w[0x201E] = r.randrange(64); w[0x61AB] = r.choice((0xFF, r.randrange(64))); w[0x2F2F] = r.choice((w[0x201E], r.randrange(64))); w[0x6191] = 0xFF; w[0x628C] = r.choice((0, 1)); w[0x6282] = r.choice((0, 0, 1)); w[0x2F44] = r.randrange(64); w[0x2F54] = r.randrange(64); w[0x2F48] = r.randrange(16)
+    w[0xE9FA], w[0xE9FC] = r.randrange(64), r.randrange(64); w[0xE9F9] = r.randrange(16); w[0xE9ED] = 0
+    if f == "act_scene" and r.random() < .2: w[a + 1] = 9; w[a + 3] = r.randrange(256)
+    if f == "act_formation": w[a + 1] = r.choice((0, 1, 2, 0x0D, 0x0E, 0x81)); w[0xECB8] = r.randrange(55)
+    if f in ("ground_fall", "act_formation"): w[0xECB8] = r.choice((0x35, r.choice([i for i in range(55) if i not in (6, 0x1E, 0x2B)])))      # os que andam sozinhos nao caem
+    if f == "scene_blow": par(w, 0x1E, 14 * r.choice([v for v in range(256) if fichas(k.rom, 0x107FB2 + 14 * v)]))
+    ha = sum(1 << i for i in range(6) if le(w, 0x2001 + 2 * i) != 0xFFFF); w[a + 3] = (w[a + 3] & ha or ha) * (w[a + 3] > 0 or f == "act_formation"); w[0x64BA] = r.choice((0, 0, 1))        # so entra ou sai quem tem desenho
+    if f not in ("act_scene", "act_formation"): w[a + 2] &= ha
+    for e in (0x201E, 0x61AB, 0x2F2F, 0xE9FA, 0xE9FC, 0x2F44, 0x2F54): w[e] &= ha
+
+
+def roteiros(rom, qual):
+    """Onde ha o comando `qual` nos roteiros de dialogo da luta."""
+    onde, tam = set(), {0: 2, 1: 2, 13: 4, 18: 49, 19: 2, 20: 2, **{i: 4 for i in range(3, 13)}}
+    for i in range(33):
+        p = le(rom, 0x109800 + 2 * i)
+        while rom[0x100000 + p] != 0xFF:
+            if rom[0x100000 + p] == qual: onde.add(p)
+            p += tam.get(rom[0x100000 + p], 1)
+    return sorted(onde)
+
+
+def conversa(k):
+    cena(k); r, w = k.r, k.w; w[0x2D6F] = k.v = k.t["k"] if k.t["k"] is not None else r.randrange(33)
+    quem = r.sample(range(14), 4)
+    if k.t["func"][:5] == "talk_": quem[r.randrange(4)] = k.rom[0x100001 + r.choice(roteiros(k.rom, 0x14))] & 127
+    for i in range(4): w[0x2EC6 + 32 * i] = quem[i]; w[0x2EAE + 32 * i] = r.choice((quem[i], quem[i], 0xFF)); w[0x64D6 + i] = r.choice((i, 0xFF)); w[0x2EC7 + 32 * i] = r.choice((0, 0, 1))
+    w[0x91] = 0xD0; par(w, 0x8F, r.choice(roteiros(k.rom, 0x14 if k.t["func"] == "talk_names" else 0x13))); w[0x6192] = r.randrange(16); w[0x628D] = r.choice((0, 1))
+
+
+def vitoria(k):
+    """Um pedido das regras a tela, com o menu fechado ou recem-aberto pelo proprio C (conferido a parte)."""
+    import ctypes as C
+    acao(k, 0); r, w = k.r, k.w; w[0x2F49] = r.choice((0, 0, 0, 2)); w[0x11E4] = r.choice((0, 8)); w[0x2F4B] = r.choice((0, 128)); w[0x6284] = r.choice((0, 1)); w[0xE9F9] = r.randrange(16); w[0x628B] = r.choice((0, 0, 1)); w[0x64DA] = r.randrange(256) & 0xF7
+    for e in (0x7BCA, 0x7BCB, 0x7BCC, 0x7BF0, 0x7BC2, 0xE9F1): w[e] = 0
+    if r.random() < .5:
+        w[0x64DA] = w[0x64DB] = 0; w[0x4001 + w[0x62CA]] = 0; m = (C.c_uint8 * len(w)).from_buffer(w); f = k.lib.mg_c1_turn_open; f.argtypes = [C.c_void_p, C.c_char_p]; f(m, k.rom); del m
+    w[0x10] = r.choice((w[0x62CA], w[0x62CA] | 128, r.randrange(256)))
+
+
+def pronto(k): acao(k); k.x = k.r.choice([x for x in (0xF6C, 0x1626, 0xF50, 0x1022, 0xF88, 0xF96)])
+def listado(k):
+    """Um golpe da lista curta; o do Umaro so parte de um aliado com alvo."""
+    k.v = k.r.randrange(0x3A)
+    while 1:
+        acao(k); p = 0x2C6E
+        if k.v != 0x36 or k.w[p] < 128 and k.w[p + 1] < 4 and any(k.w[p + 4:p + 6]): return
+
+
+gesto = listado
+def numero(k): acao(k); r, w = k.r, k.w; par(w, 0x2D70, r.choice((0xFFFF, 0, r.randrange(10), r.randrange(100), r.randrange(1000), r.randrange(10000), r.randrange(65536)))); w[0x2D6F] = r.randrange(10); [w.__setitem__(0x631A + i, r.randrange(2)) or w.__setitem__(0x631E + i, r.randrange(10)) for i in range(4)]
+
+
 def uma_peca(k):
     montado(k); r, w = k.r, k.w; k.x = 16 * r.randrange(85); par(w, 0x7AF6, k.x); w[0x613F] = r.randrange(10); w[0x6140] = w[0x10] = r.choice((r.randrange(4), 0x84 + r.randrange(6))); w[0x12] = r.choice((r.randrange(4), 0x84 + r.randrange(6)))
     w[0x24] = r.randrange(256); w[0x25] = r.randrange(4); par(w, 0x22, 0x4000 + r.randrange(0x4000)); w[0x1C] = r.randrange(1, 9); w[0x1A] = 1
+    if k.t["func"] == "piece_alone": w[0x26] = 0xD0
     if k.t["func"] in ("point_end", "point_start"): w[0x24] = 0xD0; par(w, 0x7B22, r.randrange(256)); par(w, 0x7B24, r.randrange(256))
 
 
@@ -641,4 +809,24 @@ def registra(K):
     X(0xB399, "piece_clear", "w", uma_peca); X(0xC48E, "point_end", "wro", uma_peca, vezes=1000); X(0xC499, "point_start", "wro", uma_peca, vezes=1000); X(0xB2A4, "piece_build", "wr", uma_peca, vezes=1000)
     X(0xB23E, "pieces_target", "wro", uma_peca, vezes=1000); X(0xB208, "piece_actor", "wro", uma_peca, vezes=1000); X(0xAAEA, "pieces_layers", "wr", montado, vezes=1000); X(0xAE2F, "pieces_trim", "w", montado, vezes=1000)
     X(0xB13C, "blow_screen", "wr", montado, vezes=100); X(0xAC6B, "blow_build", "wr", montado, vezes=1000); X(0xB085, "blow_finish", "wr", montado, vezes=300); X(0xAF5A, "foes_dissolve", "wr", montado, vezes=20)
-    R(0xB05F, "waves_slope", prep=numeros); R(0xB02D, "foe_colors_fade"); K.rotina(0xC1AC5B, "blow", "wr", larg="80", prep=com(montado, a=0), vezes=1000, passos=200000000)
+    R(0xB05F, "waves_slope", prep=numeros); R(0xB02D, "foe_colors_fade"); K.rotina(0xC1AC5B, "blow", "wr", larg="80", prep=com(ficha_pronta, a=0), vezes=1000, passos=200000000)
+    # magitek_c1n.c
+    L = lambda e, f, args="wr", prep=acao, vezes=200, **o: X(e, f, args, prep, vezes=vezes, **o)
+    R(0xAB43, "blow_ready"); X(0xB1C4, "piece_alone", "wro", uma_peca, vezes=1000); X(0xBCBF, "spots_keep", "w", arma, vezes=1000); X(0xBD0B, "spots_back", "w", arma, vezes=1000); X(0xBD5A, "guards_place", "wr", arma, vezes=1000)
+    L(0x9AA2, "actor_face", vezes=1000); L(0x99C3, "allies_return"); X(0x9D95, "weapon_load", "wrv", arma, vezes=300); X(0xC269, "weapon_kind", "wr", arma, vezes=1000); X(0xC3F5, "target_below", "w", arma, vezes=1000)
+    R(0xAAC3, "crowd_first", "w", grupo); L(0x956E, "act_skip_part", "w"); L(0xAB76, "act_stand", "w"); L(0xA4B3, "act_number", prep=numero, vezes=1000); L(0xAC35, "maps_clear_send", vezes=20)
+    G = lambda e, f, args="wr", prep=acao, vezes=100, **o: K.rotina(0xC10000 | e, f, args, larg="80", prep=com(prep, a=0), vezes=vezes, passos=600000000, **o)
+    G(0xAB9F, "cast_glow"); G(0xABEB, "spell"); G(0xBECD, "swing", prep=lambda k: acao(k, 0)); G(0xB7F5, "blow_sheet", "wro", pronto); G(0xB890, "blow_list", "wrv", listado); G(0xB8A4, "gesture", "wrv", gesto); G(0xBBF7, "act_lands", ret=K.U, saida=K.CY)
+    G(0x9147, "act_pose"); G(0xA79B, "act_crowd", prep=grupo); G(0xA98F, "act_volley", prep=grupo); G(0xB760, "act_command", vezes=300)
+    for i, e, f in ((0x01, 0xBC41, "command_item"), (0x03, 0xBBE7, "command_morph"), (0x04, 0xBBDC, "command_revert"), (0x05, 0xBB87, "command_steal"), (0x06, 0xBBA5, "command_mug"), (0x07, 0xB98D, "command_sword"), (0x08, 0xB9C5, "command_throw"), (0x09, 0xBC13, "command_tool"), (0x0A, 0xB91A, "command_blitz"), (0x0B, 0xBAAA, "command_runic"), (0x0C, 0xB8E5, "command_lore"), (0x0D, 0xB9E8, "command_sketch"), (0x0E, 0xBB54, "command_control"), (0x0F, 0xB900, "command_slot"), (0x10, 0xBB2B, "command_rage"), (0x11, 0xBB76, "command_leap"), (0x13, 0xBB12, "command_dance"), (0x14, 0xB80A, "command_row"), (0x16, 0xB9F7, "command_jump"), (0x18, 0xBBED, "command_coins"), (0x1A, 0xBB62, "command_health"), (0x1B, 0xBB49, "command_shock"), (0x1C, 0xBA9C, "command_possess"), (0x1D, 0xB7C3, "command_magitek"), (0x20, 0xBB0A, "command_pose_38"), (0x21, 0xB7F1, "command_quake"), (0x22, 0xB7E9, "command_gesture_29"), (0x23, 0xBA8E, "command_gesture_35"), (0x24, 0xBA5F, "command_umaro"), (0x25, 0xBAB7, "command_gesture_37"), (0x26, 0xB955, "command_reels")):
+        G(e, f, prep=lambda k, i=i: acao(k, i))
+    G(0xB86B, "actor_out", "w"); G(0xBC35, "actor_begin")
+    # magitek_c1o.c
+    for e, f, a in ((0xC2E806, "foes_exchange", "w"), (0xC2E88E, "foes_flicker", "wr"), (0xC2E668, "foes_scene", "wr"), (0xC2E63D, "act_scene", "wr"), (0xC2A96B, "foes_rise", "wr")): K.rotina(e, f, a, larg="80", prep=com(cena, a=0), vezes=20 if f == "foes_rise" else 200, passos=600000000)
+    for e, f, a in ((0xC19124, "show_begin", "w"), (0xC19137, "show_end", "wr"), (0xC1FF47, "scene_begin", "w"), (0xC1FF55, "scene_play", "wr"), (0xC1B884, "scene_blow", "wr"), (0xC125C1, "foes_send", "wr"), (0xC19275, "ground_fall", "wr"), (0xC19329, "act_formation", "wr"), (0xC1939C, "act_foes", "wr"), (0xC193E3, "foes_change", "wr"), (0xC101FB, "fight_frame", "wr"), (0xC10076, "allies_reset", "wr")): G(e & 0xFFFF, f, a, cena, vezes=20 if f == "ground_fall" else 100)
+    G(0xFD67, "act_talk", prep=conversa)
+    for e, f in ((0xC2BAE2, "talk_absent"), (0xC2BA4B, "talk_names")): K.rotina(e, f, "wr", larg="80", prep=com(conversa, a=0, y=1), db=0x7E, vezes=1000)
+    G(0x9512, "acts_show", prep=lambda k: (acao(k, k.r.randrange(0x27)), k.w.__setitem__(0x2D72, 0xFF), k.w.__setitem__(0x628C, k.r.randrange(2))))
+    # magitek_c1p.c
+    K.rotina(0xC2D3D5, "console_setup", "w", larg="80", prep=com(acao, a=0), vezes=200); G(0x102A, "battle_open", prep=abertura, vezes=60); G(0x01EC, "ask_open", prep=abertura, vezes=60)
+    G(0x0257, "ask_turn", "w", vitoria); G(0x024C, "ask_turn_drop", "w", vitoria); G(0x01CC, "ask_prize", "w", vitoria); G(0x0171, "ask_commands", prep=vitoria); G(0x0105, "menu_wait", prep=vitoria); G(0x0117, "ask_win", prep=vitoria); G(0x00AF, "ask_close", prep=vitoria); G(0x002D, "ask_change", prep=vitoria); G(0x0050, "ask_fade", prep=vitoria)

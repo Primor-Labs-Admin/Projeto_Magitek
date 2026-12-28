@@ -225,19 +225,15 @@ void mg_c1_piece_clear(uint8_t *w){
     memset(w + MOVE_X + x, 0, 0x10);
     memset(w + 0x64de + x, 0, 0x10);
 }
-/* A peca 7AF6 com o desenho $22 e o roteiro $24, de quem ($10) para quem ($12). */
-void mg_c1_piece_build(uint8_t *w, const uint8_t *rom){
-    unsigned x = rd16(w + 0x7af6), art = rd16(w + 0x22), script = rd16(w + 0x24), at, y, flip;
-    w[0x26] = 0xd0;
-    mg_c1_piece_clear(w);
-    wr16(w + 0x6a2f + x, art);
-    at = rd16(rom + 0x11ead8 + (script << 1 & 0xffff));                          /* roteiro: dois bytes de cabecalho e os comandos */
+/* O resto da peca `x`, ja limpa: roteiro no endereco `at` do banco $26, de quem ($10) para quem ($12). */
+static void piece_fill(uint8_t *w, const uint8_t *rom, unsigned x, unsigned at){
+    unsigned y, flip;
     wr16(w + 0x22, at);
     wr16(w + 0x6a31 + x, at + 2);
     w[MOVE_X + 6 + x] = w[0x607e] & 1;
     w[PRIORITY + x] = 6;
-    w[0x24] = w[0x6a33 + x] = 0xd0;
-    w[WAIT + x] = (uint8_t)((rom[0x100000 | at] >> 4) + 1);
+    w[0x24] = w[0x6a33 + x] = w[0x26];
+    w[WAIT + x] = (uint8_t)((rom[(w[0x26] & 0x3f) << 16 | at] >> 4) + 1);
     w[0x6a35 + x] = w[0x1c];
     w[0x1c] = (uint8_t)(w[0x1c] + w[0x60a9]);
     w[FRAME + x] = 0;
@@ -258,7 +254,30 @@ void mg_c1_piece_build(uint8_t *w, const uint8_t *rom){
     else{ w[WIDE + x] = 2; w[TALL + x] = 3; }
     w[ART_WAIT + x] = 1;
     w[ACTIVE + x] = w[0x1a];
+}
+/* A peca 7AF6 com o desenho $22 e o roteiro de numero $24. */
+void mg_c1_piece_build(uint8_t *w, const uint8_t *rom){
+    unsigned x = rd16(w + 0x7af6), art = rd16(w + 0x22), script = rd16(w + 0x24);
+    w[0x26] = 0xd0;
+    mg_c1_piece_clear(w);
+    wr16(w + 0x6a2f + x, art);
+    piece_fill(w, rom, x, rd16(rom + 0x11ead8 + (script << 1 & 0xffff)));      /* roteiro: dois bytes de cabecalho e os comandos */
     wr16(w + 0x24, script);
+    wr16(w + 0x22, art);
+}
+/* Uma peca avulsa em `x`: desenho $22 e o roteiro no endereco $24 do banco $26. */
+void mg_c1_piece_alone(uint8_t *w, const uint8_t *rom, unsigned x){
+    unsigned art = rd16(w + 0x22), at = rd16(w + 0x24);
+    wr16(w + 0x7af6, x);
+    w[0x607e] = w[0x607f] = 0xff;
+    w[0x6082] = w[0x6083] = 0;
+    w[0x12] = w[0x613f];
+    w[0x60a9] = 0;
+    w[0x1a] = w[0x1c] = 1;
+    mg_c1_piece_clear(w);
+    wr16(w + 0x6a2f + x, art);
+    piece_fill(w, rom, x, at);
+    wr16(w + 0x24, at);
     wr16(w + 0x22, art);
 }
 static void piece_one(uint8_t *w, const uint8_t *rom, unsigned x){

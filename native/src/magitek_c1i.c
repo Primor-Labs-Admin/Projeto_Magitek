@@ -460,6 +460,8 @@ static void tiles_load(uint8_t *w, const uint8_t *rom, unsigned sheet, unsigned 
 }
 static void tiles_start(uint8_t *w, unsigned count, unsigned to){ wr16(w + 0x16, count); wr16(w + 0x1a, to); }
 void mg_c1_sheet_tiles_sprites(uint8_t *w, const uint8_t *rom, unsigned sheet){ tiles_start(w, 0x80, 0x2400); tiles_load(w, rom, sheet, sheet >> 7 & 1); }
+/* O desenho de uma arma. */
+void mg_c1_sheet_tiles_weapon(uint8_t *w, const uint8_t *rom, unsigned sheet){ tiles_start(w, 0x60, 0x2600); tiles_load(w, rom, sheet, sheet >> 7 & 1); }
 void mg_c1_sheet_tiles_back(uint8_t *w, const uint8_t *rom, unsigned sheet){ tiles_start(w, 0xa0, 0x0000); tiles_load(w, rom, sheet, sheet >> 7 & 1); }
 void mg_c1_sheet_tiles_front(uint8_t *w, const uint8_t *rom, unsigned sheet){ tiles_start(w, 0x80, 0x5000); tiles_load(w, rom, sheet, 2); }
 /* O proximo quadro da ficha: comeco em $10, fim em $1A. */
