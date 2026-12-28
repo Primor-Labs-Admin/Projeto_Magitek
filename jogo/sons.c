@@ -215,7 +215,64 @@ void sons_situa(void) {
   if (quantos || (n.song >= 0 && !soa)) mg_spc_mute(p, na_vez >= 0, 0, 0);
 }
 
+/* ---- sons fixos pedidos pela interface ---- */
+#define FIXO_TAXA 32040    /* a do chip */
+#define FIXO_TAM (FIXO_TAXA / 2)
+static int16_t* fixo[16];  /* cada um guardado na primeira vez; NULL: ainda nao */
+static int fixo_qual = -1;
+static double fixo_em;
+
+static uint8_t copia_le(void* u, uint16_t onde) { return chip_le(u, onde); }
+static void copia_escreve(void* u, uint16_t onde, uint8_t v) { chip_escreve(u, onde, v); }
+
+/* Toca o som numa copia do chip, com o resto calado: pedir ao jogo mudaria a partida, e os pontos guardados a refazem. */
+static bool grava_fixo(int qual) {
+  const MgSpc* p = de_quem ? som_c(de_quem) : NULL;
+  ChipSom* c = p && mg_spc_idle(p) ? malloc(sizeof *c) : NULL;
+  int16_t* d = c ? calloc(FIXO_TAM, 4) : NULL;
+  if (!d) { free(c); return false; }
+  *c = de_quem->som;
+  MgSpc q = *p;
+  q.m = c->ram; q.in = copia_le; q.out = copia_escreve; q.tell = NULL; q.user = c;
+  mg_spc_mute(&q, 1, 1, 0);
+  for (int i = 0; i < 8; i++) { c->voz[i].fase = SOLTANDO; c->voz[i].volume = 0; c->voz[i].liga = false; }
+  unsigned ocupado = 0;
+  bool pediu = false;
+  for (int n = -FIXO_TAXA / 50; n < FIXO_TAM; n++) { /* 20 ms antes, para o que tocava calar */
+    if (n >= 0 && !pediu && !c->entra[0]) { c->entra[1] = c->entra[2] = c->entra[3] = 0; c->entra[0] = (uint8_t)(0x20 + qual); pediu = true; }
+    uint16_t era = c->fila_em;
+    while (c->fila_em == era) {
+      if (ocupado > 16) ocupado -= 16; else ocupado = mg_spc_run(&q);
+      c->eco_geral[0] = c->eco_geral[1] = 0; /* o eco ainda traz a musica */
+      chip_anda(c, 16);
+    }
+    if (n >= 0) memcpy(d + 2 * n, c->fila[era % CHIP_GUARDADAS], 4);
+  }
+  free(c);
+  fixo[qual] = d;
+  return true;
+}
+
+void sons_fixo(int qual) {
+  if (toca(&faixa[F_FIXO], FIXO, qual)) { cala(); return; }
+  if (!fixo[qual] && !grava_fixo(qual)) return;
+  fixo_qual = qual; fixo_em = 0;
+}
+
+static void mistura_fixo(int16_t* a, int n, int taxa) {
+  for (int i = 0; i < n && fixo_qual >= 0; i++, fixo_em += (double)FIXO_TAXA / taxa) {
+    int k = (int)fixo_em;
+    if (k >= FIXO_TAM - 1) { fixo_qual = -1; break; }
+    for (int l = 0; l < 2; l++) {
+      const int16_t* s = &fixo[fixo_qual][2 * k + l];
+      a[2 * i + l] = (int16_t)SDL_clamp(a[2 * i + l] + s[0] + (s[2] - s[0]) * (fixo_em - k), -32768, 32767);
+    }
+  }
+}
+
 void sons_liga(Console* jogo) {
+  for (int i = 0; i < 16; i++) { free(fixo[i]); fixo[i] = NULL; }
+  fixo_qual = -1;
   if (de_quem && de_quem != jogo) som_c_ouve(de_quem, NULL, NULL);
   de_quem = jogo;
   for (int i = 0; i < FAIXAS; i++) solta(&faixa[i]);
@@ -255,6 +312,7 @@ static int puxa(Toque* f, float* s, int n, int taxa) {
 void sons_mistura(int16_t* a, int n, int taxa) {
   static float antes = 1; /* o volume anda de um bloco ao outro sem degraus */
   float s[2048 * 2];
+  mistura_fixo(a, n, taxa);
   if (pausa || n <= 0 || n > 2048) return;
   for (int i = 0; i < FAIXAS; i++) {
     Toque* f = &faixa[i];

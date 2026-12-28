@@ -6,6 +6,7 @@
 #include <string.h>
 #include "arvore.h"
 #include "dados.h"
+#include "sons.h"
 #include "tela.h"
 
 bool menu_moderno = true;
@@ -238,19 +239,21 @@ static int outra_vaga(int v, int d) { /* proxima pessoa presente; ao escolher o 
 
 static void conjunto_escolha(uint32_t novo) {
   int d = novo & (B_DIR | B_BAIXO) ? 1 : novo & (B_ESQ | B_CIMA) ? -1 : 0, v;
-  if (d && (v = outra_vaga(conj.cursor, d)) >= 0) conj.cursor = v;
+  if (d && (v = outra_vaga(conj.cursor, d)) >= 0) { conj.cursor = v; sons_fixo(SOM_CURSOR); }
   if (novo & B_B) {
+    sons_fixo(SOM_CURSOR);
     if (conj.modo == C_PARA) { conj.modo = C_DE; conj.cursor = conj.de; } else conj.modo = C_NADA;
   } else if (conj.modo == C_DE && novo & B_A) {
     Pessoa p;
     if (!pessoa(equipe[conj.cursor], &p)) return;
-    if (p.d[0x23] == 0xff && p.d[0x24] == 0xff && p.esper >= 27) { avisa("Sem relíquias nem esper para levar"); return; }
+    if (p.d[0x23] == 0xff && p.d[0x24] == 0xff && p.esper >= 27) { avisa("Sem relíquias nem esper para levar"); sons_fixo(SOM_ERRO); return; }
+    sons_fixo(SOM_CURSOR);
     conj.de = conj.cursor; conj.modo = C_PARA;
     if ((v = outra_vaga(conj.de, 1)) >= 0) conj.cursor = v; else { conj.modo = C_DE; avisa("Não há outra pessoa na equipe"); }
   } else if (conj.modo == C_PARA && novo & (B_A | B_Y)) {
     conj.para = conj.cursor;
     if (pede_conjunto(novo & B_Y)) { conj.modo = C_ANDANDO; conj.tempo = conj.parado = 0; conj.estado = -1; }
-    else avisa("Esta pessoa não pode usar nada deste conjunto");
+    else { avisa("Esta pessoa não pode usar nada deste conjunto"); sons_fixo(SOM_ERRO); }
   }
 }
 
@@ -400,12 +403,15 @@ static uint32_t menu_aberto(uint32_t b, uint32_t novo) {
     segura = d ? segura + 1 : 0;
     if (d && (segura == 1 || (segura > 18 && segura % 6 == 0))) {
       sel = (sel + d + N_OPCOES) % N_OPCOES;
+      /* o som do cursor vem do menu original; onde o cursor dele nao se mexe, a interface toca o mesmo som */
+      if (opcao[sel].original < 0 || opcao[sel].original == CURSOR) sons_fixo(SOM_CURSOR);
       segue = opcao[sel].original >= 0;
       return 0;
     }
     if (novo & (B_B | B_X)) { passo(PA_ATE, B_B, -1); return 0; }
     if (novo & (B_A | B_DIR)) {
       if (sel == O_CONJUNTO) {
+        sons_fixo(SOM_CURSOR);
         conj.modo = C_DE; conj.cursor = 3;
         conj.cursor = outra_vaga(3, 1);
         if (conj.cursor < 0) conj.modo = C_NADA;
