@@ -318,7 +318,7 @@ static void copia_cenario(void) {
   int n;
   uint8_t* d = nucleo_salva_estado(jogo, &n);
   cenario_vivo = d && nucleo_carrega_estado(cenario, d, n);
-  tem_cenario = cenario_vivo;
+  tem_cenario = cenario_vivo || !d; /* sem o estado (motor em C no meio de algo), a paisagem e uma foto */
   free(d);
   if (tem_cenario) nucleo_imagem(jogo, img_cenario);
 }

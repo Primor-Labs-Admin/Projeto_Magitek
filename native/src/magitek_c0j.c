@@ -3,6 +3,7 @@
 #include <string.h>
 #include "magitek_c0.h"
 #include "magitek_c3.h"
+#include "magitek_ee.h"
 #include "magitek_hw.h"
 
 static unsigned rd16(const uint8_t *p){ return p[0] | ((unsigned)p[1] << 8); }
@@ -254,9 +255,9 @@ static void screen_black(void){
     mg_hw_out(0x4200, 0);
 }
 /* Mapa-mundi: anda por la ate entrar em um lugar ou comecar uma cena. */
+static void world_back(uint8_t *w);
 void mg_c0_world(uint8_t *w){
     unsigned lead;
-    uint8_t place;
     w[0x205] = 0;
     screen_black();
     if(!in_scene(w)) memset(w + 0x11fd, 0, 3);
@@ -269,6 +270,10 @@ void mg_c0_world(uint8_t *w){
     w[0x11fb] = w[0x879 + lead];
     w[0x11fc] = w[0x1f70 + lead / 41] >> 1;
     mg_c0_module(w, 0xee0000);
+    world_back(w);
+}
+static void world_back(uint8_t *w){
+    uint8_t place;
     screen_black();
     mg_c0_vectors(w);
     mg_c0_page_restore(w);
@@ -313,9 +318,8 @@ unsigned mg_c0_menu_visit(uint8_t *w, const uint8_t *rom){
 
 /* ---- o laco ---- */
 /* Um quadro do mapa: 0 = segue; 1 = carregar o mapa de novo; 2 = fim de jogo sem save. */
-unsigned mg_c0_field_frame(uint8_t *w, const uint8_t *rom){
+static unsigned field_step(uint8_t *w, const uint8_t *rom){
     unsigned lead, i;
-    mg_c0_frame_wait(w, rom);
     mg_c0_shake_step(w, rom);
     mg_c0_palette_anim(w, rom);
     lead = rd16(w + 0x803);
@@ -362,11 +366,16 @@ unsigned mg_c0_field_frame(uint8_t *w, const uint8_t *rom){
     mg_c0_menu_button(w);
     return mg_c0_menu_visit(w, rom);
 }
+unsigned mg_c0_field_frame(uint8_t *w, const uint8_t *rom){
+    mg_hw_rest(MG_HW_REST_FIELD);
+    mg_c0_frame_wait(w, rom);
+    mg_hw_rest(MG_HW_REST_NONE);
+    return field_step(w, rom);
+}
 /* Pede que o mapa seja carregado de novo. */
 void mg_c0_map_again(uint8_t *w){ w[0x4a] = 0; w[0x84] = 1; }
 /* Joga ate o fim de jogo sem save; a cada quadro chama mg_hw_wait. */
-void mg_c0_field(uint8_t *w, const uint8_t *rom){
-    unsigned end = 1;
+static void field_from(uint8_t *w, const uint8_t *rom, unsigned end){
     while(end != 2){
         if(end) mg_c0_map_again(w);
         if(!w[0x4a] && w[0x84]){
@@ -376,6 +385,19 @@ void mg_c0_field(uint8_t *w, const uint8_t *rom){
         }
         end = mg_c0_field_frame(w, rom);
     }
+}
+void mg_c0_field(uint8_t *w, const uint8_t *rom){ field_from(w, rom, 1); }
+/* Continua de um quadro que acabou de ser mostrado no campo. */
+void mg_c0_field_resume(uint8_t *w, const uint8_t *rom){
+    mg_c0_vblank(w, rom);
+    w[0x55] = 0;
+    field_from(w, rom, field_step(w, rom));
+}
+/* O mesmo no mapa-mundi: o que falta dele e do resto do jogo. */
+void mg_c0_world_resume(uint8_t *w, const uint8_t *rom){
+    mg_ee_world_resume(w, rom);
+    world_back(w);
+    field_from(w, rom, 1);
 }
 
 /* ---- ligar o console ---- */

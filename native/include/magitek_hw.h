@@ -36,6 +36,11 @@ void mg_hw_set_sound_reader(MgHwPort read, void *user);
 int mg_hw_sound_live(void);                                                /* ha quem responda */
 /* Espera pelo proximo quadro: quem roda o jogo mostra a tela aqui. */
 typedef void (*MgHwWait)(void *user);
+/* Onde o jogo esta parado quando chama o gancho do quadro. Nos tres lugares marcados nada mais esta em andamento: tudo o
+ * que ele sabe esta na WRAM e no video, e mg_game_resume continua dali. MG_HW_REST_NONE no resto do tempo. */
+enum { MG_HW_REST_NONE, MG_HW_REST_FIELD, MG_HW_REST_FOOT, MG_HW_REST_SHIP };
+void mg_hw_rest(unsigned place);
+unsigned mg_hw_resting(void);
 void mg_hw_set_wait(MgHwWait wait, void *user);
 void mg_hw_wait(void);
 /* Espera a linha marcada em $4209-$420A, no meio do desenho do quadro: quem mostra a tela linha a linha para aqui. */
@@ -47,6 +52,7 @@ void mg_hw_set_wait_picture(MgHwWait wait, void *user);
 void mg_hw_wait_picture(void);
 /* O ultimo valor gravado em $4200: quais interrupcoes estao ligadas. */
 uint8_t mg_hw_interrupts(void);
+void mg_hw_set_interrupts(uint8_t value);
 #ifdef __cplusplus
 }
 #endif

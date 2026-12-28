@@ -8,6 +8,7 @@
 #include "magitek_e5.h"
 #include "magitek_ee.h"
 #include "magitek_game.h"
+#include "magitek_hw.h"
 
 static const uint8_t *the_rom;
 
@@ -48,3 +49,9 @@ void mg_game_link(const uint8_t *rom){
     mg_c0_set_module_hook(module, 0);
 }
 void mg_game(uint8_t *w, const uint8_t *rom){ mg_game_link(rom); mg_c0_game(w, rom); }
+void mg_game_resume(uint8_t *w, const uint8_t *rom, unsigned place){
+    mg_game_link(rom);
+    mg_hw_rest(MG_HW_REST_NONE);
+    if(place == MG_HW_REST_FIELD) mg_c0_field_resume(w, rom); else mg_c0_world_resume(w, rom);
+    mg_c0_game(w, rom);
+}

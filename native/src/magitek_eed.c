@@ -211,9 +211,7 @@ static void marked_lines(uint8_t *w){
 }
 /* Uma volta da espera. As linhas vem primeiro: quem espera ja preparou a tela ($2105 do ceu, altura da linha) no comeco
  * deste quadro, e a parte de video, no fim dele, ja e a do seguinte. */
-static void one_frame(uint8_t *w, const uint8_t *rom){
-    marked_lines(w);
-    mg_hw_wait();
+static void video(uint8_t *w, const uint8_t *rom){
     switch(rd16(w + 0x1501)){
     case 0xa509: mg_ee_video_flying(w, rom); break;
     case 0xa728: mg_ee_video_walking(w, rom); break;
@@ -221,6 +219,9 @@ static void one_frame(uint8_t *w, const uint8_t *rom){
     case 0xab4d: mg_ee_video_opening(w); break;
     }
 }
+static void one_frame(uint8_t *w, const uint8_t *rom){ marked_lines(w); mg_hw_wait(); video(w, rom); }
+/* A espera que ja mostrou um quadro: o que falta dela. */
+void mg_ee_wait_resume(uint8_t *w, const uint8_t *rom){ video(w, rom); mg_ee_wait(w, rom); }
 void mg_ee_wait(uint8_t *w, const uint8_t *rom){ mg_ee_wait_frames(w, rom, 1); }
 void mg_ee_wait_frames(uint8_t *w, const uint8_t *rom, unsigned n){ while(w[FRAME_DONE] < n) one_frame(w, rom); w[FRAME_DONE] = 0; }
 void mg_ee_wait_trench(uint8_t *w, const uint8_t *rom, unsigned n){ while(w[0xfa] < n) one_frame(w, rom); }

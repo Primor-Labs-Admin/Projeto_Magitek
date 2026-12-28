@@ -5,7 +5,7 @@ static struct { MgHwOut out; void *user; uint8_t *sram; uint32_t at; } hw;
 static struct { MgHwWait wait; void *user; uint16_t pad[2]; } turn;
 static struct { MgHwWait wait; void *user; } line, picture;
 static struct { MgHwPort read; void *user; } reader;
-static uint8_t sound_ports[4], interrupts;
+static uint8_t sound_ports[4], interrupts, resting;
 static uint8_t no_sram[MG_HW_SRAM_SIZE];
 
 void mg_hw_set_hook(MgHwOut out, void *user){ hw.out = out; hw.user = user; }
@@ -15,6 +15,9 @@ void mg_hw_out(uint16_t reg, uint8_t value){
     if(reg == 0x4200) interrupts = value;
     if(hw.out) hw.out(hw.user, reg, value);
 }
+void mg_hw_rest(unsigned place){ resting = (uint8_t)place; }
+unsigned mg_hw_resting(void){ return resting; }
+void mg_hw_set_interrupts(uint8_t value){ interrupts = value; }
 uint8_t mg_hw_interrupts(void){ return interrupts; }
 void mg_hw_out16(uint16_t reg, unsigned value){
     mg_hw_out(reg, (uint8_t)value);

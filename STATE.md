@@ -150,7 +150,17 @@ Para acrescentar uma rotina: escrever em C, registrar em `ROTINAS` no conferidor
 
 
 
-### O jogo ligado (28/12/2026)
+### O motor em C no programa (28/12/2026)
+
+`make -C jogo MOTOR_C=1` monta `jogo/build/magitek-c`: o mesmo programa, com o jogo reescrito em C como opção (Ajustes, "Motor do jogo", ou `--motor-c`). O padrão continua o emulador, e `make -C jogo` e os pacotes não levam o C.
+
+- `jogo/motor_c.c` roda `mg_game` numa pilha própria que para no fim de cada quadro. Vídeo e som são os do LakeSnes.
+- **Estados valem nos dois motores.** Parado no mapa, a pé no mapa-múndi ou na nave, tudo o que o jogo sabe está na WRAM e no vídeo (`mg_hw_resting`), e `mg_game_resume` continua dali. Um estado feito numa luta ou menu abre no emulador, e o C assume no primeiro quadro em que puder. Guardar no meio de luta, menu ou loja ainda não dá no C, e o programa avisa.
+- Mods que trocam dados valem no C. Se um mod troca código (`docs/descompilacao/rotinas.tsv`), a partida usa o emulador e o programa avisa.
+- `tools/jogo/confere_motor.c` compara a WRAM quadro a quadro. Em 226 estados, o C entrou em 215; em todos, a memória ficou igual até o original atrasar numa carga (ou até o fim, 400 quadros). Os outros 11 estados não chegam ao mapa sozinhos em 600 quadros.
+- Os mesmos botões dão cenas mais adiantadas no C depois de uma carga, porque ele não gasta tempo de processador. Por isso a gravação leva `# motor: C` e `bancada_replay.py` a recusa.
+
+## O jogo ligado (28/12/2026)
 `native/src/magitek_game.c`: `mg_game(w, rom)` e o jogo inteiro, desde ligar o console, com campo, batalha, menus, mapa-mundi, titulo e final chamados uns pelos outros (`mg_game_link`). O programa que usa a biblioteca fornece o video, o som, o controle e as esperas por `magitek_hw.h` (quadro: `mg_hw_set_wait`; linha: `mg_hw_set_wait_line`; imagem comecada: `mg_hw_set_wait_picture`; som: `mg_hw_set_sound_reader`).
 - `tools/descomp/jogo_em_c.c` roda isso sobre o video e o som do LakeSnes, com o processador parado, e tambem roda a ROM normal para comparar as telas.
 - Ja visto em C, com as mesmas telas do original: titulo, creditos da neve, Narshe, conversas, varias batalhas e a volta ao campo; com saves carregados: todas as opcoes do menu principal, gravar, mapa-mundi a pe, luta no mapa, entrada em lugares, loja, fim de jogo, cena do navio e a aeronave nos dois mundos. A comparacao aqui e de imagem, a olho: o jogo em C carrega mais rapido, entao os quadros e os sorteios nao coincidem.

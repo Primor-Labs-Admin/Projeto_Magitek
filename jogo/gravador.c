@@ -18,6 +18,8 @@ void gravador_mods(const char* m) { snprintf(com_mods, sizeof com_mods, "%s", m)
 
 static void nota(const char* nome) { if (arquivos < 200) snprintf(arquivo[arquivos++], 32, "%s", nome); }
 
+static bool motor_em_c;
+
 static void solta(void) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   if (f && atual) {
@@ -72,7 +74,10 @@ void gravador_trecho(const char* pasta, const char* tipo, const uint8_t* d, int 
   nota(nome);
   fprintf(f, "# Final Fantasy III USA 1.0, LakeSnes, inicio=%s\n# quadro inicial, quadro final (fora), botoes\n", tipo ? tipo : "frio");
   if (*com_mods) fprintf(f, "# mods: %s\n", com_mods);
+  if (motor_em_c) fprintf(f, "# motor: C\n");
 }
+
+void gravador_motor(bool em_c) { motor_em_c = em_c; }
 
 void gravador_quadro(uint32_t b) {
   if (b != atual) { solta(); atual = b; desde = quadro; }

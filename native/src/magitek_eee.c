@@ -13,6 +13,8 @@ static void video_off(unsigned light){ mg_hw_out(0x2100, (uint8_t)light); mg_hw_
 static void effect(unsigned number){ mg_hw_out(0x2142, 0x80); mg_hw_out(0x2141, (uint8_t)number); mg_hw_out(0x2140, 0x18); }
 static void light_step(uint8_t *w){ if(w[LIGHT] != w[LIGHT_GOAL]) w[LIGHT] = (uint8_t)(w[LIGHT] + (w[LIGHT] > w[LIGHT_GOAL] ? -1 : 1)); }
 static void light_show(const uint8_t *w){ mg_hw_out(0x2100, w[LIGHT] ? w[LIGHT] : 0x80); }
+/* A espera do fim de cada quadro: nada mais esta em andamento. */
+static void rest(uint8_t *w, const uint8_t *rom, unsigned place){ mg_hw_rest(place); mg_ee_wait(w, rom); mg_hw_rest(MG_HW_REST_NONE); }
 static void light_wait(uint8_t *w, const uint8_t *rom){ mg_ee_wait(w, rom); light_step(w); light_show(w); }
 static void ptr(uint8_t *w, const uint8_t *rom, unsigned from, unsigned bank){                              /* roteiro a seguir na volta ao campo */
     w[0x11fd] = rom[EE(from)];
@@ -334,7 +336,7 @@ unsigned mg_ee_ship_frame(uint8_t *w, const uint8_t *rom){
         if(w[MODE] != 2) mg_ee_swing_down(w, rom);
         return mg_ee_leave_ship(w, rom);
     }
-    mg_ee_wait(w, rom);
+    rest(w, rom, MG_HW_REST_SHIP);
     light_step(w);
     return STAY;
 }
@@ -423,7 +425,7 @@ unsigned mg_ee_foot_frame(uint8_t *w, const uint8_t *rom){
     mg_ee_ground_edges(w);
     mg_ee_water(w);
     if(w[0x19]){ fade_quick(w, rom, w[0x19] & 0x80 ? 1 : 2); return mg_ee_leave_walk(w); }
-    mg_ee_wait(w, rom);
+    rest(w, rom, MG_HW_REST_FOOT);
     light_step(w);
     return STAY;
 }
@@ -616,14 +618,17 @@ unsigned mg_ee_trench_frame(uint8_t *w, const uint8_t *rom){
 }
 
 /* ---- as entradas ---- */
-void mg_ee_world(uint8_t *w, const uint8_t *rom){
+static void world_from_here(uint8_t *w, const uint8_t *rom){
     unsigned what;
-    for(mg_ee_load(w, rom);;){
+    for(;;){
         do what = rd16(w + 0x1501) == 0xa728 ? mg_ee_foot_frame(w, rom) : mg_ee_ship_frame(w, rom); while(what == STAY);
         if(what == LEAVE) return;
         if(what == SHIP) mg_ee_load_ship(w, rom); else mg_ee_load_again(w, rom);
     }
 }
+void mg_ee_world(uint8_t *w, const uint8_t *rom){ mg_ee_load(w, rom); world_from_here(w, rom); }
+/* Continua de um quadro que acabou de ser mostrado, a pe ou no ar. */
+void mg_ee_world_resume(uint8_t *w, const uint8_t *rom){ mg_ee_wait_resume(w, rom); light_step(w); world_from_here(w, rom); }
 void mg_ee_trench(uint8_t *w, const uint8_t *rom){
     unsigned what;
     do {
