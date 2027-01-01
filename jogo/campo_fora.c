@@ -57,3 +57,24 @@ void campo_fora(const uint8_t* ram, const uint8_t* rom, Lista fora[2]) {
     fora[i].desvio = d;
   }
 }
+
+/* So a ficha o, com a camera em (cx, cy) nas tres camadas. */
+void campo_so_um(const uint8_t* ram, const uint8_t* rom, int o, int cx, int cy, uint16_t oam[256], uint8_t alto[32]) {
+  static uint8_t w[0x20000];
+  memcpy(w, ram, 0x2000);
+  memcpy(w + 0x7800, ram + 0x7800, 0x300);
+  for (int k = 0; k < 3; k++) { wr16(w + 0x5c + 8 * k, (unsigned)cx); wr16(w + 0x60 + 8 * k, (unsigned)cy); }
+  wr16(w + 0x7f, 0);
+  w[0xdd] = 2;
+  wr16(w + 0x803, (unsigned)o);
+  fora_sprites_draw(w, rom);
+  for (int k = 0; k < 256; k++) oam[k] = (uint16_t)rd16(w + 0x300 + 2 * k);
+  /* a rotina leva a ficha da frente das vagas 55 e 103 para 62 (ou 110) e 111, mas so a posicao: aqui vai junto o tamanho (peca de 32 pontos, como o Esper no gelo) */
+  static const uint8_t leva[3][2] = { { 55, 62 }, { 55, 110 }, { 103, 111 } };
+  if (!(w[0x868 + o] & 0x60)) for (int k = 0; k < 3; k++) {
+    int de = leva[k][0], para = leva[k][1];
+    unsigned t = w[0x500 + (de >> 2)] >> (de & 3) * 2 & 3;
+    w[0x500 + (para >> 2)] = (uint8_t)((w[0x500 + (para >> 2)] & ~(3 << (para & 3) * 2)) | t << (para & 3) * 2);
+  }
+  memcpy(alto, w + 0x500, 32);
+}

@@ -9,6 +9,8 @@
 #include "nucleo.h"
 
 void batalha_depois(Console* jogo); /* depois de cada quadro */
+bool batalha_espera(void);       /* antes de cada quadro; true: o jogo fica parado neste */
+extern bool batalha_conta_golpes; /* para os testes: escreve cada golpe */
 bool batalha_ativa(void);        /* a arena deste quadro pode ser mostrada? */
 void batalha_desenha(const uint32_t* original);
 

@@ -21,7 +21,7 @@ extern bool nucleo_sem_creditos; /* na abertura, os nomes no ceu sao a camada 2 
 #define CHAO_A 60
 #define BEIRA 88      /* colunas a mais de cada lado */
 #define COMP_L (TELA_L + 2 * BEIRA)
-extern bool nucleo_quer_arena;
+extern bool nucleo_quer_arena, nucleo_so_cenario;
 extern bool nucleo_sem_mao; /* a arena sai sem o cursor em forma de mao */
 #define MAO 0x0e0 /* bloco dele */
 extern uint32_t nucleo_arena[TELA_A][COMP_L];

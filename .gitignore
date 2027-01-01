@@ -49,3 +49,8 @@ private/
 fixtures/private/
 reports/local/
 studio/bin/
+
+# arte do modo Magitek (filmes, mapas e sons): vai nos pacotes, nao no codigo
+/jogo/luta3d/
+/jogo/mapas3d/
+/jogo/sons/

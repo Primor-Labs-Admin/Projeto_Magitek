@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "chamado.h"
 #include "filtro.h"
 #include "mods.h"
 #include "motor_c.h"
@@ -133,16 +134,19 @@ bool inicio_som(int16_t* a, int n, int taxa, const Situacao* s) {
 
 /* ---- menu ---- */
 
-enum { T_CASA, T_MODS, T_AJUSTES };
-enum { C_VOLTAR, C_JOGAR, C_PONTO, C_MODS, C_AJUSTES, C_SAIR, N_CASA }; /* a ordem de arte/icones.png */
+enum { T_CASA, T_MODS, T_AJUSTES, T_SOBRE };
+enum { C_VOLTAR, C_JOGAR, C_PONTO, C_MODS, C_AJUSTES, C_CHAMADO, C_SOBRE, C_SAIR, N_CASA };
+static const int icone_da_casa[N_CASA] = { 0, 1, 2, 3, 4, -1, -1, 5 }; /* em arte/icones.png; -1: desenhado aqui */
 static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Voltar ao jogo", "A partida está parada, exatamente onde você deixou." },
   { "Jogar", "Abre o Final Fantasy VI da sua ROM, com os mods ligados." },
   { "Pontos guardados", "Volta a um dos três pontos guardados pelo Start ou com F5." },
   { "Mods", "Escolha o que muda no jogo. A sua ROM nunca é alterada." },
   { "Ajustes", "Idioma, interface, tela e gravações." },
+  { "Enviar chamado", CHAMADO_AJUDA },
+  { "Sobre", "A versão, os créditos e o canal para falar com o projeto." },
   { "Sair", "Fecha o programa." } };
-enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
+enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_ORQUESTRA, A_MAGITEK, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
   { "Idioma do jogo", "O idioma das conversas, dos menus, dos itens e das batalhas. A tradução é um pacote de mods à parte. Vale na próxima vez que o jogo abrir.", NULL, NULL },
   { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
@@ -150,6 +154,8 @@ static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] =
   { "Tela larga", "No campo e no mapa-múndi, mostra o pedaço do mapa que fica dos lados, sem esticar a imagem. F4 troca durante o jogo.", "Sim", "Não" },
   { "Filtro de imagem", "Vale para a imagem do jogo; os textos e as molduras continuam limpos. F2 troca durante o jogo, para comparar.", NULL, NULL },
   { "Cores da imagem", "O tom da imagem do jogo, com qualquer filtro. F3 troca durante o jogo.", NULL, NULL },
+  { "Música com orquestra", "Narshe, batalhas e chefes tocam numa versão para orquestra, com as mesmas notas. Desligada, volta a música original. Vale na hora.", "Ligada", "Desligada" },
+  { "Modo Magitek", "A abertura e a luta contra o Whelk refeitas em 3D, com os golpes animados. Desligado, voltam as cenas de 1994.", "Ligado", "Desligado" },
   { "Fundo do menu inicial", "A pintura da neve ou a cena de abertura do jogo, ao vivo da sua ROM.", "Pintura", "Cena do jogo" },
   { "Música do menu inicial", "Sem ela, a cena do jogo toca o som original da abertura.", "Sim", "Não" },
   { "Tela cheia", "F11 troca a qualquer momento.", "Sim", "Não" },
@@ -189,6 +195,8 @@ static Acao na_casa(uint32_t novo, int d, const Situacao* s) {
     case C_PONTO: return I_PONTO;
     case C_MODS: tela = T_MODS; gaveta = 0; return I_RELER;
     case C_AJUSTES: tela = T_AJUSTES; gaveta = 0; break;
+    case C_CHAMADO: return I_CHAMADO;
+    case C_SOBRE: tela = T_SOBRE; gaveta = 0; break;
     case C_SAIR: return I_SAIR;
   }
   return I_NADA;
@@ -226,10 +234,14 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   int d = pulsa ? (b & B_BAIXO ? 1 : b & B_CIMA ? -1 : 0) : 0, lado = pulsa && !d ? (b & B_DIR ? 1 : b & B_ESQ ? -1 : 0) : 0;
   if (tela == T_CASA) return na_casa(novo, d, s);
   if (tela == T_MODS) return nos_mods(novo, d, lado, s);
+  if (tela == T_SOBRE) {
+    if (novo & B_B) tela = T_CASA;
+    return novo & (B_A | B_START) ? I_CHAMADO : I_NADA;
+  }
   if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
-    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
+    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_ORQUESTRA, I_MAGITEK, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
     if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
     if (lado < 0 && sel_ajuste == A_IDIOMA) return I_IDIOMA_ANTES;
     if (lado < 0 && sel_ajuste == A_FILTRO) return I_FILTRO_ANTES;
@@ -252,20 +264,26 @@ static float lateral_l(void) { float l = tela_l * 0.24f; return l < 270 ? 270 : 
 static void lateral(const Situacao* s) {
   float op = entra, l = lateral_l(), x = (op - 1) * l, y = 336;
   char t[40];
+  int n = 0;
+  for (int i = 0; i < N_CASA; i++) n += existe(i, s);
+  float passo = n > 7 ? 46 : n > 6 ? 52 : 54;
+  if (n > 7) y = 330;
   painel(x - 12, -12, l + 12, 744, op);
   cristal(x + l / 2, 18, op);
   for (int i = 0; i < N_CASA; i++) {
     if (!existe(i, s)) continue;
     bool aqui = i == sel;
     float forca = tela == T_CASA ? 1 : 0.55f;
-    if (aqui) realce(x + 12, y, l - 26, 46, op * forca);
-    icone_menu(i, x + 24, y + 6, op * (aqui ? 1 : 0.8f));
+    if (aqui) realce(x + 12, y, l - 26, passo < 50 ? 43 : 46, op * forca);
+    if (icone_da_casa[i] >= 0) icone_menu(icone_da_casa[i], x + 24, y + 6, op * (aqui ? 1 : 0.8f));
+    else icone(i == C_CHAMADO ? "M3 5 L21 5 L21 17 L11 17 L6 21 L6 17 L3 17 L3 5 M8 9.5 L16 9.5 M8 13 L13 13" : "M12 2.5 L18.7 5.3 L21.5 12 L18.7 18.7 L12 21.5 L5.3 18.7 L2.5 12 L5.3 5.3 L12 2.5 M12 11 L12 17 M12 7 L12 7.6",
+      x + 28, y + 10, 26, alfa(LATAO, op * (aqui ? 1 : 0.8f)));
     escreve(TITULO, 22, x + 72, y + 10, ESQUERDA, alfa(aqui ? CREME : SUAVE, op), i == C_JOGAR && s->partida ? "Recomeçar" : casa[i].nome);
     if (i == C_MODS && mods_ligados()) {
       snprintf(t, sizeof t, "%d", mods_ligados());
       escreve(FORTE, 18, x + l - 28, y + 13, DIREITA, alfa(LATAO, op), t);
     }
-    y += 54;
+    y += passo;
   }
 }
 
@@ -373,9 +391,9 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->pintura, s->musica, s->cheia, s->gravar };
+  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->orquestra, s->magitek, s->pintura, s->musica, s->cheia, s->gravar };
   float y = v.y + 76;
-  for (int i = 0; i < N_AJUSTES; i++, y += 29) {
+  for (int i = 0; i < N_AJUSTES; i++, y += 27) {
     bool aqui = i == sel_ajuste;
     if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
     escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);
@@ -383,6 +401,24 @@ static void desenha_ajustes(const Situacao* s) {
     valor(v.x + v.l - 34, y + 3, qual, aqui, liga[i], v.op);
   }
   escreve_quebrado(CORPO, 20, v.x + 34, y + 8, v.l - 68, alfa(SUAVE, v.op), ajuste[sel_ajuste].desc);
+}
+
+static void desenha_sobre(void) {
+  static const char* const frase[] = {
+    "Final Fantasy VI com gráficos, mods e uma interface nova, a partir da sua ROM. O jogo não vem neste programa, e a sua ROM nunca é alterada.",
+    "Projeto independente, feito por fã, sem ligação com a Square Enix, dona de Final Fantasy VI.",
+    "Músicas com orquestra tocadas com o banco MuseScore_General (MIT). As outras licenças estão na pasta \"licencas\"." };
+  char t[90];
+  snprintf(t, sizeof t, "Versão: %.60s", chamado_versao());
+  Area v = abre_gaveta("Sobre", t);
+  float y = v.y + 82, l = v.l - 68;
+  escreve(TITULO, 25, v.x + 34, y, ESQUERDA, alfa(CREME, v.op), "The Magitek Project");
+  y += 44;
+  for (int i = 0; i < 3; i++) { escreve_quebrado(CORPO, 20, v.x + 34, y, l, alfa(SUAVE, v.op), frase[i]); y += 23 * ceilf(texto_largura(CORPO, 20, frase[i]) / l + 0.12f) + 14; }
+  y += 6;
+  realce(v.x + 16, y, v.l - 32, 44, v.op);
+  escreve(TITULO, 21, v.x + 34, y + 9, ESQUERDA, alfa(CREME, v.op), "Enviar chamado");
+  escreve_quebrado(CORPO, 19, v.x + 34, y + 54, l, alfa(SUAVE, v.op), CHAMADO_AJUDA);
 }
 
 static void titulo(void) {
@@ -415,12 +451,13 @@ void inicio_desenha(const Quadro* partida, const Situacao* s) {
   }
   if (viva && cena_op < 1) caixa(0, 0, tela_l, 720, alfa(0xff070919u, 1 - cena_op));
   if (!partida) titulo();
-  if (tela == T_MODS || gaveta > 0.05f) { if (tela == T_AJUSTES || (tela == T_CASA && sel == C_AJUSTES)) desenha_ajustes(s); else desenha_mods(); }
+  if (tela == T_MODS || gaveta > 0.05f) { if (tela == T_AJUSTES || (tela == T_CASA && sel == C_AJUSTES)) desenha_ajustes(s); else if (tela == T_SOBRE || (tela == T_CASA && sel == C_SOBRE)) desenha_sobre(); else desenha_mods(); }
   lateral(s);
   if (!partida && !pintada && cena_fase == PREPARA && gaveta < 0.5f)
     escreve(CORPO, 16, tela_l - 28, 24, DIREITA, alfa(APAGADO, entra), "Preparando a abertura, só nesta primeira vez…");
   if (aviso_t) faixa(aviso, aviso_t < 20 ? aviso_t / 20.0f : 1, 0xffecc987u);
   else if (tela == T_CASA) faixa(frase_da_casa(s), entra, confirma ? 0xffecc987u : CREME);
   else if (tela == T_MODS) faixa("Lados: mudar      Y (tecla A): abrir a pasta de mods      B (tecla Esc): voltar", entra, CREME);
+  else if (tela == T_SOBRE) faixa("A (tecla X): enviar chamado      B (tecla Esc): voltar", entra, CREME);
   else faixa("Lados: mudar      B (tecla Esc): voltar", entra, CREME);
 }

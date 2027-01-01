@@ -18,6 +18,7 @@ uint32_t nucleo_chao[TELA_A][COMP_L];
 Linha nucleo_linha[TELA_A + 1];
 bool nucleo_quer_arena;
 bool nucleo_sem_mao;
+bool nucleo_so_cenario; /* nos testes: a luta sem ninguem, para fotografar o fundo */
 
 bool nucleo_quer_cena;
 bool nucleo_cena_tem[TELA_A];
@@ -73,6 +74,7 @@ static void linha_da_arena(Video* v, int linha) {
     onde[maos] = (uint16_t)(2 * i); some[maos++] = v->lista[2 * i];
     v->lista[2 * i] = 0xf000;
   }
+  if (nucleo_so_cenario) { v->tela &= (uint8_t)~(1 | 4 | 1 << C_FIGURAS); v->outra &= (uint8_t)~(1 | 4 | 1 << C_FIGURAS); }
   luta_linha(v, linha, a, nucleo_arena[linha - 1]);
   for (int i = 0; i < maos; i++) v->lista[onde[i]] = some[i];
   /* so o cenario, para continuar a paisagem alem das bordas sem repetir personagens */

@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 #define N_PONTOS 3
-typedef enum { PA_NADA, PA_VOLTAR, PA_GUARDAR, PA_GUARDAR_E_SAIR, PA_CARREGAR, PA_MAPA, PA_INICIO } PedidoPausa;
+typedef enum { PA_NADA, PA_VOLTAR, PA_GUARDAR, PA_GUARDAR_E_SAIR, PA_CARREGAR, PA_MAPA, PA_CHAMADO, PA_INICIO } PedidoPausa;
 
 void pausa_prepara(const char* pasta);
 const char* pausa_arquivo(int ponto);      /* onde fica o estado; o anterior dele e o mesmo nome com .anterior */

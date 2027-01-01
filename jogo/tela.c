@@ -979,6 +979,9 @@ bool pintura_desenha(float d) {
   return true;
 }
 
+SDL_Renderer* tela_quem_desenha(void) { return R; }
+float tela_por_unidade(void) { return esc; }
+
 /* ---- arena ---- */
 
 float arena_x(float x) { return tela_l / 2 + (x - TELA_L / 2) * arena_escala(); }

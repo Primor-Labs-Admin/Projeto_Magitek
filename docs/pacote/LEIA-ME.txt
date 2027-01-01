@@ -27,6 +27,11 @@ F11            tela cheia
 Ctrl+Q         sair
 Controles funcionam pela posição dos botões, como no Super Nintendo.
 
+ENVIAR CHAMADO
+No menu inicial, na pausa e em Sobre. Relate um bug ou mande uma ideia: o texto
+vai para o formulário do canal, no Google. Só vai o que está na tela, e só quando
+você escolhe Enviar. É a única hora em que o programa usa a internet.
+
 O JOGO EM C
 O programa roda o jogo reescrito em C, sem emulador. A
 ROM continua necessária: textos, mapas e músicas vêm dela. Pontos guardados no
@@ -35,7 +40,7 @@ algo sair errado, conte no endereço abaixo.
 
 ONDE FICAM SEUS SAVES
 @DADOS@
-O programa não envia nada para a internet. Ele guarda nessa pasta os botões
+Sozinho, o programa não envia nada para a internet. Ele guarda nessa pasta os botões
 apertados em cada partida; dá para desligar em Ajustes, "Gravar partidas".
 
 MÚSICAS E EFEITOS SEUS

@@ -26,4 +26,5 @@ extern long largo_pontos, largo_erros;
 /* ---- entre largo.c e campo_fora.c ---- */
 typedef struct { uint16_t oam[256]; uint8_t alto[32]; int desvio; } Lista; /* sprites; somar desvio ao x */
 void campo_fora(const uint8_t* ram, const uint8_t* rom, Lista fora[2]);    /* quem o jogo deixou de desenhar, a esquerda e a direita */
+void campo_so_um(const uint8_t* ram, const uint8_t* rom, int o, int cx, int cy, uint16_t oam[256], uint8_t alto[32]); /* para sala3d.c */
 #endif

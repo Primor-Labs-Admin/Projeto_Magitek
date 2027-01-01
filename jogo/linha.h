@@ -10,5 +10,6 @@ bool linha_abre(SDL_AudioDeviceID placa); /* false: sem outro nucleo; o som anda
 void linha_fecha(void);
 void linha_liga(Console* jogo);           /* a partida que se ouve; NULL: nenhuma */
 void linha_quadro(bool toca, int quadros); /* depois de cada volta do jogo, com quantos quadros ela andou; toca = false: calado (pausa, menu inicial) */
+void linha_espera(int modo);              /* 1: o jogo parou por um instante e a musica segue; 2: um filme no lugar do jogo, so com os sons de sons.h; 0: normal */
 int linha_faltas(void);                   /* quantas vezes a fila da placa secou */
 #endif
