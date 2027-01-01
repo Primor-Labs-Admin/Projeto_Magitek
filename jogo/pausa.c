@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "chamado.h"
 #include "conversa.h"
 #include "dados.h"
 #include "menu.h"
@@ -113,13 +114,14 @@ void pausa_ficha(int i, uint32_t crc, const uint32_t* foto, bool batalha) {
 
 /* ---- comandos ---- */
 
-enum { M_CONTINUAR, M_GUARDAR, M_CARREGAR, M_MAPA, M_SAIR, M_INICIO, N_LISTA };
+enum { M_CONTINUAR, M_GUARDAR, M_CARREGAR, M_MAPA, M_SAIR, M_CHAMADO, M_INICIO, N_LISTA };
 static const struct { const char *nome, *desc; } lista[N_LISTA] = {
   { "Continuar", "Volta ao jogo, exatamente onde parou." },
   { "Guardar ponto", "Guarda este instante, em qualquer lugar, até no meio da batalha." },
   { "Carregar ponto", "Volta a um dos três pontos guardados." },
   { "Mapa pequeno", "Mostra ou esconde o mapa do canto, a função original do Start aqui." },
   { "Guardar e sair", "Guarda este instante e fecha o programa." },
+  { "Enviar chamado", CHAMADO_AJUDA },
   { "Menu inicial", "Mods e ajustes. A partida fica parada, à espera." } };
 
 static bool aberta, pontos, do_inicio, perde, confirma, nada;
@@ -164,6 +166,7 @@ PedidoPausa pausa_quadro(uint32_t b, int* qual) {
     switch (item) {
       case M_CONTINUAR: return PA_VOLTAR;
       case M_MAPA: return PA_MAPA;
+      case M_CHAMADO: return PA_CHAMADO;
       case M_INICIO: return PA_INICIO;
       default: abre_pontos(); return PA_NADA;
     }

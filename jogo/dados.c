@@ -60,7 +60,14 @@ const char* nome_esper(int i) { return i < 27 ? texto(ROM(0xE6F6E1) + 8 * i, 8) 
 const char* nome_monstro(int i) { return i < 384 ? texto(ROM(0xCFC050) + 10 * i, 10) : ""; }
 const char* nome_lore(int i) { return i < 24 ? texto(ROM(0xE6F9FD) + 10 * i, 10) : ""; }
 const char* nome_comando(int i) { return i < 30 ? texto(ROM(0xD8CEA0) + 7 * i, 7) : ""; }
-const char* nome_golpe(int i) { return i < 54 ? nome_magia(i) : i < 81 ? nome_esper(i - 54) : texto(ROM(0xE6F7B9) + 10 * (i - 81), 10); }
+/* A tabela do jogo so tem lugar para 10 letras, e a traducao aprovada pede mais: a interface mostra o nome inteiro. */
+const char* nome_inteiro(const char* s) {
+  static const char* const n[][2] = { { "Feixe Fogo", "Raio de Fogo" }, { "Feixe Raio", "Raio Elétrico" }, { "Feixe Gelo", "Raio de Gelo" }, { "Rajada Bio", "Rajada Tóxica" },
+    { "Força Cura", "Força de Cura" }, { "Confusor", "Confusão" }, { "Banir", "Banimento" }, { "Míssil Tek", "Míssil Magitek" } };
+  for (size_t i = 0; i < sizeof n / sizeof *n; i++) if (!strcmp(s, n[i][0])) return n[i][1];
+  return s;
+}
+const char* nome_golpe(int i) { return i < 54 ? nome_magia(i) : i < 81 ? nome_esper(i - 54) : nome_inteiro(texto(ROM(0xE6F7B9) + 10 * (i - 81), 10)); }
 const char* nome_espada(int i) { return i < 8 ? texto(ROM(0xCF3C40) + 12 * i, 12) : ""; }
 const char* nome_danca(int i) { return i < 8 ? texto(ROM(0xE6FF9D) + 12 * i, 12) : ""; }
 const char* nome_raro(int i) { return i < 20 ? texto(ROM(0xCEFBA0) + 13 * i, 13) : ""; }

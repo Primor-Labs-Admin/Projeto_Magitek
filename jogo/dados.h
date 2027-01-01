@@ -20,6 +20,7 @@ const char* nome_monstro(int i);
 const char* nome_lore(int i);
 const char* nome_comando(int i);          /* comando de batalha: Fight, Magic... */
 const char* nome_golpe(int i);            /* qualquer ataque: magia, esper, lore, danca, golpe de monstro */
+const char* nome_inteiro(const char* curto); /* o nome aprovado de um golpe que a tabela do jogo encurta */
 const char* nome_espada(int i);           /* tecnica de Cyan, 0 a 7; desc_ do mesmo jeito */
 const char* nome_danca(int i);
 const char* nome_raro(int i);

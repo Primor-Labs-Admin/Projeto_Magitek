@@ -37,7 +37,7 @@ jobs:
       - name: Programa
         run: |
           export PKG_CONFIG_PATH="$RUNNER_TEMP/sdl/lib/pkgconfig"
-          make -C jogo -j4 AVISOS="$AVISOS" SDL_CFLAGS="$(pkg-config --cflags sdl2)" SDL_LIBS="$(pkg-config --static --libs sdl2)"
+          make -C jogo -j4 VERSAO="$VERSAO" AVISOS="$AVISOS" SDL_CFLAGS="$(pkg-config --cflags sdl2)" SDL_LIBS="$(pkg-config --static --libs sdl2)"
           ldd jogo/build/magitek
           ! ldd jogo/build/magitek | grep -Ei "sdl|x11|wayland|pulse|asound"
       - run: tools/empacota.sh linux "$VERSAO" "$RUNNER_TEMP/SDL2-$SDL"
@@ -123,5 +123,6 @@ jobs:
           t="The Magitek Project $v" n="docs/versoes/$v.md"
           # a versao pode ja existir, quando a etiqueta nasce no botao "Publish release" do site
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$t" --notes-file "$n"
-          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          # os pacotes com a arte de Narshe sao feitos fora daqui e chegam junto com a versao: esses ficam
+          [ "$(gh release view "$GITHUB_REF_NAME" --json assets -q '.assets | length')" != 0 ] || gh release upload "$GITHUB_REF_NAME" dist/*
           gh release edit "$GITHUB_REF_NAME" --title "$t" --notes-file "$n"

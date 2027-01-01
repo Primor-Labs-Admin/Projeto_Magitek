@@ -3,7 +3,7 @@
 #include <string.h>
 #include <zlib.h>
 
-#define LADO_MAX 4096
+#define LADO_MAX 8192 /* as salas 3D usam ate isso */
 
 static uint32_t be32(const uint8_t* p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 

@@ -4,7 +4,9 @@
 #include <string.h>
 #include "dados.h"
 #include "fala.h"
+#include "luta3d.h"
 #include "menu.h"
+#include "sons.h"
 #include "tela.h"
 
 /* Memoria da batalha. Quem luta: 0 a 3 equipe, 4 a 9 monstros; as fichas de 16 bits andam de 2 em 2. */
@@ -37,12 +39,71 @@ static void acompanha_menu(void) {
 }
 
 static int par(int a) { return ram[a] | ram[a + 1] << 8; }
+static const char* nome_de(int quem);
 static bool membro(int i) { return ram[0x2eae + 32 * i] != 0xff && par(0x3c1c + 2 * i) > 0; }
+
+/* O jogo mostra cada vez por uma fila de acoes de 4 bytes (76 aponta a da hora; ff termina), e a acao 6 e o golpe em si:
+ * comando, golpe. 78 aponta a ficha de quem age. Aqui so se le: a voz de quem ataca, ou o som do inimigo, entra por cima. */
+bool batalha_conta_golpes;
+static bool esperando;
+/* as vozes sao do modo Magitek: no classico, so os sons do jogo */
+int batalha_vozes = 1;
+/* As vezes: o nome sai na primeira vez que cada um usa o golpe na luta; depois, mais ou menos metade das vezes, e nunca em duas seguidas */
+static uint8_t falou_antes[4][256]; /* 0: ainda nao usou; 1: falou na ultima; 2: calou na ultima */
+static bool hora_de_falar(int quem, int golpe) {
+  static uint32_t sorte = 2463534242u;
+  uint8_t* f = &falou_antes[quem & 3][golpe & 255];
+  sorte ^= sorte << 13; sorte ^= sorte >> 17; sorte ^= sorte << 5; sorte += (uint32_t)quadro;
+  if (!sorte) sorte = 1;
+  bool sim = batalha_vozes == 2 || (batalha_vozes == 1 && (!*f || (*f == 2 && sorte >> 16 & 3)));
+  *f = sim ? 1 : 2;
+  return sim;
+}
+static bool fala_do_golpe(int comando_, int golpe, int quem, bool toca) {
+  if (!modo_magitek || quem > 3 || (comando_ != 0x02 && comando_ != 0x1d) || strcmp(nome_golpe(0x83), "Raio de Fogo")) return false;
+  if (!toca) return true;
+  if (!hora_de_falar(quem, golpe)) { if (batalha_conta_golpes) printf("voz: quem %d golpe %02x calado\n", quem, golpe); return true; }
+  if (batalha_conta_golpes) printf("voz: quem %d golpe %02x fala\n", quem, golpe);
+  return sons_fala(ram[0x3ed8 + 2 * quem], golpe);
+}
+static void ouve_golpes(void) {
+  static int antes = -1;
+  static bool falou;
+  int onde = ram[0x1500] == 0x5c && ram[0x1503] == 0xc1 ? par(0x76) : 0;
+  if (onde < 0x2d6e || onde > 0x2fff || ram[onde] == 0xff) { antes = -1; falou = false; return; }
+  if (onde < antes) falou = false; /* a fila recomecou: outra vez */
+  if (ram[onde] != 6) {
+    if (onde == 0x2d6e && antes != onde) falou = false;
+    antes = onde;
+    /* acao 1: o nome do golpe na tela, por pouco mais de um segundo, antes do golpe. A voz sai com ele e acaba quando o golpe carrega */
+    if (ram[onde] == 1 && ram[onde + 4] == 6 && !falou && fala_do_golpe(ram[onde + 5], ram[onde + 6], ram[(par(0x78) + 1) & 0xffff], false)) {
+      if (luta3d_ocupada()) { esperando = true; antes = -1; return; }
+      falou = fala_do_golpe(ram[onde + 5], ram[onde + 6], ram[(par(0x78) + 1) & 0xffff], true);
+    }
+    return;
+  }
+  if (antes == (onde | 0x10000)) return;
+  antes = onde | 0x10000;
+  int ficha = par(0x78);
+  if (luta3d_ocupada()) { esperando = true; antes = -1; return; } /* o golpe anterior ainda esta na tela: o jogo espera */
+  int quem = ram[(ficha + 1) & 0xffff], comando_ = ram[onde + 1], golpe = ram[onde + 2];
+  luta3d_golpe(quem, comando_, golpe, ram[(ficha + 2) & 0xffff] | ram[(ficha + 4) & 0xffff], ram[(ficha + 3) & 0xffff] | ram[(ficha + 5) & 0xffff]);
+  bool tocou = false;
+  if (quem < 4) {
+    /* as falas sao em portugues; so magias (02) e a lista da armadura (1d) dizem o nome */
+    if (!falou && fala_do_golpe(comando_, golpe, quem, false)) fala_do_golpe(comando_, golpe, quem, true), falou = true;
+    tocou = falou;
+  } else if (quem < 10 && modo_magitek) tocou = sons_fala(SOM_INIMIGO + par(0x2001 + 2 * (quem - 4)), golpe);
+  if (batalha_conta_golpes) printf("golpe: quem %d (%s) comando %02x golpe %02x %s%s\n", quem, quem < 10 ? nome_de(quem) : "?", comando_, golpe, nome_golpe(golpe), tocou ? " [som]" : "");
+}
 
 void batalha_depois(Console* s) {
   jogo = s;
   quadro++;
   bool em_batalha = menu_moderno && ram[0x1500] == 0x5c && ram[0x1503] == 0xc1;
+  if (!em_batalha) memset(falou_antes, 0, sizeof falou_antes);
+  luta3d_depois(em_batalha);
+  ouve_golpes();
   ativa = nucleo_quer_arena && em_batalha && nucleo_linha[190].menu && !nucleo_linha[100].menu && !nucleo_linha[100].apagada;
   nucleo_quer_arena = em_batalha;
   nucleo_sem_mao = em_batalha && MENU == M_ALVO && VEZ < 4;
@@ -51,13 +112,48 @@ void batalha_depois(Console* s) {
   if (ativa) { bat_le(&s->video); guarda_comandos(); }
 }
 
+/* quando um golpe novo chega antes de o filme do anterior acabar, o jogo para ate ele acabar */
+bool batalha_espera(void) {
+  if (!esperando) return false;
+  luta3d_passa();
+  if (luta3d_ocupada()) return true;
+  esperando = false;
+  ouve_golpes();
+  return true;
+}
+
 bool batalha_ativa(void) { return ativa && menu_moderno; }
 
 /* ---- onde estao as coisas na arena ---- */
 
 typedef struct { int x, y; bool esquerda; } Ponto; /* esquerda: a mao do jogo esta virada, com o alvo a esquerda dela */
 
+/* na luta em 3D os lugares sao os da cena, nas medidas da arena */
+static int do_x(float x) { return (int)lroundf((x - tela_l / 2) / arena_escala() + TELA_L / 2); }
+static int do_y(float y) { return (int)lroundf(y / arena_escala() + ARENA_Y); }
+static int chao_x(int i) {
+  if (!luta3d_ativa()) return ram[0x61b7 + 32 * i];
+  float x, y;
+  luta3d_lugar(i, &x, &y);
+  return do_x(x) - 8 - nucleo_lugar[i];
+}
+static int chao_y(int i) {
+  if (!luta3d_ativa()) return ram[0x61b9 + 32 * i];
+  float x, y;
+  luta3d_lugar(i, &x, &y);
+  return do_y(y) + 8;
+}
+
 static int maos(Ponto* p, int max, bool na_arena) {
+  if (na_arena && luta3d_ativa()) {
+    int k = 0;
+    for (int i = 0; i < 10 && k < max; i++) if (i < 4 ? ALVO_EQUIPE >> i & 1 : ALVO_MONSTROS >> (i - 4) & 1) {
+      float x, y;
+      luta3d_lugar(i, &x, &y);
+      p[k].esquerda = i >= 4; p[k].x = do_x(x) + (i >= 4 ? 14 : -28); p[k++].y = do_y(y) + 6;
+    }
+    return k;
+  }
   const Video* v = &jogo->video;
   int n = 0;
   for (int i = 0; i < 128 && n < max; i++) {
@@ -71,7 +167,8 @@ static int maos(Ponto* p, int max, bool na_arena) {
 
 static Ponto lugar(int quem) { /* alto da cabeca */
   Ponto p;
-  if (quem < 4) { p.x = ram[0x61b7 + 32 * quem] + 8 + nucleo_lugar[quem]; p.y = ram[0x61b9 + 32 * quem] - 8; }
+  if (luta3d_ativa()) { float x, y; luta3d_lugar(quem, &x, &y); p.x = do_x(x); p.y = do_y(y); p.esquerda = false; return p; }
+  if (quem < 4) { p.x = chao_x(quem) + 8 + nucleo_lugar[quem]; p.y = chao_y(quem) - 8; }
   else { p.x = ram[0x80c3 + 2 * (quem - 4)] + 24 + nucleo_lugar[quem]; p.y = ram[0x80cf + 2 * (quem - 4)]; }
   return p;
 }
@@ -247,6 +344,8 @@ static int trechos(int de, int ate, Trecho* t, int max) {
         r->fim = k + 1;
       }
       r->s[c] = 0;
+      const char* inteiro = nome_inteiro(r->s);
+      if (inteiro != r->s) snprintf(r->s, sizeof r->s, "%s", inteiro); /* o mesmo texto por cima dele se apaga */
       if (c) n++;
     }
   }
@@ -262,23 +361,23 @@ static bool tem_equipe(void) { /* a janela da equipe esta aparecendo? as barras 
 static void ancora(float l, float a, float* x, float* y) {
   int q = VEZ & 3, menor = 255, maior = 0;
   for (int i = 0; i < 4; i++) if (membro(i)) {
-    int c = ram[0x61b7 + 32 * i];
-    if (abs(c - ram[0x61b7 + 32 * q]) > 48) continue; /* ataque pelos dois lados: conta so quem esta perto */
+    int c = chao_x(i);
+    if (abs(c - chao_x(q)) > 48) continue; /* ataque pelos dois lados: conta so quem esta perto */
     if (c < menor) menor = c;
     if (c > maior) maior = c;
   }
-  bool direita = ram[0x61b7 + 32 * q] < 128;
+  bool direita = chao_x(q) < 128;
   *x = direita ? arena_x(maior + 16 + nucleo_lugar[q]) + 26 : arena_x(menor + nucleo_lugar[q]) - 26 - l;
-  *y = arena_y(ram[0x61b9 + 32 * q] + 4) - a / 2;
+  *y = arena_y(chao_y(q) + 4) - a / 2;
   *x = prende(*x, 12, tela_l - l - 12);
   *y = prende(*y, 56, 720 - 130 - a);
 }
 
 static void ponta(float x, float y, float l, float a) { /* liga o painel ao personagem */
   int q = VEZ & 3;
-  bool direita = ram[0x61b7 + 32 * q] < 128;
-  float cy = prende(arena_y(ram[0x61b9 + 32 * q] + 4), y + 14, y + a - 14), px = direita ? x - 9 : x + l + 9, b = direita ? x : x + l;
-  float x0 = arena_x(ram[0x61b7 + 32 * q] + nucleo_lugar[q] + (direita ? 18 : -2));
+  bool direita = chao_x(q) < 128;
+  float cy = prende(arena_y(chao_y(q) + 4), y + 14, y + a - 14), px = direita ? x - 9 : x + l + 9, b = direita ? x : x + l;
+  float x0 = arena_x(chao_x(q) + nucleo_lugar[q] + (direita ? 18 : -2));
   caixa(px < x0 ? px : x0, cy - 0.75f, fabsf(px - x0), 1.5f, alfa(LATAO, 0.55f));
   icone("M 12 6 L 18 12 L 12 18 L 6 12 L 12 6", b - 12, cy - 12, 24, 0xffecc987u);
 }
@@ -355,12 +454,18 @@ static int custo_de(const char* s) { /* na lista: o esper, 54 magias, 24 lores *
   return -1;
 }
 
+static bool tem_item(void) { /* os 256 lugares do inventario na luta, de 5 bytes; FF: vazio */
+  for (int i = 0; i < 256; i++) if (ram[0x2686 + 5 * i] != 0xff) return true;
+  return false;
+}
+
 static void desenha_lista(void) {
   static Trecho t[32];
   int n = trechos(1, 31, t, 32);
   if (!n) { /* a lista guarda o lugar de cada magia, e ha paginas inteiras sem nenhuma */
-    if (MENU != 0x0e && MENU != 0x1b) return;
-    const char* s = "Nenhuma magia nesta parte da lista. Desça para procurar.";
+    bool sem_itens = MENU == 0x0a && !tem_item();
+    if (MENU != 0x0e && MENU != 0x1b && !sem_itens) return;
+    const char* s = sem_itens ? "Nenhum item. Aperte B para voltar." : "Nenhuma magia nesta parte da lista. Desça para procurar.";
     float l = texto_largura(CORPO, 19, s) + 48, x, y, op = abre_painel(2);
     ancora(l, 48, &x, &y);
     latao(L_COMANDO, x, y, l, 48, -1, op);
@@ -514,7 +619,8 @@ static void desenha_aviso(const uint32_t* original) {
   float l = 0;
   if (bat_aviso_curto && bat_avisos == 1) {
     /* nome do golpe junto de quem ataca */
-    l = texto_largura(TITULO, 21, bat_aviso[0]) + 48;
+    const char* nome = nome_inteiro(bat_aviso[0]);
+    l = texto_largura(TITULO, 21, nome) + 48;
     int q = QUEM_AGE;
     float x = (tela_l - l) / 2, y = 14;
     if (q < 10 && (q >= 4 || membro(q))) {
@@ -523,7 +629,7 @@ static void desenha_aviso(const uint32_t* original) {
       y = prende(arena_y(p.y) - 74, 10, 560);
     }
     latao(L_COMANDO, x, y, l, 40, -1, op);
-    escreve(TITULO, 21, x + l / 2, y + 7, CENTRO, alfa(CREME, op), bat_aviso[0]);
+    escreve(TITULO, 21, x + l / 2, y + 7, CENTRO, alfa(CREME, op), nome);
     return;
   }
   for (int i = 0; i < bat_avisos; i++) { float w = texto_largura(CORPO, 23, bat_aviso[i]); if (w > l) l = w; }
@@ -610,11 +716,23 @@ static void desenha_fala(const uint32_t* original) {
   fala_desenha(&f, visto, x + 66, y + 18, l - 132, a - 36, 38, 1, -1);
 }
 
+/* na cena em 3D quem escolhe leva a seta, e quem caiu leva o aviso */
+static void marca_equipe(void) {
+  for (int i = 0; i < 4; i++) if (membro(i)) {
+    float x, y;
+    luta3d_lugar(i, &x, &y);
+    if (ram[0x3ee4 + 2 * i] & 0x80 || !par(0x3bf4 + 2 * i)) etiqueta(x, y + 60, "Fora de combate", COR_RUIM);
+    else if (VEZ == i && MENU) peca(P_SETA, x - 15, y - 30 - 4 * sinf(quadro * 0.12f), 30, 1);
+  }
+}
+
 void batalha_desenha(const uint32_t* original) {
+  if (luta3d_ativa()) marca_equipe();
   for (int m = 0; m < 6; m++) if (monstro_vivo(m)) desenha_estados(4 + m, false);
   for (int i = 0; i < 4; i++) if (membro(i)) desenha_estados(i, VEZ == i && MENU);
   desenha_monstros();
   if (bat_falas) desenha_fala(original);
   else { desenha_cartoes(); desenha_janelas(original); desenha_alvo(); }
   desenha_aviso(original);
+  if (luta3d_ativa()) luta3d_numeros();
 }

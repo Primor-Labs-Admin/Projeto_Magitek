@@ -15,7 +15,7 @@ static Recados malote;       /* pedidos a caminho */
 static uint64_t hora;
 static SomCopia nova;
 static bool tem_nova, some, tocando, quer_copia, acaba;
-static SDL_atomic_t faltas;
+static SDL_atomic_t faltas, espera;
 
 /* do som */
 static Espelho espelho;
@@ -47,7 +47,12 @@ static void anda(int quadros) {
     if (!toca) { ritmo.parou = 1; return; }
     RitmoSom antes = ritmo;
     int quer = ritmo_som(&ritmo, fila, quadros - 1 - i, &calado);
-    if (!espelho_som(&espelho, a, quer)) { ritmo = antes; ritmo.parou = 1; continue; }
+    int modo = SDL_AtomicGet(&espera);
+    if (modo == 2) memset(a, 0, sizeof a);
+    else if (!espelho_som(&espelho, a, quer)) {
+      if (!modo) { ritmo = antes; ritmo.parou = 1; continue; }
+      memset(a, 0, sizeof a);
+    }
     sons_mistura(a, quer, TAXA);
     if (calado) SDL_QueueAudio(placa, silencio, (Uint32)calado * 4);
     SDL_QueueAudio(placa, a, (Uint32)quer * 4);
@@ -115,4 +120,5 @@ void linha_quadro(bool toca, int quadros) {
   if (!nucleo) anda(quadros);
 }
 
+void linha_espera(int modo) { SDL_AtomicSet(&espera, modo); }
 int linha_faltas(void) { return SDL_AtomicGet(&faltas); }

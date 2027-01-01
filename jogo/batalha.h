@@ -9,6 +9,8 @@
 #include "nucleo.h"
 
 void batalha_depois(Console* jogo); /* depois de cada quadro */
+bool batalha_espera(void);       /* antes de cada quadro; true: o jogo fica parado neste */
+extern bool batalha_conta_golpes; /* para os testes: escreve cada golpe */
 bool batalha_ativa(void);        /* a arena deste quadro pode ser mostrada? */
 void batalha_desenha(const uint32_t* original);
 
@@ -25,4 +27,5 @@ extern bool bat_aviso_cru;    /* parte do texto nao foi reconhecida */
 extern bool bat_aviso_curto;  /* nome de golpe, e nao fala */
 void bat_le(const Video* v);
 void bat_mostra(void);
+extern int batalha_vozes;               /* 0: desligadas; 1: as vezes; 2: todas */
 #endif

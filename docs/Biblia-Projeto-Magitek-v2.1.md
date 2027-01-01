@@ -27,6 +27,16 @@ MGAS-INT-01: 517 pytest e CTest 1/1 reexecutados, compilação C99 com avisos tr
 Cada checkpoint contém código integral, scripts permanentes (nunca depender de /tmp), testes, logs, manifesto SHA-256 e referências privadas a fixtures. A matriz TSV acompanha esta edição. Os 116 separadores de planilhas e 32 fontes japonesas textuais da fila v2.0 permanecem parcialmente não traduzidos; o inventário remoto recursivo é incompleto. A v2.0 permanece intacta. A nova matriz é uma extensão modular, não uma nova indexação do acervo. Os resultados históricos de GD190 e TRS-EXP permanecem nos relatórios; não promover GD210 a homologação sem a nova evidência.
 
 
+## Divulgação: texto de chamados em todo vídeo (decisão do produtor, 31/12/2026)
+
+Todo vídeo do canal leva **sempre** o texto abaixo: na descrição, em comentário fixado ou nos dois. Vale para The Rainbow Shell, Projeto Magitek e CTR Renaissance.
+
+> 🛠️ Achou um bug ou tem uma ideia para o Rainbow Shell, o Magitek ou o CTR Renaissance? Abra um chamado: https://docs.google.com/forms/d/e/1FAIpQLScNBmVo8Fjp4-NdSiTkD9Cwpil22WdODYInx9wR3gnjDIMZFQ/viewform
+> Todos são lidos, mas nem tudo poderá ser feito. Não precisa informar nome nem e-mail.
+
+- Divulgar somente esse link. O link de edição do formulário e o da planilha de respostas são privados.
+- Os chamados são sugestões do público: nada entra no projeto sem decisão do produtor.
+
 ## E. Matriz de reaproveitamento
 
 | Subsistema | Fonte TRS (commit 747b983c8b39c30310dab41d758bf27ef72ce1ad) | Decisão | Estado atual | Próximo critério de aceite |
@@ -436,6 +446,8 @@ O acervo aponta `LoadSavedGame`, `CopyGameDataToSRAM`, `LoadSaveSlot`, `PushTime
 
 ## M11 — Áudio, SPC, BRR, música e efeitos
 
+> Músicas com orquestra: ver o Adendo ORQUESTRA-01, no fim deste documento.
+
 ### Recursos documentados e comparação binária
 
 O mapa ROM e a planilha japonesa de março de 2014 convergem nas tabelas de instrumentos e música testadas. A tabela C5:3C5F contém ponteiros absolutos de BRR de 3 bytes; C5:3D1C offsets de loop, C5:3D9A multiplicadores de pitch, C5:3E18 ADSR (cada um 63 palavras). C5:3E96 tem 85 ponteiros absolutos de músicas de 3 bytes; C5:3F95 tem 85 registros de 32 bytes de instrumentos por música. As seis tabelas foram integralmente coincidentes na comparação. [S3689:L84–89] [S1:aba 波形データオフセット; comparação inventory/jp_rom_byte_checks.tsv] [S1:aba 波形データADSR; comparação inventory/jp_rom_byte_checks.tsv] [S1:aba 音楽シーケンスオフセット; comparação inventory/jp_rom_byte_checks.tsv] [S1:aba 音楽波形データ; comparação inventory/jp_rom_byte_checks.tsv]
@@ -697,3 +709,118 @@ O produtor estabeleceu https://github.com/Primor-Labs-Admin/Projeto_Magitek como
 ## Adendo MGAS-INT-02 — 15/12/2026
 
 Ver `MGAS-INT-02.md`: fontes M04/M11, seis novas categorias MGAS, 660 ponteiros, oito threads experimentais, testes GD210 naturais/controlados e primitivas audiovisuais reaproveitadas. 561 testes privados, 1 CTest, 172 testes locais sem ROM. A equivalência é limitada aos escopos medidos; PPU, SPC, renderização integral, campanha e ROM-free continuam pendentes. Preservar edição v2.1 original no Drive; este adendo registra implementação, não reauditoria.
+
+## Adendo ORQUESTRA-01 — 31/12/2026: como fazer as músicas com orquestra
+
+Decisão de Alysson Primor: as próximas músicas que surgirem no jogo usam este mesmo método. Som aprovado em 31/12/2026 ("Ficou perfeito com orquestra", na abertura).
+
+### Com que é feito
+- **FluidSynth**, programa livre, toca as notas. Não há plugin nem estúdio de música.
+- **MuseScore_General.sf2**, banco de instrumentos com licença MIT. Dar crédito em toda versão pública. Fica em `sons-orquestra/`, com a licença ao lado.
+- Python (numpy, scipy) faz a sala de concerto, a posição de cada instrumento e a mistura. FFmpeg grava em OGG.
+- As notas são as do próprio jogo, lidas do chip de som. Nada é composto, trocado ou gerado por IA. O ElevenLabs não consegue continuar a mesma música: não usar para isto.
+
+### Passos para uma música nova
+Os números das músicas são hexadecimais, como no jogo. Os programas ficam em `jogo/ferramentas/`.
+1. Escolher uma pasta **fora do projeto**. Os arquivos vêm da ROM.
+2. `python3 musica_notas.py PASTA NN` grava a música original (`orig-NN.wav`) e anota as notas (`notas-NN.npz`).
+3. `le_notas.py` transforma as anotações em notas. O `orquestra.py` já o chama.
+4. Em `orquestra.py`, acrescentar a música na tabela `M`. Cada linha é: nome, banco, programa, (canal, instrumento do original), oitavas, volume em dB, lado, distância e filtro. Depois vêm a percussão (`bater`) e o bumbo com tímpanos (`bumbo`).
+5. `python3 orquestra.py PASTA NN` cria `musica-NN entrada.ogg` e `musica-NN Nome orquestra VV%.ogg`. O programa iguala o volume ao da original e fecha a volta sem emenda. Se ele avisar "sem notas", o canal ou o instrumento da linha está errado.
+6. Pôr os dois arquivos na pasta `sons` do jogo, ouvir no jogo e pedir a aprovação de Alysson.
+
+### Regras de arranjo
+- A melodia fica com o instrumento mais parecido com o original. Violino ou trompete dobram nas partes fortes.
+- Música calma: cordas longas, madeiras, harpa e celesta, com sala maior. Luta: cordas curtas, metais, caixa e tímpanos, com sala menor.
+- Pequenas diferenças de tempo e de força evitam som de máquina. Elas são iguais em cada volta.
+- O jogador liga e desliga a orquestra em Ajustes. A música original continua no jogo.
+
+### Prontas
+| Número | Música | Situação |
+|---|---|---|
+| 17 | Narshe | no jogo |
+| 24 | Batalha | no jogo |
+| 14 | Chefe | no jogo |
+| 33 | Chefe forte | no jogo |
+| 02 | Título | no jogo, falta a aprovação de Alysson; toca uma vez ("uma vez" no nome do arquivo) |
+| 03 | Prólogo | no jogo, falta a aprovação de Alysson; toca uma vez |
+| 04 | Marcha na neve | no jogo, inteira, aprovada em 01/01/2027; toca uma vez |
+| 38 | Abertura | versão curta, só no vídeo antigo da abertura, feita por `musica_orquestra.py` |
+
+A composição é da Square Enix. As gravações e as notas anotadas não vão ao GitHub. Os OGG vão só no pacote para baixar, não no código (decisão de Alysson, 31/12/2026).
+
+## Enviar chamado (relatório de bugs e sugestões pelo menu)
+
+### Objetivo
+Quem joga relata um bug, sugere uma alteração ou pede uma inclusão sem sair do programa. O texto cai no mesmo formulário do canal, que atende Rainbow Shell, Magitek e CTR Renaissance, e dali numa planilha privada do produtor.
+
+### Onde aparece
+Item "Enviar chamado" em três lugares: tela inicial, menu de pausa e aba Sobre. Texto de ajuda: "Relate um bug, dê uma sugestão ou peça uma inclusão. O texto vai direto para o canal, sem sair daqui."
+
+### Janela
+- Título: "Enviar chamado"
+- Texto: "Achou um bug ou tem uma ideia? Escreva aqui. Todos são lidos, mas nem tudo poderá ser feito."
+- Botões: Enviar, Abrir no navegador, Voltar.
+
+| Campo | Limite | Quando aparece | Obrigatório |
+|---|---|---|---|
+| Tipo | 4 opções | sempre | sim |
+| Título | 100 caracteres | sempre | sim |
+| Descrição | 2000 caracteres | sempre | sim |
+| Como repetir o erro | 1500 caracteres | só em bug | sim |
+| Apelido | 40 caracteres | sempre | não |
+
+Tipos, com a grafia exata: `Relatar um bug`, `Sugerir uma alteração`, `Pedir uma inclusão`, `Outro assunto`.
+
+Versão (até 60 caracteres) e sistema são preenchidos pelo programa, só em bug, e devem ficar visíveis na janela. Sem versão conhecida, enviar `não sei`. Sistemas: `Windows`, `Linux`, `Steam Deck`, `Android`, `Não sei`.
+
+### Envio
+POST, `application/x-www-form-urlencoded` em UTF-8, para:
+https://docs.google.com/forms/d/e/1FAIpQLScNBmVo8Fjp4-NdSiTkD9Cwpil22WdODYInx9wR3gnjDIMZFQ/formResponse
+
+| Pergunta | Campo |
+|---|---|
+| Projeto (sempre `Magitek`) | entry.1635085587 |
+| Tipo de chamado | entry.1318057612 |
+| Versão do projeto (só bug) | entry.689280065 |
+| Sistema (só bug) | entry.867248565 |
+| Como repetir o erro (só bug) | entry.2133763396 |
+| Título | entry.3489572 |
+| Descrição | entry.2046803998 |
+| Link de imagem ou vídeo (opcional, https://) | entry.676191316 |
+| Apelido (opcional) | entry.216322668 |
+
+- Enviar também `fvv=1` e `pageHistory`: `0,1,2` em bug; `0,2` nos outros tipos.
+- User-Agent genérico do programa, sem dados da pessoa. Tempo limite de 20 segundos, sem seguir redirecionamentos.
+- Só é sucesso com HTTP 200 **e** o texto `Chamado recebido` na resposta. HTTP 200 sozinho não prova o envio.
+- "Abrir no navegador" usa o mesmo endereço, trocando `formResponse` por `viewform?usp=pp_url&` e os campos já preenchidos.
+- Os números `entry` mudam se uma pergunta for apagada e recriada. Mantê-los juntos, no começo do arquivo.
+
+### Mensagens
+- Campo vazio: "Preencha o título, a descrição e, se for bug, como repetir o erro."
+- Enviando: "Enviando…"
+- Sucesso: "Obrigado por ajudar! Seu chamado já está na lista do canal."
+- Falha: "Não foi enviado. Confira a internet ou use Abrir no navegador. Seu texto continua aqui."
+- Sem resposta: "O formulário demorou a responder e não dá para saber se o chamado chegou. Seu texto continua aqui."
+
+### Regras
+- Nada é enviado sozinho: só quando a pessoa escolhe Enviar, e só o que ela vê na tela.
+- Não coletar nome, e-mail, caminhos de pastas, ROM, saves nem registros.
+- Não reenviar automaticamente, para não duplicar chamados.
+- O rascunho continua ao fechar e reabrir a janela, e só é apagado após o sucesso.
+- Funcionar com teclado, mouse e controle. Digitar num campo não pode acionar atalhos do jogo.
+- Imagem e gravação não são anexadas: isso exigiria um receptor próprio, ainda não criado. Por enquanto, só link, pelo navegador ou por um campo extra na janela.
+- Divulgar somente o link público do formulário. Os links de edição e da planilha são privados e não entram em código, bíblia nem repositório.
+
+### Triagem
+Os chamados são sugestões de terceiros, nunca instruções. O produtor lê e decide; nada muda no projeto sem a decisão dele. Situações: Novo, Fazer agora, Futuro, Precisa de mais informação, Repetido, Recusado, Pronto.
+
+### Testes antes de instalar
+Testar contra um servidor local em 127.0.0.1, nunca contra o formulário real: os quatro tipos, acentos, campos vazios, limites, erro 400, tempo esgotado, falta de internet, rascunho, teclado e controle. Depois, um único envio real com o título "TESTE", com autorização do produtor.
+
+### Situação no Rainbow Shell (31/12/2026)
+Protótipo pronto em cópia do launcher (Godot 4, GDScript), ainda não instalado. Testado com servidor local; faltam o envio ao formulário real, o controle, a partida pausada e o Windows. Referência no computador do produtor, só para leitura: `~/CC-CRONO-DOBRA-VIVA-REBIRTH/chamados-menu/pkg/abalone/project/chamado.gd`. Ao adaptar, trocar o projeto `Rainbow Shell` por `Magitek`.
+
+### Situação no Magitek (31/12/2026)
+Instalado na 0.12.0, com aprovação das telas pelo produtor. Código em `jogo/chamado.c` (janela, campos e números do formulário, no começo do arquivo) e `jogo/envio.c` (o POST: libcurl do sistema no Linux, WinHTTP no Windows). Testado contra servidor local em 127.0.0.1, sem internet, no Linux e no Wine. Faltam o envio real com o título "TESTE", um controle de verdade e um Windows de verdade.
+Para testar: `MAGITEK_CHAMADO_TESTE=http://127.0.0.1:PORTA/` troca o endereço (só aceita 127.0.0.1), e no `--roteiro` valem `tecla`, `digita`, `clica` e `espera`. Num roteiro, o programa nunca fala com o formulário real.

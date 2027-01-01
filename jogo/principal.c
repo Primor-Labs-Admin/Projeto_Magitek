@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "arvore.h"
+#include "chamado.h"
 #include "batalha.h"
 #include "conversa.h"
 #include "loja.h"
@@ -23,6 +24,8 @@
 #include "sistema.h"
 #include "sons.h"
 #include "linha.h"
+#include "luta3d.h"
+#include "sala3d.h"
 #include "tela.h"
 #ifdef _WIN32
 #include "windows/escolhe.h"
@@ -39,13 +42,26 @@ static char recado[160];
 static int recado_t;
 static bool gravar = true, gravando; /* a escolha, e o que vale para a partida aberta */
 static bool idioma_visto; /* a traducao ja foi ligada sozinha uma vez */
-static bool cheia = true, pintura = true, musica = true, start_pausa = true, larga = true;
+static bool cheia = true, pintura = true, musica = true, start_pausa = true, larga = true, orquestra = true;
+
+static void prepara_sons(void) { /* a do jogador e a que vem ao lado do programa ou, sem ela, a do projeto */
+  char *aqui = SDL_GetBasePath(), a[1000], junto[1010];
+  struct stat e;
+  snprintf(a, sizeof a, "%ssons", aqui ? aqui : "./");
+  snprintf(junto, sizeof junto, "%s.mgk", a); /* a pasta solta ou o pacote */
+  if (stat(a, &e) && stat(junto, &e)) snprintf(a, sizeof a, "%s../sons", aqui ? aqui : "./");
+  SDL_free(aqui);
+  sons_prepara(dir_sons, a);
+  char* fim = strrchr(a, 's'); /* a pasta vizinha de "sons" */
+  if (fim) { snprintf(fim - 3, sizeof a - (size_t)(fim - 3 - a), "luta3d"); luta3d_prepara(a);
+             snprintf(fim - 3, sizeof a - (size_t)(fim - 3 - a), "mapas3d"); sala3d_prepara(a); }
+}
 
 static void diz(const char* s) { snprintf(recado, sizeof recado, "%s", s); recado_t = 180; }
 static bool ve_sons;
 static void mostra_sons(void) { /* F6: que numero tem o som que toca; e le de novo a pasta, para experimentar um arquivo sem fechar o jogo */
   ve_sons = !ve_sons;
-  if (ve_sons) { sons_prepara(dir_sons); sons_situa(); }
+  if (ve_sons) { prepara_sons(); sons_situa(); }
   char s[120];
   int n = sons_quantos();
   if (ve_sons && n) { snprintf(s, sizeof s, n == 1 ? "1 som seu na pasta" : "%d sons seus na pasta", n); diz(s); } else diz(ve_sons ? sons_agora() : "Números dos sons escondidos");
@@ -177,8 +193,8 @@ static void guarda_mods(void) {
 }
 
 static void guarda_ajustes(void) {
-  char s[200];
-  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\nlarga=%d\nidioma_visto=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa, larga, idioma_visto);
+  char s[240];
+  snprintf(s, sizeof s, "moderna=%d\ncheia=%d\ngravar=%d\npintura=%d\nmusica=%d\nfiltro=%d\ncores=%d\nstart=%d\nlarga=%d\nidioma_visto=%d\norquestra=%d\nmagitek=%d\nvozes=%d\n", menu_moderno, cheia, gravar, pintura, musica, filtro_atual, cores_atual, start_pausa, larga, idioma_visto, orquestra, modo_magitek, batalha_vozes);
   grava_arquivo(arq_ajustes, (uint8_t*)s, (int)strlen(s));
 }
 
@@ -195,6 +211,9 @@ static void le_ajustes(void) {
     else if (sscanf(l, "start=%d", &v) == 1) start_pausa = v;
     else if (sscanf(l, "larga=%d", &v) == 1) larga = v;
     else if (sscanf(l, "idioma_visto=%d", &v) == 1) idioma_visto = v;
+    else if (sscanf(l, "orquestra=%d", &v) == 1) orquestra = v;
+    else if (sscanf(l, "magitek=%d", &v) == 1) modo_magitek = v;
+    else if (sscanf(l, "vozes=%d", &v) == 1 && v >= 0 && v < 3) batalha_vozes = v;
     else if (sscanf(l, "filtro=%d", &v) == 1 && v >= 0 && v < N_FILTROS) filtro_atual = v;
     else if (sscanf(l, "cores=%d", &v) == 1 && v >= 0 && v < N_CORES) cores_atual = v;
   }
@@ -227,6 +246,7 @@ static bool liga(void) {
   uint8_t* nova = mods_aplica(rom_limpa, ROM_TAM);
   if (!nova) return false;
   inicio_fecha();
+  prologo_esquece();
   sons_liga(NULL);
   linha_liga(NULL);
   nucleo_solta(cenario);
@@ -310,6 +330,7 @@ static bool carrega_estado(const char* c) {
     menu_esquece();
     conversa_esquece();
     loja_esquece();
+    prologo_esquece();
     if (gravando && d) gravador_trecho(dir_grav, "state", d, (int)n);
   }
   sons_situa();
@@ -364,7 +385,7 @@ static int start_original; /* quadros de Start a passar ao jogo */
 
 static Situacao situacao(void) {
   int i = mods_acha(MODS_IDIOMA);
-  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa, .larga = larga,
+  return (Situacao){ .partida = jogo != NULL, .ponto = pausa_tem(-1), .cheia = cheia, .moderna = menu_moderno, .gravar = gravar, .pintura = pintura, .musica = musica, .start = start_pausa, .larga = larga, .orquestra = orquestra, .magitek = modo_magitek, .vozes = batalha_vozes,
     .idioma = i < 0 ? "Inglês (original)" : mods[i].opcao[mods[i].escolha].nome, .traduzido = i >= 0 && mods[i].escolha };
 }
 
@@ -397,6 +418,7 @@ static void faz(Acao a) {
       diz(menu_moderno ? "S (ou botão de cima do controle) abre o menu. F1 volta ao menu inicial" : "F1 volta ao menu inicial");
       for (int i = 0; i < mods_n; i++) if (mods[i].erro[0]) { snprintf(s, sizeof s, "%s ficou de fora: %s", mods[i].nome, mods[i].erro); diz(s); break; }
       return;
+    case I_CHAMADO: chamado_abre(); return;
     case I_SAIR: sair = true; return;
     case I_TELA_CHEIA: muda_tela(); guarda_ajustes(); return;
     case I_INTERFACE: menu_moderno = !menu_moderno; guarda_ajustes(); return;
@@ -405,6 +427,10 @@ static void faz(Acao a) {
     case I_LARGA: larga = !larga; guarda_ajustes(); return;
     case I_FUNDO: pintura = !pintura; guarda_ajustes(); return;
     case I_MUSICA: musica = !musica; guarda_ajustes(); return;
+    case I_ORQUESTRA: orquestra = !orquestra; sons_orquestra(orquestra); guarda_ajustes(); return;
+    case I_MAGITEK: modo_magitek = !modo_magitek; guarda_ajustes(); return;
+    case I_VOZES: batalha_vozes = (batalha_vozes + 1) % 3; guarda_ajustes(); return;
+    case I_VOZES_ANTES: batalha_vozes = (batalha_vozes + 2) % 3; guarda_ajustes(); return;
     case I_FILTRO: muda_filtro(1); return;
     case I_FILTRO_ANTES: muda_filtro(-1); return;
     case I_CORES: muda_cores(1); return;
@@ -438,6 +464,7 @@ static void atende_pausa(PedidoPausa p, int ponto) {
       carrega_ponto(ponto);
       pausa_fecha();
       return;
+    case PA_CHAMADO: chamado_abre(); return; /* a partida continua parada atras */
     case PA_INICIO: vai_ao_inicio(); return;
     case PA_MAPA: start_original = 4; break;
     default: break;
@@ -461,7 +488,7 @@ static void solta_arquivo(const char* c) {
 
 static SDL_GameController* controle;
 
-static uint32_t le_botoes(void) {
+static uint32_t le_botoes(bool teclado) {
   static const struct { SDL_Scancode t; uint32_t b; } tecla[] = {
     { SDL_SCANCODE_UP, B_CIMA }, { SDL_SCANCODE_DOWN, B_BAIXO }, { SDL_SCANCODE_LEFT, B_ESQ }, { SDL_SCANCODE_RIGHT, B_DIR },
     { SDL_SCANCODE_X, B_A }, { SDL_SCANCODE_Z, B_B }, { SDL_SCANCODE_S, B_X }, { SDL_SCANCODE_A, B_Y },
@@ -475,7 +502,7 @@ static uint32_t le_botoes(void) {
     { SDL_CONTROLLER_BUTTON_START, B_START }, { SDL_CONTROLLER_BUTTON_BACK, B_SELECT } };
   const uint8_t* k = SDL_GetKeyboardState(NULL);
   uint32_t b = 0;
-  if (!(k[SDL_SCANCODE_LALT] || k[SDL_SCANCODE_RALT] || k[SDL_SCANCODE_LCTRL]))
+  if (teclado && !(k[SDL_SCANCODE_LALT] || k[SDL_SCANCODE_RALT] || k[SDL_SCANCODE_LCTRL]))
     for (size_t i = 0; i < SDL_arraysize(tecla); i++) if (k[tecla[i].t]) b |= tecla[i].b;
   if (controle) {
     for (size_t i = 0; i < SDL_arraysize(botao); i++) if (SDL_GameControllerGetButton(controle, botao[i].g)) b |= botao[i].b;
@@ -506,6 +533,11 @@ static void pede_lados(void) { /* quantas colunas a mais cabem na janela de agor
 
 static void um_quadro(uint32_t jogador) {
   if (solta_antes) { if (jogador) jogador = 0; else solta_antes = false; }
+  if (chamado_aberto()) {
+    chamado_quadro(jogador);
+    if (!chamado_aberto()) solta_antes = true;
+    return;
+  }
   if (pausa_aberta()) {
     int ponto = 0;
     PedidoPausa p = pausa_quadro(jogador, &ponto);
@@ -524,6 +556,8 @@ static void um_quadro(uint32_t jogador) {
     if (aperta) { pausa_abre(false, true); return; }
     jogador &= ~(uint32_t)B_START;
   }
+  if (batalha_espera()) { linha_espera(1); return; }
+  linha_espera(0);
   uint32_t b = menu_botoes(jogador);
   if (start_original) { start_original--; b |= B_START; }
   if (gravando) gravador_quadro(b);
@@ -534,6 +568,7 @@ static void um_quadro(uint32_t jogador) {
   menu_depois(brilho);
   loja_depois(brilho);
   batalha_depois(jogo);
+  prologo_depois(jogo, brilho);
   if (arvore_subiu(recado, sizeof recado)) recado_t = 300;
   static int conta;
   if (++conta % 30 == 0) confere_save();
@@ -567,8 +602,7 @@ static void desenha_jogo(void) {
   }
   tela_comeca();
   if (batalha_ativa()) {
-    arena_atualiza();
-    arena_desenha();
+    if (luta3d_ativa()) luta3d_desenha(); else { arena_atualiza(); arena_desenha(); }
     batalha_desenha(imagem);
     return;
   }
@@ -578,7 +612,9 @@ static void desenha_jogo(void) {
   } else {
     mundo_atualiza(&quadro);
     /* nas telas proprias do jogo (menu original) a mao do cursor usa a borda dos lados */
-    mundo_desenha(menu_abertura(), ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
+    const int lingua = mods_acha(MODS_IDIOMA);
+    if (prologo_desenha(lingua >= 0 && mods[lingua].escolha)) {}
+    else if (!menu_moderno || menu_abertura() > 0 || !sala3d_desenha(jogo)) mundo_desenha(menu_abertura(), ram[0x1500] == 0x5c && ram[0x1503] == 0xc3);
   }
   if (!fundo) conversa_desenha();
   if (loja) loja_desenha(); else menu_desenha(imagem);
@@ -588,6 +624,7 @@ static void desenha(void) {
   desenha_jogo();
   pausa_desenha();
   if (!no_inicio) desenha_recado();
+  chamado_desenha();
   if (!custo.mostra) return;
   caixa(8, 8, 26 + SDL_max(texto_largura(CORPO, 16, custo.texto[0]), texto_largura(CORPO, 16, custo.texto[1])), 48, 0xd0101230u);
   for (int i = 0; i < 2; i++) escreve(CORPO, 16, 20, 12 + 20 * i, ESQUERDA, CREME, custo.texto[i]);
@@ -602,10 +639,76 @@ static bool foto(SDL_Renderer* r, const char* c) {
   return ok;
 }
 
-/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "guarda ARQUIVO.state"; "estado ARQUIVO.state"; "motor" diz quem roda o jogo; "mede"; "anda N BOTAO", que mede quadro a quadro; "filtro N"; "cores N"; "larga 0 ou 1"; "confere" a tela larga; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+static FILE *filma_v, *filma_s;
+static int filma_q;
+static void filma(SDL_Renderer* r) {
+  static uint8_t* px;
+  int l, a;
+  int16_t s[800 * 2] = { 0 };
+  static uint64_t ciclo;
+  if (jogo && jogo->som.ciclo != ciclo) { ciclo = jogo->som.ciclo; chip_entrega(&jogo->som, s, 800); }
+  static int fala = -1; /* o segundo de cada voz, para montar o video */
+  if (sons_falando() != fala) { printf("fala: %.2f %s\n", filma_q / 60.0, sons_falando() < 0 ? "fim" : "comeca"); fala = sons_falando(); }
+  sons_mistura(s, 800, TAXA);
+  sons_quadro();
+  fwrite(s, sizeof s, 1, filma_s);
+  if (filma_q++ % 2) return;
+  desenha();
+  SDL_GetRendererOutputSize(r, &l, &a);
+  if (!px) px = malloc((size_t)l * (size_t)a * 4);
+  if (px && !SDL_RenderReadPixels(r, NULL, SDL_PIXELFORMAT_ARGB8888, px, l * 4)) fwrite(px, (size_t)l * 4, (size_t)a, filma_v);
+}
+
+static bool volta; /* Esc no menu inicial */
+static void evento(const SDL_Event* e) {
+  if (chamado_aberto() && (e->type == SDL_KEYDOWN || e->type == SDL_KEYUP || e->type == SDL_TEXTINPUT || e->type == SDL_MOUSEBUTTONDOWN || e->type == SDL_MOUSEWHEEL || e->type == SDL_DROPFILE
+      || (e->type == SDL_CONTROLLERBUTTONDOWN && e->cbutton.button == SDL_CONTROLLER_BUTTON_GUIDE))) {
+    int jl, ja, l, a;
+    SDL_GetWindowSize(janela, &jl, &ja);
+    SDL_GetRendererOutputSize(tela_quem_desenha(), &l, &a);
+    float u = (float)l / (float)SDL_max(jl, 1) / tela_por_unidade();
+    if (e->type == SDL_DROPFILE) SDL_free(e->drop.file);
+    else chamado_evento(e, e->button.x * u, e->button.y * u);
+    if (!chamado_aberto()) solta_antes = true;
+    return;
+  }
+  if (e->type == SDL_QUIT) sair = true;
+  else if (e->type == SDL_CONTROLLERDEVICEADDED && !controle) controle = SDL_GameControllerOpen(e->cdevice.which);
+  else if (e->type == SDL_CONTROLLERDEVICEREMOVED && controle && e->cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controle))) {
+    SDL_GameControllerClose(controle); controle = NULL;
+  } else if (e->type == SDL_DROPFILE) {
+    solta_arquivo(e->drop.file);
+    SDL_free(e->drop.file);
+  } else if (e->type == SDL_WINDOWEVENT && e->window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
+    if (no_inicio) { le_mods(); estreia_idioma(); } /* voltou da pasta de mods */
+  } else if (e->type == SDL_CONTROLLERBUTTONDOWN && e->cbutton.button == SDL_CONTROLLER_BUTTON_GUIDE) {
+    if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR);
+  } else if (e->type == SDL_KEYDOWN && !e->key.repeat) {
+    SDL_Keycode k = e->key.keysym.sym;
+    bool ctrl = e->key.keysym.mod & KMOD_CTRL, alt_ = e->key.keysym.mod & KMOD_ALT;
+    if (k == SDLK_ESCAPE && (no_inicio || pausa_aberta())) volta = true;
+    else if (k == SDLK_F11 || (k == SDLK_RETURN && alt_) || (k == SDLK_ESCAPE && cheia)) muda_tela();
+    else if (k == SDLK_q && ctrl) sair = true;
+    else if (k == SDLK_F1) { if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR); }
+    else if (k == SDLK_F7) custo.mostra = !custo.mostra;
+    else if (no_inicio) return;
+    else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
+    else if (k == SDLK_F2) { muda_filtro(1); snprintf(recado, sizeof recado, "Filtro de imagem: %s", filtro_nome[filtro_atual]); recado_t = 120; }
+    else if (k == SDLK_F3) { muda_cores(1); snprintf(recado, sizeof recado, "Cores: %s", cores_nome[cores_atual]); recado_t = 120; }
+    else if (k == SDLK_F4) { larga = !larga; guarda_ajustes(); diz(larga ? "Tela larga" : "Tela original, 4:3"); }
+    else if (k == SDLK_F5) salva_estado(0);
+    else if (k == SDLK_F9) { if (pausa_tem(0)) carrega_ponto(0); else diz("O ponto 1 está vazio (F5 guarda nele)"); }
+    else if (k == SDLK_F6) mostra_sons();
+    else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
+  }
+}
+
+/* Roteiro de teste, uma ordem por linha: "N BOTAO BOTAO" segura por N quadros; "foto ARQUIVO.bmp"; "wram ARQUIVO"; "guarda ARQUIVO.state"; "estado ARQUIVO.state"; "motor" diz quem roda o jogo; "mede"; "anda N BOTAO", que mede quadro a quadro; "filtro N"; "cores N"; "larga 0 ou 1"; "orquestra 0 ou 1"; "golpes" escreve cada golpe da luta dali em diante; "cenario 1" tira todos da luta; "confere" a tela larga; "som ARQUIVO"; "abertura" espera a cena do menu inicial; "inicio" abre o menu inicial, como F1. */
+#define ROTEIRO_ANDA(b) do { um_quadro(b); if (filma_v && filma_s) filma(r); } while (0)
 static int roda_roteiro(SDL_Renderer* r, const char* c) {
   static const char* nome[12] = { "B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R" };
   FILE* f = fopen(c, "r");
+  setvbuf(stdout, NULL, _IOLBF, 0);
   if (!f) { fprintf(stderr, "roteiro: %s nao abre\n", c); return 1; }
   char linha[1100];
   int erros = 0;
@@ -668,6 +771,66 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
       while (*q) { char* f0 = q; unsigned long v = strtoul(q, &q, 16); if (q == f0) break; jogo->ram[e++ & 0x1ffff] = (uint8_t)v; }
       continue;
     }
+    if (sscanf(linha, "cenario %d", &liga_larga) == 1) { nucleo_so_cenario = liga_larga; continue; }
+    if (!strncmp(linha, "arena ", 6)) { /* a luta em tamanho original, sem janelas, em bgra cru de COMP_L x TELA_A */
+      FILE* o = fopen(linha + 6, "wb");
+      if (o) { fwrite(nucleo_arena, sizeof nucleo_arena, 1, o); fclose(o); } else erros++;
+      continue;
+    }
+    if (!strncmp(linha, "tecla ", 6) || !strncmp(linha, "digita ", 7) || !strncmp(linha, "clica ", 6)) { /* "tecla Ctrl+V", "digita TEXTO", "clica X Y" em pixels: pelo mesmo caminho dos eventos da janela */
+      SDL_Event e;
+      memset(&e, 0, sizeof e); /* "{ 0 }" nao limpa a uniao inteira */
+      bool ctrl = !strncmp(linha, "tecla Ctrl+", 11), shift = !strncmp(linha, "tecla Shift+", 12);
+      if (linha[0] == 't') { e.type = SDL_KEYDOWN; e.key.keysym.sym = SDL_GetKeyFromName(linha + (ctrl ? 11 : shift ? 12 : 6)); e.key.keysym.mod = ctrl ? KMOD_LCTRL : shift ? KMOD_LSHIFT : 0; if (!e.key.keysym.sym) erros++; evento(&e); }
+      else if (linha[0] == 'c') { e.type = SDL_MOUSEBUTTONDOWN; e.button.button = SDL_BUTTON_LEFT; if (sscanf(linha + 6, "%d %d", &e.button.x, &e.button.y) != 2) erros++; evento(&e); }
+      else for (const char* p = linha + 7; *p; ) { /* de letra em letra, como o teclado manda */
+        e.type = SDL_TEXTINPUT;
+        size_t k = 1;
+        while (((unsigned char)p[k] & 0xc0) == 0x80) k++;
+        memset(e.text.text, 0, sizeof e.text.text); memcpy(e.text.text, p, k); p += k;
+        evento(&e);
+      }
+      continue;
+    }
+    if (!strncmp(linha, "espera ", 7)) { Uint32 t = SDL_GetTicks(); while (SDL_GetTicks() - t < (Uint32)atoi(linha + 7)) { um_quadro(0); SDL_Delay(10); } continue; } /* milesimos, no relogio de verdade */
+    if (!strcmp(linha, "golpes")) { batalha_conta_golpes = true; continue; }
+    if (sscanf(linha, "orquestra %d", &liga_larga) == 1) { sons_orquestra(liga_larga); continue; }
+    if (sscanf(linha, "magitek %d", &liga_larga) == 1) { modo_magitek = liga_larga; continue; }
+    if (sscanf(linha, "vozes %d", &liga_larga) == 1) { batalha_vozes = SDL_clamp(liga_larga, 0, 2); continue; }
+    if (!strncmp(linha, "filma", 5)) { /* "filma VIDEO SOM": dai em diante, 30 quadros por segundo em bgra cru e o som em s16 estereo; "filma": para */
+      if (filma_v) fclose(filma_v);
+      if (filma_s) fclose(filma_s);
+      filma_v = filma_s = NULL;
+      char v[500], s[500];
+      if (sscanf(linha, "filma %499s %499s", v, s) == 2) { filma_v = fopen(v, "wb"); filma_s = fopen(s, "wb"); filma_q = 0; if (!filma_v || !filma_s) erros++; }
+      continue;
+    }
+    if (!strncmp(linha, "golpe ", 6)) { /* "golpe TL TC WL WC VL VC": espera o menu de alguem abrir e escolhe, devagar, o golpe da linha e coluna de quem e a vez; espera a cabeca sair da concha, e cura se a vida de quem joga estiver baixa */
+      int g[8] = { 0 }, n = sscanf(linha + 6, "%d %d %d %d %d %d %d %d", g, g + 1, g + 2, g + 3, g + 4, g + 5, g + 6, g + 7); /* o setimo, se houver: quantas vezes para baixo na hora de escolher o alvo; negativo: para cima. O oitavo: para a esquerda; negativo: direita */
+      if (n < 6) { erros++; continue; }
+      static const uint8_t passo[4] = { 0x05, 0x2a, 0x38, 0 };
+      int vez = 0;
+      for (int p = 0; p < 3; p++) {
+        int q = 0, firme = 0;
+        while (q++ < (p ? 200 : 1500) && firme < (p == 2 ? 26 : 44)) { ROTEIRO_ANDA(!p && ram[0x7bc2] != 5 && q % 70 > 65 ? 1u << 8 : 0); firme = ram[0x7bc2] == passo[p] ? firme + 1 : 0; }
+        if (firme < 26) { printf("golpe: menu %d nao abriu, esta em %02x\n", p, ram[0x7bc2]); break; }
+        if (!p) vez = ram[0x62ca] & 3;
+        if (!p) for (int i = 0; i < 1800 && ram[0x7bc2] == 5 && ram[0x2f2f] != 0xff && ram[0x2f2f] & 1 && !(ram[0x2f2f] & 2); i++) ROTEIRO_ANDA(0); /* com a lista aberta o jogo pode parar o tempo */
+        if (p == 1) {
+          int li = g[(vez % 3) * 2], co = g[(vez % 3) * 2 + 1];
+          /* vida baixa: cura */
+          for (int i = 0; i < 3; i++) { int v = ram[0x3bf4 + 2 * i] | ram[0x3bf5 + 2 * i] << 8; if (i == vez && v < 34) { li = 2; co = 0; } }
+          printf("golpe: vez %d linha %d coluna %d cabeca %02x\n", vez, li, co, ram[0x2f2f]);
+          while (li-- > 0) { for (int i = 0; i < 4; i++) ROTEIRO_ANDA(1u << 5); for (int i = 0; i < 14; i++) ROTEIRO_ANDA(0); }
+          while (co-- > 0) { for (int i = 0; i < 4; i++) ROTEIRO_ANDA(1u << 7); for (int i = 0; i < 14; i++) ROTEIRO_ANDA(0); }
+          for (int i = 0; i < 12; i++) ROTEIRO_ANDA(0);
+        }
+        if (p == 2) for (int v = abs(g[6]); v > 0; v--) { for (int i = 0; i < 4; i++) ROTEIRO_ANDA(1u << (g[6] > 0 ? 5 : 4)); for (int i = 0; i < 14; i++) ROTEIRO_ANDA(0); }
+        if (p == 2) for (int v = abs(g[7]); v > 0; v--) { for (int i = 0; i < 4; i++) ROTEIRO_ANDA(1u << (g[7] > 0 ? 6 : 7)); for (int i = 0; i < 14; i++) ROTEIRO_ANDA(0); }
+        for (int i = 0; i < 5; i++) ROTEIRO_ANDA(1u << 8);
+      }
+      continue;
+    }
     if (!strcmp(linha, "toca")) { puts(sons_agora()); continue; }
     if (!strncmp(linha, "ouve ", 5)) { /* o que se ouviria daqui em diante, por N quadros: "ouve N ARQUIVO", em amostras cruas */
       char* q;
@@ -686,7 +849,7 @@ static int roda_roteiro(SDL_Renderer* r, const char* c) {
     char* p = strtok(linha, " ");
     int n = atoi(p);
     while ((p = strtok(NULL, " "))) for (int i = 0; i < 12; i++) if (!strcmp(p, nome[i])) b |= 1u << i;
-    while (n-- > 0) um_quadro(b);
+    while (n-- > 0) { um_quadro(b); if (filma_v && filma_s) filma(r); }
   }
   fclose(f);
   if (jogo) printf("roteiro terminou: modulo=%02x estado=%02x\n", ram[0x1503], ram[0x26]);
@@ -736,12 +899,13 @@ int main(int argc, char** argv) {
   snprintf(arq_save, sizeof arq_save, "%s/ff6.srm", dir_dados);
   pausa_prepara(dir_dados);
   snprintf(dir_sons, sizeof dir_sons, "%s/sons", dir_dados);
-  sons_prepara(dir_sons);
+  prepara_sons();
   snprintf(dir_grav, sizeof dir_grav, "%s/gravacoes", dir_dados);
   snprintf(dir_mods, sizeof dir_mods, "%s/mods", dir_dados);
   snprintf(arq_mods, sizeof arq_mods, "%s/mods.txt", dir_dados);
   snprintf(arq_ajustes, sizeof arq_ajustes, "%s/ajustes.txt", dir_dados);
   le_ajustes();
+  sons_orquestra(orquestra);
   if (na_janela || roteiro) cheia = false;
   if (sem_gravar) gravar = false;
   if (original) menu_moderno = false;
@@ -784,6 +948,7 @@ int main(int argc, char** argv) {
 
   SDL_Window* j = janela = SDL_CreateWindow("The Magitek Project", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, larg, alt,
     SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (cheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) | (roteiro ? SDL_WINDOW_HIDDEN : 0));
+  SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengl"); /* os mapas refeitos (sala3d.c) pedem OpenGL, e no Windows a SDL escolheria Direct3D; sem OpenGL, ela usa outro */
   SDL_Renderer* r = j ? SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | (roteiro && !na_placa ? SDL_RENDERER_SOFTWARE : SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC)) : NULL;
   if (j && !r && !roteiro) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_TARGETTEXTURE | SDL_RENDERER_ACCELERATED);
   if (j && !r) r = SDL_CreateRenderer(j, -1, SDL_RENDERER_SOFTWARE);
@@ -816,6 +981,7 @@ int main(int argc, char** argv) {
   if (dado_estado && !carrega_estado(dado_estado)) { fprintf(stderr, "%s não é um estado válido\n", dado_estado); return 1; }
 
   int erro = 0;
+  chamado_ensaio = roteiro != NULL;
   if (roteiro) erro = roda_roteiro(r, roteiro);
   else {
     SDL_AudioSpec quero = { .freq = TAXA, .format = AUDIO_S16SYS, .channels = 2, .samples = 512 };
@@ -826,7 +992,6 @@ int main(int argc, char** argv) {
     double freq = (double)SDL_GetPerformanceFrequency(), devido = 0;
     RitmoSom ritmo = { 0 };
     Uint64 ultimo = SDL_GetPerformanceCounter();
-    bool volta = false; /* Esc no menu inicial */
     bool placa;
     const char* quem = tela_placa(&placa);
     printf("Vídeo: %s\n", quem);
@@ -834,44 +999,16 @@ int main(int argc, char** argv) {
     while (!sair) {
       SDL_Event e;
       while (SDL_PollEvent(&e)) {
-        if (e.type == SDL_QUIT) sair = true;
-        else if (e.type == SDL_CONTROLLERDEVICEADDED && !controle) controle = SDL_GameControllerOpen(e.cdevice.which);
-        else if (e.type == SDL_CONTROLLERDEVICEREMOVED && controle && e.cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controle))) {
-          SDL_GameControllerClose(controle); controle = NULL;
-        } else if (e.type == SDL_DROPFILE) {
-          solta_arquivo(e.drop.file);
-          SDL_free(e.drop.file);
-        } else if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
-          if (no_inicio) { le_mods(); estreia_idioma(); } /* voltou da pasta de mods */
-        } else if (e.type == SDL_CONTROLLERBUTTONDOWN && e.cbutton.button == SDL_CONTROLLER_BUTTON_GUIDE) {
-          if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR);
-        } else if (e.type == SDL_KEYDOWN && !e.key.repeat) {
-          SDL_Keycode k = e.key.keysym.sym;
-          bool ctrl = e.key.keysym.mod & KMOD_CTRL, alt_ = e.key.keysym.mod & KMOD_ALT;
-          if (k == SDLK_ESCAPE && (no_inicio || pausa_aberta())) volta = true;
-          else if (k == SDLK_F11 || (k == SDLK_RETURN && alt_) || (k == SDLK_ESCAPE && cheia)) muda_tela();
-          else if (k == SDLK_q && ctrl) sair = true;
-          else if (k == SDLK_F1) { if (!no_inicio) vai_ao_inicio(); else if (jogo) faz(I_VOLTAR); }
-          else if (k == SDLK_F7) custo.mostra = !custo.mostra;
-          else if (no_inicio) continue;
-          else if (k == SDLK_r && ctrl) { confere_save(); if (!liga()) sair = true; }
-          else if (k == SDLK_F2) { muda_filtro(1); snprintf(recado, sizeof recado, "Filtro de imagem: %s", filtro_nome[filtro_atual]); recado_t = 120; }
-          else if (k == SDLK_F3) { muda_cores(1); snprintf(recado, sizeof recado, "Cores: %s", cores_nome[cores_atual]); recado_t = 120; }
-          else if (k == SDLK_F4) { larga = !larga; guarda_ajustes(); diz(larga ? "Tela larga" : "Tela original, 4:3"); }
-          else if (k == SDLK_F5) salva_estado(0);
-          else if (k == SDLK_F9) { if (pausa_tem(0)) carrega_ponto(0); else diz("O ponto 1 está vazio (F5 guarda nele)"); }
-          else if (k == SDLK_F6) mostra_sons();
-          else if (k == SDLK_F10) { menu_moderno = !menu_moderno; diz(menu_moderno ? "Interface moderna" : "Interface original (menu aberto muda ao reabrir)"); }
-        }
+        evento(&e);
       }
       if (sair) break;
       Uint64 agora = SDL_GetPerformanceCounter();
       int n = ritmo_quadros(&devido, (double)(agora - ultimo) / freq);
       ultimo = agora;
-      bool depressa = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB] && !no_inicio;
+      bool depressa = SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB] && !no_inicio && !chamado_aberto();
       if (depressa) { n = 4; devido = 0; }
       if (!n) { SDL_Delay(1); continue; }
-      uint32_t b = le_botoes();
+      uint32_t b = le_botoes(!chamado_aberto());
       if (volta) { b |= B_B; volta = false; }
       for (int i = 0; i < n && !sair; i++) {
         bool era = no_inicio;

@@ -1,7 +1,7 @@
+#include <math.h>
 #include "sons.h"
 #include <SDL.h>
 #include <ctype.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,10 +9,15 @@
 #include "externo/dr_wav.h"
 #define STB_VORBIS_HEADER_ONLY
 #include "externo/stb_vorbis.c"
+#include "arquivos.h"
 #include "sistema.h"
 #include "som_c.h"
 
 #define MAIOR (300l << 20) /* bytes de um arquivo */
+#define BAIXA 0.42f    /* o resto, enquanto alguem fala */
+#define VOZ 2.0f       /* a voz sobe, com o topo arredondado para nao estourar */
+#define VOZ_TETO 1.2f
+static bool fala_e_filme; /* a faixa da fala toca o som de um filme */
 #define FORCA 0.4f /* gravacoes prontas costumam ter mais que o dobro da forca do som do jogo */
 enum { MUSICA, EFEITO, FIXO, TIPOS };
 static const char* const comeco[TIPOS] = { "musica-", "efeito-", "sistema-" };
@@ -33,14 +38,10 @@ static void fecha(Leitor* l) {
 }
 
 static bool abre(Leitor* l, const char* caminho) {
-  FILE* f = fopen(caminho, "rb");
-  long n = -1;
+  size_t n = 0;
   memset(l, 0, sizeof *l);
-  if (!f) return false;
-  if (!fseek(f, 0, SEEK_END)) n = ftell(f);
-  if (n > 0 && n <= MAIOR && !fseek(f, 0, SEEK_SET) && (l->d = malloc((size_t)n)) && fread(l->d, 1, (size_t)n, f) != (size_t)n) fecha(l);
-  fclose(f);
-  if (!l->d) return false;
+  if (!(l->d = arq_le(caminho, &n))) return false;
+  if (n > MAIOR) { fecha(l); return false; }
   /* pelo conteudo, nao pela extensao: arquivo com a extensao trocada e comum */
   if (n > 4 && !memcmp(l->d, "OggS", 4)) {
     int erro;
@@ -72,6 +73,33 @@ typedef struct { char* arquivo; char* entrada; float volume; bool uma_vez, repet
 static Troca trocas[TIPOS][256];
 static char pasta[1000];
 static int quantos;
+static bool orquestra = true, do_programa; /* do_programa: anotando a pasta do programa */
+static char* orq[256][2];    /* musicas do programa: a que se repete e a entrada */
+static float orq_volume[256];
+static bool orq_uma_vez[256];
+static struct { int quem, golpe; float volume; char* arquivo; } falas[256]; /* golpe -1: qualquer um */
+static int n_falas;
+
+static float volume_do_nome(const char* h) { /* "80%" em algum lugar do nome */
+  const char* p = strchr(h, '%');
+  int v = 100;
+  if (p) { const char* i = p; while (i > h && isdigit((unsigned char)i[-1])) i--; if (i < p) v = atoi(i); }
+  return (float)SDL_clamp(v, 0, 400) / 100;
+}
+
+static void anota_fala(const char* m, const char* nome) { /* a pasta do jogador e lida antes: a dele vem primeiro na lista */
+  unsigned q, g;
+  int fim = 0, quem;
+  if (sscanf(m, "fala-%2x-%2x%n", &q, &g, &fim) == 2 && fim) quem = (int)q;
+  else if (sscanf(m, "inimigo-%3x%n", &q, &fim) == 1 && fim) {
+    int mais = 0;
+    quem = SOM_INIMIGO + (int)q;
+    if (sscanf(m + fim, "-%2x%n", &g, &mais) != 1 || !mais) g = 0xffff;
+  } else return;
+  if (n_falas == 256 || !(falas[n_falas].arquivo = malloc(strlen(pasta) + strlen(nome) + 2))) return;
+  sprintf(falas[n_falas].arquivo, "%s/%s", pasta, nome);
+  falas[n_falas].quem = quem; falas[n_falas].golpe = g == 0xffff ? -1 : (int)g; falas[n_falas++].volume = volume_do_nome(m);
+}
 
 /* musica-24 Batalha 80% uma vez.mp3 */
 static void anota(const char* nome) {
@@ -83,23 +111,23 @@ static void anota(const char* nome) {
   m[ponto - nome] = 0;
   char* u = strstr(m, "m\u00fasica-"); /* com acento tambem vale */
   if (u == m) { memmove(m + 2, m + 3, strlen(m + 2)); m[1] = 'u'; }
-  for (int t = 0; t < TIPOS; t++) {
+  anota_fala(m, nome);
+  for (int t = 0; t < (do_programa ? MUSICA + 1 : TIPOS); t++) {
     size_t c = strlen(comeco[t]);
     const char* h = m + c;
     if (strncmp(m, comeco[t], c) || !isxdigit((unsigned char)h[0]) || !isxdigit((unsigned char)h[1]) || isalnum((unsigned char)h[2])) continue;
-    Troca* q = &trocas[t][strtol((char[]){ h[0], h[1], 0 }, NULL, 16)];
+    long som = strtol((char[]){ h[0], h[1], 0 }, NULL, 16);
+    Troca* q = &trocas[t][som];
     bool entrada = t == MUSICA && strstr(h, "entrada");
-    char** onde = entrada ? &q->entrada : &q->arquivo;
+    char** onde = do_programa ? &orq[som][entrada] : entrada ? &q->entrada : &q->arquivo;
     if (*onde || !(*onde = malloc(strlen(pasta) + n + 2))) return; /* dois para o mesmo som: vale o primeiro */
     sprintf(*onde, "%s/%s", pasta, nome);
     if (entrada) return;
+    if (do_programa) { orq_volume[som] = volume_do_nome(h); orq_uma_vez[som] = strstr(h, "uma vez") != NULL; return; }
     quantos++;
     q->uma_vez = strstr(h, "uma vez") != NULL;
     q->repete = strstr(h, "repete") != NULL;
-    const char* p = strchr(h, '%');
-    int v = 100;
-    if (p) { const char* i = p; while (i > h && isdigit((unsigned char)i[-1])) i--; if (i < p) v = atoi(i); }
-    q->volume = (float)SDL_clamp(v, 0, 400) / 100;
+    q->volume = volume_do_nome(h);
     return;
   }
 }
@@ -122,7 +150,7 @@ typedef struct {
 } Toque;
 /* a musica que toca, as que esperam a luta acabar, o efeito e o som fixo */
 #define ESPERAM 4
-enum { F_EFEITO = ESPERAM, F_FIXO, FAIXAS };
+enum { F_EFEITO = ESPERAM, F_FIXO, F_FALA, F_GOLPE, FAIXAS }; /* as duas ultimas somam-se ao jogo, sem calar nada */
 static Toque faixa[FAIXAS];
 static int na_vez = -1;      /* qual faixa e a musica de agora */
 static unsigned relogio;
@@ -145,8 +173,13 @@ static void solta(Toque* f) {
   f->som = -1;
 }
 
+/* a musica do jogador vale mais que a do programa */
+static bool da_orquestra(int som) { return orquestra && !trocas[MUSICA][som].arquivo && orq[som][0]; }
+
 static bool toca(Toque* f, int tipo, int som) {
+  Troca pronta = { 0 };
   const Troca* q = &trocas[tipo][som];
+  if (tipo == MUSICA && da_orquestra(som)) { pronta.arquivo = orq[som][0]; pronta.entrada = orq[som][1]; pronta.volume = orq_volume[som]; pronta.uma_vez = orq_uma_vez[som]; q = &pronta; }
   solta(f);
   if (!q->arquivo) return false;
   if (!abre(&f->agora, q->arquivo)) { fprintf(stderr, "som não reconhecido: %s\n", q->arquivo); return false; }
@@ -175,7 +208,7 @@ static void para_musica(void) { if (na_vez >= 0) faixa[na_vez].parado = true; na
 static void musica(int som, bool volta) {
   int k = -1;
   para_musica();
-  if (!trocas[MUSICA][som].arquivo) return;
+  if (!trocas[MUSICA][som].arquivo && !da_orquestra(som)) return;
   for (int i = 0; i < ESPERAM; i++) if (faixa[i].som == som) k = i;
   if (k >= 0 && volta) faixa[k].uso = ++relogio;
   else {
@@ -185,6 +218,44 @@ static void musica(int som, bool volta) {
   }
   faixa[k].parado = false;
   na_vez = k;
+}
+
+void sons_orquestra(bool sim) {
+  if (sim == orquestra) return;
+  if (!trava) { orquestra = sim; return; } /* antes de abrir a pasta */
+  tranca();
+  orquestra = sim;
+  if (ouviu[MUSICA] >= 0 && orq[ouviu[MUSICA]][0] && !trocas[MUSICA][ouviu[MUSICA]].arquivo) {
+    para_musica();
+    for (int i = 0; i < ESPERAM; i++) if (faixa[i].som >= 0 && orq[faixa[i].som][0]) solta(&faixa[i]);
+    musica(ouviu[MUSICA], false);
+  }
+  cala();
+  destranca();
+}
+bool sons_tem_orquestra(void) { for (int i = 0; i < 256; i++) if (orq[i][0]) return true; return false; }
+
+bool sons_fala(int quem, int golpe) {
+  int k = -1;
+  for (int i = 0; i < n_falas; i++) if (falas[i].quem == quem && (falas[i].golpe == golpe || (falas[i].golpe < 0 && k < 0))) { k = i; if (falas[i].golpe == golpe) break; }
+  if (k < 0) return false;
+  tranca();
+  Toque* f = &faixa[quem >= SOM_INIMIGO ? F_GOLPE : F_FALA];
+  solta(f);
+  bool ok = abre(&f->agora, falas[k].arquivo);
+  if (ok) { if (f == &faixa[F_FALA]) fala_e_filme = false; f->som = k; f->volume = falas[k].volume * FORCA; } else fprintf(stderr, "som não reconhecido: %s\n", falas[k].arquivo);
+  destranca();
+  return ok;
+}
+
+int sons_falando(void) { return faixa[F_FALA].som >= 0 && !fala_e_filme ? faixa[F_FALA].som : -1; } /* qual fala toca agora */
+
+void sons_filme(const char* arquivo) {
+  if (!trava) return;
+  tranca();
+  solta(&faixa[F_FALA]);
+  if (arquivo && abre(&faixa[F_FALA].agora, arquivo)) { faixa[F_FALA].som = 0; faixa[F_FALA].volume = 1; fala_e_filme = true; }
+  destranca();
 }
 
 static void ouve(void* u, MgSpcEvent o_que, unsigned a, unsigned b) {
@@ -337,16 +408,23 @@ void sons_mistura(int16_t* a, int n, int taxa) {
   float s[2048 * 2];
   tranca();
   mistura_fixo(a, n, taxa);
+  /* enquanto alguem fala, o resto baixa, para a voz aparecer */
+  static float baixa = 1;
+  float baixa_antes = baixa, alvo = faixa[F_FALA].som >= 0 && !fala_e_filme ? BAIXA : 1;
+  baixa += (alvo - baixa) * (alvo < baixa ? 0.35f : 0.06f);
   if (pausa || n <= 0 || n > 2048) { destranca(); return; }
+  for (int j = 0; j < 2 * n; j++) a[j] = (int16_t)((float)a[j] * (baixa_antes + (baixa - baixa_antes) * (float)(j / 2) / (float)n));
   for (int i = 0; i < FAIXAS; i++) {
     Toque* f = &faixa[i];
-    bool m = i < ESPERAM;
+    bool m = i < ESPERAM, voz = i == F_FALA && !fala_e_filme;
     if (f->som < 0 || (m && i != na_vez)) continue;
     int k = puxa(f, s, n, taxa);
-    float v = f->volume * (m ? 1 : i == F_FIXO ? 1 : vol_efeito), e = 1, d = 1;
+    float v = f->volume * (m ? 1 : i >= F_FIXO ? 1 : vol_efeito), e = 1, d = 1;
     if (i == F_EFEITO) { e = SDL_min(1, 2 - 2 * lado); d = SDL_min(1, 2 * lado); }
     for (int j = 0; j < k; j++) {
       float g = m ? v * (antes + (vol_musica - antes) * (float)j / (float)n) : v;
+      if (voz) { s[2 * j] = tanhf(s[2 * j] * g * VOZ) / VOZ_TETO; s[2 * j + 1] = tanhf(s[2 * j + 1] * g * VOZ) / VOZ_TETO; g = 1; }
+      else g *= baixa_antes + (baixa - baixa_antes) * (float)j / (float)n;
       a[2 * j] = (int16_t)SDL_clamp((float)a[2 * j] + s[2 * j] * g * e * 32767, -32768, 32767);
       a[2 * j + 1] = (int16_t)SDL_clamp((float)a[2 * j + 1] + s[2 * j + 1] * g * d * 32767, -32768, 32767);
     }
@@ -364,16 +442,25 @@ void sons_quadro(void) {
 
 const char* sons_agora(void) {
   static char s[100];
-  int n = snprintf(s, sizeof s, ouviu[MUSICA] < 0 ? "Sem música" : "Música %02X%s", (unsigned)ouviu[MUSICA] & 255, na_vez >= 0 ? " (sua)" : "");
+  int n = snprintf(s, sizeof s, ouviu[MUSICA] < 0 ? "Sem música" : "Música %02X%s", (unsigned)ouviu[MUSICA] & 255, na_vez < 0 ? "" : da_orquestra(faixa[na_vez].som) ? " (orquestra)" : " (sua)");
   if (ouviu[EFEITO] >= 0) n += snprintf(s + n, sizeof s - (size_t)n, " · Efeito %02X%s", (unsigned)ouviu[EFEITO], trocas[EFEITO][ouviu[EFEITO]].arquivo ? " (seu)" : "");
   if (ouviu[FIXO] >= 0) snprintf(s + n, sizeof s - (size_t)n, " · Sistema %02X%s", (unsigned)ouviu[FIXO], trocas[FIXO][ouviu[FIXO]].arquivo ? " (seu)" : "");
   return s;
 }
 int sons_quantos(void) { return quantos; }
 
-void sons_prepara(const char* onde) {
-  char* nomes[1024];
-  int n = 0;
+static char* nomes[1024];
+static int n_nomes;
+static void guarda_nome(const char* nome) { if (n_nomes < 1024 && nome[0] != '.' && (nomes[n_nomes] = strdup(nome))) n_nomes++; }
+static void le_pasta(void) {
+  n_nomes = 0;
+  arq_lista(pasta, guarda_nome);
+  qsort(nomes, (size_t)n_nomes, sizeof *nomes, em_ordem);
+  for (int i = 0; i < n_nomes; i++) { if (!i || strcmp(nomes[i], nomes[i - 1])) anota(nomes[i]); }
+  while (n_nomes) free(nomes[--n_nomes]);
+}
+
+void sons_prepara(const char* onde, const char* programa) {
   char c[1100];
   if (!trava) trava = SDL_CreateMutex();
   tranca();
@@ -381,16 +468,15 @@ void sons_prepara(const char* onde) {
   na_vez = -1;
   destranca();
   for (int t = 0; t < TIPOS; t++) for (int i = 0; i < 256; i++) { free(trocas[t][i].arquivo); free(trocas[t][i].entrada); memset(&trocas[t][i], 0, sizeof trocas[t][i]); }
+  for (int i = 0; i < 256; i++) for (int k = 0; k < 2; k++) { free(orq[i][k]); orq[i][k] = NULL; }
+  while (n_falas) free(falas[--n_falas].arquivo);
   quantos = 0;
   snprintf(pasta, sizeof pasta, "%s", onde);
   cria_pasta(pasta);
   snprintf(c, sizeof c, "%s/LEIA-ME.txt", pasta);
   FILE* f = fopen(c, "wb");
   if (f) { fwrite(instrucoes, 1, sizeof instrucoes - 1, f); fclose(f); }
-  DIR* p = opendir(pasta);
-  if (!p) return;
-  for (struct dirent* e; n < 1024 && (e = readdir(p));) if (e->d_name[0] != '.' && (nomes[n] = strdup(e->d_name))) n++;
-  closedir(p);
-  qsort(nomes, (size_t)n, sizeof *nomes, em_ordem);
-  for (int i = 0; i < n; i++) { anota(nomes[i]); free(nomes[i]); }
+  le_pasta();
+  snprintf(pasta, sizeof pasta, "%s", programa);
+  do_programa = true; le_pasta(); do_programa = false;
 }
