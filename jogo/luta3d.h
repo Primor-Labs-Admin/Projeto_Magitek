@@ -22,10 +22,9 @@ void luta3d_desenha(void);
 void luta3d_numeros(void);                 /* dano e cura, por cima de tudo */
 void luta3d_lugar(int quem, float* x, float* y); /* alto da cabeca, em unidades da tela */
 
-/* ---- a abertura ---- */
-void abertura_depois(Console* jogo, int brilho);  /* ve se a marcha na neve comecou */
-bool abertura_quadro(uint32_t* botoes);    /* true: o jogo fica parado neste quadro */
-bool abertura_na_tela(void);
-void abertura_desenha(void);
-void abertura_esquece(void);
+/* ---- o prologo e a marcha ---- */
+/* o prologo: o jogo segue por baixo, com os textos, a musica e os tempos dele; o filme so toma o lugar do mapa */
+void prologo_depois(Console* jogo, int brilho);
+void prologo_esquece(void);
+bool prologo_desenha(bool traduzido);    /* false: nao e hora dele */
 #endif

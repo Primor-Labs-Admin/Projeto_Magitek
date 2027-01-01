@@ -27,4 +27,5 @@ extern bool bat_aviso_cru;    /* parte do texto nao foi reconhecida */
 extern bool bat_aviso_curto;  /* nome de golpe, e nao fala */
 void bat_le(const Video* v);
 void bat_mostra(void);
+extern int batalha_vozes;               /* 0: desligadas; 1: as vezes; 2: todas */
 #endif

@@ -1,10 +1,10 @@
 #include "sala3d.h"
 #include <SDL.h>
 #include <SDL_opengl.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "arquivos.h"
 #include "largo.h"
 #include "luta3d.h"
 #include "nucleo.h"
@@ -61,20 +61,19 @@ static GLuint programa, t_pessoas, fb, fb_liso, r_cor, r_fundo, t_liso;
 static GLint u_camera, u_luz, u_modo, u_giro;
 static int fb_l, fb_a, pronto;              /* pronto: 1 sim, -1 esta placa nao serve */
 
+static void acha_sala(const char* nome) {
+  int m;
+  size_t n = strlen(nome);
+  if (n_salas == 64 || n < 9 || n > 70 || strcmp(nome + n - 4, ".m3d") || sscanf(nome, "mapa-%d-", &m) != 1) return;
+  for (int i = 0; i < n_salas; i++) if (salas[i].mapa == m) return;
+  salas[n_salas].mapa = m;
+  memcpy(salas[n_salas].nome, nome, n - 4);
+  salas[n_salas++].nome[n - 4] = 0;
+}
 void sala3d_prepara(const char* p) {
   snprintf(pasta, sizeof pasta, "%s", p);
   n_salas = 0;
-  DIR* d = opendir(p);
-  if (!d) return;
-  for (struct dirent* e; (e = readdir(d)) && n_salas < 64;) {
-    int m;
-    size_t n = strlen(e->d_name);
-    if (n < 9 || n > 70 || strcmp(e->d_name + n - 4, ".m3d") || sscanf(e->d_name, "mapa-%d-", &m) != 1) continue;
-    salas[n_salas].mapa = m;
-    memcpy(salas[n_salas].nome, e->d_name, n - 4);
-    salas[n_salas++].nome[n - 4] = 0;
-  }
-  closedir(d);
+  arq_lista(p, acha_sala);
 }
 
 static int par(const uint8_t* p) { return p[0] | p[1] << 8; }
@@ -127,16 +126,18 @@ static bool inicia(void) {
 static uint8_t* le(const char* nome, const char* fim, size_t* n) {
   char c[1200];
   snprintf(c, sizeof c, "%s/%s%s", pasta, nome, fim);
-  FILE* f = fopen(c, "rb");
-  uint8_t* d = NULL;
-  if (!f) return NULL;
-  fseek(f, 0, SEEK_END);
-  long t = ftell(f);
-  rewind(f);
-  if (t > 0 && (d = malloc((size_t)t)) && fread(d, 1, (size_t)t, f) != (size_t)t) { free(d); d = NULL; }
-  fclose(f);
-  *n = (size_t)t;
-  return d;
+  return arq_le(c, n);
+}
+/* uma folha: NOME.png, se houver; senao NOME.mgt, a mesma imagem bem menor (jogo/ferramentas/junta_dados.py) */
+static uint32_t* folha_le(const char* nome, int* l, int* a) {
+  size_t n = 0;
+  uint8_t* d = le(nome, ".png", &n);
+  uint32_t* px = d ? png_le(d, n, l, a) : NULL;
+  free(d);
+  if (px || !(d = le(nome, ".mgt", &n))) return px;
+  px = mgt_le(d, n, l, a);
+  free(d);
+  return px;
 }
 
 static void textura_nova(GLuint* t, int l, int a, const void* px, GLint perto, GLint longe) {
@@ -152,12 +153,11 @@ static void textura_nova(GLuint* t, int l, int a, const void* px, GLint perto, G
 }
 
 static void le_animacoes(const char* nome) {
-  char c[1200], l[200];
+  size_t nt = 0;
   n_anima = 0;
-  snprintf(c, sizeof c, "%s/%s.ani", pasta, nome);
-  FILE* f = fopen(c, "r");
-  if (!f) return;
-  while (n_anima < ANIMA && fgets(l, sizeof l, f)) {
+  char* texto = (char*)le(nome, ".ani", &nt);
+  if (!texto) return;
+  for (char* l = strtok(texto, "\r\n"); l && n_anima < ANIMA; l = strtok(NULL, "\r\n")) {
     Anima a = { 0 };
     if (sscanf(l, "roda %d %d %f %f %f", &a.de, &a.quantos, &a.x, &a.h, &a.lado) == 5) a.tipo = 'r';
     else if (sscanf(l, "fumaca %f %f %f", &a.x, &a.d, &a.h) == 3) a.tipo = 'f';
@@ -165,17 +165,16 @@ static void le_animacoes(const char* nome) {
     else if (sscanf(l, "luz %f %f %f", &a.x, &a.d, &a.h) == 3) a.tipo = 'l';
     else if (sscanf(l, "chama %f %f %f", &a.x, &a.d, &a.h) == 3) a.tipo = 'c';
     else if (sscanf(l, "gelo %f %f %f", &a.x, &a.d, &a.h) == 3) a.tipo = 'g';
+    else if (sscanf(l, "portao %f %f %f", &a.x, &a.d, &a.h) == 3) a.tipo = 'p';
     else continue;
     anima[n_anima++] = a;
   }
-  fclose(f);
+  free(texto);
   if (t_efeitos) return;
-  size_t n = 0;
-  uint8_t* d = le("efeitos", ".png", &n);
   int l2 = 0, a2 = 0;
-  uint32_t* px = d ? png_le(d, n, &l2, &a2) : NULL;
+  uint32_t* px = folha_le("efeitos", &l2, &a2);
   if (px && l2 == 1024 && a2 == 1024) textura_nova(&t_efeitos, l2, a2, px, GL_LINEAR, GL_LINEAR);
-  free(px); free(d);
+  free(px);
 }
 
 /* uma placa em pe em d, com o pedaco (u, v, lu, lv) da folha de efeitos, em pontos dela */
@@ -192,7 +191,17 @@ static bool tem_gelo(void) {
   return false;
 }
 
-static void desenha_efeitos(uint32_t t) {
+/* o portao da mina: o jogo troca ladrilhos do mapa (x 29 a 2b, y 05 a 08) quando a equipe entra e quando Vicks o derruba. 1: de pe; menor que 1: caindo */
+static float portao(uint32_t t, const uint8_t* w) {
+  static uint32_t visto;                   /* o ultimo quadro com ele de pe */
+  static bool ja;
+  if (w[0x10000 + 7 * 256 + 0x2a] == 0x5b) { visto = t; ja = true; }
+  uint32_t faz = (t - visto) & 0xff;              /* o contador do jogo volta a zero a cada 256 */
+  if (ja && faz >= 30) ja = false;
+  return ja ? 1 - (float)faz / 30 : 0;
+}
+
+static void desenha_efeitos(uint32_t t, const uint8_t* w) {
   if (!t_efeitos || !n_anima) return;
   p_glUniform1f(u_modo, 3);
   p_glBindTexture(GL_TEXTURE_2D, t_efeitos);
@@ -221,6 +230,11 @@ static void desenha_efeitos(uint32_t t) {
         p_glColor4f(1, 1, 1, 1);
         placa_efeito(a->x - 18, a->x + 18, a->d, a->h + 10, a->h + 46, 320, 512, 480, 480); /* o Esper; o gelo vem por cima */
         placa_efeito(a->x - 26, a->x + 26, a->d, a->h, a->h + 70, 0, 512, 312, 420);
+      } else if (a->tipo == 'p') { /* tomba para tras e some */
+        float p = portao(t, w), deita = p * (2 - p);
+        if (p <= 0) continue;
+        p_glColor4f(1, 1, 1, p);
+        placa_efeito(a->x, a->x + 64, a->d, a->h - 4 * deita, a->h + 60 * deita, 768, 448, 256, 256);
       } else if (a->tipo == 'c') { /* tocha: 8 quadros de 96 x 128, trocados aos poucos */
         uint32_t k = t / 5 + (uint32_t)i * 3;
         float m = (float)(t % 5) / 5;
@@ -257,12 +271,12 @@ static bool poe_sala(int q) {
     if (na > 12 && !memcmp(alturas, "ALT1", 4) && t[0] > 0 && t[1] > 0 && t[0] < 4096 && t[1] < 4096 && na == 12 + (size_t)t[0] * (size_t)t[1]) { alt_l = t[0]; alt_a = t[1]; }
     else { free(alturas); alturas = NULL; }
   }
-  size_t n = 0, np = 0;
+  size_t n = 0;
   Uint32 t0 = SDL_GetTicks();
-  uint8_t *d = le(salas[q].nome, ".m3d", &n), *p = le(salas[q].nome, ".png", &np);
+  uint8_t* d = le(salas[q].nome, ".m3d", &n);
   int32_t c[6];
   int l = 0, a = 0;
-  uint32_t* px = p ? png_le(p, np, &l, &a) : NULL;
+  uint32_t* px = folha_le(salas[q].nome, &l, &a);
   bool bom = d && px && n >= 28 && !memcmp(d, "M3D1", 4);
   if (bom) {
     memcpy(c, d + 4, sizeof c);
@@ -288,7 +302,7 @@ static bool poe_sala(int q) {
     }
     if (getenv("MAGITEK_TEMPO")) printf("sala %s: %u ms para carregar\n", salas[q].nome, SDL_GetTicks() - t0);
   } else fprintf(stderr, "sala 3D: %s nao serve\n", salas[q].nome);
-  free(d); free(p); free(px);
+  free(d); free(px);
   return bom;
 }
 
@@ -333,11 +347,9 @@ static int8_t folha_lida[FOLHAS];           /* 0: ainda nao, 1: pronta, -1: nao 
 
 static bool le_folha(int i) {
   if (folha_lida[i]) return folha_lida[i] > 0;
-  size_t n = 0;
   int l = 0, a = 0;
-  uint8_t* d = le(folhas[i].nome, ".png", &n);
-  uint32_t* px = d ? png_le(d, n, &l, &a) : NULL;
-  free(d);
+  uint32_t* px = folha_le(folhas[i].nome, &l, &a);
+ 
   folha_lida[i] = -1;
   if (px && l == (folhas[i].armadura == 2 ? 4 : 3) * FQ && a == 4 * FQ) {
     textura_nova(&t_folha[i], l, a, px, GL_LINEAR, GL_LINEAR_MIPMAP_LINEAR);
@@ -593,7 +605,7 @@ bool sala3d_desenha(const Console* s) {
     p_glEnd();
     desenha_folhas(p, n);
     p_glColor4f(1, 1, 1, 1);
-    desenha_efeitos(tempo);
+    desenha_efeitos(tempo, w);
     p_glBindFramebuffer(GL_READ_FRAMEBUFFER, fb);
     p_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fb_liso);
     p_glBlitFramebuffer(0, 0, l, a, 0, 0, l, a, GL_COLOR_BUFFER_BIT, GL_NEAREST);

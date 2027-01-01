@@ -47,9 +47,24 @@ static bool membro(int i) { return ram[0x2eae + 32 * i] != 0xff && par(0x3c1c + 
 bool batalha_conta_golpes;
 static bool esperando;
 /* as vozes sao do modo Magitek: no classico, so os sons do jogo */
+int batalha_vozes = 1;
+/* As vezes: o nome sai na primeira vez que cada um usa o golpe na luta; depois, mais ou menos metade das vezes, e nunca em duas seguidas */
+static uint8_t falou_antes[4][256]; /* 0: ainda nao usou; 1: falou na ultima; 2: calou na ultima */
+static bool hora_de_falar(int quem, int golpe) {
+  static uint32_t sorte = 2463534242u;
+  uint8_t* f = &falou_antes[quem & 3][golpe & 255];
+  sorte ^= sorte << 13; sorte ^= sorte >> 17; sorte ^= sorte << 5; sorte += (uint32_t)quadro;
+  if (!sorte) sorte = 1;
+  bool sim = batalha_vozes == 2 || (batalha_vozes == 1 && (!*f || (*f == 2 && sorte >> 16 & 3)));
+  *f = sim ? 1 : 2;
+  return sim;
+}
 static bool fala_do_golpe(int comando_, int golpe, int quem, bool toca) {
   if (!modo_magitek || quem > 3 || (comando_ != 0x02 && comando_ != 0x1d) || strcmp(nome_golpe(0x83), "Raio de Fogo")) return false;
-  return toca ? sons_fala(ram[0x3ed8 + 2 * quem], golpe) : true;
+  if (!toca) return true;
+  if (!hora_de_falar(quem, golpe)) { if (batalha_conta_golpes) printf("voz: quem %d golpe %02x calado\n", quem, golpe); return true; }
+  if (batalha_conta_golpes) printf("voz: quem %d golpe %02x fala\n", quem, golpe);
+  return sons_fala(ram[0x3ed8 + 2 * quem], golpe);
 }
 static void ouve_golpes(void) {
   static int antes = -1;
@@ -86,6 +101,7 @@ void batalha_depois(Console* s) {
   jogo = s;
   quadro++;
   bool em_batalha = menu_moderno && ram[0x1500] == 0x5c && ram[0x1503] == 0xc1;
+  if (!em_batalha) memset(falou_antes, 0, sizeof falou_antes);
   luta3d_depois(em_batalha);
   ouve_golpes();
   ativa = nucleo_quer_arena && em_batalha && nucleo_linha[190].menu && !nucleo_linha[100].menu && !nucleo_linha[100].apagada;
@@ -438,12 +454,18 @@ static int custo_de(const char* s) { /* na lista: o esper, 54 magias, 24 lores *
   return -1;
 }
 
+static bool tem_item(void) { /* os 256 lugares do inventario na luta, de 5 bytes; FF: vazio */
+  for (int i = 0; i < 256; i++) if (ram[0x2686 + 5 * i] != 0xff) return true;
+  return false;
+}
+
 static void desenha_lista(void) {
   static Trecho t[32];
   int n = trechos(1, 31, t, 32);
   if (!n) { /* a lista guarda o lugar de cada magia, e ha paginas inteiras sem nenhuma */
-    if (MENU != 0x0e && MENU != 0x1b) return;
-    const char* s = "Nenhuma magia nesta parte da lista. Desça para procurar.";
+    bool sem_itens = MENU == 0x0a && !tem_item();
+    if (MENU != 0x0e && MENU != 0x1b && !sem_itens) return;
+    const char* s = sem_itens ? "Nenhum item. Aperte B para voltar." : "Nenhuma magia nesta parte da lista. Desça para procurar.";
     float l = texto_largura(CORPO, 19, s) + 48, x, y, op = abre_painel(2);
     ancora(l, 48, &x, &y);
     latao(L_COMANDO, x, y, l, 48, -1, op);

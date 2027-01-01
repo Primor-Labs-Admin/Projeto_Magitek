@@ -744,7 +744,8 @@ Os números das músicas são hexadecimais, como no jogo. Os programas ficam em 
 | 33 | Chefe forte | no jogo |
 | 02 | Título | no jogo, falta a aprovação de Alysson; toca uma vez ("uma vez" no nome do arquivo) |
 | 03 | Prólogo | no jogo, falta a aprovação de Alysson; toca uma vez |
-| 38 | Abertura | no vídeo da abertura, feita por `musica_orquestra.py` |
+| 04 | Marcha na neve | no jogo, inteira, aprovada em 01/01/2027; toca uma vez |
+| 38 | Abertura | versão curta, só no vídeo antigo da abertura, feita por `musica_orquestra.py` |
 
 A composição é da Square Enix. As gravações e as notas anotadas não vão ao GitHub. Os OGG vão só no pacote para baixar, não no código (decisão de Alysson, 31/12/2026).
 

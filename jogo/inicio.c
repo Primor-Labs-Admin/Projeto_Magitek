@@ -146,7 +146,7 @@ static const struct { const char *nome, *desc; } casa[N_CASA] = {
   { "Enviar chamado", CHAMADO_AJUDA },
   { "Sobre", "A versão, os créditos e o canal para falar com o projeto." },
   { "Sair", "Fecha o programa." } };
-enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_ORQUESTRA, A_MAGITEK, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
+enum { A_IDIOMA, A_INTERFACE, A_START, A_LARGA, A_FILTRO, A_CORES, A_ORQUESTRA, A_MAGITEK, A_VOZES, A_FUNDO, A_MUSICA, A_CHEIA, A_GRAVAR, N_AJUSTES };
 static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] = {
   { "Idioma do jogo", "O idioma das conversas, dos menus, dos itens e das batalhas. A tradução é um pacote de mods à parte. Vale na próxima vez que o jogo abrir.", NULL, NULL },
   { "Interface do jogo", "Esper Glass redesenha o menu, a batalha, as conversas e as lojas em vidro sobre o cenário. Original mostra as janelas de 1994. F10 troca durante o jogo.", "Esper Glass", "Original" },
@@ -156,6 +156,7 @@ static const struct { const char *nome, *desc, *sim, *nao; } ajuste[N_AJUSTES] =
   { "Cores da imagem", "O tom da imagem do jogo, com qualquer filtro. F3 troca durante o jogo.", NULL, NULL },
   { "Música com orquestra", "Narshe, batalhas e chefes tocam numa versão para orquestra, com as mesmas notas. Desligada, volta a música original. Vale na hora.", "Ligada", "Desligada" },
   { "Modo Magitek", "A abertura e a luta contra o Whelk refeitas em 3D, com os golpes animados. Desligado, voltam as cenas de 1994.", "Ligado", "Desligado" },
+  { "Vozes na batalha", "Terra, Vicks e Wedge dizem o nome do golpe no modo Magitek. Às vezes: na primeira vez de cada luta e, depois, em cerca de metade dos golpes. Vale na hora.", NULL, NULL },
   { "Fundo do menu inicial", "A pintura da neve ou a cena de abertura do jogo, ao vivo da sua ROM.", "Pintura", "Cena do jogo" },
   { "Música do menu inicial", "Sem ela, a cena do jogo toca o som original da abertura.", "Sim", "Não" },
   { "Tela cheia", "F11 troca a qualquer momento.", "Sim", "Não" },
@@ -241,11 +242,12 @@ Acao inicio_quadro(uint32_t b, const Situacao* s) {
   if (d) anda(&sel_ajuste, d, N_AJUSTES);
   if (novo & B_B) tela = T_CASA;
   else if (lado || (novo & (B_A | B_START))) {
-    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_ORQUESTRA, I_MAGITEK, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
+    static const Acao muda[N_AJUSTES] = { I_IDIOMA, I_INTERFACE, I_START, I_LARGA, I_FILTRO, I_CORES, I_ORQUESTRA, I_MAGITEK, I_VOZES, I_FUNDO, I_MUSICA, I_TELA_CHEIA, I_GRAVAR };
     if (sel_ajuste == A_MUSICA && !s->musica) musica_recomeca();
     if (lado < 0 && sel_ajuste == A_IDIOMA) return I_IDIOMA_ANTES;
     if (lado < 0 && sel_ajuste == A_FILTRO) return I_FILTRO_ANTES;
     if (lado < 0 && sel_ajuste == A_CORES) return I_CORES_ANTES;
+    if (lado < 0 && sel_ajuste == A_VOZES) return I_VOZES_ANTES;
     return muda[sel_ajuste];
   }
   return I_NADA;
@@ -391,13 +393,14 @@ static void desenha_mods(void) {
 
 static void desenha_ajustes(const Situacao* s) {
   Area v = abre_gaveta("Ajustes", "The Magitek Project");
-  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->orquestra, s->magitek, s->pintura, s->musica, s->cheia, s->gravar };
-  float y = v.y + 76;
-  for (int i = 0; i < N_AJUSTES; i++, y += 27) {
+  const bool liga[N_AJUSTES] = { s->traduzido, s->moderna, s->start, s->larga, filtro_atual > 0, cores_atual > 0, s->orquestra, s->magitek, s->vozes > 0, s->pintura, s->musica, s->cheia, s->gravar };
+  static const char* const voz_nome[] = { "Desligadas", "Às vezes", "Todas" };
+  float y = v.y + 72;
+  for (int i = 0; i < N_AJUSTES; i++, y += 25.5f) {
     bool aqui = i == sel_ajuste;
     if (aqui) realce(v.x + 16, y, v.l - 32, 33, v.op);
     escreve(CORPO, 22, v.x + 34, y + 2, ESQUERDA, alfa(aqui ? CREME : SUAVE, v.op), ajuste[i].nome);
-    const char* qual = i == A_IDIOMA ? s->idioma : i == A_FILTRO ? filtro_nome[filtro_atual] : i == A_CORES ? cores_nome[cores_atual] : liga[i] ? ajuste[i].sim : ajuste[i].nao;
+    const char* qual = i == A_IDIOMA ? s->idioma : i == A_FILTRO ? filtro_nome[filtro_atual] : i == A_CORES ? cores_nome[cores_atual] : i == A_VOZES ? voz_nome[s->vozes] : liga[i] ? ajuste[i].sim : ajuste[i].nao;
     valor(v.x + v.l - 34, y + 3, qual, aqui, liga[i], v.op);
   }
   escreve_quebrado(CORPO, 20, v.x + 34, y + 8, v.l - 68, alfa(SUAVE, v.op), ajuste[sel_ajuste].desc);

@@ -2,7 +2,6 @@
 #include "sons.h"
 #include <SDL.h>
 #include <ctype.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,6 +9,7 @@
 #include "externo/dr_wav.h"
 #define STB_VORBIS_HEADER_ONLY
 #include "externo/stb_vorbis.c"
+#include "arquivos.h"
 #include "sistema.h"
 #include "som_c.h"
 
@@ -38,14 +38,10 @@ static void fecha(Leitor* l) {
 }
 
 static bool abre(Leitor* l, const char* caminho) {
-  FILE* f = fopen(caminho, "rb");
-  long n = -1;
+  size_t n = 0;
   memset(l, 0, sizeof *l);
-  if (!f) return false;
-  if (!fseek(f, 0, SEEK_END)) n = ftell(f);
-  if (n > 0 && n <= MAIOR && !fseek(f, 0, SEEK_SET) && (l->d = malloc((size_t)n)) && fread(l->d, 1, (size_t)n, f) != (size_t)n) fecha(l);
-  fclose(f);
-  if (!l->d) return false;
+  if (!(l->d = arq_le(caminho, &n))) return false;
+  if (n > MAIOR) { fecha(l); return false; }
   /* pelo conteudo, nao pela extensao: arquivo com a extensao trocada e comum */
   if (n > 4 && !memcmp(l->d, "OggS", 4)) {
     int erro;
@@ -453,15 +449,15 @@ const char* sons_agora(void) {
 }
 int sons_quantos(void) { return quantos; }
 
+static char* nomes[1024];
+static int n_nomes;
+static void guarda_nome(const char* nome) { if (n_nomes < 1024 && nome[0] != '.' && (nomes[n_nomes] = strdup(nome))) n_nomes++; }
 static void le_pasta(void) {
-  char* nomes[1024];
-  int n = 0;
-  DIR* p = opendir(pasta);
-  if (!p) return;
-  for (struct dirent* e; n < 1024 && (e = readdir(p));) if (e->d_name[0] != '.' && (nomes[n] = strdup(e->d_name))) n++;
-  closedir(p);
-  qsort(nomes, (size_t)n, sizeof *nomes, em_ordem);
-  for (int i = 0; i < n; i++) { anota(nomes[i]); free(nomes[i]); }
+  n_nomes = 0;
+  arq_lista(pasta, guarda_nome);
+  qsort(nomes, (size_t)n_nomes, sizeof *nomes, em_ordem);
+  for (int i = 0; i < n_nomes; i++) { if (!i || strcmp(nomes[i], nomes[i - 1])) anota(nomes[i]); }
+  while (n_nomes) free(nomes[--n_nomes]);
 }
 
 void sons_prepara(const char* onde, const char* programa) {
